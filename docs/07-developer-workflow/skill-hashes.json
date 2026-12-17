@@ -251,15 +251,15 @@
     {
       "name": "validate-stage",
       "source": "docs/07-developer-workflow/skill-workflows/validate-stage/BODY.md",
-      "body_sha256": "56e96f8d22480ea52018dab29038b29520fa234beb6a6a02279e6e6053107946",
+      "body_sha256": "f203dbd29c22b1ad2b4216c7657650eb6e98769ad8b1a1a8c5b1bc5bba4f35ef",
       "generated": [
         {
           "path": ".claude/skills/validate-stage/SKILL.md",
-          "sha256": "0145401c4611880ddadb5d312186e423284f99faa818b22ab85d8e2cef7945df"
+          "sha256": "d08793ba98e2bff1abb196d65588077008fb112ac19d3311eb1c57aa37d300ba"
         },
         {
           "path": ".codex/skills/validate-stage/SKILL.md",
-          "sha256": "0145401c4611880ddadb5d312186e423284f99faa818b22ab85d8e2cef7945df"
+          "sha256": "d08793ba98e2bff1abb196d65588077008fb112ac19d3311eb1c57aa37d300ba"
         },
         {
           "path": ".codex/skills/validate-stage/agents/openai.yaml",
@@ -267,7 +267,7 @@
         },
         {
           "path": ".agents/skills/validate-stage/SKILL.md",
-          "sha256": "0145401c4611880ddadb5d312186e423284f99faa818b22ab85d8e2cef7945df"
+          "sha256": "d08793ba98e2bff1abb196d65588077008fb112ac19d3311eb1c57aa37d300ba"
         },
         {
           "path": ".agents/skills/validate-stage/agents/openai.yaml",

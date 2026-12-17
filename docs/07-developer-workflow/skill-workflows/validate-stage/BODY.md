@@ -16,7 +16,7 @@ Read this before you answer that any fix or feature is done, in any lane and any
 4. The repository's gate or CI check list passed on the final tree, read by its summary line as well as its exit code.
 5. The knowledge row is updated: the findings or register line set to implemented (D-222), the kit's lesson or finding set to used, or an issue filed in the shared tool with the reason it waits (D-90).
 
-A missing item is named as not done, with the reason. The stage review below adds the acceptance rows and evidence of an authorized stage.
+Answer one question in the report: which public tool, skill or check got this? A lesson from one project reaches the others only that way. The coordinator samples one finished item per lane at each check-in (D-355). A missing item is named as not done, with the reason. The stage review below adds the acceptance rows and evidence of an authorized stage.
 
 ## Procedure
 

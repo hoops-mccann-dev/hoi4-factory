@@ -4,6 +4,7 @@ This is the versioned index of accepted engineering guidance changes. Detailed c
 
 ## 0.2.122, 2026-12-17, One definition of done
 
+- The report answers one question: which public tool, skill or check got this. Lessons between projects get no other mechanism, file or role, and the coordinator samples one finished item per lane at each check-in (D-355).
 - The `validate-stage` skill opens with a definition of done read before any answer that a fix or feature is done: the root fix in the shared tool, its caller, a regression test, the gate, and the knowledge row. Its description says so, so it loads at that moment. CLAUDE.md, Keeping this guidance current, points to it instead of restating D-135.
 - Reason and evidence: the parts were spread over D-90, D-135 and D-222 and the coordinator's plan, so no single place said when a fix is done. Adopted from the Live Tools workflow with the maintainer's yes on 17 December.
 
