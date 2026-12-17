@@ -66,7 +66,7 @@ Nothing moves before the restart, apart from the Tripo plan approval the maintai
 ### Chaos Redux and ZIN: test beds
 
 1. Until about 2026-11-22 the mods serve the tool push as benchmarks, dogfood and fixtures. Agents start no new mod content (D-45).
-2. ZIN: the static-model check under D-29 finishes by 2026-11-09. The ZIN lead and the maintainer's own workers continue as the maintainer directs.
+2. ZIN: the ZIN lead and the maintainer's own workers continue as the maintainer directs.
 3. Chaos Redux: the 3D restore is done. The Discord bot migration continues. Issue 7 (mip levels in `convert_to_dds.py`) waits for a session that touches the asset pipeline.
 
 ## How the work is run
@@ -114,5 +114,5 @@ The review also found older entries that read as conflicts. They were settled as
 - **Who decides.** Agents make technical decisions themselves, prefer reversible options and record them (D-18). The maintainer decides scope, priorities, money, credentials, access and in-game checks.
 - **How to ask.** Ask every foreseeable question up front, in batches of at most four, each with two to four concrete options and the recommendation first. Use earlier answers to shape the next round. Never ask before a merge or a push.
 - **Where to record.** In the project's file under [decisions in force](../decisions/README.md), with the next global D- number, the date, the question and the decision as a complete statement of intent in the recorder's own words. Add the one-line in-force row, and update or retire the rows it replaces.
-- **What stays out.** The maintainer's own ratings and review verdicts, private repository material (D-01), personal preferences that are not project rules, and private links such as the status page.
+- **What stays out.** The maintainer's own ratings and review verdicts, private repository material (D-01), personal preferences that are not project rules, and private links.
 - **Who hears about it.** A decision that changes how running sessions work goes to the coordinator at once, and the coordinator passes it on. A decision that changes how agents work also updates CLAUDE.md or a skill in the same change.

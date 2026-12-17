@@ -118,6 +118,6 @@ These are future stage gates, not missing planning sections. Their owners and ex
 
 On a new machine, follow the [developer setup guide](07-developer-workflow/DEVELOPER-SETUP.md) to its readiness checklist.
 
-S04 is authorized and in progress on Windows with the [S04 goal prompt](06-agent-handoffs/GOAL-S04.md), as one low-priority session until about 2026-11-22 (D-36). Continue it from its latest handoff. Do not begin S05 or any later stage without a new authorization. Work across the other projects follows [next steps, November 2026](09-planning/NEXT-STEPS-2026-11.md).
+S04 is authorized and in progress on Windows with the [S04 goal prompt](06-agent-handoffs/GOAL-S04.md). Continue it from its latest handoff. Do not begin S05 or any later stage without a new authorization. Work across the other projects follows [next steps, November 2026](09-planning/NEXT-STEPS-2026-11.md).
 
 The open questions in [maintainer questions](../evidence/maintainer-questions.md) items 11 and 12 wait until before S08 (D-44). The package stands alone without any earlier conversation.
