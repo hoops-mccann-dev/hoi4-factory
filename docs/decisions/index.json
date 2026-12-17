@@ -3592,6 +3592,22 @@
       "amended_by": []
     },
     {
+      "id": "D-364",
+      "ids": [
+        "D-364"
+      ],
+      "label": "D-364",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "The current tools and the modding workflow are built as the foundation of HOI4 Factory: separable parts with clear interfaces and structured data, not tied to one agent, model, interface or machine. Nothing is built now only for the Factory.",
+      "entry": "operations.md#d-364",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
