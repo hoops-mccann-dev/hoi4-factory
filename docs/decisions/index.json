@@ -3576,6 +3576,22 @@
       "amended_by": []
     },
     {
+      "id": "D-363",
+      "ids": [
+        "D-363"
+      ],
+      "label": "D-363",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "The public modding workflow adapts to the request. A small request is done directly, a broad one gets consultation, a direction, a plan and delegated work, and the user never has to name a tool, skill or agent. It learns how much autonomy and consultation each user wants and keeps that changeable.",
+      "entry": "operations.md#d-363",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
