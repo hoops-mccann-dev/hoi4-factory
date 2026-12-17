@@ -3540,6 +3540,42 @@
       "amended_by": []
     },
     {
+      "id": "D-361",
+      "ids": [
+        "D-361"
+      ],
+      "label": "D-361",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "trailers-and-video",
+        "tripo"
+      ],
+      "rule": "Every place that sends a person to Tripo or RunPod to open an account uses the maintainer's referral link: apps, READMEs, guides, release notes, videos and posts. It is named as a referral link. A check in each repository refuses a plain sign-up or home page link to these services.",
+      "entry": "operations.md#d-361",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-362",
+      "ids": [
+        "D-362"
+      ],
+      "label": "D-362",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "Every project looks for a maintained open source solution before it builds a part of its own, and builds its own only where it adds real value. Urushi connects existing tools, FilmCraft fully integrated, instead of recreating them.",
+      "entry": "operations.md#d-362",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"

@@ -83,6 +83,7 @@ Release cadence, pins and what a promotion involves. These are the rules in forc
 | [D-355](../operations.md#d-355) | 2026-12-17 | Zero-to-Hero is one long film that shows the whole ecosystem. It has no set length, because the maintainer films it and edits it himself. Wednesday 23 December 2026 is a full dress rehearsal on the final releases and Monday 28 December is the filming day. The gate videos stay those of D-346, and a video leaves that gate only on the maintainer's word. |
 | [D-357](../operations.md#d-357) | 2026-12-17 | The next HOI4 Agent Tools release is 4.23.0: support for the open beta, better maps and fixes. 5.0.0 is kept for the finished Rust server. Setup 1.0.0 and the tutorial use 4.23.0. |
 | [D-359](../operations.md#d-359) | 2026-12-17 | The RunPod route is tested end to end on the real service with the credit the maintainer has bought, on the cheapest hardware that runs the workflow, with few runs and a spending stop in code. hoi4-imagegen 1.0.0 is released after that test. |
+| [D-361](../operations.md#d-361) | 2026-12-17 | Every place that sends a person to Tripo or RunPod to open an account uses the maintainer's referral link: apps, READMEs, guides, release notes, videos and posts. It is named as a referral link. A check in each repository refuses a plain sign-up or home page link to these services. |
 
 ## Replaced or expired on this topic
 

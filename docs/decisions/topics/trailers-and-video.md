@@ -79,6 +79,7 @@ Trailers and promotion videos, their standards and order. These are the rules in
 | [D-332](../operations.md#d-332) | 2026-12-10 | No review of art assets (pictures, icons, textures, 3D models) runs on Opus. A judgment review of an asset goes to Sonnet at low or medium effort, and a mechanical check to Haiku. This narrows D-318 for assets only: fresh reviewers of video and public text stay as D-318 says. |
 | [D-346](../operations.md#d-346) | 2026-12-17 | Before the maintainer films Zero-to-Hero, the HOI4 Live Tools videos and the ZIN trailer are public. The all-in-one ecosystem film follows the tutorial and no longer gates it. |
 | [D-355](../operations.md#d-355) | 2026-12-17 | Zero-to-Hero is one long film that shows the whole ecosystem. It has no set length, because the maintainer films it and edits it himself. Wednesday 23 December 2026 is a full dress rehearsal on the final releases and Monday 28 December is the filming day. The gate videos stay those of D-346, and a video leaves that gate only on the maintainer's word. |
+| [D-361](../operations.md#d-361) | 2026-12-17 | Every place that sends a person to Tripo or RunPod to open an account uses the maintainer's referral link: apps, READMEs, guides, release notes, videos and posts. It is named as a referral link. A check in each repository refuses a plain sign-up or home page link to these services. |
 
 ## Replaced or expired on this topic
 
