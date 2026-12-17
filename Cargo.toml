@@ -28,7 +28,7 @@ tracing = "0.1"
 # The shared Rust engine (closure, lints, override audit, findings baseline), linked from the same
 # hoi4-agent-tools commit the server image installs (docker/server.Dockerfile AGENT_TOOLS_VERSION,
 # crates/hoi4-tools/src/profile.rs AGENT_TOOLS_REV). A test in crates/engine-check checks they agree.
-hoi4-engine = { git = "https://github.com/klimPaskov/hoi4-agent-tools", rev = "fb78624c7c76c993268c33fe1c50a62632547b98" }
+hoi4-engine = { git = "https://github.com/klimPaskov/hoi4-agent-tools", rev = "aae6b777e4babf1863ef4e7abc2d30ff0cd27629" }
 
 # ---------------------------------------------------------------------------------------------
 # HOI4-Mod-Setup pin. This is the ONE place to bump when the upstream pull requests merge:

@@ -377,8 +377,8 @@ fn tool(
 /// The pinned HOI4 Agent Tools: its commit (also `AGENT_TOOLS_REV` in `docker/server.Dockerfile`)
 /// and package version. Move both together, then refresh [`SCHEMA_HASHES`] from the real server
 /// (the `real_agent_tools` test prints them) and rerun that test.
-pub const AGENT_TOOLS_REV: &str = "fb78624c7c76c993268c33fe1c50a62632547b98";
-pub const AGENT_TOOLS_VERSION: &str = "4.18.0";
+pub const AGENT_TOOLS_REV: &str = "aae6b777e4babf1863ef4e7abc2d30ff0cd27629";
+pub const AGENT_TOOLS_VERSION: &str = "4.22.3";
 
 /// The S03 profile: nine read tools of the pinned HOI4 Agent Tools, nothing that writes mod source.
 pub fn agent_tools_read_only() -> ToolProfile {
@@ -526,6 +526,14 @@ pub const AGENT_TOOLS_WITHHELD: &[(&str, &str)] = &[
     ("hoi4.gui_rewrite", WITHHELD_REWRITE),
     ("hoi4.localisation_write", WITHHELD_REWRITE),
     ("hoi4.map_rewrite", WITHHELD_REWRITE),
+    ("hoi4.common_write", WITHHELD_REWRITE),
+    ("hoi4.country_write", WITHHELD_REWRITE),
+    ("hoi4.character_write", WITHHELD_REWRITE),
+    ("hoi4.decision_write", WITHHELD_REWRITE),
+    ("hoi4.doctrine_write", WITHHELD_REWRITE),
+    ("hoi4.event_write", WITHHELD_REWRITE),
+    ("hoi4.idea_write", WITHHELD_REWRITE),
+    ("hoi4.tech_write", WITHHELD_REWRITE),
     ("hoi4.gui_render", WITHHELD_RENDER),
     ("hoi4.event_render", WITHHELD_RENDER),
     ("hoi4.tech_render", WITHHELD_RENDER),
@@ -565,7 +573,7 @@ pub const AGENT_TOOLS_WITHHELD: &[(&str, &str)] = &[
     ),
 ];
 
-const WITHHELD_REWRITE: &str = "Rewrites mod source. It needs its own editor's guarded proposal path (host hash guards, a supported-subset check and review), which comes with the GUI and map editors in later stages. Only focus_rewrite has that path in S04.";
+const WITHHELD_REWRITE: &str = "Rewrites mod source. It needs its own editor's guarded proposal path (host hash guards, a supported-subset check and review), which comes with the editor for that content in later stages. Only focus_rewrite has that path in S04.";
 const WITHHELD_RENDER: &str = "Draws a preview for an editor that does not exist yet. It is added with that editor and its preview isolation. Only focus_render is used in S04.";
 const WITHHELD_READ: &str = "Read-only, so it can be exposed safely, but it has no reviewed closed host schema, output bound or pinned schema hash yet. The S04 focus slice does not need it. It is added when a task type needs it.";
 
@@ -612,7 +620,7 @@ const FOCUS_RENDER_SCHEMA_HASH: Option<&str> =
 
 /// Input-schema hash of `hoi4.focus_rewrite` in the pinned server.
 const FOCUS_REWRITE_SCHEMA_HASH: Option<&str> =
-    Some("e084cc5d040d47568614b5c7ce7f00ec9dbdd89fb18b4ec850395d6d104ec07e");
+    Some("4c4d5cfb83241de82aea14747f33172c678564e8add094c3e8fcffca313b4e91");
 
 /// Input-schema hashes of the pinned server ([`AGENT_TOOLS_VERSION`]), in profile order.
 const SCHEMA_HASHES: [Option<&str>; 9] = [
@@ -631,10 +639,10 @@ const SCHEMA_HASHES: [Option<&str>; 9] = [
 mod tests {
     use super::*;
 
-    /// The tool list `hoi4-agent-tools` 4.18.0 reported over stdio on 2026-11-15 with every profile
+    /// The tool list `hoi4-agent-tools` 4.22.3 reported over stdio on 2026-12-10 with every profile
     /// on (`HOI4_AGENT_TOOLS_PROFILES=all`, the release tarball, `tools/list`). Replace it from the
     /// real server at every re-pin.
-    const PINNED_TOOL_LIST: [&str; 39] = [
+    const PINNED_TOOL_LIST: [&str; 47] = [
         "hoi4.focus_inspect",
         "hoi4.focus_render",
         "hoi4.focus_rewrite",
@@ -644,6 +652,14 @@ mod tests {
         "hoi4.map_inspect",
         "hoi4.map_rewrite",
         "hoi4.localisation_write",
+        "hoi4.idea_write",
+        "hoi4.character_write",
+        "hoi4.country_write",
+        "hoi4.event_write",
+        "hoi4.decision_write",
+        "hoi4.tech_write",
+        "hoi4.doctrine_write",
+        "hoi4.common_write",
         "hoi4.reference_search",
         "hoi4.reference_read",
         "hoi4.reference_context",

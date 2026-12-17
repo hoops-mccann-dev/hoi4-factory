@@ -1599,7 +1599,7 @@ dependencies = [
 [[package]]
 name = "hoi4-engine"
 version = "0.1.0"
-source = "git+https://github.com/klimPaskov/hoi4-agent-tools?rev=fb78624c7c76c993268c33fe1c50a62632547b98#fb78624c7c76c993268c33fe1c50a62632547b98"
+source = "git+https://github.com/klimPaskov/hoi4-agent-tools?rev=aae6b777e4babf1863ef4e7abc2d30ff0cd27629#aae6b777e4babf1863ef4e7abc2d30ff0cd27629"
 dependencies = [
  "hoi4-syntax",
  "memchr",
@@ -1665,7 +1665,7 @@ dependencies = [
 [[package]]
 name = "hoi4-syntax"
 version = "0.1.0"
-source = "git+https://github.com/klimPaskov/hoi4-agent-tools?rev=fb78624c7c76c993268c33fe1c50a62632547b98#fb78624c7c76c993268c33fe1c50a62632547b98"
+source = "git+https://github.com/klimPaskov/hoi4-agent-tools?rev=aae6b777e4babf1863ef4e7abc2d30ff0cd27629#aae6b777e4babf1863ef4e7abc2d30ff0cd27629"
 dependencies = [
  "serde",
 ]
