@@ -17,7 +17,7 @@ What agents may do without asking, and what waits for the maintainer. These are 
 | [D-113](../operations.md#d-113) | 2026-11-22 | Several heavy jobs may run at once: a pool of four slots (two at first) in `scripts/heavy-slot.sh`, each start checked against the memory and disk lines, with an exclusive mode for Windows game launches and quiet benchmarks. |
 | [D-142](../operations.md#d-142) | 2026-11-23 | The maintainer's Anthropic API key is not used for 3D work for now. Agents may use it without asking for cheap tasks a task needs, each under about $2, with every use logged. |
 | [D-315](../3d.md#d-315) | 2026-12-09 | Tripo credits for the maintainer own models may be spent without asking him first when a press is truly needed. Free steps still come first, and every press is logged with its amount. |
-| [D-373](../operations.md#d-373) | 2026-12-17 | The Windows game runs for the Live Tools 1.5.0 proof in the nights of 19, 21 and 22 December from 00:00 to 06:00 without asking again. |
+| [D-373](../operations.md#d-373) | 2026-12-17 | The Windows game runs for the Live Tools 1.5.0 proof on 20, 22 and 23 December from 00:00 to 06:00 without asking again. |
 
 ## Replaced or expired on this topic
 
