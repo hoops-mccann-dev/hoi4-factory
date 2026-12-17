@@ -132,7 +132,42 @@ def expected_files() -> tuple[dict[Path, bytes], dict]:
     agents = ROOT / "AGENTS.md"
     assert_owned(agents)
     outputs[agents] = (ROOT / "CLAUDE.md").read_bytes()
+    outputs.update(worker_files())
     return outputs, manifest
+
+
+WORKERS = WORKFLOW / "workers"
+WORKER_MODELS = {"sonnet", "haiku", "opus"}  # never fable (D-82, D-95)
+WORKER_EFFORTS = {"low", "medium", "high"}  # never above high (D-53)
+
+
+def worker_files() -> dict[Path, bytes]:
+    """Worker definitions: .claude/agents/<name>.md from workers/<name>.md and the shared STANDING.md."""
+    metadata_path = WORKERS / "workers.json"
+    assert_owned(metadata_path)
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    standing = (WORKERS / "STANDING.md").read_text(encoding="utf-8")
+    outputs: dict[Path, bytes] = {}
+    for entry in metadata["workers"]:
+        name, model, effort, description = entry["name"], entry["model"], entry["effort"], entry["description"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            raise ValueError(f"Invalid worker name: {name}")
+        if model not in WORKER_MODELS or effort not in WORKER_EFFORTS:
+            raise ValueError(f"Worker {name}: model must be one of {sorted(WORKER_MODELS)} and effort one of {sorted(WORKER_EFFORTS)}")
+        if not 1 <= len(description) <= 1024 or "\n" in description:
+            raise ValueError(f"Invalid worker description: {name}")
+        source = WORKERS / f"{name}.md"
+        assert_owned(source)
+        path = ROOT / ".claude" / "agents" / f"{name}.md"
+        assert_owned(path)
+        header = (f"---\nname: {name}\ndescription: {json.dumps(description, ensure_ascii=False)}\n"
+            f"model: {model}\neffort: {effort}\n")
+        if entry.get("disallowed_tools"):
+            header += "disallowedTools: " + ", ".join(entry["disallowed_tools"]) + "\n"
+        header += "---\n\n"
+        body = source.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + standing
+        outputs[path] = (header + rebase_links(body, source, path)).encode("utf-8")
+    return outputs
 
 
 def main() -> int:

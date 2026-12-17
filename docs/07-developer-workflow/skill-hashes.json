@@ -89,15 +89,15 @@
     {
       "name": "delegate-parallel-work",
       "source": "docs/07-developer-workflow/skill-workflows/delegate-parallel-work/BODY.md",
-      "body_sha256": "89dc3d4e4c3352a70a858d64306de1fc23c50a5ad9d2fcc719f5cac3fd816a96",
+      "body_sha256": "8edd9d5e1dffcd0fb587c1eedc2fbc271c51968a9898aa5942106a8962e8bedb",
       "generated": [
         {
           "path": ".claude/skills/delegate-parallel-work/SKILL.md",
-          "sha256": "3b0bff17857276c103d28bcef49a6d2891863f47c68f6bcb1810248b08129155"
+          "sha256": "3a8c8e5bc700bfda95f88ef757f7cd79290af922385e767588e3d25e96048fbd"
         },
         {
           "path": ".codex/skills/delegate-parallel-work/SKILL.md",
-          "sha256": "3b0bff17857276c103d28bcef49a6d2891863f47c68f6bcb1810248b08129155"
+          "sha256": "3a8c8e5bc700bfda95f88ef757f7cd79290af922385e767588e3d25e96048fbd"
         },
         {
           "path": ".codex/skills/delegate-parallel-work/agents/openai.yaml",
@@ -105,7 +105,7 @@
         },
         {
           "path": ".agents/skills/delegate-parallel-work/SKILL.md",
-          "sha256": "3b0bff17857276c103d28bcef49a6d2891863f47c68f6bcb1810248b08129155"
+          "sha256": "3a8c8e5bc700bfda95f88ef757f7cd79290af922385e767588e3d25e96048fbd"
         },
         {
           "path": ".agents/skills/delegate-parallel-work/agents/openai.yaml",

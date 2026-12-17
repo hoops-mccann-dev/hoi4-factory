@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "note": "Worker definitions. scripts/sync_skills.py --write generates .claude/agents/<name>.md from <name>.md plus STANDING.md. The model field carries D-318, D-332 and D-337, and no worker runs on Fable or above high effort (D-53, D-82).",
+  "workers": [
+    {
+      "name": "packet",
+      "model": "sonnet",
+      "effort": "medium",
+      "description": "A bounded packet of code, drafting or research with owned paths and one clear acceptance check. Works in the worktree the brief names, commits there, never pushes."
+    },
+    {
+      "name": "mechanical",
+      "model": "haiku",
+      "effort": "low",
+      "description": "Mechanical work with no judgment: aggregation, counting, renames, simple edits, listing files or lines. Follows the brief exactly and reports what it did."
+    },
+    {
+      "name": "judgment-review",
+      "model": "opus",
+      "effort": "medium",
+      "description": "A fresh review that needs judgment: public text, video, design, or whether work is complete, owned or correctly recorded (a decision sweep, an audit of the open list, a check of a plan). Never for art assets. Read-only, returns findings.",
+      "disallowed_tools": [
+        "Edit",
+        "Write",
+        "NotebookEdit"
+      ]
+    },
+    {
+      "name": "asset-review",
+      "model": "sonnet",
+      "effort": "medium",
+      "description": "A fresh review of an art asset (picture, icon, texture, 3D model or its renders) against its references and quality bar. Read-only, returns every defect it finds.",
+      "disallowed_tools": [
+        "Edit",
+        "Write",
+        "NotebookEdit"
+      ]
+    }
+  ]
+}
