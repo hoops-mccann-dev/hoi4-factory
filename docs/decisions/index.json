@@ -3608,6 +3608,22 @@
       "amended_by": []
     },
     {
+      "id": "D-365",
+      "ids": [
+        "D-365"
+      ],
+      "label": "D-365",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "Agents make HOI4 portraits by themselves on RunPod with the existing portrait workflow (comfyui-hoi4-portraits), at the lowest total cost: everything prepared locally, one short session for the whole batch, results fetched, paid resources removed at once. No storage volume unless measurements show that it saves money. The user judges the pictures, not an agent.",
+      "entry": "operations.md#d-365",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
