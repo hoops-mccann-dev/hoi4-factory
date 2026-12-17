@@ -68,7 +68,7 @@ Windows, Mac and WSL rules. These are the rules in force on this topic across ev
 | [D-325](../operations.md#d-325) | 2026-12-10 | Until the weekly usage reset of 17 December or his word, only the critical path runs on the Windows PC: Setup 1.0.0, the tutorial gate rows, the Agent Tools re-pin and the night game runner. The video, Urushi and 3D lanes park with a resume note. |
 | [D-335](../operations.md#d-335) | 2026-12-10 | Operating standards for every coordinator and lane on both machines: a small focus set, completion before expansion, messages to the maintainer of at most five lines, a check-in every three hours, one open list that keeps a decision until its release is installed, sessions that start from a short foundation and are archived when parked, and memory, disk, WSL and worktree care done automatically by the machine watch. |
 | [D-350](../operations.md#d-350) | 2026-12-17 | ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. |
-| [D-353](../operations.md#d-353) | 2026-12-17 | Hearts of Iron IV on the Windows PC runs on the open beta branch. The ZIN playtest and the checks before it use that version. |
+| [D-353](../operations.md#d-353) | 2026-12-17 | Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version. |
 
 ## Replaced or expired on this topic
 

@@ -182,7 +182,7 @@ How the work is run across the HOI4 projects: approvals and autonomy, game launc
 | D-350 | 2026-12-17 | ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. | [below](#d-350) |
 | D-351 | 2026-12-17 | In the tutorial the maintainer creates Atlantis live from one simple prompt with the general workflow. No prebuilt Atlantis content or hardcoded shortcut supports the demonstration. | [below](#d-351) |
 | D-352 | 2026-12-17 | If usage runs short before the tutorial, the Rust port and the Live Tools platform parity work pause first. | [below](#d-352) |
-| D-353 | 2026-12-17 | Hearts of Iron IV on the Windows PC runs on the open beta branch. The ZIN playtest and the checks before it use that version. | [below](#d-353) |
+| D-353 | 2026-12-17 | Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version. | [below](#d-353) |
 
 ## Decisions
 
@@ -353,7 +353,7 @@ New entries go here in full, oldest first. A decision that spans projects is wri
 | <a id="d-350"></a>D-350 | 2026-12-17 | When is the ZIN playtest, how far does the map work go, and when may the game run on the Windows PC? | The playtest is on 18 December. Provinces and states stay as they are outside the rebuilt regions, which the ZIN lead picks by review because the maintainer named none. Resources must be believable and create dependencies, trade and reasons for conflict that the AI responds to. The wider game window also covers loading ZIN on Windows by day, which an earlier rule kept to the night. It ends with his word or at the end of 18 December, and then the night window of [D-280](#d-280) holds again. Maintainer decision. |
 | <a id="d-351"></a>D-351 | 2026-12-17 | How is Atlantis shown in Zero-to-Hero? | Live, from one high-level prompt, as a genuine demonstration of the general capabilities: world, map, lore, countries, resources, mechanics, graphics, implementation, testing and debugging. The infrastructure is prepared and validated beforehand. Existing Atlantis samples must not be readable by that run. Maintainer decision. |
 | <a id="d-352"></a>D-352 | 2026-12-17 | What pauses first when the usage limit comes close? | The Rust port packets and the Windows and Linux parity work. ZIN, Setup, images, 3D and Urushi continue. Maintainer decision. |
-| <a id="d-353"></a>D-353 | 2026-12-17 | Which version of the game runs on the Windows PC? | The open beta. Work that was tested on 1.20.2 is checked again on the beta before it counts for the playtest or the tutorial. The Linux copy keeps its own version until its files are fetched again, so a run there does not prove the beta. Maintainer decision. |
+| <a id="d-353"></a>D-353 | 2026-12-17 | Which version of the game do the machines run? | The open beta. Work that was tested on 1.20.2 is checked again on the beta before it counts for the playtest or the tutorial. The Linux copy is brought to the same build before its next run, and a run on an older version does not count. When the beta changes, the copies move together. Maintainer decision. |
 
 ## Replaced or expired
 

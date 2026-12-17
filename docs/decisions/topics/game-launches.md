@@ -37,6 +37,7 @@ When and how Hearts of Iron IV may be started on the maintainer's machines. Thes
 | [D-273](../operations.md#d-273) | 2026-12-05 | Chaos Redux and Kaiserreich may be loaded together once to check the compatibility report in the game, on the isolated Linux copy, and on Windows through Live Tools when the Windows game is allowed, as long as the run uses little of the weekly usage. |
 | [D-280](../operations.md#d-280) | 2026-12-06 | The Windows game runs for agents at night again, in the standing window of D-33, from the next cycle. |
 | [D-350](../operations.md#d-350) | 2026-12-17 | ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. |
+| [D-353](../operations.md#d-353) | 2026-12-17 | Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version. |
 
 ## Replaced or expired on this topic
 

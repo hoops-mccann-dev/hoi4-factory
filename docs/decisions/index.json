@@ -3416,10 +3416,11 @@
       "since": "2026-12-17",
       "status": "in force",
       "topics": [
+        "game-launches",
         "machines",
         "zin"
       ],
-      "rule": "Hearts of Iron IV on the Windows PC runs on the open beta branch. The ZIN playtest and the checks before it use that version.",
+      "rule": "Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version.",
       "entry": "operations.md#d-353",
       "replaces": [],
       "amended_by": []
