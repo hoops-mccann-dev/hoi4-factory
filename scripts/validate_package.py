@@ -303,8 +303,18 @@ def main() -> int:
         if tool.get("default_tools_approval_mode") != "prompt" or tool.get("cwd") != ".":
             config_errors.append("Unexpected Codex tool approval or working-directory shape")
         claude = parsed_json[".claude/settings.json"]
-        if set(claude) != {"$schema","permissions","enableAllProjectMcpServers","disabledMcpjsonServers"}:
+        if set(claude) != {"$schema","permissions","enableAllProjectMcpServers","disabledMcpjsonServers","hooks"}:
             config_errors.append("Unexpected active Claude root key")
+        # Hooks run only the repository's own scripts in .claude/hooks, through its launcher run.sh.
+        hook_prefix = 'sh "${CLAUDE_PROJECT_DIR}/.claude/hooks/run.sh" '
+        for event, groups in claude.get("hooks", {}).items():
+            for group in groups:
+                for hook in group.get("hooks", []):
+                    command = hook.get("command", "")
+                    name = command[len(hook_prefix):] if command.startswith(hook_prefix) else ""
+                    if hook.get("type") != "command" or not re.fullmatch(r"[a-z_]+", name) \
+                            or not (root / ".claude" / "hooks" / f"{name}.py").is_file():
+                        config_errors.append(f"{event}: a hook must run a script in .claude/hooks through run.sh")
         if set(claude.get("permissions",{})) != {"defaultMode","deny"}:
             config_errors.append("Unexpected active Claude permission key")
         if claude["permissions"].get("deny") != ["Read(./.env)","Read(./.env.*)"]:
