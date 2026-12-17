@@ -86,6 +86,26 @@ class HandoffCheck(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(handoff_check.check(p), 0)
 
+    def test_a_lane_resume_with_an_old_head_is_warned(self):
+        # 17 Dec 2026: three lanes had a RESUME head a week old.
+        d = tempfile.mkdtemp()
+        for name, head in (("old", "# Lane\n\nFinish list of 2 Dec.\n"), ("new", "# Lane\n\nNext step, 9 Dec.\n")):
+            os.makedirs(os.path.join(d, name))
+            with open(os.path.join(d, name, "RESUME.md"), "w", encoding="utf-8") as f:
+                f.write(head)
+        lanes = "| a | `local_a` | `old/RESUME.md` | x |\n| b | `local_b` | `new/RESUME.md` | x |\n"
+        p = os.path.join(d, "STATE.md")
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write(GOOD.replace("`OPEN-LIST.md`", "the open list").replace("| Mac |", lanes + "| Mac |"))
+        when = time.mktime((2026, 12, 10, 18, 0, 0, 0, 0, -1))
+        os.utime(p, (when, when))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = handoff_check.check(p)
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("warning: old/RESUME.md", out.getvalue())
+        self.assertNotIn("new/RESUME.md", out.getvalue())
+
     def test_good_file_is_ready(self):
         code, out = self.run_on(GOOD)
         self.assertEqual(code, 0, out)

@@ -12,6 +12,8 @@ Checks (the faults fixed by hand at the handover of 10 Dec 2026):
   6. Every entry at the top of the state file's folder that is older than two days is named in STATE.md, in an
      OPEN-LIST file or in LEDGERS. Anything else goes to archive/ (17 Dec 2026: the folder had grown to 50 entries of
      replaced briefs, plans and reports that nothing moved out).
+  7. A warning, not a fault: a lane's RESUME named in the Lanes table shows no date of the last three days in its
+     first 15 lines (17 Dec 2026: three lanes had a RESUME head a week old).
 
 Usage: scripts/py.sh scripts/handoff_check.py [.work/coordinator-notes/STATE.md]
 Exit 0 READY, 1 NOT READY, 2 the file cannot be read. Reads only, writes nothing, no model turns.
@@ -31,6 +33,9 @@ STALE_DAYS = 2
 # Living files that stay at the top whether or not STATE names them.
 LEDGERS = ("STATE.md", "STATE-HISTORY-to-2026-12-10.md", "OPEN-LIST.md", "OWNER-PREFERENCES.md", "anthropic-api-spend.md",
     "tripo-credit-ledger.md", "wsl-root-log.md", "wsl-cache-drops.log", "NO-WINDOWS-GAME", "archive")
+RESUME_DAYS = 3
+RESUME_HEAD = 15
+HEAD_DATE = re.compile(r"\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|\b(\d{4})-(\d{2})-(\d{2})\b")
 PATH = re.compile(r"`([^`\s]+\.(?:md|py|sh|txt|json))`")
 
 
@@ -85,6 +90,12 @@ def check(path):
         prev = when
 
     rows = [ln for ln in section(lines, "Lanes") if ln.startswith("|") and not ln.startswith("|---")]
+    warnings = []
+    for ln in rows[1:]:
+        for resume in re.findall(r"`([^`\s]*RESUME[^`\s]*\.md)`", ln):
+            found = next((c for c in (os.path.join(here, resume), os.path.join(repo, resume)) if os.path.isfile(c)), None)
+            if found and not recent_head(found, mtime):
+                warnings.append(f"warning: {resume} shows no date of the last {RESUME_DAYS} days in its first {RESUME_HEAD} lines")
     for ln in rows[1:]:
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
         if len(cells) < 2 or not cells[1]:
@@ -111,11 +122,30 @@ def check(path):
 
     if faults:
         print("NOT READY")
-        for f in faults:
+        for f in faults + warnings:
             print("- " + f)
         return 1
     print("READY")
+    for w in warnings:
+        print("- " + w)
     return 0
+
+
+def recent_head(path, now):
+    """True when the first lines of a lane's RESUME carry a date within RESUME_DAYS of the state file's time."""
+    head = "\n".join(open(path, "rb").read().decode("utf-8", "replace").split("\n")[:RESUME_HEAD])
+    for m in HEAD_DATE.finditer(head):
+        try:
+            if m.group(1):
+                mon = MONTHS[m.group(2)]
+                when = datetime.datetime(now.year if mon <= now.month else now.year - 1, mon, int(m.group(1)))
+            else:
+                when = datetime.datetime(int(m.group(3)), int(m.group(4)), int(m.group(5)))
+        except ValueError:
+            continue
+        if abs((now - when).days) <= RESUME_DAYS:
+            return True
+    return False
 
 
 if __name__ == "__main__":

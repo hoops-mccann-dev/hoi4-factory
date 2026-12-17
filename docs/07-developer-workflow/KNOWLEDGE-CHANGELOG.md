@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.126, 2026-12-17, Coordinator start page and stale lane notes
+
+- `coordinate-sessions`: a new coordinator starts from its start page beside the state file, and the state file's CURRENT PLAN is its order of work. Before a handover, a fresh agent answers questions from the start page alone, and each wrong answer is fixed in its file. `scripts/handoff_check.py` also warns about a lane whose RESUME, named in the lane table, shows no date of the last three days in its first 15 lines. Reason: that test found three lanes whose RESUME head was a week old.
+- The public decision page for D-168 no longer names a private notes file.
+
 ## 0.2.125, 2026-12-17, A stopper for the coordinator notes and a game tooling register
 
 - The handover check moved from the private notes to `scripts/handoff_check.py` with its tests, and runs at every check-in. It now fails on an entry at the top of the notes folder that is older than two days and named neither in STATE, nor in OPEN-LIST, nor in its ledger list, so replaced briefs go to `archive/`. A pointer to an archived file still resolves. Reason: the folder had grown to 50 entries that nothing moved out, and its index had stopped on 10 December.
