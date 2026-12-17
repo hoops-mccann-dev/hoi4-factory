@@ -3690,6 +3690,22 @@
       "amended_by": []
     },
     {
+      "id": "D-370",
+      "ids": [
+        "D-370"
+      ],
+      "label": "D-370",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "Setup 1.0.0 opens a mod in the chosen agent with one click: project folder, tools, skills and a first message. A missing agent gets its official install link, a faulty setup a repair button.",
+      "entry": "operations.md#d-370",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
