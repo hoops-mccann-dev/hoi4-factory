@@ -3406,6 +3406,25 @@
       "amended_by": []
     },
     {
+      "id": "D-353",
+      "ids": [
+        "D-353"
+      ],
+      "label": "D-353",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "machines",
+        "zin"
+      ],
+      "rule": "Hearts of Iron IV on the Windows PC runs on the open beta branch. The ZIN playtest and the checks before it use that version.",
+      "entry": "operations.md#d-353",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
