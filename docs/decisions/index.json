@@ -2027,10 +2027,12 @@
         "trailers-and-video",
         "tripo"
       ],
-      "rule": "The tutorial is filmed only when the whole roadmap gate is true, not on a fixed day. The rehearsal covers the 3D step on a clean install with the maintainer's own Tripo sign-in. The 3D workflow trailer shows Tripo on its website.",
+      "rule": "The tutorial is filmed only when the whole roadmap gate is true, not on a fixed day. The rehearsal covers the 3D step on a clean install with the maintainer's own Tripo sign-in. The 3D workflow trailer shows Tripo on its website. Amended by D-355.",
       "entry": "operations.md#d-265",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-355"
+      ]
     },
     {
       "id": "D-266",
@@ -3206,7 +3208,7 @@
         "usage-and-pacing",
         "releases-and-promotion"
       ],
-      "rule": "End condition and date replaced by D-347. HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release.",
+      "rule": "End condition and date replaced by D-358. HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release.",
       "entry": "operations.md#d-341",
       "replaces": [],
       "amended_by": []
@@ -3299,24 +3301,6 @@
       "amended_by": []
     },
     {
-      "id": "D-347",
-      "ids": [
-        "D-347"
-      ],
-      "label": "D-347",
-      "file": "operations.md",
-      "group": "Issues, machines and outreach",
-      "since": "2026-12-17",
-      "status": "in force",
-      "topics": [
-        "releases-and-promotion"
-      ],
-      "rule": "HOI4 Agent Tools 5.0.0 is a stable and coherent release before the tutorial, and the full Rust port continues after it. A tool runs on Rust only where its parity record passes and it is faster. Every other tool stays on the Node path in the same release.",
-      "entry": "operations.md#d-347",
-      "replaces": [],
-      "amended_by": []
-    },
-    {
       "id": "D-348",
       "ids": [
         "D-348"
@@ -3346,10 +3330,12 @@
       "since": "2026-12-17",
       "status": "in force",
       "topics": [],
-      "rule": "hoi4-imagegen offers local and remote ComfyUI generation as one experience, with the remote route through the RunPod API and its configuration in HOI4 Agentic Setup. No RunPod money is spent until the maintainer says so, and the remote route is labelled not verified until a real run.",
+      "rule": "hoi4-imagegen offers local and remote ComfyUI generation as one experience, with the remote route through the RunPod API and its configuration in HOI4 Agentic Setup. No RunPod money is spent until the maintainer says so, and the remote route is labelled not verified until a real run. Amended by D-359.",
       "entry": "operations.md#d-349",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-359"
+      ]
     },
     {
       "id": "D-350",
@@ -3366,10 +3352,12 @@
         "machines",
         "zin"
       ],
-      "rule": "ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop.",
+      "rule": "ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. Amended by D-360.",
       "entry": "operations.md#d-350",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-360"
+      ]
     },
     {
       "id": "D-351",
@@ -3440,6 +3428,114 @@
       ],
       "rule": "Agent Tools, Setup and the image tool each have a CLAUDE.md that loads their AGENTS.md. HOI4 Factory runs short project hooks that fail open, worker definitions that carry the model, the effort and the standing rules, and one definition of done in the `validate-stage` skill.",
       "entry": "operations.md#d-354",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-355",
+      "ids": [
+        "D-355"
+      ],
+      "label": "D-355",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "trailers-and-video"
+      ],
+      "rule": "Zero-to-Hero is one long film that shows the whole ecosystem, about 65 finished minutes. Wednesday 23 December 2026 is a full dress rehearsal on the final releases and Monday 28 December is the filming day. The gate videos stay those of D-346, and a video leaves that gate only on the maintainer's word.",
+      "entry": "operations.md#d-355",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-356",
+      "ids": [
+        "D-356"
+      ],
+      "label": "D-356",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "Urushi records the tutorial if it passes a test with the maintainer and an unattended recording of 75 minutes. Otherwise OBS records with separate tracks. Urushi edits in both cases. The maintainer names the day of the test.",
+      "entry": "operations.md#d-356",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-357",
+      "ids": [
+        "D-357"
+      ],
+      "label": "D-357",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion"
+      ],
+      "rule": "The next HOI4 Agent Tools release is 4.23.0: support for the open beta, better maps and fixes. 5.0.0 is kept for the finished Rust server. Setup 1.0.0 and the tutorial use 4.23.0.",
+      "entry": "operations.md#d-357",
+      "replaces": [
+        "D-347"
+      ],
+      "amended_by": []
+    },
+    {
+      "id": "D-358",
+      "ids": [
+        "D-358"
+      ],
+      "label": "D-358",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "The Rust rewrite of HOI4 Agent Tools is finished completely after the tutorial, all 47 tools, and speed is its main point. A ported tool that is slower than the Node one counts as a defect in the port: its cause is found and fixed before the next tool is ported, and it never ships slower.",
+      "entry": "operations.md#d-358",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-359",
+      "ids": [
+        "D-359"
+      ],
+      "label": "D-359",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "money-keys-privacy"
+      ],
+      "rule": "The RunPod route is tested end to end on the real service with the credit the maintainer has bought, on the cheapest hardware that runs the workflow, with few runs and a spending stop in code. hoi4-imagegen 1.0.0 is released after that test.",
+      "entry": "operations.md#d-359",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-360",
+      "ids": [
+        "D-360"
+      ],
+      "label": "D-360",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "zin"
+      ],
+      "rule": "ZIN gets a first look by the maintainer on Friday 18 December and its first full playtest on Monday 21 December. On its default history rule, shortages of resources create pressure and small wars, while the main scripted history stays as written.",
+      "entry": "operations.md#d-360",
       "replaces": [],
       "amended_by": []
     },
@@ -10524,6 +10620,24 @@
       "entry": "operations.md#d-267",
       "replaced_by": [
         "D-270"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-347",
+      "ids": [
+        "D-347"
+      ],
+      "label": "D-347",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-357, 2026-12-17: the release before the tutorial is 4.23.0",
+      "entry": "operations.md#d-347",
+      "replaced_by": [
+        "D-357"
       ],
       "partial": false
     },

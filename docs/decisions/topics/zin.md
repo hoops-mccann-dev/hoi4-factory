@@ -67,8 +67,9 @@ Decisions governing the ZIN mod. These are the rules in force on this topic acro
 | [D-336](../operations.md#d-336) | 2026-12-10 | Until the playtest of 13 December the ZIN family runs only what the playtest build needs. Its lead parks every other lane with a resume note, and at most three ZIN sessions work at a time in total, trees included. This tightens D-326. |
 | [D-340](../imagegen.md#d-340) | 2026-12-10 | hoi4-imagegen 0.5.0 and then 1.0.0 are both released before 12 December 2026, so ZIN has the release for its playtest of 13 December. The lane runs its parts in parallel to meet that date. |
 | [D-346](../operations.md#d-346) | 2026-12-17 | Before the maintainer films Zero-to-Hero, the HOI4 Live Tools videos and the ZIN trailer are public. The all-in-one ecosystem film follows the tutorial and no longer gates it. |
-| [D-350](../operations.md#d-350) | 2026-12-17 | ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. |
+| [D-350](../operations.md#d-350) | 2026-12-17 | ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. Amended by D-360. |
 | [D-353](../operations.md#d-353) | 2026-12-17 | Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version. |
+| [D-360](../operations.md#d-360) | 2026-12-17 | ZIN gets a first look by the maintainer on Friday 18 December and its first full playtest on Monday 21 December. On its default history rule, shortages of resources create pressure and small wars, while the main scripted history stays as written. |
 
 ## Replaced or expired on this topic
 
