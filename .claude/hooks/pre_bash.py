@@ -24,9 +24,14 @@ COMMIT_ALL = re.compile(r"\bgit\b[^;&|]*?\bcommit\b[^;&|]*?\s(?:-[a-zA-Z]*a[a-zA
 TARGET = re.compile(r"(?:\bcd\s+|\bgit\s+-C\s+)(\"[^\"]+\"|'[^']+'|\S+)")
 
 
+# A quoted search pattern is not a command: grep -E "a|python|b" must not look like a bare interpreter.
+SEARCH_PATTERN = re.compile(r"(\b(?:grep|egrep|fgrep|rg|pgrep|pkill|findstr|sed|awk)\b(?:\s+-[-\w=]+)*\s+)(?:\"[^\"]*\"|'[^']*')")
+
+
 def reason(command: str, cwd: str) -> str:
+    masked = SEARCH_PATTERN.sub(r"\1''", command)
     for pattern, why in RULES:
-        if pattern.search(command):
+        if pattern.search(masked if why.startswith("Python with no script") else command):
             return why
     if COMMIT_ALL.search(command):
         targets = [t.strip("\"'") for t in TARGET.findall(command)] or [cwd]

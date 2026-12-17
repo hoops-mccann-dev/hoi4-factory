@@ -49,6 +49,11 @@ class PreBash(unittest.TestCase):
                 "python -m unittest", "python3 --version", "sh .tools/py.sh .tools/check.py gate"):
             self.assertFalse(self.refused(command), command)
 
+    def test_a_quoted_search_pattern_naming_the_interpreter_passes(self) -> None:
+        for command in ('ps -ef | grep -E "hoi4|python|rsync"', "rg 'a|python3|b' x.txt", 'grep -E "(python)" log.txt'):
+            self.assertFalse(self.refused(command), command)
+        self.assertTrue(self.refused("grep x f; python"))
+
     def test_docker_prune_and_restart_are_refused(self) -> None:
         for command in ("docker system prune -af", "docker image prune", "docker builder prune -f",
                 "docker volume prune", "docker desktop restart", "docker desktop stop"):
