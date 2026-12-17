@@ -3722,6 +3722,44 @@
       "amended_by": []
     },
     {
+      "id": "D-372",
+      "ids": [
+        "D-372"
+      ],
+      "label": "D-372",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "usage-and-pacing"
+      ],
+      "rule": "If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island, the pictures of the smaller repositories and 3D ships.",
+      "entry": "operations.md#d-372",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-373",
+      "ids": [
+        "D-373"
+      ],
+      "label": "D-373",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "approvals",
+        "game-launches",
+        "machines"
+      ],
+      "rule": "The Windows game runs for the Live Tools 1.5.0 proof in the nights of 19, 21 and 22 December from 00:00 to 06:00 without asking again.",
+      "entry": "operations.md#d-373",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
