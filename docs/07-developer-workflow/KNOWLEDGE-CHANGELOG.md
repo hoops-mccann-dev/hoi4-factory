@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.122, 2026-12-17, One definition of done
+
+- The `validate-stage` skill opens with a definition of done read before any answer that a fix or feature is done: the root fix in the shared tool, its caller, a regression test, the gate, and the knowledge row. Its description says so, so it loads at that moment. CLAUDE.md, Keeping this guidance current, points to it instead of restating D-135.
+- Reason and evidence: the parts were spread over D-90, D-135 and D-222 and the coordinator's plan, so no single place said when a fix is done. Adopted from the Live Tools workflow with the maintainer's yes on 17 December.
+
 ## 0.2.121, 2026-12-17, Project hooks
 
 - New `.claude/hooks/` with `run.sh`, a launcher that starts Python once: `session_start.py` prints the current plan of the coordinator's state file and the lane's finish list, `stop_check.py` flags uncommitted work in a worktree the session edited (a subagent is stopped once, a session is warned), and `pre_bash.py` refuses with a reason Python with no script, Docker prune, restart or stop, `rm -rf` on a variable outside `.work/` and `commit -a` in another repository. Each fails open, with tests in `scripts/test_hooks.py`. The validator accepts only hooks that run a script in `.claude/hooks` through `run.sh`.

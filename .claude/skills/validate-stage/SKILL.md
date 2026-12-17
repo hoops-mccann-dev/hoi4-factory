@@ -1,6 +1,6 @@
 ---
 name: validate-stage
-description: "Use automatically before every stage handoff, or on request, to review one HOI4 Factory stage against its acceptance rows, changed artifacts and actual evidence. Distinguish pass, fail, unavailable and not applicable. Do not claim game behavior from source checks or authorize the next stage."
+description: "Use automatically before every stage handoff, before answering that any fix or feature is done (its definition of done), or on request, to review one HOI4 Factory stage against its acceptance rows, changed artifacts and actual evidence. Distinguish pass, fail, unavailable and not applicable. Do not claim game behavior from source checks or authorize the next stage."
 ---
 
 # Validate one stage
@@ -10,6 +10,18 @@ description: "Use automatically before every stage handoff, or on request, to re
 Use this workflow for an explicitly requested review of one stage's completion. Inputs are the stage packet, scope record, acceptance rows, exact base/current revision, changed paths and collected evidence. Review may proceed without implementation authority, but it must not expand into a new feature or stage.
 
 Read [shared rules](../../../AGENTS.md), [test strategy](../../../docs/05-verification/TEST-STRATEGY.md), [acceptance matrix](../../../docs/05-verification/REQUIREMENTS-ACCEPTANCE-MATRIX.md), [evidence contracts](../../../docs/02-architecture/contracts-and-interfaces.md), and [handoff template](../../../docs/06-agent-handoffs/STAGE-HANDOFF-TEMPLATE.md).
+
+## Definition of done
+
+Read this before you answer that any fix or feature is done, in any lane and any repository. A thing is done only when all five hold, each with its record:
+
+1. The fix is at its root, in the shared tool or kit where the fault lives, not only in the mod or lane where it showed up (D-135).
+2. Its caller is wired: the command, hook, skill or page that a user or agent runs reaches the fix.
+3. A regression test fails without the fix and passes with it.
+4. The repository's gate or CI check list passed on the final tree, read by its summary line as well as its exit code.
+5. The knowledge row is updated: the findings or register line set to implemented (D-222), the kit's lesson or finding set to used, or an issue filed in the shared tool with the reason it waits (D-90).
+
+A missing item is named as not done, with the reason. The stage review below adds the acceptance rows and evidence of an authorized stage.
 
 ## Procedure
 

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "version": "0.1.1",
   "generator": "scripts/sync_skills.py",
-  "metadata_sha256": "4706bee786a728ba2e9ba0310cc1e88322e968eb65d5d24703087f73fb02793c",
+  "metadata_sha256": "f835444569b1446369283c1c4a2f3107e5028ae4809184485d82893e508136b5",
   "scope": "Only these repository projections. No personal installation.",
   "skills": [
     {
@@ -251,15 +251,15 @@
     {
       "name": "validate-stage",
       "source": "docs/07-developer-workflow/skill-workflows/validate-stage/BODY.md",
-      "body_sha256": "c3ad723ca921810de37b50f431b4f98cc496fbebde8aecca885b1e72f0dec775",
+      "body_sha256": "56e96f8d22480ea52018dab29038b29520fa234beb6a6a02279e6e6053107946",
       "generated": [
         {
           "path": ".claude/skills/validate-stage/SKILL.md",
-          "sha256": "afa6509340b7c7cb4f5e32b91f1c7ed287e6829aefe4bc41f44110bf276c243b"
+          "sha256": "0145401c4611880ddadb5d312186e423284f99faa818b22ab85d8e2cef7945df"
         },
         {
           "path": ".codex/skills/validate-stage/SKILL.md",
-          "sha256": "afa6509340b7c7cb4f5e32b91f1c7ed287e6829aefe4bc41f44110bf276c243b"
+          "sha256": "0145401c4611880ddadb5d312186e423284f99faa818b22ab85d8e2cef7945df"
         },
         {
           "path": ".codex/skills/validate-stage/agents/openai.yaml",
@@ -267,7 +267,7 @@
         },
         {
           "path": ".agents/skills/validate-stage/SKILL.md",
-          "sha256": "afa6509340b7c7cb4f5e32b91f1c7ed287e6829aefe4bc41f44110bf276c243b"
+          "sha256": "0145401c4611880ddadb5d312186e423284f99faa818b22ab85d8e2cef7945df"
         },
         {
           "path": ".agents/skills/validate-stage/agents/openai.yaml",

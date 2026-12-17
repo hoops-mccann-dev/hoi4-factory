@@ -8,7 +8,7 @@
     },
     {
       "name": "validate-stage",
-      "description": "Use automatically before every stage handoff, or on request, to review one HOI4 Factory stage against its acceptance rows, changed artifacts and actual evidence. Distinguish pass, fail, unavailable and not applicable. Do not claim game behavior from source checks or authorize the next stage."
+      "description": "Use automatically before every stage handoff, before answering that any fix or feature is done (its definition of done), or on request, to review one HOI4 Factory stage against its acceptance rows, changed artifacts and actual evidence. Distinguish pass, fail, unavailable and not applicable. Do not claim game behavior from source checks or authorize the next stage."
     },
     {
       "name": "capture-engineering-lessons",
