@@ -3674,6 +3674,22 @@
       "amended_by": []
     },
     {
+      "id": "D-369",
+      "ids": [
+        "D-369"
+      ],
+      "label": "D-369",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "A recurring fault ends in a mechanism with a test that replays it, never only in an instruction. Tool versions are checked by asking the running tool, and a rehearsal starts from the public installation.",
+      "entry": "operations.md#d-369",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
