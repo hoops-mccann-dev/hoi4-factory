@@ -3206,7 +3206,7 @@
         "usage-and-pacing",
         "releases-and-promotion"
       ],
-      "rule": "HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release.",
+      "rule": "End condition and date replaced by D-347. HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release.",
       "entry": "operations.md#d-341",
       "replaces": [],
       "amended_by": []
@@ -3276,6 +3276,132 @@
       "topics": [],
       "rule": "The tree drafts of the prototype page get basic handling now: free roam, nodes that can be dragged, export of the arranged layout and undo. Only the fully responsive editor waits for HOI4 Factory.",
       "entry": "operations.md#d-345",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-346",
+      "ids": [
+        "D-346"
+      ],
+      "label": "D-346",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "trailers-and-video",
+        "zin"
+      ],
+      "rule": "Before the maintainer films Zero-to-Hero, the HOI4 Live Tools videos and the ZIN trailer are public. The all-in-one ecosystem film follows the tutorial and no longer gates it.",
+      "entry": "operations.md#d-346",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-347",
+      "ids": [
+        "D-347"
+      ],
+      "label": "D-347",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion"
+      ],
+      "rule": "HOI4 Agent Tools 5.0.0 is a stable and coherent release before the tutorial, and the full Rust port continues after it. A tool runs on Rust only where its parity record passes and it is faster. Every other tool stays on the Node path in the same release.",
+      "entry": "operations.md#d-347",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-348",
+      "ids": [
+        "D-348"
+      ],
+      "label": "D-348",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "tripo",
+        "meshy"
+      ],
+      "rule": "The 3D workflow is active again before the tutorial, with side-by-side trials of the current Tripo stages for up to 800 Tripo credits in total. Meshy is researched on paper only.",
+      "entry": "operations.md#d-348",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-349",
+      "ids": [
+        "D-349"
+      ],
+      "label": "D-349",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "hoi4-imagegen offers local and remote ComfyUI generation as one experience, with the remote route through the RunPod API and its configuration in HOI4 Agentic Setup. No RunPod money is spent until the maintainer says so, and the remote route is labelled not verified until a real run.",
+      "entry": "operations.md#d-349",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-350",
+      "ids": [
+        "D-350"
+      ],
+      "label": "D-350",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "game-launches",
+        "machines",
+        "zin"
+      ],
+      "rule": "ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop.",
+      "entry": "operations.md#d-350",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-351",
+      "ids": [
+        "D-351"
+      ],
+      "label": "D-351",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "In the tutorial the maintainer creates Atlantis live from one simple prompt with the general workflow. No prebuilt Atlantis content or hardcoded shortcut supports the demonstration.",
+      "entry": "operations.md#d-351",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-352",
+      "ids": [
+        "D-352"
+      ],
+      "label": "D-352",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "usage-and-pacing"
+      ],
+      "rule": "If usage runs short before the tutorial, the Rust port and the Live Tools platform parity work pause first.",
+      "entry": "operations.md#d-352",
       "replaces": [],
       "amended_by": []
     },

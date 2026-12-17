@@ -60,6 +60,7 @@ The Tripo 3D generation route and its referral link. These are the rules in forc
 | [D-279](../operations.md#d-279) | 2026-12-06 | The 3D lanes may drive Tripo in the maintainer's Chrome at any time, also while he works at the PC. |
 | [D-281](../operations.md#d-281) | 2026-12-06 | The first agentic canvas is a local page in the public kit, built by extending its preview gallery. There is no Meshy balance, so no Meshy trial runs, and no agent opens a Rodin account. He holds no Tripo API key and will not buy one, so nothing is planned on the Tripo API. |
 | [D-315](../3d.md#d-315) | 2026-12-09 | Tripo credits for the maintainer own models may be spent without asking him first when a press is truly needed. Free steps still come first, and every press is logged with its amount. |
+| [D-348](../operations.md#d-348) | 2026-12-17 | The 3D workflow is active again before the tutorial, with side-by-side trials of the current Tripo stages for up to 800 Tripo credits in total. Meshy is researched on paper only. |
 
 ## Replaced or expired on this topic
 

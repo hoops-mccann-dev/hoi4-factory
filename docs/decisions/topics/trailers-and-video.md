@@ -77,6 +77,7 @@ Trailers and promotion videos, their standards and order. These are the rules in
 | [D-324](../live-tools.md#d-324) | 2026-12-10 | ZIN is not run on the Mac for the Live Tools videos. The required film is the cut of the fair AI campaign stream, on the base game or a public mod. Amends D-257. |
 | [D-325](../operations.md#d-325) | 2026-12-10 | Until the weekly usage reset of 17 December or his word, only the critical path runs on the Windows PC: Setup 1.0.0, the tutorial gate rows, the Agent Tools re-pin and the night game runner. The video, Urushi and 3D lanes park with a resume note. |
 | [D-332](../operations.md#d-332) | 2026-12-10 | No review of art assets (pictures, icons, textures, 3D models) runs on Opus. A judgment review of an asset goes to Sonnet at low or medium effort, and a mechanical check to Haiku. This narrows D-318 for assets only: fresh reviewers of video and public text stay as D-318 says. |
+| [D-346](../operations.md#d-346) | 2026-12-17 | Before the maintainer films Zero-to-Hero, the HOI4 Live Tools videos and the ZIN trailer are public. The all-in-one ecosystem film follows the tutorial and no longer gates it. |
 
 ## Replaced or expired on this topic
 

@@ -77,9 +77,10 @@ Release cadence, pins and what a promotion involves. These are the rules in forc
 | [D-338](../operations.md#d-338) | 2026-12-10 | hoi4-imagegen 1.0.0 is released before HOI4 Agentic Setup 1.0.0, which pins it and carries the tool's panel. |
 | [D-339](../imagegen.md#d-339) | 2026-12-10 | hoi4-imagegen 1.0.0 is a clean release with no obvious gap: every picture kind its coverage audit found missing is built before the tag, the two large ones included (equipment designer blueprints with module icons, and a coherent interface reskin set). |
 | [D-340](../imagegen.md#d-340) | 2026-12-10 | hoi4-imagegen 0.5.0 and then 1.0.0 are both released before 12 December 2026, so ZIN has the release for its playtest of 13 December. The lane runs its parts in parallel to meet that date. |
-| [D-341](../operations.md#d-341) | 2026-12-10 | HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release. |
+| [D-341](../operations.md#d-341) | 2026-12-10 | End condition and date replaced by D-347. HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release. |
 | [D-342](../operations.md#d-342) | 2026-12-10 | The Rust server of HOI4 Agent Tools is released only when it is measurably faster and more reliable than the Node server it replaces, shown per tool on the same inputs. Parity alone does not finish the port. |
 | [D-343](../operations.md#d-343) | 2026-12-10 | The playable prototype page of D-330 is built now, not after the playtest, and it is required before Setup 1.0.0 is released, because the maintainer shows it there. |
+| [D-347](../operations.md#d-347) | 2026-12-17 | HOI4 Agent Tools 5.0.0 is a stable and coherent release before the tutorial, and the full Rust port continues after it. A tool runs on Rust only where its parity record passes and it is faster. Every other tool stays on the Node path in the same release. |
 
 ## Replaced or expired on this topic
 

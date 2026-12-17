@@ -20,6 +20,7 @@ The Meshy 3D generation route. These are the rules in force on this topic across
 | [D-196](../3d.md#d-196) | 2026-11-29 | Meshy stays a fully supported provider for every kind of model the workflow makes (units and any other model a user asks for), and the full Meshy workflow keeps working and takes the new improvements. Tripo is recommended because it gives better, more reliable results and is tested more. Clarifies D-188. |
 | [D-250](../operations.md#d-250) | 2026-12-05 | A trailer is made as a product launch film, not a software showcase: an opening that sets its energy at once, an edit driven by the music, smooth type, no presentation cards, and a wide range of our 3D assets with no model repeated often. The 3D workflow trailer is rebuilt to this as revision 4. Tripo is shown at work and Meshy is not named in speech. A mount is shown only with its rider. The maintainer picks the narration voice from samples before a full narration is made. |
 | [D-281](../operations.md#d-281) | 2026-12-06 | The first agentic canvas is a local page in the public kit, built by extending its preview gallery. There is no Meshy balance, so no Meshy trial runs, and no agent opens a Rodin account. He holds no Tripo API key and will not buy one, so nothing is planned on the Tripo API. |
+| [D-348](../operations.md#d-348) | 2026-12-17 | The 3D workflow is active again before the tutorial, with side-by-side trials of the current Tripo stages for up to 800 Tripo credits in total. Meshy is researched on paper only. |
 
 ## Replaced or expired on this topic
 

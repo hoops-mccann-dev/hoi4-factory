@@ -66,6 +66,8 @@ Decisions governing the ZIN mod. These are the rules in force on this topic acro
 | [D-334](../operations.md#d-334) | 2026-12-10 | Until HOI4 Agentic Setup 1.0.0 is released and the ZIN playtest of 13 December is done, four objectives are active and nothing else: Setup 1.0.0 with the tutorial gate, the ZIN playtest build with the image tool fix 0.4.9, hoi4-imagegen 1.0.0, and cleanup and foundation. Every other item is parked, and one parked item starts each time an active one finishes, 3D military units first. This replaces the order of D-331 and parks the 3D work that D-327 had resumed. |
 | [D-336](../operations.md#d-336) | 2026-12-10 | Until the playtest of 13 December the ZIN family runs only what the playtest build needs. Its lead parks every other lane with a resume note, and at most three ZIN sessions work at a time in total, trees included. This tightens D-326. |
 | [D-340](../imagegen.md#d-340) | 2026-12-10 | hoi4-imagegen 0.5.0 and then 1.0.0 are both released before 12 December 2026, so ZIN has the release for its playtest of 13 December. The lane runs its parts in parallel to meet that date. |
+| [D-346](../operations.md#d-346) | 2026-12-17 | Before the maintainer films Zero-to-Hero, the HOI4 Live Tools videos and the ZIN trailer are public. The all-in-one ecosystem film follows the tutorial and no longer gates it. |
+| [D-350](../operations.md#d-350) | 2026-12-17 | ZIN is ready for its first full playtest on 18 December. Its map gets a visual pass everywhere and a rebuild of the worst regions, and its resource distribution is reviewed. The Windows game may run at any hour on 17 and 18 December until the maintainer says stop. |
 
 ## Replaced or expired on this topic
 
