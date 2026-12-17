@@ -3426,6 +3426,24 @@
       "amended_by": []
     },
     {
+      "id": "D-354",
+      "ids": [
+        "D-354"
+      ],
+      "label": "D-354",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "usage-and-pacing"
+      ],
+      "rule": "Agent Tools, Setup and the image tool each have a CLAUDE.md that loads their AGENTS.md. HOI4 Factory runs short project hooks that fail open, worker definitions that carry the model, the effort and the standing rules, and one definition of done in the `validate-stage` skill.",
+      "entry": "operations.md#d-354",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"

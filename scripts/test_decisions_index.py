@@ -32,5 +32,15 @@ class TableShape(unittest.TestCase):
         self.assertEqual(m.table_problems(m.load()), [])
 
 
+class EveryDecisionHasARule(unittest.TestCase):
+    def test_entry_without_a_rule_is_reported(self):
+        anchors = {"D-1": ("x", "d-1"), "D-2": ("x", "d-2"), "D-3": ("x", "d-3")}
+        self.assertEqual(m.unruled([{"ids": ["D-1"]}], anchors, {"D-3": []}), ["D-2"])
+
+    def test_real_entries_all_have_one(self):
+        records, _replaced, anchor_of, state, _amended = m.build(m.load())
+        self.assertEqual(m.unruled(records, anchor_of, state), [])
+
+
 if __name__ == "__main__":
     unittest.main()

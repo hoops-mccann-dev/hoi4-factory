@@ -380,12 +380,21 @@ def table_problems(data) -> list[str]:
     return problems
 
 
+def unruled(records, anchor_of, state) -> list[str]:
+    """A dated decision that no table states as a rule would be missing from the index and every topic page."""
+    ruled = {ident for r in records for ident in r["ids"]}
+    return [ident for ident in anchor_of if ident not in ruled and ident not in state]
+
+
 def generate():
     data = load()
     bad = table_problems(data)
     if bad:
         raise SystemExit("table rows with the wrong number of cells:\n  " + "\n  ".join(bad))
     records, replaced_rows, anchor_of, state, amended = build(data)
+    lost = unruled(records, anchor_of, state)
+    if lost:
+        raise SystemExit("decisions with neither an 'In force' row nor a 'Replaced or expired' row: " + ", ".join(lost))
     files = {}
     for name, lines in rewrite_tables(data, records, replaced_rows, anchor_of, state, amended).items():
         files[DEC / f"{name}.md"] = "\n".join(lines)

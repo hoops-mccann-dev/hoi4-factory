@@ -36,7 +36,7 @@ Generated. A decision may appear under several topics.
 | [Approvals and autonomy](topics/approvals.md) | D-18, D-23, D-112, D-113, D-142, D-315, E1, W5-1 |
 | [Game launches](topics/game-launches.md) | D-16, D-17, D-18, D-23, D-29, D-30, D-33, D-113, D-151, D-157, D-159, D-165, D-168, D-169 and 6 more |
 | [Sessions and coordination](topics/sessions.md) | A3, D-31, D-32, D-34, D-35, D-42, D-48, D-53, D-54, D-82, D-88, D-90, D-92, D-95 and 108 more |
-| [Usage and pacing](topics/usage-and-pacing.md) | D-11, D-12b, D-12c, D-36, D-40, D-46, D-53, D-78, D-82, D-91, D-95, D-125, D-131, D-139 and 35 more |
+| [Usage and pacing](topics/usage-and-pacing.md) | D-11, D-12b, D-12c, D-36, D-40, D-46, D-53, D-78, D-82, D-91, D-95, D-125, D-131, D-139 and 36 more |
 | [Heavy jobs and machine load](topics/heavy-jobs.md) | D-34, D-53, D-75, D-96, D-113, D-145, D-148, D-150, D-153, D-156, D-175, D-223 |
 | [Releases and promotion](topics/releases-and-promotion.md) | D-30, D-31, D-36, D-40, D-41, D-43, D-49, D-54, D-55, D-56, D-62, D-68, D-71, D-79 and 49 more |
 | [Trailers and video](topics/trailers-and-video.md) | 3D-1, 3D-14, 3D-15, D-46, D-49, D-53, D-55, D-56, D-57, D-62, D-74, D-92, D-116, D-121 and 53 more |

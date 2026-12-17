@@ -59,6 +59,7 @@ Weekly usage, session limits, model and effort choices. These are the rules in f
 | [D-340](../imagegen.md#d-340) | 2026-12-10 | hoi4-imagegen 0.5.0 and then 1.0.0 are both released before 12 December 2026, so ZIN has the release for its playtest of 13 December. The lane runs its parts in parallel to meet that date. |
 | [D-341](../operations.md#d-341) | 2026-12-10 | End condition and date replaced by D-347. HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release. |
 | [D-352](../operations.md#d-352) | 2026-12-17 | If usage runs short before the tutorial, the Rust port and the Live Tools platform parity work pause first. |
+| [D-354](../operations.md#d-354) | 2026-12-17 | Agent Tools, Setup and the image tool each have a CLAUDE.md that loads their AGENTS.md. HOI4 Factory runs short project hooks that fail open, worker definitions that carry the model, the effort and the standing rules, and one definition of done in the `validate-stage` skill. |
 
 ## Replaced or expired on this topic
 

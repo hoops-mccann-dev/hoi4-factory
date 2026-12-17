@@ -183,6 +183,7 @@ How the work is run across the HOI4 projects: approvals and autonomy, game launc
 | D-351 | 2026-12-17 | In the tutorial the maintainer creates Atlantis live from one simple prompt with the general workflow. No prebuilt Atlantis content or hardcoded shortcut supports the demonstration. | [below](#d-351) |
 | D-352 | 2026-12-17 | If usage runs short before the tutorial, the Rust port and the Live Tools platform parity work pause first. | [below](#d-352) |
 | D-353 | 2026-12-17 | Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version. | [below](#d-353) |
+| D-354 | 2026-12-17 | Agent Tools, Setup and the image tool each have a CLAUDE.md that loads their AGENTS.md. HOI4 Factory runs short project hooks that fail open, worker definitions that carry the model, the effort and the standing rules, and one definition of done in the `validate-stage` skill. | [below](#d-354) |
 
 ## Decisions
 
