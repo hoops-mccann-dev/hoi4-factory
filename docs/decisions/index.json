@@ -3706,6 +3706,22 @@
       "amended_by": []
     },
     {
+      "id": "D-371",
+      "ids": [
+        "D-371"
+      ],
+      "label": "D-371",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "Setup writes the settings of the chosen agent itself, turns on its useful features and offers a mode that works without permission questions, for the mod only and after one clear choice.",
+      "entry": "operations.md#d-371",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
