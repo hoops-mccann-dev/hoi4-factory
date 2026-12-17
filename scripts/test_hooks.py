@@ -106,6 +106,13 @@ class SessionStart(unittest.TestCase):
     def test_prints_nothing_in_a_public_clone(self) -> None:
         self.assertEqual(run_hook(session_start, {"cwd": str(self.root)}), (0, "", ""))
 
+    def test_a_failing_toolchain_check_still_prints_the_state(self) -> None:
+        self.write(".work/coordinator-notes/STATE.md", "# State\n\n## CURRENT PLAN\n\n- one\n")
+        self.write(".work/session-start.json", '{"toolchain": true}')
+        code, out, _ = run_hook(session_start, {"cwd": str(self.root)})
+        self.assertEqual(code, 0)
+        self.assertIn("- one", out)
+
     def test_a_broken_local_file_prints_nothing(self) -> None:
         self.write(".work/session-start.json", "{")
         self.assertEqual(run_hook(session_start, {"cwd": str(self.root)})[:2], (0, ""))

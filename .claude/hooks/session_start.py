@@ -3,12 +3,14 @@
 
 Reads the git-ignored local file `.work/session-start.json` of the main checkout, if there is one:
   {"state": ".work/coordinator-notes/STATE.md", "section": "CURRENT PLAN"}
-Without it, prints the top of `.work/coordinator-notes/STATE.md` when that exists. A lane's own finish list is not printed:
+With "toolchain": true it also runs the fast part of scripts/toolchain_check.py and prints one line per tool that
+differs from the intended versions. Without the file, prints the top of `.work/coordinator-notes/STATE.md` when that exists. A lane's own finish list is not printed:
 the event names neither the app session nor its title, and most lanes share the main checkout on `main`. Prints nothing in a
 public clone. Any fault prints nothing and exits 0.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -59,7 +61,22 @@ def build(cwd: Path) -> str:
     if state.is_file():
         lines = short(section(state.read_text(encoding="utf-8", errors="replace"), config.get("section", "CURRENT PLAN")))
         parts.append(f"Short state from {state.relative_to(root).as_posix()} (read the file for the rest):\n" + "\n".join(lines))
+    if config.get("toolchain"):
+        try:
+            parts.extend(toolchain(root))
+        except Exception:  # fail open: the state above still prints
+            pass
     return "\n\n".join(parts)
+
+
+def toolchain(root: Path) -> list[str]:
+    """The fast toolchain check of this checkout, as one block, or nothing when every tool matches."""
+    path = root / "scripts" / "toolchain_check.py"
+    spec = importlib.util.spec_from_file_location("toolchain_check", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    problems = module.check(json.loads((root / "scripts" / "toolchain.json").read_text(encoding="utf-8")), False, root=root)
+    return ["\n".join(f"toolchain: {line}" for line in problems)] if problems else []
 
 
 def main() -> int:
