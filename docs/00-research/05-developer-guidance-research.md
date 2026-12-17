@@ -1,6 +1,6 @@
 # Developer guidance and configuration research
 
-> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers. Agents read those, not this report.
+> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers, game tooling in [the findings register](04-evidence-and-research-log.md#findings-register-game-tooling). Agents read those, not this report.
 
 Status: Repository implementation is Verified by source inspection. Official client behavior is Documented only. Starter and implementation processes are Proposed. Retrieved 2026-10-23. No Claude Code or Codex client is installed here. No MCP connection, paid API operation, game execution or upstream CI run is claimed.
 

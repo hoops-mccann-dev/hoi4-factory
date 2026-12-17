@@ -1,6 +1,6 @@
 # Executive recommendation
 
-> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers. Agents read those, not this report.
+> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers, game tooling in [the findings register](04-evidence-and-research-log.md#findings-register-game-tooling). Agents read those, not this report.
 
 Status: **Research recommendation, partly superseded**. This page records the v02 research recommendation. On 2026-10-24 the maintainer selected a public hosted web application with a Rust server, a native Rust agent loop, a React browser client, Docker deployment and GitHub integration. See the [maintainer decision record](../02-architecture/maintainer-decisions-2026-10-24.md). The findings below still apply. The desktop and Pi worker parts of the original recommendation do not.
 

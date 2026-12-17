@@ -1,6 +1,6 @@
 # Context, protocols and evaluation research
 
-> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers. Agents read those, not this report.
+> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers, game tooling in [the findings register](04-evidence-and-research-log.md#findings-register-game-tooling). Agents read those, not this report.
 
 Research date: 2026-10-23. All repository observations are source inspection, with no candidate tests or game runs executed. The collaborative supplied-source gate finished before external research began. The exact source records are in [evidence-root.json](evidence-root.json) and [the registry](01-research-sources.md).
 

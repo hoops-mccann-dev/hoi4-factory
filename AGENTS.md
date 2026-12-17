@@ -14,7 +14,7 @@ Ask the maintainer every question you can foresee up front and in batches, so la
 
 ## Reading order
 
-0. Start with the [knowledge map](docs/07-developer-workflow/KNOWLEDGE-MAP.md), which names the one home of each kind of knowledge, and the private index on your machine (`.work/coordinator-notes/INDEX.md` on the Windows PC). Load only the subjects of your own task.
+0. Start with the [knowledge map](docs/07-developer-workflow/KNOWLEDGE-MAP.md), which names the one home of each kind of knowledge, and the private state file on your machine (`.work/coordinator-notes/STATE.md` on the Windows PC). Load only the subjects of your own task.
 1. Read [package status](docs/PACKAGE_STATUS.md), [master goal](docs/MASTER_GOAL.md), the current authorization, [decisions in force](docs/decisions/README.md) (look the subject up in its topic map, and one topic page lists every rule in force on it) the [current plan](docs/09-planning/NEXT-STEPS-2026-11.md) and the [release roadmap](docs/09-planning/RELEASE-ROADMAP.md), which holds the state of every release milestone and required video (D-218).
 2. Read the approved stage packet from the [roadmap](docs/04-implementation-stages/ROADMAP.md), its dependency evidence under `evidence/`, and the relevant specs.
 3. Read [architecture decisions](docs/02-architecture/options-and-decisions.md), [maintainer decisions](docs/02-architecture/maintainer-decisions-2026-10-24.md), [contracts](docs/02-architecture/contracts-and-interfaces.md) and the relevant [acceptance rows](docs/05-verification/REQUIREMENTS-ACCEPTANCE-MATRIX.md).

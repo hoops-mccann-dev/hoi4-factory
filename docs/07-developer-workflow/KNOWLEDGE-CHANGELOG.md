@@ -2,6 +2,12 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.125, 2026-12-17, A stopper for the coordinator notes and a game tooling register
+
+- The handover check moved from the private notes to `scripts/handoff_check.py` with its tests, and runs at every check-in. It now fails on an entry at the top of the notes folder that is older than two days and named neither in STATE, nor in OPEN-LIST, nor in its ledger list, so replaced briefs go to `archive/`. A pointer to an archived file still resolves. Reason: the folder had grown to 50 entries that nothing moved out, and its index had stopped on 10 December.
+- CLAUDE.md points to the private state file instead of the removed index.
+- The findings register for game tooling that D-222 requires had no home. It is now the last section of `docs/00-research/04-evidence-and-research-log.md`, which the superseded notes and the knowledge map name. First rows: the two game accelerators.
+
 ## 0.2.124, 2026-12-17, Discoveries of 17 December
 
 - The stop hook names a branch whose commits are on no remote, because a reported pull request was an issue number and its branch existed only on this machine. Tested in `scripts/test_hooks.py`.

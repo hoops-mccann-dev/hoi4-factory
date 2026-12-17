@@ -1,6 +1,6 @@
 # Evidence and research log
 
-> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers. Agents read those, not this report.
+> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers, and the one for game tooling is [the last section](#findings-register-game-tooling) of this file. Agents read those, not the report above it.
 
 Date: 2026-10-23. This log distinguishes supplied-source reading, external source inspection, actual investigative checks and proposed product verification. It is not a transcript of every retrieval call.
 
@@ -88,3 +88,14 @@ The final pass validates all required content areas, requirements-to-tests cover
 
 Re-fetch the exact pinned path before modifying a reused component. Read its current local instructions and the upstream change history if selecting a newer version. A source upgrade invalidates affected capability, preservation, recovery, config and license evidence. Preserve the old record, add the new pin and explain the changed decision. Do not overwrite provenance with “latest.”
 
+## Findings register: game tooling
+
+The findings register for game tooling that D-222 requires: tools that run, speed up or measure the game itself. Read it before researching such a tool. Each row has one status, and every row that is not rejected names the condition for looking again. The tasks that follow from a row, with their owners, stay on the coordinator's open list.
+
+| Finding | Source | Date | Status | Condition for looking again |
+|---|---|---|---|---|
+| A Windows plugin claims 1.5 to 2.1 times faster game years on five large mods with equal saves | https://github.com/nsYW/HOI4-Perf-Accelerator (MIT, version 1.2.2) | 2026-12-17 | Rejected for campaigns, balancing, published results and bundling with Setup. Its SDKs are reported as GPL-3.0, equal saves are not shown for vanilla or a total conversion mod, and game 1.20.3 is not named | It names the current game version and shows equal saves on vanilla |
+| A macOS shim speeds up the game by patching hot functions | https://github.com/Ping-2o/hoi4-shim (no licence) | 2026-12-17 | Rejected as code, because it has no licence. Ideas only. Its profile is from game 1.17, it has no controlled benchmark, and its patterns match 4 of 21 places in the current game file | It gains a licence and a controlled benchmark |
+| Expensive script shapes (deeply nested scripted triggers, AND and OR trees, scripted value formulas, many state transfers in one event) could be warned about by a kit check | Source reading of both projects | 2026-12-17 | Deferred. The source gives counts and no times, so each shape is measured in the game first | After the filming of 28 December |
+| Position-independent function fingerprints would let a patch find its functions in a new game version | hoi4-shim source | 2026-12-17 | Deferred as an idea for the Live Tools port | When a game update breaks the Live Tools offsets |
+| An accelerator could shorten long crash and smoke test runs of a total conversion mod | Both projects | 2026-12-17 | Deferred, Windows only | In January, if long test runs are still a bottleneck |

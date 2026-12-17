@@ -1,6 +1,6 @@
 # Existing assets audit
 
-> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers. Agents read those, not this report.
+> Superseded (2026-12-04, D-222). Decisions taken from this report are in [decisions in force](../decisions/README.md). Current findings live in the per-area findings registers, game tooling in [the findings register](04-evidence-and-research-log.md#findings-register-game-tooling). Agents read those, not this report.
 
 Audit date: **2026-10-23**. Source findings are **Verified (source)** only where actual implementation was read. Repository CI observations are labeled separately. No application, test suite, published executable or HOI4 process was run in this audit. Reuse decisions are **Proposed**.
 
