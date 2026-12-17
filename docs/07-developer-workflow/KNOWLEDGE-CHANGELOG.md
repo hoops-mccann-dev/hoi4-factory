@@ -2,6 +2,12 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.124, 2026-12-17, Discoveries of 17 December
+
+- The stop hook names a branch whose commits are on no remote, because a reported pull request was an issue number and its branch existed only on this machine. Tested in `scripts/test_hooks.py`.
+- CLAUDE.md: one batch pull request per repository instead of serial merges, the Workshop route (the maintainer subscribes, we copy and measure, he unsubscribes), and an unmeasured assumption is named before a number built on it is passed on. Removed: the 3.9 default Python line and the interpreter order (the toolchain check and `scripts/py.sh` hold them), the OpenAI balance line, and the D-29 and D-30 clauses that ended on 9 November. CLAUDE.md has fewer words than before.
+- `validate-stage`: a check against a norm passes on the original first. `coordinate-sessions`: a session in another permission mode holds incoming messages, so lanes start in the coordinator's mode. Worker standing rules: a handover file is updated only when the brief names one that exists, which ends a contradiction with the rule that subagents create no Markdown files.
+
 ## 0.2.123, 2026-12-17, Toolchain check
 
 - `scripts/toolchain_check.py` compares what really starts with the intended versions in `scripts/toolchain.json`: Agent Tools, imagegen, Live Tools, the kit commit, the Python that `scripts/py.sh` picks with its imports, and Node. Its fast part runs in the start hook and prints one line per difference with the fixing command. Its `--full` part also starts each server and reads the version it answers, and exits 1 on a difference, for the preflight of every rehearsal and benchmark.

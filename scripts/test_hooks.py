@@ -167,6 +167,18 @@ class StopCheck(unittest.TestCase):
         os.utime(handover, (old, old))
         self.assertEqual(run_hook(stop_check, self.event("SubagentStop"))[0], 2)
 
+    def test_a_branch_only_on_this_machine_is_named(self) -> None:
+        # 17 Dec 2026: a reported pull request was an issue number, and its branch existed only locally.
+        self.record(self.root / "a.txt")
+        self.assertEqual(run_hook(stop_check, self.event("Stop")), (0, "", ""))
+        git("checkout", "-q", "-b", "feature", cwd=self.root)
+        (self.root / "a.txt").write_text("2\n", encoding="utf-8")
+        git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-am", "b", cwd=self.root)
+        code, out, _ = run_hook(stop_check, self.event("Stop"))
+        self.assertEqual(code, 0)
+        self.assertIn("Branch only on this machine: feature", json.loads(out)["systemMessage"])
+        self.assertEqual(run_hook(stop_check, self.event("SubagentStop")), (0, "", ""))
+
     def test_a_missing_transcript_lets_the_stop_through(self) -> None:
         self.assertEqual(run_hook(stop_check, {"hook_event_name": "SubagentStop", "transcript_path": "nope"})[0], 0)
 

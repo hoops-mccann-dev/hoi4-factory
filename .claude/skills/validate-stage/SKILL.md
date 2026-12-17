@@ -17,7 +17,7 @@ Read this before you answer that any fix or feature is done, in any lane and any
 
 1. The fix is at its root, in the shared tool or kit where the fault lives, not only in the mod or lane where it showed up (D-135).
 2. Its caller is wired: the command, hook, skill or page that a user or agent runs reaches the fix.
-3. A regression test fails without the fix and passes with it.
+3. A regression test fails without the fix and passes with it. A check against a norm (the base game, a reference) passes on that original first, or it tests our idea instead of the norm.
 4. The repository's gate or CI check list passed on the final tree, read by its summary line as well as its exit code.
 5. The knowledge row is updated: the findings or register line set to implemented (D-222), the kit's lesson or finding set to used, or an issue filed in the shared tool with the reason it waits (D-90).
 

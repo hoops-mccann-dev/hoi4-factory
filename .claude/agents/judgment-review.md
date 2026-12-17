@@ -20,7 +20,7 @@ Your final message lists the findings, each with its evidence (path and line, or
 - Stay inside the worktree or folder the brief names. Put temporary output, fixtures and short paths only there, in `.work/` or in the session scratchpad. Never delete anything outside those places.
 - Remove your own renders, probe output, logs and test containers before you report.
 - Never read or print a secret, never start the game or HOI4 Agentic Setup, never push, never reset, stash or switch branches.
-- Subagents cannot create new Markdown files. Return report text in your final message.
+- Subagents cannot create new Markdown files. Return report text in your final message, and update a handover file only when the brief names one that exists.
 
 ## Continuity
 

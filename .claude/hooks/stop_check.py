@@ -3,7 +3,9 @@
 
 A worktree counts when the session's transcript has an Edit, Write or MultiEdit of a file in it. When such a
 worktree has uncommitted changes to tracked files and the session wrote no handover file (RESUME.md, STATE*.md)
-in the last hour, a subagent is stopped once with the reason, and a session gets a warning. Any fault of the
+in the last hour, a subagent is stopped once with the reason, and a session gets a warning. A session also gets a
+warning when such a worktree is on a branch other than main whose commits are on no remote: a reported pull request
+once turned out to be an issue number, and its branch existed only on this machine (17 Dec 2026). Any fault of the
 hook itself lets the stop through.
 """
 from __future__ import annotations
@@ -40,8 +42,8 @@ def edited_files(transcript: Path) -> list[Path]:
     return files
 
 
-def dirty_roots(files: list[Path]) -> list[str]:
-    """Worktrees of the most recently edited files, found by their .git entry with no git process, then checked."""
+def edited_roots(files: list[Path]) -> list[str]:
+    """Worktrees of the most recently edited files, found by their .git entry with no git process."""
     roots: dict[str, None] = {}
     seen: set[Path] = set()
     for parent in (f.parent for f in reversed(files)):
@@ -53,6 +55,10 @@ def dirty_roots(files: list[Path]) -> list[str]:
             roots[str(top)] = None
         if len(roots) >= MAX_ROOTS:
             break
+    return list(roots)
+
+
+def dirty_roots(roots: list[str]) -> list[str]:
     dirty = []
     for root in roots:
         status = subprocess.run(["git", "-C", root, "status", "--porcelain", "--untracked-files=no"],
@@ -60,6 +66,21 @@ def dirty_roots(files: list[Path]) -> list[str]:
         if status.strip():
             dirty.append(root)
     return dirty
+
+
+def local_only(roots: list[str]) -> list[str]:
+    """'<branch> in <root>' for each worktree on a branch other than main whose commits are on no remote."""
+    found = []
+    for root in roots:
+        branch = subprocess.run(["git", "-C", root, "symbolic-ref", "--short", "-q", "HEAD"],
+            capture_output=True, text=True, timeout=5).stdout.strip()
+        if not branch or branch in ("main", "master"):
+            continue
+        ahead = subprocess.run(["git", "-C", root, "rev-list", "--count", "HEAD", "--not", "--remotes"],
+            capture_output=True, text=True, timeout=5).stdout.strip()
+        if ahead.isdigit() and int(ahead) > 0:
+            found.append(f"{branch} in {root} ({ahead} commits on no remote)")
+    return found
 
 
 def recent_handover(files: list[Path]) -> bool:
@@ -76,7 +97,13 @@ def main() -> int:
         if not transcript.is_file():
             return 0
         files = edited_files(transcript)
-        dirty = dirty_roots(files)
+        roots = edited_roots(files)
+        dirty = dirty_roots(roots)
+        unpushed = [] if subagent else local_only(roots)
+        if unpushed and not dirty:
+            print(json.dumps({"systemMessage": "Branch only on this machine: " + "; ".join(unpushed)
+                + ". Push it before you report a pull request."}))
+            return 0
         if not dirty or recent_handover(files):
             return 0
         where = ", ".join(dirty)
