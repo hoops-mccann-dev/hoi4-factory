@@ -320,6 +320,7 @@ case "$cmd" in
     what=${1:-}
     [ -n "$what" ] || { echo "usage: heavy-slot.sh take [--exclusive] \"<what runs, which session>\" [max_wait_seconds]" >&2; exit 2; }
     max=${2:-3600}; waited=0
+    case "$max" in ''|*[!0-9]*) echo "heavy-slot.sh take: max_wait_seconds must be a whole number of seconds, got '$max'" >&2; exit 2 ;; esac
     mkdir -p "$slots"
     mine=""
     ticket=""; grp=""

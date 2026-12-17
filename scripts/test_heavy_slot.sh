@@ -145,5 +145,9 @@ new_pool owner
 out=$(HEAVY_OWNER_PID=$live hs take "owned job" 5); expect_rc "HEAVY_OWNER_PID is accepted" 0 $? "$out"
 grep -q "(pid $live)" "$HEAVY_STATE_DIR/slots/s1/owner" && ok "HEAVY_OWNER_PID is recorded" || bad "HEAVY_OWNER_PID is recorded" "$(cat "$HEAVY_STATE_DIR/slots/s1/owner")"
 
+new_pool badwait
+out=$(hs take "bad wait" wait 2>&1); expect_rc "a non-numeric max_wait_seconds is refused as usage" 2 $? "$out"
+[ ! -d "$HEAVY_STATE_DIR/slots/s1" ] && ok "a refused take holds no slot" || bad "a refused take holds no slot" "$(ls "$HEAVY_STATE_DIR/slots")"
+
 echo "$count checks, $fails failed"
 [ "$fails" -eq 0 ]
