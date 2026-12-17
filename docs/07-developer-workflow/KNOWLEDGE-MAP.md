@@ -5,7 +5,7 @@ Read this first after a restart, a context summary, a model change or a move to 
 | Kind of knowledge | Home | Look one subject up | Kept current by |
 |---|---|---|---|
 | Vision and goals | [Master goal](../MASTER_GOAL.md), [package status](../PACKAGE_STATUS.md) | Read the summary at the top | Coordinator, when the maintainer restates a goal |
-| Release roadmap, milestones and required videos | [Release roadmap](../09-planning/RELEASE-ROADMAP.md) (D-218), [current plan](../09-planning/NEXT-STEPS-2026-11.md) | One row per milestone and per video | Coordinator, in the same commit as a decision that changes a row |
+| Release roadmap, milestones and required videos | [Release roadmap](../09-planning/RELEASE-ROADMAP.md) (D-218), the current plan | One row per milestone and per video | Coordinator, in the same commit as a decision that changes a row |
 | Decisions and the reasoning behind them | [Decisions in force](../decisions/README.md) | Topic map, then one topic page. The full dated entry holds the reasoning | Whoever records a decision (D-35), then `scripts/decisions_index.py --write` |
 | Product architecture | [Architecture decisions](../02-architecture/options-and-decisions.md), [contracts](../02-architecture/contracts-and-interfaces.md), `docs/03-subsystem-specs/` | One spec per subsystem | Stage owner |
 | Working rules for agents | [CLAUDE.md](../../CLAUDE.md) (AGENTS.md is its copy), the skills in [the instruction map](SKILLS-AND-INSTRUCTION-MAP.md) | Section headings of CLAUDE.md, one skill body | Every agent, at once, when it learns something (D-90) |

@@ -1,5 +1,7 @@
 # Next steps, November 2026
 
+> Superseded (2026-12-17). The current plan is the [release roadmap](RELEASE-ROADMAP.md). This plan of 8 November is history.
+
 Written on 2026-11-08 after a research and review session with the maintainer across every HOI4 project: HOI4 Factory, HOI4 Agent Tools, the Agentic HOI4 Modding kit, HOI4 Mod Setup, HOI4 Live Tools, hoi4-imagegen, the 3D route, Chaos Redux, ZIN, and how the work itself is run. The maintainer answered five rounds of questions. The answers are D-33 to D-49 in [decisions in force](../decisions/README.md). This plan orders the work. It authorizes nothing beyond those decisions and the stages already authorized.
 
 ## The next weeks in short

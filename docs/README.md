@@ -22,7 +22,7 @@ Look here first to know which folder to trust for what. The newest rule on any s
 | Folder or file | State | Use it for |
 |---|---|---|
 | [decisions](decisions/README.md) | Current | The rules in force, by project and by topic, with the dated record and what replaced what |
-| [09-planning](09-planning/NEXT-STEPS-2026-11.md) | Current | The plan across every HOI4 project, priorities and open questions |
+| [09-planning](09-planning/RELEASE-ROADMAP.md) | Current | The plan across every HOI4 project, priorities and open questions |
 | [PACKAGE_STATUS](PACKAGE_STATUS.md), [MASTER_GOAL](MASTER_GOAL.md) | Current | Where the package stands and the product goal |
 | [07-developer-workflow](07-developer-workflow/SKILLS-AND-INSTRUCTION-MAP.md) | Current | Skills, workflow pages, video standard, engineering lessons, knowledge changelog |
 | [04-implementation-stages](04-implementation-stages/ROADMAP.md) | Current | The stage roadmap and the packet for each stage |
@@ -51,7 +51,7 @@ Look here first to know which folder to trust for what. The newest rule on any s
 | docs/06-agent-handoffs | One-stage implementation goal, Claude-first start prompt, portable start prompt, workflow guide and handoff template |
 | docs/07-developer-workflow | Exhaustive 196-field config migration, learning policy, skill source and deterministic synchronization |
 | [docs/08-expansion-research](08-expansion-research/README.md) | Expansion research and plan of 2026-10-31: ecosystem audit, open-source and Hagane Works research, decision record, autonomy, features, ecosystem requirements, architecture, UX, roadmap, testing and risks. Approved on 2026-10-31 |
-| [docs/09-planning](09-planning/NEXT-STEPS-2026-11.md) | The current plan across every HOI4 project, with priorities, open questions and how decisions are made |
+| [docs/09-planning](09-planning/RELEASE-ROADMAP.md) | The current plan across every HOI4 project, with priorities, open questions and how decisions are made |
 | [docs/decisions](decisions/README.md) | Decisions in force, one file per project, and where new decisions are recorded (D-35) |
 | Hidden starter directories | Four real skills each under .claude, .codex and currently supported .agents discovery paths, plus safe native configs |
 

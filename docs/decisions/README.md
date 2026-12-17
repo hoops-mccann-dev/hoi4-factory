@@ -82,4 +82,4 @@ These hold the full text of every decision made before 2026-11-08. They are not 
 
 ## Plans
 
-The current plan is [next steps, November 2026](../09-planning/NEXT-STEPS-2026-11.md).
+The current plan is the [release roadmap](../09-planning/RELEASE-ROADMAP.md).
