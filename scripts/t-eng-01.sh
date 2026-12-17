@@ -58,7 +58,8 @@ check "$with.engine-status.json" 'exit=0'
 check "$with.rewrite.jsonl" '"code":"FOCUS_CHANGES_APPLIED"'
 check "$without.engine-status.json" '"reason":"binary_not_found"'
 check "$without.engine-status.json" 'exit=1'
-check "$without.rewrite.jsonl" 'FOCUS_ENGINE_UNAVAILABLE'
+check "$without.rewrite.jsonl" '"code":"ENGINE_UNAVAILABLE"'
+check "$without.rewrite.jsonl" 'binary_not_found'
 check "$without.rewrite.jsonl" '"source_unchanged": true'
 if grep -q '"files": .*focus-plan.json' "$OUT/$without.rewrite.jsonl"; then
   echo "FAIL: the no-engine rewrite wrote a plan file"; status=1

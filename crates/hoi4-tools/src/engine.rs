@@ -3,7 +3,7 @@
 //! Agent Tools 4.8.0 and later ship one engine binary per platform under `engine/bin/` with a
 //! manifest of SHA-256 values (`hoi4-engine-bundle/1`). Its own engine client runs a binary only
 //! when the manifest lists it with the same hash, and answers `ENGINE_UNAVAILABLE` (or
-//! `FOCUS_ENGINE_UNAVAILABLE` for focus layout) otherwise, never a silent fallback. The host applies
+//! `ENGINE_UNAVAILABLE` since 4.22.3, `FOCUS_ENGINE_UNAVAILABLE` before, for focus layout) otherwise, never a silent fallback. The host applies
 //! the same rule here so `/readyz` reports what the tools will find.
 
 use std::path::{Path, PathBuf};
