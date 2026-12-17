@@ -3640,6 +3640,40 @@
       "amended_by": []
     },
     {
+      "id": "D-367",
+      "ids": [
+        "D-367"
+      ],
+      "label": "D-367",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [],
+      "rule": "Zero-to-Hero is filmed on two days, 28 and 29 December 2026. On the first day come the install, the prompt and his answers, the agent builds overnight while the screen is recorded, and the results, 3D, Live Tools and learning follow on the second.",
+      "entry": "operations.md#d-367",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-368",
+      "ids": [
+        "D-368"
+      ],
+      "label": "D-368",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-17",
+      "status": "in force",
+      "topics": [
+        "trailers-and-video"
+      ],
+      "rule": "The Live Tools videos are cut from the footage of the stream of 19 December 2026 whatever its outcome. They stay a condition for filming Zero-to-Hero.",
+      "entry": "operations.md#d-368",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "S04 authorized",
       "ids": [
         "S04 authorized"
