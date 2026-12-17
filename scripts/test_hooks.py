@@ -90,16 +90,18 @@ class SessionStart(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def test_prints_the_current_plan_and_the_lane_finish_list(self) -> None:
+    def test_prints_the_current_plan_from_a_worktree_too(self) -> None:
         self.write(".work/coordinator-notes/STATE.md", "# State\n\nintro\n\n## CURRENT PLAN (17 Dec)\n\n- one\n- two\n\n## FOCUS\n\n- not this\n")
-        self.write(".work/lane/RESUME.md", "# Lane\n\n- [ ] item a\n- [x] item b\n\n## History\n\n- old\n")
-        self.write(".work/session-start.json", json.dumps({"lanes": {"main": ".work/lane/RESUME.md"}}))
         code, out, _ = run_hook(session_start, {"cwd": str(self.root)})
         self.assertEqual(code, 0)
         self.assertIn("- one", out)
         self.assertNotIn("not this", out)
-        self.assertIn("item a", out)
-        self.assertNotIn("old", out)
+        (self.root / "f.txt").write_text("x", encoding="utf-8")
+        git("add", "f.txt", cwd=self.root)
+        git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "f", cwd=self.root)
+        worktree = self.root.parent / (self.root.name + "-wt")
+        git("worktree", "add", "-q", str(worktree), cwd=self.root)
+        self.assertIn("- one", run_hook(session_start, {"cwd": str(worktree)})[1])
 
     def test_prints_nothing_in_a_public_clone(self) -> None:
         self.assertEqual(run_hook(session_start, {"cwd": str(self.root)}), (0, "", ""))
