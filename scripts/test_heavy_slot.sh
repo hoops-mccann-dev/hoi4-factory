@@ -149,5 +149,12 @@ new_pool badwait
 out=$(hs take "bad wait" wait 2>&1); expect_rc "a non-numeric max_wait_seconds is refused as usage" 2 $? "$out"
 [ ! -d "$HEAVY_STATE_DIR/slots/s1" ] && ok "a refused take holds no slot" || bad "a refused take holds no slot" "$(ls "$HEAVY_STATE_DIR/slots")"
 
+new_pool rusthint
+out=$(HEAVY_SHARED_TARGET="$base/shared-target" HEAVY_OWNER_PID=$live hs take "rust: cargo test, hint session" 5)
+case "$out" in *"CARGO_TARGET_DIR=$base/shared-target"*) ok "a rust take prints the shared target folder" ;; *) bad "a rust take prints the shared target folder" "$out" ;; esac
+hs release "rust: cargo test, hint session" >/dev/null 2>&1
+out=$(HEAVY_SHARED_TARGET="$base/shared-target" HEAVY_OWNER_PID=$live hs take "3D: blender step" 5)
+case "$out" in *CARGO_TARGET_DIR*) bad "a non-rust take prints no hint" "$out" ;; *) ok "a non-rust take prints no hint" ;; esac
+
 echo "$count checks, $fails failed"
 [ "$fails" -eq 0 ]

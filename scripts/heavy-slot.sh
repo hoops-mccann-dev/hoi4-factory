@@ -283,6 +283,22 @@ sweep_dead() {
 }
 
 cmd=${1:-}
+# Rust takes print the shared build folder and warn about large per-repository target folders.
+rust_hint() {
+  case "$1" in *[Rr]ust*|*[Cc]argo*) ;; *) return 0 ;; esac
+  common=$(git rev-parse --git-common-dir 2>/dev/null) && main=$(cd "$common/.." 2>/dev/null && pwd) || main=""
+  shared=${HEAVY_SHARED_TARGET:-${main:+$main/target}}
+  [ -n "$shared" ] && echo "RUST: build into the shared folder: CARGO_TARGET_DIR=$shared (local builds are a pre-check, CI runs the real ones)"
+  base=$(dirname "${main:-.}")
+  for r in hoi4-agent-tools hoi4-mod-setup hoi4-imagegen-mcp hoi4-live-tools; do
+    for t in target engine/target; do
+      [ -d "$base/$r/$t" ] || continue
+      mb=$(du -sm "$base/$r/$t" 2>/dev/null | cut -f1)
+      [ "${mb:-0}" -gt 1024 ] && echo "RUST WARNING: $base/$r/$t holds $mb MB, delete it when your build ends and use the shared folder"
+    done
+  done
+  return 0
+}
 case "$cmd" in
   status)
     sweep_dead
@@ -365,7 +381,7 @@ case "$cmd" in
             if [ -f "$hold" ] || [ "$(used)" -gt "$n" ]; then
               rm -rf "$slots/s$got"; reason="an exclusive hold or another taker appeared at the same moment, backing off"
             else
-              echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; exit 0
+              echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; rust_hint "$what"; exit 0
             fi
           else reason="all $n slots used"; fi
         fi
