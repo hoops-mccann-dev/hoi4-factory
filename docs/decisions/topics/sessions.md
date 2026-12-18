@@ -144,6 +144,7 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-382](../operations.md#d-382) | 2026-12-18 | HOI4 Engine Accelerator is a new standalone project: one acceleration solution for Windows, macOS and Linux that Live Tools, Agent Tools, the kit and Setup use. It builds on existing implementations wherever their licence allows. |
 | [D-383](../operations.md#d-383) | 2026-12-18 | The underlying architecture of every tool is to be Rust in the long run, the Agent Tools server included. Python and other scripts around it stay. |
 | [D-384](../operations.md#d-384) | 2026-12-18 | The game is never started only to check a 3D model. A model is checked offline, and it is seen in the game when a run made for another purpose loads it. |
+| [D-385](../operations.md#d-385) | 2026-12-18 | On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands. |
 
 ## Replaced or expired on this topic
 

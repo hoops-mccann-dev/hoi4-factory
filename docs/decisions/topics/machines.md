@@ -71,6 +71,7 @@ Windows, Mac and WSL rules. These are the rules in force on this topic across ev
 | [D-353](../operations.md#d-353) | 2026-12-17 | Every copy of Hearts of Iron IV used for this work runs on the open beta branch, always: the Windows game, the Linux copy in WSL and the game on the Mac. The ZIN playtest and the checks before it use that version. |
 | [D-373](../operations.md#d-373) | 2026-12-17 | The Windows game runs for the Live Tools 1.5.0 proof on 20, 22 and 23 December from 00:00 to 06:00 without asking again. |
 | [D-382](../operations.md#d-382) | 2026-12-18 | HOI4 Engine Accelerator is a new standalone project: one acceleration solution for Windows, macOS and Linux that Live Tools, Agent Tools, the kit and Setup use. It builds on existing implementations wherever their licence allows. |
+| [D-385](../operations.md#d-385) | 2026-12-18 | On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands. |
 
 ## Replaced or expired on this topic
 

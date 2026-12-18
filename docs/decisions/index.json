@@ -2907,6 +2907,25 @@
       "amended_by": []
     },
     {
+      "id": "D-385",
+      "ids": [
+        "D-385"
+      ],
+      "label": "D-385",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "machines"
+      ],
+      "rule": "On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands.",
+      "entry": "operations.md#d-385",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
