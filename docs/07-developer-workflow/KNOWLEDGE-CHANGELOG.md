@@ -4,7 +4,7 @@ This is the versioned index of accepted engineering guidance changes. Detailed c
 
 ## 0.2.129, 2026-12-18, Work sized to its value and risk
 
-- CLAUDE.md, Purpose and authority: the line that asked for every foreseeable question up front is replaced. Agents decide technical choices, the order of work, small overruns and the amount of testing, and ask the maintainer only what is his alone.
+- CLAUDE.md, Purpose and authority: unchanged. A replacement of the paragraph on asking the maintainer was made and taken back the same hour on his word, because that paragraph is right as it stands.
 - CLAUDE.md, Verification and handoff: one opening sentence sizes work to its value and risk (D-381). Reuse comes before building, a small task gets one agent and its ordinary test, one representative test stands for a class, and the heavy checks are kept for visual work, public releases and changes that could make agents worse.
 - Reason and evidence: on 18 December a provider test grew into a 25-cell matrix, a readiness check of one app into a three-day plan, and a licence fact into a work item, each after the guidance was followed as written.
 
