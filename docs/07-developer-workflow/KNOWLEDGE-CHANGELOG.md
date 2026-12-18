@@ -2,6 +2,10 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.127, 2026-12-18, Python launchers follow the shared resolver
+
+- `scripts/py.sh` follows rule R4 of the resolver spec shared with Setup and the kit. It tries candidates until one passes a probe (3.11 or newer with tomllib, json and sqlite3, not the Windows app execution alias), runs at most 8, starts with the interpreter that passed last time (`.work/python-path`) and takes a plain `py -3` last. `PY_SH_TRACE=1` shows why each candidate was skipped. `.claude/hooks/run.sh` starts Python once, from that remembered path, and also takes `py -3` last. Reason: on the Windows PC `py -3` picks a new 3.15 and `python3` is the app alias. Tests: `scripts/test_py_sh.py`.
+
 ## 0.2.126, 2026-12-17, Coordinator start page and stale lane notes
 
 - `coordinate-sessions`: a new coordinator starts from its start page beside the state file, and the state file's CURRENT PLAN is its order of work. Before a handover, a fresh agent answers questions from the start page alone, and each wrong answer is fixed in its file. `scripts/handoff_check.py` also warns about a lane whose RESUME, named in the lane table, shows no date of the last three days in its first 15 lines. Reason: that test found three lanes whose RESUME head was a week old.
