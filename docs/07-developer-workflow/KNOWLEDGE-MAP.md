@@ -12,7 +12,7 @@ Read this first after a restart, a context summary, a model change or a move to 
 | Lessons and past mistakes | [Engineering lessons](ENGINEERING-LESSONS.md) | Search by tool or symptom | Agent at each handoff (`capture-engineering-lessons`) |
 | Guidance history | [Knowledge changelog](KNOWLEDGE-CHANGELOG.md) | Newest entry first | Agent that changes guidance |
 | Video standard | [Video standard](VIDEO-STANDARD.md). The house look and production notes live in the private video repository | One section per kind of video | Video lanes |
-| Research findings | One findings register per area (D-222), held by that area's lead. Game tooling: [the register](../00-research/04-evidence-and-research-log.md#findings-register-game-tooling) | Read the register before any research on its subject | The area's lead |
+| Research findings | One findings register per area (D-222), held by that area's lead. Game tooling: [the register](../00-research/04-evidence-and-research-log.md#findings-register-game-tooling). Agent workflow: [the register](../00-research/04-evidence-and-research-log.md#findings-register-agent-workflow) | Read the register before any research on its subject | The area's lead |
 | Stage evidence and handoffs | `evidence/SNN/`, [handoff template](../06-agent-handoffs/STAGE-HANDOFF-TEMPLATE.md) | One folder per stage | Implementing agent |
 | Open problems | GitHub issues of each repository (`track-issues`) | `gh issue list --search` | Agent that finds the problem |
 | Modding knowledge for users | The kit's own skills, wiki and checks | The kit's skill index | The lane that met the problem (D-135) |
