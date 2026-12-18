@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.130, 2026-12-18, A ready claim carries its renders
+
+- CLAUDE.md, Verification and handoff: a claim that visual work is ready carries its renders, old beside new, the relayer opens them first, and a list of known faults is no reason to show the work anyway.
+- Reason and evidence: a build was shown to the maintainer as ready although nobody had looked at its screens, see the engineering lesson of 18 December. The same case goes into the public kit as a stop hook and a stored lesson.
+
 ## 0.2.129, 2026-12-18, Work sized to its value and risk
 
 - CLAUDE.md, Purpose and authority: the sentences that asked for every foreseeable question up front are replaced. Agents decide technical choices, the order of work, small overruns and the amount of testing, and ask the maintainer only what is his alone, in one batch. The rest of that paragraph is unchanged. Confirmed by the maintainer after a short reversal.
