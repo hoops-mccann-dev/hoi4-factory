@@ -5,9 +5,11 @@ Exit 2 with the reason on stderr refuses the call. Any fault of the hook itself 
 """
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import sys
+from pathlib import Path
 
 PY = r"(?:python3?(?:\.\d+)?|py(?: -3(?:\.\d+)?)?|\S*scripts/py\.sh|\S*\.tools/py\.sh)"
 RULES = [
@@ -41,6 +43,19 @@ def reason(command: str, cwd: str) -> str:
     return ""
 
 
+def log(event: dict, command: str, why: str) -> None:
+    """One line per refusal in the git-ignored .work/hook-blocks.jsonl, so attempts can be counted by rule and session."""
+    if not event.get("session_id"):  # a test event, not a session's call
+        return
+    try:
+        line = {"time": datetime.datetime.now().isoformat(timespec="seconds"), "rule": why[:40],
+            "session": event.get("session_id"), "agent": event.get("agent_type") or event.get("agent_id"), "command": command[:300]}
+        with (Path(__file__).resolve().parents[2] / ".work" / "hook-blocks.jsonl").open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(line) + "\n")
+    except Exception:  # a log fault never changes the answer
+        pass
+
+
 def main() -> int:
     try:
         event = json.load(sys.stdin)
@@ -49,6 +64,7 @@ def main() -> int:
     except Exception:  # fail open
         return 0
     if why:
+        log(event, command, why)
         print(f"Refused by .claude/hooks/pre_bash.py: {why}", file=sys.stderr)
         return 2
     return 0
