@@ -2815,6 +2815,25 @@
       "amended_by": []
     },
     {
+      "id": "D-380",
+      "ids": [
+        "D-380"
+      ],
+      "label": "D-380",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "releases-and-promotion"
+      ],
+      "rule": "A release goes out without waiting for the maintainer once every required check is green on the final build and the thing is truly ready. This includes the tag of Setup 1.0.0.",
+      "entry": "operations.md#d-380",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
