@@ -2871,6 +2871,24 @@
       "amended_by": []
     },
     {
+      "id": "D-383",
+      "ids": [
+        "D-383"
+      ],
+      "label": "D-383",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "The underlying architecture of every tool is to be Rust in the long run, the Agent Tools server included. Python and other scripts around it stay.",
+      "entry": "operations.md#d-383",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"

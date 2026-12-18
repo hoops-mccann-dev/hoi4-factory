@@ -142,6 +142,7 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-380](../operations.md#d-380) | 2026-12-18 | A release goes out without waiting for the maintainer once every required check is green on the final build and the thing is truly ready. This includes the tag of Setup 1.0.0. |
 | [D-381](../operations.md#d-381) | 2026-12-18 | Work is sized to its value and risk. Existing solutions are reused, a small task gets one agent and its ordinary test, one representative test stands for a class. |
 | [D-382](../operations.md#d-382) | 2026-12-18 | HOI4 Engine Accelerator is a new standalone project: one acceleration solution for Windows, macOS and Linux that Live Tools, Agent Tools, the kit and Setup use. It builds on existing implementations wherever their licence allows. |
+| [D-383](../operations.md#d-383) | 2026-12-18 | The underlying architecture of every tool is to be Rust in the long run, the Agent Tools server included. Python and other scripts around it stay. |
 
 ## Replaced or expired on this topic
 
