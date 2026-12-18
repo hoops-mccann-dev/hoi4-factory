@@ -2889,6 +2889,24 @@
       "amended_by": []
     },
     {
+      "id": "D-384",
+      "ids": [
+        "D-384"
+      ],
+      "label": "D-384",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "The game is never started only to check a 3D model. A model is checked offline, and it is seen in the game when a run made for another purpose loads it.",
+      "entry": "operations.md#d-384",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
