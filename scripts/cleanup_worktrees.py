@@ -33,6 +33,7 @@ ANCESTOR_IDLE_MIN = int(os.environ.get("CLEANUP_ANCESTOR_IDLE_MIN") or 360)
 ANCESTOR_AGE_S = int(os.environ.get("CLEANUP_ANCESTOR_AGE_S") or 86400)
 
 listed = []
+LINK_OK = ("node_modules",)
 RESUME_TEXT = ""
 
 
@@ -147,16 +148,34 @@ def is_link(p):
     return os.path.islink(p) or getattr(os.path, "isjunction", lambda _p: False)(p)
 
 
-def find_link(root):
+def find_link(root, allowed=()):
+    """First junction or symlink inside root. Links whose folder name is in `allowed` are skipped, and not followed."""
     stack = [str(root)]
     while stack:
         with os.scandir(stack.pop()) as it:
             for e in it:
                 if is_link(e.path):
+                    if e.name in allowed:
+                        continue
                     return e.path
                 if e.is_dir(follow_symlinks=False):
                     stack.append(e.path)
     return None
+
+
+def unlink_allowed(root, allowed=("node_modules",)):
+    """Remove the links named in `allowed` (never what they point to), so a worktree holding only such a link can go."""
+    stack, done = [str(root)], []
+    while stack:
+        with os.scandir(stack.pop()) as it:
+            for e in it:
+                if is_link(e.path):
+                    if e.name in allowed:
+                        (os.rmdir if os.path.isdir(e.path) and not os.path.islink(e.path) else os.unlink)(e.path)
+                        done.append(e.path)
+                elif e.is_dir(follow_symlinks=False):
+                    stack.append(e.path)
+    return done
 
 
 def ignored_blocker(path):
@@ -221,7 +240,7 @@ def why_keep(repo, wt, procs, slots):
     named = RESUME_TEXT or resume_text()
     if name in named or f"/{branch.lower()}" in named or f" {branch.lower()}" in named or f"`{branch.lower()}`" in named:
         return "a RESUME or state file changed today names it", None
-    link = find_link(path)
+    link = find_link(path, allowed=LINK_OK)
     if link:
         return f"junction or symlink inside: {Path(link).relative_to(path).as_posix()}", None
     blocker = ignored_blocker(path)
@@ -251,6 +270,8 @@ def remove(repo, wt, crlf):
     if in_use(path):
         listed.append(f"{repo.name} | {branch} | {path.name} | kept: a process works inside it")
         return False
+    for gone in unlink_allowed(path, LINK_OK):
+        log(f"unlinked {gone} (only the link, not its target)")
     r = git(repo, "worktree", "remove", str(path), crlf=crlf)
     if r.returncode != 0:
         log(f"FAILED to remove {path}: {r.stderr.strip()[:300]}")

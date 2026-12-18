@@ -9,7 +9,7 @@ base=$(CDPATH= cd -- "$base" && pwd -P)
 g() { git -c core.autocrlf=false -c user.name=t -c user.email=t@example.invalid "$@"; }
 g init -q -b main "$base/repo"
 g -C "$base/repo" commit -q --allow-empty -m start
-for n in merged dirty unmerged locked mbuild ff extra inuse; do
+for n in merged dirty unmerged locked mbuild ff extra inuse nmlink; do
   g -C "$base/repo" worktree add -q -b "br-$n" "$base/wt-$n" main
   echo "$n" > "$base/wt-$n/$n.txt"
   g -C "$base/wt-$n" add "$n.txt"
@@ -18,15 +18,17 @@ done
 sha() { g -C "$base/repo" rev-parse "br-$1"; }
 g init -q --bare "$base/origin.git"
 g -C "$base/repo" remote add origin "$base/origin.git"
-g -C "$base/repo" push -q origin main br-ff br-extra br-inuse br-merged br-dirty br-unmerged br-locked br-mbuild 2>/dev/null
+g -C "$base/repo" push -q origin main br-nmlink br-ff br-extra br-inuse br-merged br-dirty br-unmerged br-locked br-mbuild 2>/dev/null
+mkdir -p "$base/nmtarget" && echo keep > "$base/nmtarget/keep.txt"
+case "$(uname -s)" in MINGW*|MSYS*) MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$base/wt-nmlink/node_modules")" "$(cygpath -w "$base/nmtarget")" >/dev/null ;; *) ln -s "$base/nmtarget" "$base/wt-nmlink/node_modules" ;; esac
 g -C "$base/repo" merge -q --no-edit br-ff && g -C "$base/repo" push -q origin main 2>/dev/null
 g -C "$base/repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
-printf '{"br-merged":"%s","br-dirty":"%s","br-locked":"%s","br-mbuild":"%s","br-extra":"%s","br-inuse":"%s"}' "$(sha merged)" "$(sha dirty)" "$(sha locked)" "$(sha mbuild)" "$(sha extra)" "$(sha inuse)" > "$base/prs.json"
+printf '{"br-merged":"%s","br-dirty":"%s","br-locked":"%s","br-mbuild":"%s","br-extra":"%s","br-inuse":"%s","br-nmlink":"%s"}' "$(sha merged)" "$(sha dirty)" "$(sha locked)" "$(sha mbuild)" "$(sha extra)" "$(sha inuse)" "$(sha nmlink)" > "$base/prs.json"
 echo later > "$base/wt-extra/later.txt"; g -C "$base/wt-extra" add later.txt; g -C "$base/wt-extra" commit -q -m later
 sh -c 'sleep 90; :' "$(win "$base")/wt-inuse" & busy=$!
 echo more > "$base/wt-dirty/untracked.txt"
 for n in dirty unmerged mbuild; do mkdir -p "$base/wt-$n/target"; echo x > "$base/wt-$n/target/x.bin"; done
-echo scratch > "$base/wt-mbuild/scratch.dat"; mkdir -p "$base/repo/.git/info"; echo scratch.dat >> "$base/repo/.git/info/exclude"; echo target/ >> "$base/repo/.git/info/exclude"
+echo scratch > "$base/wt-mbuild/scratch.dat"; mkdir -p "$base/repo/.git/info"; echo scratch.dat >> "$base/repo/.git/info/exclude"; echo target/ >> "$base/repo/.git/info/exclude"; echo node_modules >> "$base/repo/.git/info/exclude"
 g -C "$base/repo" worktree lock "$base/wt-locked"
 export CLEANUP_PROJECTS="$(win "$base")" CLEANUP_REPOS=repo CLEANUP_PR_JSON="$(win "$base/prs.json")"
 export CLEANUP_ANCESTOR_IDLE_MIN=0 CLEANUP_ANCESTOR_AGE_S=0
@@ -34,6 +36,7 @@ export CLEANUP_STATE="$(win "$base")" CLEANUP_IDLE_MIN=0
 fail=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 sh "$here/py.sh" "$here/cleanup_worktrees.py" --dry-run
+check "the test link exists before the run" '[ -f "$base/wt-nmlink/node_modules/keep.txt" ]'
 check "dry run removes nothing" '[ -d "$base/wt-merged" ]'
 sh "$here/py.sh" "$here/cleanup_worktrees.py"
 check "merged and clean is removed" '[ ! -d "$base/wt-merged" ]'
@@ -53,6 +56,8 @@ check "in default branch, no PR: removed" '[ ! -d "$base/wt-ff" ]'
 check "in default branch: local branch deleted" '! g -C "$base/repo" rev-parse -q --verify br-ff >/dev/null'
 check "extra commit after the merge stays" '[ -f "$base/wt-extra/later.txt" ] && g -C "$base/repo" rev-parse -q --verify br-extra >/dev/null'
 check "worktree a process works in stays" '[ -d "$base/wt-inuse" ] && g -C "$base/repo" rev-parse -q --verify br-inuse >/dev/null'
+check "worktree with only a node_modules link is removed" '[ ! -d "$base/wt-nmlink" ]'
+check "the link target is untouched" '[ -f "$base/nmtarget/keep.txt" ]'
 kill $busy 2>/dev/null
 cat "$base/cleanup.log"; cat "$base/cleanup-list.txt"
 exit $fail
