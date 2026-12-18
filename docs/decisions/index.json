@@ -2834,6 +2834,24 @@
       "amended_by": []
     },
     {
+      "id": "D-381",
+      "ids": [
+        "D-381"
+      ],
+      "label": "D-381",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "Work is sized to its value and risk. Existing solutions are reused, a small task gets one agent and its ordinary test, one representative test stands for a class, and agents decide what they can decide.",
+      "entry": "operations.md#d-381",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"

@@ -140,6 +140,7 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-378](../operations.md#d-378) | 2026-12-18 | A public-path test reproduces an ordinary user's machine: a fresh installation outside every repository, with no CLAUDE.md, AGENTS.md or .mcp.json in any parent folder, and the run says where it ran. |
 | [D-379](../operations.md#d-379) | 2026-12-18 | Game acceleration becomes a capability of the tools for testing. Agents may run the HOI4 Performance Accelerator on the maintainer's PC, its release files included, as an exception to D-112 and D-168. It is used as the separate component it is. |
 | [D-380](../operations.md#d-380) | 2026-12-18 | A release goes out without waiting for the maintainer once every required check is green on the final build and the thing is truly ready. This includes the tag of Setup 1.0.0. |
+| [D-381](../operations.md#d-381) | 2026-12-18 | Work is sized to its value and risk. Existing solutions are reused, a small task gets one agent and its ordinary test, one representative test stands for a class, and agents decide what they can decide. |
 
 ## Replaced or expired on this topic
 
