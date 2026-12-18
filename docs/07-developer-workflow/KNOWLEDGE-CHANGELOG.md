@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.128, 2026-12-18, Public-path runs start outside every repository
+
+- CLAUDE.md, Headless Claude runs: a run started under a repository loads the CLAUDE.md, AGENTS.md and `.mcp.json` of every parent folder, so a run that tests the public path starts outside every repository and its harness refuses a folder with such a file above it.
+- Reason and evidence: the rehearsal's run folders sat under `.work/`, so each fresh agent also read this repository's instructions and saw its MCP connections. In one clean home folder the client listed no server in a scratch folder and two inside `.work/`. The rehearsal harness now refuses such a folder with exit 8, its gate 0 has two rows for it, and the kit names such files at session start. The earlier runs are marked as tainted and rerun.
+
 ## 0.2.127, 2026-12-18, Python launchers follow the shared resolver
 
 - `scripts/py.sh` follows rule R4 of the resolver spec shared with Setup and the kit. It tries candidates until one passes a probe (3.11 or newer with tomllib, json and sqlite3, not the Windows app execution alias), runs at most 8, starts with the interpreter that passed last time (`.work/python-path`) and takes a plain `py -3` last. `PY_SH_TRACE=1` shows why each candidate was skipped. `.claude/hooks/run.sh` starts Python once, from that remembered path, and also takes `py -3` last. Reason: on the Windows PC `py -3` picks a new 3.15 and `python3` is the app alias. Tests: `scripts/test_py_sh.py`.
