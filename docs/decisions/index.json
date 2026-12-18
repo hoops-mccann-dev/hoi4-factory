@@ -2796,6 +2796,25 @@
       "amended_by": []
     },
     {
+      "id": "D-379",
+      "ids": [
+        "D-379"
+      ],
+      "label": "D-379",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "releases-and-promotion"
+      ],
+      "rule": "Game acceleration becomes a capability of the tools for testing. Agents may run the HOI4 Performance Accelerator on the maintainer's PC, its release files included, as an exception to D-112 and D-168. It is used as the separate component it is.",
+      "entry": "operations.md#d-379",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
