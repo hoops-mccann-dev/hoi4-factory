@@ -284,31 +284,53 @@ def remove(repo, wt, crlf):
 
 
 def prune_cargo(repo, procs, slots):
-    """CLAUDE.md rule after removing worktrees: shared-cache entries older than two hours. Not while anything builds."""
-    target = (repo / "target").resolve()
-    if not target.is_dir() or is_link(repo / "target") or not inside(target, repo.resolve()):
-        return
+    """CLAUDE.md rule: entries of debug deps, build and incremental older than two hours, and target/release when its
+    newest change is that old, in target and engine/target. Not while anything builds."""
     if os.name == "nt":
         names = run(["powershell", "-NoProfile", "-Command", "(Get-Process cargo,rustc -ErrorAction SilentlyContinue).Count"]).stdout.strip()
     else:
         names = "1" if run(["pgrep", "-x", "cargo|rustc"]).stdout.strip() else ""
-    if names not in ("", "0") or "cargo" in slots or "rust" in slots:
+    if not os.environ.get("CLEANUP_ASSUME_IDLE") and (names not in ("", "0") or "cargo" in slots or "rust" in slots):
         log(f"cargo cache of {repo.name} left alone: a build runs")
         return
     cut, count, size = time.time() - 7200, 0, 0
-    for sub in ("deps", "build", "incremental"):
-        folder = target / "debug" / sub
-        if not folder.is_dir():
+
+    def weight(e):
+        return e.stat().st_size if e.is_file() else sum(f.stat().st_size for f in e.rglob("*") if f.is_file())
+
+    for rel in ("target", "engine/target"):
+        target = (repo / rel).resolve()
+        if not target.is_dir() or is_link(repo / rel) or not inside(target, repo.resolve()):
             continue
-        for e in folder.iterdir():
-            if is_link(e) or e.stat().st_mtime >= cut or not inside(e.resolve(), target):
+        for sub in ("deps", "build", "incremental"):
+            folder = target / "debug" / sub
+            if not folder.is_dir():
                 continue
-            bytes_ = e.stat().st_size if e.is_file() else sum(f.stat().st_size for f in e.rglob("*") if f.is_file())
-            try:
-                e.unlink() if e.is_file() else shutil.rmtree(e)
-            except OSError:
-                continue
-            count, size = count + 1, size + bytes_
+            for e in folder.iterdir():
+                if is_link(e) or e.stat().st_mtime >= cut or not inside(e.resolve(), target):
+                    continue
+                bytes_ = weight(e)
+                if DRY:
+                    count, size = count + 1, size + bytes_
+                    continue
+                try:
+                    e.unlink() if e.is_file() else shutil.rmtree(e)
+                except OSError:
+                    continue
+                count, size = count + 1, size + bytes_
+        release = target / "release"
+        if release.is_dir() and not is_link(release) and inside(release.resolve(), target):
+            newest = max((f.stat().st_mtime for f in release.rglob("*") if f.is_file()), default=0)
+            if newest < cut:
+                bytes_ = weight(release)
+                if DRY:
+                    count, size = count + 1, size + bytes_
+                    continue
+                try:
+                    shutil.rmtree(release)
+                    count, size = count + 1, size + bytes_
+                except OSError:
+                    pass
     log(f"cargo cache of {repo.name}: {count} old entries, {size / 1e9:.1f} GB")
 
 

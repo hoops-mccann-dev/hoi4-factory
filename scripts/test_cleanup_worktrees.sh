@@ -31,11 +31,15 @@ for n in dirty unmerged mbuild; do mkdir -p "$base/wt-$n/target"; echo x > "$bas
 echo scratch > "$base/wt-mbuild/scratch.dat"; mkdir -p "$base/repo/.git/info"; echo scratch.dat >> "$base/repo/.git/info/exclude"; echo target/ >> "$base/repo/.git/info/exclude"; echo node_modules >> "$base/repo/.git/info/exclude"
 g -C "$base/repo" worktree lock "$base/wt-locked"
 export CLEANUP_PROJECTS="$(win "$base")" CLEANUP_REPOS=repo CLEANUP_PR_JSON="$(win "$base/prs.json")"
-export CLEANUP_ANCESTOR_IDLE_MIN=0 CLEANUP_ANCESTOR_AGE_S=0
+export CLEANUP_ANCESTOR_IDLE_MIN=0 CLEANUP_ANCESTOR_AGE_S=0 CLEANUP_ASSUME_IDLE=1
 export CLEANUP_STATE="$(win "$base")" CLEANUP_IDLE_MIN=0
+mkdir -p "$base/repo/engine/target/debug/deps" "$base/repo/target/release"
+echo x > "$base/repo/engine/target/debug/deps/old.bin"; echo x > "$base/repo/engine/target/debug/deps/fresh.bin"; echo x > "$base/repo/target/release/app.bin"
+touch -d '2026-01-01 00:00' "$base/repo/engine/target/debug/deps/old.bin" "$base/repo/target/release/app.bin"
 fail=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 sh "$here/py.sh" "$here/cleanup_worktrees.py" --dry-run
+check "dry run keeps old cargo entries" '[ -e "$base/repo/engine/target/debug/deps/old.bin" ]'
 check "the test link exists before the run" '[ -f "$base/wt-nmlink/node_modules/keep.txt" ]'
 check "dry run removes nothing" '[ -d "$base/wt-merged" ]'
 sh "$here/py.sh" "$here/cleanup_worktrees.py"
@@ -51,6 +55,9 @@ check "merged worktree with ignored scratch stays" '[ -f "$base/wt-mbuild/scratc
 check "its target folder is deleted" '[ ! -d "$base/wt-mbuild/target" ]'
 check "dirty keeps its target" '[ -d "$base/wt-dirty/target" ]'
 check "unmerged keeps its target" '[ -d "$base/wt-unmerged/target" ]'
+check "old cargo entry of engine/target is pruned" '[ ! -e "$base/repo/engine/target/debug/deps/old.bin" ]'
+check "fresh cargo entry stays" '[ -e "$base/repo/engine/target/debug/deps/fresh.bin" ]'
+check "old target/release is removed" '[ ! -d "$base/repo/target/release" ]'
 check "growth report is written" '[ -s "$base/growth.txt" ]'
 check "in default branch, no PR: removed" '[ ! -d "$base/wt-ff" ]'
 check "in default branch: local branch deleted" '! g -C "$base/repo" rev-parse -q --verify br-ff >/dev/null'
