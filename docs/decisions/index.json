@@ -2706,6 +2706,96 @@
       "amended_by": []
     },
     {
+      "id": "D-374",
+      "ids": [
+        "D-374"
+      ],
+      "label": "D-374",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "Every workflow change that proves a real improvement in its before and after measurement is adopted, with no cap on how many. A removal or a check is preferred to new text, and a change that adds complexity without value is not adopted.",
+      "entry": "operations.md#d-374",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-375",
+      "ids": [
+        "D-375"
+      ],
+      "label": "D-375",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "A skill test measures more than which skill loaded: that the right skill loaded, that it was applied correctly, that the user's intent was understood, that needless procedures were avoided, and that the result is better than without it, graded by a fresh reviewer against criteria written first. A selection score alone is never reported as a result.",
+      "entry": "operations.md#d-375",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-376",
+      "ids": [
+        "D-376"
+      ],
+      "label": "D-376",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "Workflow changes are tested on the models and tasks that users and lanes really run, where the cost is justified, and each result names the models it ran on. A small model alone does not show how a stronger one behaves.",
+      "entry": "operations.md#d-376",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-377",
+      "ids": [
+        "D-377"
+      ],
+      "label": "D-377",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "Hooks, worker definitions and checks that are worth it in more than one of the maintainer's repositories come from one shared source with no copies and no fragile dependency. User-level and system-level configuration stay his, each repository's own rules hold, and public repositories get nothing private. A lesson goes both ways between internal work and the public kit.",
+      "entry": "operations.md#d-377",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-378",
+      "ids": [
+        "D-378"
+      ],
+      "label": "D-378",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-18",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "A public-path test reproduces an ordinary user's machine: a fresh installation outside every repository, with no CLAUDE.md, AGENTS.md or .mcp.json in any parent folder, and the run says where it ran.",
+      "entry": "operations.md#d-378",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
