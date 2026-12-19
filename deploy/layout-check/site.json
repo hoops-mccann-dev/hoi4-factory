@@ -60,5 +60,16 @@
     "colors": [
       "transparent"
     ]
+  },
+  "chrome": {
+    "header": "header.site a[aria-label=\"Join the Discord\"][href^=\"https://discord.gg/\"]",
+    "footerLinks": [
+      "Docs",
+      "Releases",
+      "Showcase",
+      "Community",
+      "Discord",
+      "License"
+    ]
   }
 }

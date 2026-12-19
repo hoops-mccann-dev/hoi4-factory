@@ -292,6 +292,7 @@ a.vcard:hover .vplay { background: var(--gradient-accent); border-color: var(--c
 .tcard.start .tlink { margin-top: var(--space-2); }
 .tlink .icon { width: 16px; height: 16px; }
 
+/* site-footer start: the shared footer, also generated into the web edition */
 /* footer, the same on every page */
 footer.site { border-top: var(--border-w) solid var(--color-line); padding: var(--space-5) 0 var(--space-4); color: var(--color-muted); font-size: var(--fs-sm); background: var(--color-footer); }
 footer.site .frow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
@@ -302,6 +303,12 @@ footer.site a:hover { color: var(--color-text-strong); text-decoration: underlin
 footer.site .brand { color: var(--color-text-strong); }
 footer.site .legal { margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: var(--border-w) solid var(--color-line); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--fs-xs); }
 footer.site .legal .updated { margin-left: auto; }
+@media (max-width: 900px) { footer.site .frow nav { margin-inline: 0; } }
+footer.site .wrap { display: grid; justify-items: start; text-align: left; gap: var(--space-3); }
+footer.site nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+footer.site .legal { margin: 0; padding: 0; border: 0; display: grid; justify-items: start; gap: var(--space-1); font-size: var(--fs-xs); }
+footer.site .legal .updated { margin-left: 0; }
+/* site-footer end */
 
 /* downloads page */
 .dlgrid { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 52rem; margin-inline: auto; }
@@ -836,10 +843,6 @@ section.first:has(+ .hsec) { padding-bottom: 0; }
 @media (max-width: 600px) { .homebody .build { padding-top: var(--space-5); } }
 
 /* round 15: left-aligned footer and information lines, seven tool cards */
-footer.site .wrap { display: grid; justify-items: start; text-align: left; gap: var(--space-3); }
-footer.site nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
-footer.site .legal { margin: 0; padding: 0; border: 0; display: grid; justify-items: start; gap: var(--space-1); font-size: var(--fs-xs); }
-footer.site .legal .updated { margin-left: 0; }
 .homehero .lead { text-wrap: balance; }
 .more-link, .mailline { text-align: left; }
 .dlcenter, .dlweb { text-align: left; margin-inline: 0; max-width: none; }
