@@ -90,6 +90,7 @@ Release cadence, pins and what a promotion involves. These are the rules in forc
 | [D-387 (see operations)](../operations.md#d-387) | 2026-12-19 | Chaos Redux resumes on 19 December 2026 and is released on 1 January 2027: audit and repair first, then ten new events per day from 20 December. |
 | [D-389](../operations.md#d-389) | 2026-12-19 | Every tool release is out on 19 December 2026 by 21:00: Agent Tools 4.23.0, imagegen 1.0.0, the kit and Setup 1.0.0. What is not ready moves to the next patch release. |
 | [D-398](../setup.md#d-398) | 2026-12-19 | Setup 1.0.0 is released only as a polished, professional application: icons and branding, a professional home screen with a tutorial video section, consistent design on every screen, clear states, and a completion screen with the community links. A follow-up release after the tutorial adds the video and his findings. |
+| [D-402](../operations.md#d-402) | 2026-12-19 | The maintainer's total conversion mod is finished on 19 December 2026 and released on the Steam Workshop on 20 December, after his streamed playtest and the fixes it brings. Everything prioritized is ready on 19 December by 21:00, with builds and pushes until 21:30. |
 
 ## Replaced or expired on this topic
 

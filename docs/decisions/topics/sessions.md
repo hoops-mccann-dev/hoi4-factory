@@ -155,6 +155,7 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-396](../operations.md#d-396) | 2026-12-19 | The public ecosystem gets a continuous improvement system: users share minimized usage and diagnostic data (a setting in Setup, ticked by default, disclosed, confirmed before collection, switchable off), and agents turn the feedback into issues, fixes and validated improvements without the maintainer. ChaosX takes part. |
 | [D-397](../operations.md#d-397) | 2026-12-19 | The improvement loop stores its records in a Cloudflare Worker with a D1 database on the maintainer's existing account. ChaosX counts members' questions in daily totals by default, with an opt-out command. |
 | [D-400](../operations.md#d-400) | 2026-12-19 | Meshy joins the referral rule of D-361: every place that sends a person to Meshy uses the maintainer's Meshy referral link and names it as a referral link. |
+| [D-402](../operations.md#d-402) | 2026-12-19 | The maintainer's total conversion mod is finished on 19 December 2026 and released on the Steam Workshop on 20 December, after his streamed playtest and the fixes it brings. Everything prioritized is ready on 19 December by 21:00, with builds and pushes until 21:30. |
 
 ## Replaced or expired on this topic
 

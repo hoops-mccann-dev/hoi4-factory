@@ -3115,6 +3115,26 @@
       "amended_by": []
     },
     {
+      "id": "D-402",
+      "ids": [
+        "D-402"
+      ],
+      "label": "D-402",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "releases-and-promotion",
+        "issues-and-github"
+      ],
+      "rule": "The maintainer's total conversion mod is finished on 19 December 2026 and released on the Steam Workshop on 20 December, after his streamed playtest and the fixes it brings. Everything prioritized is ready on 19 December by 21:00, with builds and pushes until 21:30.",
+      "entry": "operations.md#d-402",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"

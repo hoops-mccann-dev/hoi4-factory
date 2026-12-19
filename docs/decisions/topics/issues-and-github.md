@@ -31,6 +31,7 @@ Tickets, merges, pushes and repository rules. These are the rules in force on th
 | [D-270](../operations.md#d-270) | 2026-12-05 | HOI4 Live Tools is the first priority. The remaining weekly usage goes to Live Tools development and its videos. Every other lane finishes the step in hand, pushes its work, writes its resume note and stops, and continues when Live Tools is finished and its videos are published. Only ZIN's asset work keeps running beside it. |
 | [D-271](../operations.md#d-271) | 2026-12-05 | One lane on the Windows PC works on HOI4 Live Tools for Windows and Linux from the night of 5 December, beside the Mac. The Windows game may run for it until 09:00 on 6 December, and its pull requests wait for the coordinator before they merge. |
 | [D-309](../kit.md#d-309) | 2026-12-09 | A broad prompt asks the user at four checkpoints by default. The duplicate image code of the kit merges into the image tool, crash reading is a small item, and reusable mechanic libraries wait. |
+| [D-402](../operations.md#d-402) | 2026-12-19 | The maintainer's total conversion mod is finished on 19 December 2026 and released on the Steam Workshop on 20 December, after his streamed playtest and the fixes it brings. Everything prioritized is ready on 19 December by 21:00, with builds and pushes until 21:30. |
 
 ## Replaced or expired on this topic
 
