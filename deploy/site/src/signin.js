@@ -180,7 +180,7 @@
       setText(el.signedInEmail, account.email);
       show(el.verifyNote, account.email_verified === false);
     }
-    var links = document.querySelectorAll('[data-view]');
+    var links = document.querySelectorAll('a[data-view]');
     for (var i = 0; i < links.length; i++) {
       var target = links[i].getAttribute('data-view');
       if (target === view && !signedIn) links[i].setAttribute('aria-current', 'page');
@@ -343,7 +343,10 @@
 
   function onNavClick(event) {
     var node = event.target;
-    while (node && node !== document && !(node.getAttribute && node.getAttribute('data-view'))) {
+    // Only a link switches the view. The body also carries data-view (for
+    // styling), so walking up to "any element with data-view" made every
+    // click on the page switch to the sign-in view and focus its email field.
+    while (node && node !== document && !(node.tagName === 'A' && node.getAttribute('data-view'))) {
       node = node.parentNode;
     }
     if (!node || node === document) return;
