@@ -48,6 +48,7 @@ function fixText(html) {
   let out = "", last = 0;
   const fix = (t) => t
     .replace(/(&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)|;(\s*)(\p{L})?/giu, (m, ent, sp, ch) => (ent ? ent : `.${sp}${ch ? ch.toUpperCase() : ""}`))
+    .replace(/\s*\u2014\s*/g, ", ")
     .replace(/(?<![\w\/.-])hoi4-imagegen(?![-\w\/])/g, "HOI4 Imagegen")
     .replace(/\bsubagents\b/g, "specialist agents").replace(/\bSubagents\b/g, "Specialist agents")
     .replace(/Agentic HOI4 Modding workflow/g, "Agentic HOI4 Modding kit")
@@ -91,6 +92,9 @@ function prepare(repo, md) {
     s = s.replace(/ \(not verified, to be removed in [^)]*\)/g, "");
     // RunPod has no referral link: a plain link to RunPod instead.
     s = s.replace(/Open one through \[a referral link\]\(https:\/\/runpod\.io\/[^)]*\)/g, "Open one at [RunPod](https://runpod.io/)");
+    // The RunPod sign-up note is dropped, and the template link keeps no referral parameter.
+    s = s.replace(/^> \*\*Starting on RunPod\?[^\n]*\n(?:>\s*\n)?/gm, blank);
+    s = s.replace(/(https:\/\/console\.runpod\.io\/deploy\?template=[\w-]+)&ref=\w+/g, "$1");
     s = s.replace(/\b(src)="([^"]*)"/g, (m, a, u) => (isRel(u) ? `src="${abs(u, "img")}"` : m));
     s = s.replace(/\b(href)="([^"]*)"/g, (m, a, u) => (isRel(u) ? `href="${abs(u, "link")}"` : m));
     // The Setup page's picture shows the app itself, not the old video poster.
@@ -179,7 +183,7 @@ const SEARCH_ICON = `<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" c
 const ROCKET_ICON = `<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3.5 2.2 5 5.8 4.5 10.5l-2 2.5h-5l-2-2.500C7 8.300 8.500 4.700 12 2.5z"/><circle cx="12" cy="9.500" r="1.700"/><path d="M7.500 12.500 4.500 15.500l.7 3.300 3.300-1.800M16.500 12.500l3 3-.7 3.300-3.300-1.800M12 17.500V21"/></symbol>`;
 const BOOK_ICON = `<symbol id="i-openbook" viewBox="0 0 24 24"><path d="M12 6.5C10 4.800 7 4.200 3.500 4.500v14c3.500-.3 6.500.3 8.500 2 2-1.700 5-2.300 8.500-2v-14C17 4.200 14 4.800 12 6.500zM12 6.500V20.500"/></symbol>`;
 const LAYERS_ICON = `<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.500l9 4.500 9-4.500z"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500"/></symbol>`;
-const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
+const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play", "i-portrait"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
 const DOCS_TOKENS = `
   /* docs layout. Every measurement points at a site token or is a docs-only measure. */
   --docs-header-h: calc(var(--btn-h-small) + var(--space-3) * 2 + var(--border-w));
@@ -221,13 +225,11 @@ nav.main a:hover,nav.main a[aria-current]{color:var(--color-text-strong)}nav.mai
 .hactions{display:flex;align-items:center;gap:var(--space-3);margin-left:auto}
 .signin{color:var(--color-text-soft);text-decoration:none;font-size:var(--fs-sm);font-weight:var(--fw-semibold);padding:0 var(--space-1)}.signin:hover{color:var(--color-text-strong)}
 footer.site{border-top:var(--border-w) solid var(--color-line);padding:var(--space-5) 0 var(--space-4);color:var(--color-muted);font-size:var(--fs-sm);background:var(--color-footer)}
-footer.site .frow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5)}
-footer.site .frow nav{margin-inline:auto}
-footer.site .frow ul{list-style:none;margin:0;padding:0;display:flex;gap:var(--space-2) var(--space-5)}
+footer.site .wrap{display:grid;justify-items:start;text-align:left;gap:var(--space-3)}
+footer.site nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
 footer.site a{color:var(--color-muted-strong);text-decoration:none}footer.site a:hover{color:var(--color-text-strong);text-decoration:underline}
 footer.site .brand{color:var(--color-text-strong)}
-footer.site .legal{margin:var(--space-4) 0 0;padding-top:var(--space-3);border-top:var(--border-w) solid var(--color-line);display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font-size:var(--fs-xs)}
-footer.site .legal .updated{margin-left:auto}
+footer.site .legal{margin:0;display:grid;justify-items:start;gap:var(--space-1);font-size:var(--fs-xs)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--btn-h);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);border:var(--border-w) solid var(--color-line-strong);background:transparent;color:var(--color-text-strong);font-size:var(--fs-btn);font-weight:var(--fw-semibold);text-decoration:none}
 .btn:hover{border-color:var(--color-violet);background:var(--color-card-accent);color:var(--color-text-strong)}
 .btn.primary{background:var(--gradient-accent);border-color:transparent;color:var(--color-accent-text)}.btn.primary:hover{filter:brightness(1.12);background:var(--gradient-accent);color:var(--color-accent-text)}
@@ -295,7 +297,7 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 .landing{width:min(100%,50rem);margin-inline:auto}
 .landing .dsearch{max-width:none;margin:var(--space-6) 0 0}
 .nb{white-space:nowrap}
-.landing .more{text-wrap:balance;text-align:var(--title-align);margin:var(--space-6) 0 0;color:var(--color-muted-strong)}.landing .more p{margin:0}
+.landing .more{text-wrap:balance;text-align:left;margin:var(--space-6) 0 0;color:var(--color-muted-strong)}.landing .more p{margin:0}
 .dsearch{position:relative}
 .dsearch .field{display:flex;align-items:center;gap:var(--space-3);min-height:var(--btn-h-big);padding:0 var(--space-4);border:var(--border-w) solid var(--color-line-strong);border-radius:var(--radius-lg);background:var(--card-bg);color:var(--color-muted-strong)}
 .dsearch .field:focus-within{border-color:var(--color-violet);box-shadow:0 0 0 3px var(--color-card-accent)}
@@ -317,7 +319,7 @@ h1+.notice{margin-bottom:var(--docs-sub-gap)}
 .prose figure.pic{margin:var(--docs-block-gap) 0}.prose figure.pic a{display:block}.prose figure.pic img{display:block;width:100%;margin:0;border:var(--border-w) solid var(--color-line)}.prose figure.pic figcaption{margin-top:var(--space-2);color:var(--color-muted-strong);font-size:var(--docs-fs-small)}
 .prose p>a:only-child>img{display:block;width:100%}
 @media(max-width:1000px){.page{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
-@media(max-width:900px){.shell{display:block}.side{display:none}.menu{display:block}nav.main{display:none}footer.site .frow nav{margin-inline:0}}
+@media(max-width:900px){.shell{display:block}.side{display:none}.menu{display:block}nav.main{display:none}}
 @media(max-width:600px){
  .signin{display:none}
  .dcards{grid-template-columns:1fr}
@@ -464,7 +466,7 @@ for (const p of pages) {
     const stable = await latestTag(p.repo);
     const named = [...new Set(prepared.match(/\bv\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?/g) || [])].filter((t) => t !== stable);
     const note = stable && named.length ? `<p class="notice warn">The install commands on this page name the newest test release (${esc(named[0])}). The stable release is ${esc(stable)}, on the <a href="${OWNER}/${p.repo}/releases/latest">latest release</a> page.</p>` : "";
-    body = `<div class="pagehead"><h1>${esc(p.title)}</h1></div><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}<div class="prose">${r.html}</div>`;
+    body = `<div class="pagehead"><h1>${esc(p.title)}</h1></div><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p>${p.noRelease ? `No release yet · <a href="${OWNER}/${p.repo}">GitHub</a>` : `<a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a>`}</p></div>${note}<div class="prose">${r.html}</div>`;
   }
   p.desc = p.kind === "static" ? staticPages[p.slug].lead : p.blurb;
   p.body = body; p.toc = toc; p.mermaid = mermaid;
@@ -511,7 +513,9 @@ const CARDS = [
   ["agentic-hoi4-modding-kit", "i-layers", "Instructions, skills and an offline wiki."],
   ["hoi4-agent-tools", "i-cube", "Focus trees, events, decisions and maps."],
   ["hoi4-imagegen", "i-image", "Game-ready images, icons and portraits."],
+  ["comfyui-hoi4-portraits", "i-portrait", "Portrait workflows for ComfyUI."],
   ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
+  ["hoi4-engine-accelerator", "i-gauge", "Faster test simulation. No release yet."],
 ];
 const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><span class="txt"><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></span></a>`).join("");
 const SEARCH_JS = `<script>(function(){var inp=document.getElementById("dsearch-input"),list=document.getElementById("dsearch-list");if(!inp||!list)return;var idx=null,loading=false,act=-1,items=[];

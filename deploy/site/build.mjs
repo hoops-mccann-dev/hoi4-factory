@@ -26,6 +26,8 @@ const REPOS = {
   kit: 'agentic-hoi4-modding',
   live: 'hoi4-live-tools',
   imagegen: 'hoi4-imagegen-mcp',
+  portraits: 'comfyui-hoi4-portraits',
+  accel: 'hoi4-engine-accelerator',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -106,6 +108,11 @@ function formatName(n) {
 
 function labelFor(name, key) {
   if (key === 'setup') for (const p of PLATFORMS) if (p.test(name)) return `${p.label} (${p.note})`;
+  if (key === 'portraits') {
+    if (/\.exe$/i.test(name)) return 'Windows installer wizard (exe)';
+    if (/runpod/i.test(name)) return 'RunPod runtime archive (tar.gz)';
+    if (/\.zip$/i.test(name)) return 'Model-free ZIP for manual installs (zip)';
+  }
   const plat = platformName(name);
   const fmt = formatName(name);
   if (key === 'live' && plat) return `${plat}, native runtime${/Linux/.test(plat) ? ' for developers' : ''} (${fmt})`;
@@ -128,6 +135,7 @@ function dateText(key) {
   return r && !r.none && r.date ? `Released ${r.date}` : '';
 }
 function verHtml(key) {
+  if (releases[key] && releases[key].none) return '<span class="ver">No release yet</span>';
   const t = tagText(key);
   if (!t) return '';
   if (key === 'kit') return `<span class="ver">Released ${esc(t)}</span>`; // the kit's tag already is its date
@@ -156,7 +164,7 @@ function platformsHtml(key) {
 
 function filesHtml(key) {
   const r = releases[key];
-  if (r && r.none) return '';
+  if (r && r.none) return `<p class="note allfiles"><a href="https://github.com/${OWNER}/${REPOS[key]}">View the repository on GitHub</a>.</p>`;
   const assets = visibleAssets(r).filter((a) => !(key === 'live' && /native/i.test(a.name)));
   const all = `<p class="note allfiles"><a href="${esc(latestHref(key))}">All release files on GitHub</a>.</p>`;
   if (!assets.length) {

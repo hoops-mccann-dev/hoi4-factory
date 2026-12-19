@@ -6,7 +6,9 @@
     "http://127.0.0.1:8793/agentic-hoi4-modding-kit/",
     "http://127.0.0.1:8793/hoi4-agent-tools/",
     "http://127.0.0.1:8793/hoi4-imagegen/",
-    "http://127.0.0.1:8793/hoi4-live-tools/"
+    "http://127.0.0.1:8793/hoi4-live-tools/",
+    "http://127.0.0.1:8793/comfyui-hoi4-portraits/",
+    "http://127.0.0.1:8793/hoi4-engine-accelerator/"
   ],
   "audit": {
     "scroller": "html",
