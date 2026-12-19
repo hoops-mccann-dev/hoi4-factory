@@ -10,7 +10,8 @@ trap 'rm -rf "$base"' EXIT
 fails=0; count=0
 
 export HEAVY_MACHINE_FAKE=ok HEAVY_POLL_SECONDS=1 HEAVY_SETTLE_SECONDS=0 HEAVY_SLOTS=4
-unset HEAVY_OWNER_PID HEAVY_RUST_RESERVE HEAVY_DEAD_AFTER_MIN
+unset HEAVY_OWNER_PID HEAVY_RUST_RESERVE HEAVY_DEAD_AFTER_MIN HEAVY_LOWER_CMD
+export HEAVY_NO_LOWER=1
 
 # run <seconds> <command...>: a hard timeout where the machine has one.
 run() {
@@ -155,6 +156,13 @@ case "$out" in *"CARGO_TARGET_DIR=$base/shared-target"*) ok "a rust take prints 
 hs release "rust: cargo test, hint session" >/dev/null 2>&1
 out=$(HEAVY_SHARED_TARGET="$base/shared-target" HEAVY_OWNER_PID=$live hs take "3D: blender step" 5)
 case "$out" in *CARGO_TARGET_DIR*) bad "a non-rust take prints no hint" "$out" ;; *) ok "a non-rust take prints no hint" ;; esac
+
+new_pool lower
+out=$(HEAVY_NO_LOWER= HEAVY_LOWER_CMD="echo LOWERED" HEAVY_OWNER_PID=$live hs take "3D: lower test" 5)
+case "$out" in *"LOWERED $live"*) ok "a take lowers the priority of its owner tree" ;; *) bad "a take lowers the priority of its owner tree" "$out" ;; esac
+hs release "3D: lower test" >/dev/null 2>&1
+out=$(HEAVY_LOWER_CMD="echo LOWERED" HEAVY_OWNER_PID=$live hs take "3D: lower off" 5)
+case "$out" in *LOWERED*) bad "HEAVY_NO_LOWER turns the lowering off" "$out" ;; *) ok "HEAVY_NO_LOWER turns the lowering off" ;; esac
 
 echo "$count checks, $fails failed"
 [ "$fails" -eq 0 ]

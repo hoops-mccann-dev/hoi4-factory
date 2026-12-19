@@ -283,6 +283,20 @@ sweep_dead() {
 }
 
 cmd=${1:-}
+# A taken job runs at BelowNormal priority (Windows only), so the maintainer's Chrome and the Claude app get the CPU first.
+# The caller shell and everything below it are lowered, and children it starts later inherit the class. HEAVY_LOWER_CMD
+# replaces the command (tests), HEAVY_NO_LOWER=1 turns it off.
+lower_prio() {
+  [ -n "${HEAVY_NO_LOWER:-}" ] && return 0
+  op=${HEAVY_OWNER_PID:-$PPID}
+  if [ -n "${HEAVY_LOWER_CMD:-}" ]; then $HEAVY_LOWER_CMD "$op"; return 0; fi
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) return 0 ;; esac
+  wp=$(ps -W 2>/dev/null | awk -v p="$op" '$1 == p || $4 == p { print $4; exit }')
+  [ -n "$wp" ] || return 0
+  ps1="$(dirname -- "$0")/lower-priority.ps1"
+  [ -f "$ps1" ] && powershell -NoProfile -ExecutionPolicy Bypass -File "$ps1" -RootPid "$wp" >/dev/null 2>&1
+  return 0
+}
 # Rust takes print the shared build folder and warn about large per-repository target folders.
 rust_hint() {
   case "$1" in *[Rr]ust*|*[Cc]argo*) ;; *) return 0 ;; esac
@@ -381,7 +395,7 @@ case "$cmd" in
             if [ -f "$hold" ] || [ "$(used)" -gt "$n" ]; then
               rm -rf "$slots/s$got"; reason="an exclusive hold or another taker appeared at the same moment, backing off"
             else
-              echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; rust_hint "$what"; exit 0
+              echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; rust_hint "$what"; lower_prio; exit 0
             fi
           else reason="all $n slots used"; fi
         fi
