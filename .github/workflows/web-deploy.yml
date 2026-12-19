@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       attach_domains:
-        description: Attach hoi4factory.app, www., docs. and panel. as custom domains
+        description: Attach hoi4factory.app, www., docs., panel. and app. as custom domains
         type: boolean
         default: false
       api_origin:
@@ -64,7 +64,7 @@ jobs:
             exit 1
           fi
           echo "Zone hoi4factory.app: found."
-          for n in hoi4factory.app www.hoi4factory.app docs.hoi4factory.app panel.hoi4factory.app; do
+          for n in hoi4factory.app www.hoi4factory.app docs.hoi4factory.app panel.hoi4factory.app app.hoi4factory.app; do
             r=$(curl -s --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
               "https://api.cloudflare.com/client/v4/zones/$zone/dns_records?name=$n")
             if [ "$(printf '%s' "$r" | jq -r .success)" != true ]; then
@@ -73,8 +73,10 @@ jobs:
             echo "$n: $(printf '%s' "$r" | jq -r '[.result[].type] | if length == 0 then "no records" else join(", ") end')"
           done
 
-      - name: Test the panel Worker
-        run: node --test deploy/panel/worker.node-test.mjs
+      - name: Test the panel and app Workers
+        run: |
+          node --test deploy/panel/worker.node-test.mjs
+          node --test deploy/app/worker.node-test.mjs
       - name: Build the panel
         run: |
           cd web
@@ -114,6 +116,7 @@ jobs:
           add_domains deploy/site/wrangler.toml hoi4factory.app www.hoi4factory.app
           add_domains deploy/docs/wrangler.toml docs.hoi4factory.app
           add_domains deploy/panel/wrangler.toml panel.hoi4factory.app
+          add_domains deploy/app/wrangler.toml app.hoi4factory.app
           for f in deploy/*/wrangler.deploy.toml; do echo "== $f"; cat "$f"; done
 
       - name: Deploy the main website
@@ -126,11 +129,15 @@ jobs:
         working-directory: deploy/panel
         run: $WRANGLER deploy --config wrangler.deploy.toml --var "API_ORIGIN:$API_ORIGIN"
 
+      - name: Deploy the HOI4 Agentic Setup web edition
+        working-directory: deploy/app
+        run: $WRANGLER deploy --config wrangler.deploy.toml
+
       - name: Check the live addresses
         run: |
-          urls="https://hoi4-factory-site.$WORKERS_DEV/ https://hoi4-factory-docs.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/preview.js"
+          urls="https://hoi4-factory-site.$WORKERS_DEV/ https://hoi4-factory-docs.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/preview.js https://hoi4-factory-app.$WORKERS_DEV/"
           if [ "$ATTACH" = "true" ]; then
-            urls="$urls https://hoi4factory.app/ https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/"
+            urls="$urls https://hoi4factory.app/ https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/ https://app.hoi4factory.app/"
           fi
           failed=""
           for u in $urls; do

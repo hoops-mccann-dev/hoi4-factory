@@ -1,0 +1,11 @@
+# app.hoi4factory.app: HOI4 Agentic Setup's web edition, forwarded unchanged from Setup's own
+# published build. Deployed by .github/workflows/web-deploy.yml.
+name = "hoi4-factory-app"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# Keep the workers.dev address when custom domains are attached (routes turn it off by default).
+workers_dev = true
+
+[vars]
+SETUP_WEB_ORIGIN = "https://klimpaskov.github.io"
+SETUP_WEB_BASE = "HOI4-Mod-Setup"
