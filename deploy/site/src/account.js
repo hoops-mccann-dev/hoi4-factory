@@ -278,19 +278,24 @@
     });
   }
 
+  function closeAllMsel(except) {
+    Array.prototype.forEach.call(document.querySelectorAll('.msel.open'), function (d) { if (d !== except && d._close) d._close(false); });
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest('.msel')) closeAllMsel(null); });
+
   function renderPrefs() {
     var list = $('prefs-list');
     list.textContent = '';
     PREFS.forEach(function (p) {
       var v = valueOf(p);
       var row = document.createElement('div');
-      row.className = 'pref' + (p.type === 'list' && p.options.length > 3 ? ' wide' : '');
+      row.className = 'pref';
       var id = 'pref-' + p.key.replace(/[^a-z0-9]+/gi, '-');
       var info = document.createElement('div');
       info.className = 'preftext';
-      var lab = document.createElement(p.type === 'list' ? 'span' : 'label');
+      var lab = document.createElement('label');
       lab.className = 'preflabel';
-      if (p.type !== 'list') lab.htmlFor = id;
+      lab.htmlFor = id;
       lab.id = id + '-label';
       lab.textContent = p.label;
       info.appendChild(lab);
@@ -304,24 +309,82 @@
         if (r.ok) { clearTimeout(state._t); state._t = setTimeout(function () { state.textContent = ''; }, 3000); }
       };
       if (p.type === 'list') {
-        var box = document.createElement('div'); box.className = 'prefchecks'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', lab.id);
+        // A multi-select dropdown: closed it reads like the other dropdowns and shows the choice,
+        // open it lists every option with a tick. Arrows move, Space or Enter ticks, Escape closes.
         var main = valueOf(PREFS.filter(function (x) { return x.key === p.without; })[0] || {});
-        var chosen = Array.isArray(v) ? v.slice() : [];
+        var stored = Array.isArray(v) ? v.slice() : undefined;
+        var chosen = stored ? stored.slice() : [];
         var listOpts = p.options.slice();
-        chosen.forEach(function (id) { if (!listOpts.some(function (o) { return o.value === id; })) listOpts.push({ value: id, label: id + ' (not offered here)' }); });
-        listOpts.forEach(function (o) {
-          if (o.value === main) return;
-          var l = document.createElement('label');
-          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.value; cb.checked = chosen.indexOf(o.value) >= 0;
-          cb.addEventListener('change', function () {
-            var next = Array.prototype.slice.call(box.querySelectorAll('input:checked')).map(function (x) { return x.value; });
-            state.classList.remove('bad'); state.textContent = 'Saving...';
-            savePref(p.key, next.length || p.keepEmpty ? next : undefined).then(report);
-          });
-          l.appendChild(cb); l.appendChild(document.createTextNode(o.label));
-          box.appendChild(l);
+        chosen.forEach(function (cid) { if (!listOpts.some(function (o) { return o.value === cid; })) listOpts.push({ value: cid, label: cid + ' (not offered here)' }); });
+        listOpts = listOpts.filter(function (o) { return o.value !== main; });
+        var dd = document.createElement('div'); dd.className = 'msel';
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.id = id; btn.className = 'mselbtn';
+        btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id + '-list');
+        btn.setAttribute('aria-describedby', help.id);
+        var sum = document.createElement('span'); sum.className = 'mselsum';
+        var chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); chev.setAttribute('class', 'icon mselchev'); chev.setAttribute('aria-hidden', 'true');
+        var use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', '#i-chevron'); chev.appendChild(use);
+        btn.appendChild(sum); btn.appendChild(chev);
+        var lb = document.createElement('ul');
+        lb.id = id + '-list'; lb.className = 'msellist'; lb.setAttribute('role', 'listbox'); lb.setAttribute('aria-multiselectable', 'true');
+        lb.setAttribute('aria-labelledby', lab.id); lb.hidden = true;
+        var items = listOpts.map(function (o) {
+          var li = document.createElement('li');
+          li.setAttribute('role', 'option'); li.tabIndex = -1; li.dataset.value = o.value;
+          li.setAttribute('aria-selected', chosen.indexOf(o.value) >= 0 ? 'true' : 'false');
+          var tick = document.createElement('span'); tick.className = 'mseltick'; tick.setAttribute('aria-hidden', 'true');
+          li.appendChild(tick); li.appendChild(document.createTextNode(o.label));
+          lb.appendChild(li);
+          return li;
         });
-        ctl.appendChild(box);
+        var summarise = function () {
+          var names = listOpts.filter(function (o) { return chosen.indexOf(o.value) >= 0; }).map(function (o) { return o.label; });
+          sum.textContent = names.length ? names.join(', ') : stored ? 'None' : 'Not chosen yet';
+          btn.setAttribute('aria-label', p.label + ': ' + sum.textContent);
+        };
+        var open = function (focusIdx) {
+          closeAllMsel(dd);
+          lb.hidden = false; btn.setAttribute('aria-expanded', 'true'); dd.classList.add('open');
+          var i = typeof focusIdx === 'number' ? focusIdx : Math.max(0, items.findIndex(function (li) { return li.getAttribute('aria-selected') === 'true'; }));
+          if (items[i]) items[i].focus();
+        };
+        var close = function (refocus) {
+          if (lb.hidden) return;
+          lb.hidden = true; btn.setAttribute('aria-expanded', 'false'); dd.classList.remove('open');
+          if (refocus) btn.focus();
+        };
+        dd._close = close;
+        var toggle = function (li) {
+          var val = li.dataset.value, at = chosen.indexOf(val);
+          if (at >= 0) chosen.splice(at, 1); else chosen.push(val);
+          li.setAttribute('aria-selected', at >= 0 ? 'false' : 'true');
+          // Keep the order of the list, so every device writes the same array.
+          chosen = listOpts.map(function (o) { return o.value; }).filter(function (x) { return chosen.indexOf(x) >= 0; });
+          var next = chosen.length || p.keepEmpty ? chosen.slice() : undefined;
+          stored = next;
+          summarise();
+          state.classList.remove('bad'); state.textContent = 'Saving...';
+          savePref(p.key, next).then(report);
+        };
+        btn.addEventListener('click', function () { if (lb.hidden) open(); else close(false); });
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowUp' ? items.length - 1 : undefined); }
+        });
+        lb.addEventListener('click', function (e) { var li = e.target.closest('[role="option"]'); if (li) { toggle(li); li.focus(); } });
+        lb.addEventListener('keydown', function (e) {
+          var i = items.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+          else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+          else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+          else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (items[i]) toggle(items[i]); }
+          else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+          else if (e.key === 'Tab') { close(false); }
+        });
+        summarise();
+        dd.appendChild(btn); dd.appendChild(lb);
+        ctl.appendChild(dd);
       } else {
         var sel = document.createElement('select');
         sel.id = id; sel.setAttribute('aria-describedby', help.id);
