@@ -875,6 +875,12 @@ footer.site .legal .updated { margin-left: 0; }
 .acct li a, .acct li button { display: block; width: 100%; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--color-text-soft); text-align: left; text-decoration: none; font: inherit; font-size: var(--fs-md); border-radius: var(--radius-sm); cursor: pointer; }
 .acct li a:hover, .acct li button:hover, .acct li a:focus-visible, .acct li button:focus-visible { background: var(--color-surface-hover); color: var(--color-text-strong); }
 @media (max-width: 900px) { .acct summary .aname, .acct summary .chev { display: none; } .acct summary { padding: 0 3px; } }
+.hdiscord { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--btn-h-small); height: var(--btn-h-small); border: var(--border-w) solid var(--color-line); border-radius: var(--radius-md); color: var(--color-text-soft); }
+.hdiscord:hover { color: var(--color-text-strong); border-color: var(--color-line-strong); background: var(--color-surface-hover); }
+.hdiscord:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.hdiscord .icon { width: 20px; height: 20px; }
+.m-discord { display: none; }
+@media (max-width: 359px) { .hdiscord { display: none; } .m-discord { display: list-item; } }
 /* account-menu end */
 
 /* signed-in card on the sign-in page */
@@ -892,7 +898,8 @@ footer.site .legal .updated { margin-left: 0; }
   .acct { position: static; }
   .acct .apop { right: 0; top: calc(100% - 4px); width: min(300px, calc(100vw - 2 * var(--space-4))); }
 }
-.acct .awho strong, .acct .awho .aemail { white-space: normal; overflow-wrap: anywhere; }
+.acct .apop { width: 300px; }
+.acct .awho strong, .acct .awho .aemail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* account page */
 body[data-state] [data-for] { display: none; }
