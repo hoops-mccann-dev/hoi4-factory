@@ -14,7 +14,6 @@
   else if (/win/i.test(plat) || /windows/i.test(ua)) os = 'Windows';
   else if (/mac/i.test(plat) || /macintosh|mac os x/i.test(ua)) os = 'macOS';
   else if (/linux|cros|x11/i.test(plat + ua)) os = 'Linux';
-  var arch = ''; // 'x86' or 'arm' when the browser tells us, otherwise unknown
 
   function setAlt(text, href, linkText) {
     if (!alt) return;
@@ -46,27 +45,23 @@
       label.textContent = 'Download for Linux (AppImage)';
       if (d.linuxDeb) setAlt('Debian or Ubuntu?', d.linuxDeb, 'Get the .deb package.');
     } else if (os === 'macOS' && (d.macArm || d.macX64)) {
-      var intel = arch === 'x86' && d.macX64;
-      btn.href = intel ? d.macX64 : (d.macArm || d.macX64);
-      label.textContent = 'Download for Mac (' + (intel ? 'Intel' : 'Apple silicon') + ')';
-      if (d.macArm && d.macX64) {
-        if (intel) setAlt('Apple silicon Mac?', d.macArm, 'Get that build.');
-        else setAlt('Intel Mac?', d.macX64, 'Get the Intel build.');
-      }
+      // Apple silicon is the default, because browsers cannot reliably tell the chip. Intel is the secondary link.
+      btn.href = d.macArm || d.macX64;
+      label.textContent = 'Download for Mac (Apple silicon)';
+      if (d.macArm && d.macX64) setAlt('Intel Mac?', d.macX64, 'Get the Intel build.');
     }
   }
+  function syncStep() {
+    var s = document.getElementById('gs-dl');
+    if (s && btn && os !== 'mobile') s.href = btn.href;
+  }
   pick();
+  syncStep();
   var fr = document.getElementById('firstrun');
   if (fr && (os === 'Windows' || os === 'macOS' || os === 'Linux')) {
     Array.prototype.forEach.call(fr.querySelectorAll('a[data-os]'), function (a) {
       if (a.getAttribute('data-os') === os) { fr.textContent = ''; a.textContent = 'First run on ' + os; fr.appendChild(a); }
     });
-  }
-  if (os === 'macOS' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-    navigator.userAgentData.getHighEntropyValues(['architecture']).then(function (v) {
-      arch = v.architecture === 'x86' ? 'x86' : (v.architecture === 'arm' ? 'arm' : '');
-      pick();
-    }).catch(function () {});
   }
 
   function kind(n) {
@@ -104,6 +99,7 @@
       var date = String(rel.published_at || '').slice(0, 10);
       if (date) Array.prototype.forEach.call(document.querySelectorAll('.js-date'), function (el) { el.textContent = 'Released ' + date; });
       pick();
+      syncStep();
     }).catch(function () {});
   }
 

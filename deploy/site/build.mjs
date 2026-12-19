@@ -108,7 +108,7 @@ function labelFor(name, key) {
   const plat = platformName(name);
   const fmt = formatName(name);
   if (key === 'live' && plat) return `${plat}, native runtime${/Linux/.test(plat) ? ' for developers' : ''} (${fmt})`;
-  if (key === 'live' && /\.zip$/i.test(name)) return 'All systems, installer package (zip)';
+  if (key === 'live' && /\.zip$/i.test(name)) return 'Windows and Apple silicon Macs, installer package (zip)';
   if (key === 'tools' && /\.tgz$/i.test(name)) return 'npm package (tgz)';
   if (key === 'kit' && /\.zip$/i.test(name)) return 'Kit with skills, specialist agents and wiki (zip)';
   if (plat) return fmt ? `${plat} (${fmt})` : plat;
@@ -156,10 +156,9 @@ function filesHtml(key) {
   const r = releases[key];
   if (r && r.none) return '';
   const assets = visibleAssets(r).filter((a) => !(key === 'live' && /native/i.test(a.name)));
-  const sums = r && !r.none && r.assets.some((a) => /sha256|checksum/i.test(a.name));
-  const all = `<p class="note allfiles"><a href="${esc(latestHref(key))}">All release files on GitHub</a>${sums ? ', with checksums' : ''}.</p>`;
+  const all = `<p class="note allfiles"><a href="${esc(latestHref(key))}">All release files on GitHub</a>.</p>`;
   if (!assets.length) {
-    return `<p><a href="${esc(latestHref(key))}">Open the latest release on GitHub</a></p>`;
+    return all;
   }
   const rank = (n) => { const i = ['Windows', 'macOS Apple', 'macOS Intel', 'Linux x64', 'Linux ARM'].findIndex((p) => platformName(n).startsWith(p)); return i < 0 ? 9 : i; };
   const rows = [...assets].sort((a, b) => rank(a.name) - rank(b.name)).map((a) => {
@@ -179,10 +178,11 @@ function dlAttrs(key) {
 
 function videoHtml() {
   const m = TUTORIAL_VIDEO_URL.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);
+  const title = '<div class="vtext"><h3>Zero-to-Hero tutorial</h3>';
   if (m) {
-    return `<div class="vembed"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Zero-to-Hero tutorial" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    return `<div class="vbig"><div class="vstage"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Zero-to-Hero tutorial" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${title}<p>HOI4 Agentic Setup</p></div></div>`;
   }
-  return `<div class="vbig"><img src="img/video-setup.webp" width="1280" height="720" alt="" loading="lazy"><span class="vplay"><svg class="icon" aria-hidden="true"><use href="#i-play-solid"/></svg></span><div class="vtext"><h3>Zero-to-Hero tutorial</h3><p>Coming soon</p></div></div>`;
+  return `<div class="vbig soon"><div class="vstage" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></div>${title}<p>Coming soon</p></div></div>`;
 }
 
 const builtNote = `Updated ${new Date().toISOString().slice(0, 10)}`;

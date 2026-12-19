@@ -42,6 +42,21 @@ function outsideFences(md, fn) {
   return md.split(/(^```[\s\S]*?^```)/m).map((s, i) => (i % 2 ? s : fn(s))).join("");
 }
 
+// Text-node fixes for fetched README output. Code, pre, kbd, script and style are left alone, and so are tags and entities.
+const PROTECT = /<(pre|code|kbd|script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->|<[^>]+>/gi;
+function fixText(html) {
+  let out = "", last = 0;
+  const fix = (t) => t
+    .replace(/(&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)|;(\s*)(\p{L})?/giu, (m, ent, sp, ch) => (ent ? ent : `.${sp}${ch ? ch.toUpperCase() : ""}`))
+    .replace(/(?<![\w\/.-])hoi4-imagegen(?![-\w\/])/g, "HOI4 Imagegen");
+  for (const m of html.matchAll(PROTECT)) { out += fix(html.slice(last, m.index)) + m[0]; last = m.index + m[0].length; }
+  return out + fix(html.slice(last));
+}
+// Build check: no visible text outside code may hold a semicolon or an em dash.
+function visibleText(html) {
+  return html.replace(/<(pre|code|kbd|script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ").replace(/<[^>]+>/g, " ").replace(/&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, (e) => (e === "&mdash;" ? "\u2014" : " "));
+}
+
 async function fetchReadme(repo) {
   const headers = { Accept: "application/vnd.github.raw", "User-Agent": "hoi4-factory-docs-build", "X-GitHub-Api-Version": "2022-11-28" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -58,8 +73,8 @@ function prepare(repo, md) {
   const isRel = (u) => !/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith("#") && !u.startsWith("//") && u !== "";
   return outsideFences(md, (s) => {
     s = s.replace(/<!--[\s\S]*?-->/g, blank);
-    // The web edition is not live yet: keep the words, drop the link to its temporary address.
-    s = s.replace(/\[((?:[^\]\\]|\\.)*)\]\(https?:\/\/klimpaskov\.github\.io\/[^)]*\)/gi, "$1");
+    // The web edition lives at the site: point its temporary address there.
+    s = s.replace(/\[((?:[^\]\\]|\\.)*)\]\(https?:\/\/klimpaskov\.github\.io\/[^)]*\)/gi, `[$1](${SITE}/setup/)`);
     s = s.replace(/<a [^>]*href="https?:\/\/klimpaskov\.github\.io\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
     // Centered header blocks: badge rows, the link row, the logo. The page has its own title and header box.
     s = s.replace(/<p align="center">[\s\S]*?<\/p>/g, (b) => (/shields\.io|app-icon|logo\.(png|webp|svg)/.test(b) || /^<p align="center">\s*(<a [^>]*>[^<]*<\/a>\s*[·|]?\s*)+<\/p>$/.test(b) ? blank(b) : b));
@@ -67,8 +82,13 @@ function prepare(repo, md) {
     // Any other centered paragraph that holds text is dropped, a centered picture is kept but not centered text.
     s = s.replace(/<p align="center">[\s\S]*?<\/p>/g, (b) => (/<img\b/.test(b) ? b.replace(' align="center"', "") : blank(b)));
     s = s.replace(/^> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/gim, (_, k) => `> **${k[0] + k.slice(1).toLowerCase()}**\n>`);
+    s = s.replace(/ \(not verified, to be removed in [^)]*\)/g, "");
+    // RunPod has no referral link: a plain link to RunPod instead.
+    s = s.replace(/Open one through \[a referral link\]\(https:\/\/runpod\.io\/[^)]*\)/g, "Open one at [RunPod](https://runpod.io/)");
     s = s.replace(/\b(src)="([^"]*)"/g, (m, a, u) => (isRel(u) ? `src="${abs(u, "img")}"` : m));
     s = s.replace(/\b(href)="([^"]*)"/g, (m, a, u) => (isRel(u) ? `href="${abs(u, "link")}"` : m));
+    // The Setup page's picture shows the app itself, not the old video poster.
+    if (repo === "HOI4-Mod-Setup") s = s.replace(/<a [^>]*>\s*<img [^>]*setup-app-demo-thumbnail[^>]*>\s*<\/a>/g, '<img src="/img/setup-home.webp" alt="HOI4 Agentic Setup on its Start a mod project screen">');
     return s;
   });
 }
@@ -97,8 +117,9 @@ function render(repo, md) {
     },
     renderer: {
       heading({ tokens, depth }) {
-        const text = this.parser.parseInline(tokens);
-        let id = slugify(text);
+        const raw = this.parser.parseInline(tokens);
+        const text = fixText(raw).replace(/\bLicence\b/g, "License");
+        let id = slugify(raw);
         const n = seen.get(id) || 0; seen.set(id, n + 1);
         if (n) id += "-" + n;
         if (depth === 2) toc.push({ id, text });
@@ -111,6 +132,7 @@ function render(repo, md) {
     },
   });
   let html = m.parse(md);
+  html = fixText(html);
   html = html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>");
   // Referral links: plain Tripo and Meshy links get the maintainer's referral link, and any other one is reported.
   html = html.replace(/href="(https?:\/\/[^"]+)"/g, (mm, u) => {
@@ -118,12 +140,12 @@ function render(repo, md) {
     const host = linkHost(raw);
     if (/^studio\.tripo3d\.ai$/.test(host) && /^https:\/\/studio\.tripo3d\.ai\/?$/.test(raw)) return `href="${esc(TRIPO)}"`;
     if (/^(www\.)?meshy\.ai$/.test(host) && /^https:\/\/(www\.)?meshy\.ai\/?$/.test(raw)) return `href="${esc(MESHY)}"`;
-    if (/(^|\.)(tripo3d\.ai|meshy\.ai|runpod\.io)$/.test(host) && !/invite_code=|utm_content=PDYWQV|[?&]ref=/.test(raw)) referralReport.push(`${repo}: ${raw}`);
+    if (/(^|\.)(tripo3d\.ai|meshy\.ai)$/.test(host) && !/invite_code=|utm_content=PDYWQV|[?&]ref=/.test(raw)) referralReport.push(`${repo}: ${raw}`);
     return mm;
   });
   html = html.replace(/<a href="([^"]+)">([\s\S]*?)<\/a>(\s*\(referral link\))?/g, (mm, u, t, already) => {
     const host = linkHost(u.replace(/&amp;/g, "&"));
-    const ref = /(^|\.)(tripo3d\.ai|meshy\.ai|runpod\.io)$/.test(host) && /invite_code=|utm_content=PDYWQV|[?&]ref=/.test(u);
+    const ref = /(^|\.)(tripo3d\.ai|meshy\.ai)$/.test(host) && /invite_code=|utm_content=PDYWQV|[?&]ref=/.test(u);
     return ref && !already && !/referral/i.test(t) ? `<a href="${u}">${t}</a> (referral link)` : mm;
   });
   return { html, toc, mermaid };
@@ -136,7 +158,7 @@ const siteRoot = /:root\s*\{([\s\S]*?)\n\}/.exec(siteCss);
 if (!siteRoot) fail("deploy/site/src/style.css has no :root token block");
 const siteIcons = readFileSync(join(here, "..", "site", "src", "_icons.html"), "utf8");
 const symbol = (id) => { const m = new RegExp(`<symbol id="${id}"[\\s\\S]*?</symbol>`).exec(siteIcons); if (!m) fail(`site icon ${id} missing`); return m[0]; };
-const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${symbol("i-github-mark")}${symbol("i-download")}</svg>`;
+const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${symbol("i-github-mark")}${symbol("i-download")}${symbol("i-menu")}</svg>`;
 const DOCS_TOKENS = `
   /* docs layout */
   --docs-header-h: 60px;
@@ -180,6 +202,10 @@ header.top nav a:hover,header.top nav a[aria-current]{color:#fff}header.top nav 
 .navlist li a{display:block;padding:5px var(--space-3);border-radius:var(--radius-md);color:var(--color-text);text-decoration:none;border-left:3px solid transparent;font-size:15px}
 .navlist li a:hover{background:var(--color-card-accent)}
 .navlist li a[aria-current]{background:var(--color-glow-1);border-left-color:var(--color-accent);font-weight:var(--fw-semibold);border-top-left-radius:2px;border-bottom-left-radius:2px}
+.menu{display:none;position:relative}.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:var(--btn-h-small);height:var(--btn-h-small);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);color:var(--color-text-soft)}
+.menu summary::-webkit-details-marker{display:none}.menu[open] summary{color:#fff;border-color:var(--color-line-strong)}.menu .icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.menu ul{position:absolute;right:0;top:48px;width:240px;margin:0;padding:var(--space-2);list-style:none;background:var(--color-surface-strong);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
+.menu li a{display:block;padding:10px var(--space-3);color:var(--color-text-soft);text-decoration:none;font-size:15px;border-radius:var(--radius-sm)}.menu li a:hover,.menu li a[aria-current]{background:var(--color-surface-hover);color:#fff}
 .mnav{display:none}
 main{min-width:0;padding:var(--space-7) var(--space-5) var(--space-8)}
 .cols{display:grid;grid-template-columns:minmax(0,var(--docs-measure)) var(--docs-toc-w);gap:var(--docs-gap);justify-content:center}
@@ -208,7 +234,7 @@ footer{margin-top:var(--space-7);color:var(--color-muted);font-size:var(--docs-f
 @media(max-width:1180px){.cols{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
 @media(max-width:860px){
  .shell{display:block;background:none}.side{display:none}
- header.top{padding:0 var(--space-3);gap:var(--space-2)}header.top nav{display:none}header.top .brand{white-space:nowrap;gap:var(--space-2);font-size:15px;margin-right:auto}header.top .brand img{width:30px;height:30px}header.top .btn.small{padding:6px 10px}header.top .btn.small .icon{display:none}
+ .menu{display:block}header.top{padding:0 var(--space-3);gap:var(--space-2)}header.top nav{display:none}header.top .brand{white-space:nowrap;gap:var(--space-2);font-size:15px;margin-right:auto}header.top .brand img{width:30px;height:30px}header.top .btn.small{padding:6px 10px}header.top .btn.small .icon{display:none}
  pre{font-size:var(--docs-fs-code-phone)}
  .mnav{display:block;margin:var(--space-3) var(--space-4) 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface)}
  .mnav summary{cursor:pointer;padding:var(--space-3) var(--space-4);font-weight:var(--fw-semibold);list-style:none}.mnav summary::-webkit-details-marker{display:none}
@@ -233,12 +259,14 @@ themeVariables:dark?{background:"#101725",primaryColor:"#101725",primaryTextColo
 mermaid.run({querySelector:"pre.mermaid"}).then(function(){document.querySelectorAll(".mw").forEach(function(e){e.classList.add("done");var p=e.firstChild;if(p.scrollWidth<=p.clientWidth+1)e.classList.add("noscroll")})}).catch(function(){});})();
 </script>`;
 const CODE_JS = `<script>(function(){document.querySelectorAll("article pre:not(.mermaid)").forEach(function(pre){var w=document.createElement("div");w.className="cw";pre.parentNode.insertBefore(w,pre);w.appendChild(pre);if(pre.scrollWidth>pre.clientWidth+1)w.classList.add("ov");if(navigator.clipboard){var b=document.createElement("button");b.type="button";b.className="copy";b.textContent="Copy";b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)})};w.appendChild(b)}})})();</script>`;
+const NAVLINKS = [["Get started", `${SITE}/#get-started`], ["Tools", `${SITE}/#tools`], ["Downloads", `${SITE}/downloads`], ["Community", `${SITE}/#community`], ["Docs", "/"]].map(([t, h]) => `<li><a href="${h}"${t === "Docs" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("");
+const MENU_JS = `<script>(function(){var m=document.querySelector("details.menu");if(!m)return;m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.removeAttribute("open")});document.addEventListener("keydown",function(e){if(e.key==="Escape")m.removeAttribute("open")});document.addEventListener("click",function(e){if(!m.contains(e.target))m.removeAttribute("open")})})();</script>`;
 function layout({ title, current, body, toc = [], mermaid = false, desc = "", path = "/" }) {
   const tocHtml = toc.length > 1 ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join("")}</ul></aside>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(title)}</title><link rel="icon" href="/brand-mark.png"><meta name="description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="HOI4 Factory docs"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="https://docs.hoi4factory.app${path}"><meta property="og:image" content="https://docs.hoi4factory.app/brand-mark.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="https://docs.hoi4factory.app/brand-mark.png"><style>${CSS}</style></head><body>${ICONS}
-<header class="top"><a class="brand" href="/"><img src="/brand-mark.png" alt="" width="34" height="34">HOI4 Factory <span>docs</span></a><nav aria-label="Main"><ul><li><a href="${SITE}/#get-started">Get started</a></li><li><a href="${SITE}/downloads">Downloads</a></li><li><a href="/" aria-current="page">Docs</a></li></ul></nav><div class="hactions"><a class="iconbtn" href="${TOP_GH}" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github-mark"/></svg></a><a class="btn primary small" href="${SITE}/downloads"><svg class="icon" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><use href="#i-download"/></svg>Download</a></div></header>
+<header class="top"><a class="brand" href="/"><img src="/brand-mark.png" alt="" width="34" height="34">HOI4 Factory <span>docs</span></a><nav aria-label="Main"><ul>${NAVLINKS}</ul></nav><div class="hactions"><a class="iconbtn" href="${TOP_GH}" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github-mark"/></svg></a><a class="btn primary small" href="${SITE}/downloads"><svg class="icon" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><use href="#i-download"/></svg>Download</a><details class="menu"><summary aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></summary><ul>${NAVLINKS}</ul></details></div></header>
 <details class="mnav"><summary>Contents</summary>${navList(current)}</details>
-<div class="shell"><aside class="side" aria-label="Documentation">${navList(current)}</aside><main><div class="cols"><div><article>${body}</article><footer>HOI4 Factory is a free set of tools. Open source, except HOI4 Live Tools, which is free for non-commercial use. Start at <a href="${SITE}">hoi4factory.app</a>.</footer></div>${tocHtml}</div></main></div>${CODE_JS}${mermaid ? MERMAID_JS : ""}</body></html>`;
+<div class="shell"><aside class="side" aria-label="Documentation">${navList(current)}</aside><main><div class="cols"><div><article>${body}</article><footer>HOI4 Factory is a free set of tools. Open source, except HOI4 Live Tools, which is free for non-commercial use. Start at <a href="${SITE}">hoi4factory.app</a>.</footer></div>${tocHtml}</div></main></div>${CODE_JS}${MENU_JS}${mermaid ? MERMAID_JS : ""}</body></html>`;
 }
 
 
@@ -268,7 +296,7 @@ const staticPages = {
 <ol>
 <li>Double-click <code>HOI4-Mod-Setup-windows-x64-setup.exe</code> in your Downloads folder.</li>
 <li>In the blue <strong>Windows protected your PC</strong> window, click <strong>More info</strong>. Do not click <strong>Don't run</strong>.</li>
-<li>Check that the file name is the installer you downloaded and that the publisher reads <code>ChaosX</code>.</li>
+<li>Windows SmartScreen may say <strong>Unknown publisher</strong>. That is expected for a free app that is not signed with a paid certificate. Check that the file name is the installer you downloaded.</li>
 <li>Click <strong>Run anyway</strong>.</li>
 <li>Answer the user account control question with <strong>Yes</strong> and finish the installer.</li>
 </ol>
@@ -328,7 +356,7 @@ for (const p of pages) {
     const stable = await latestTag(p.repo);
     const named = [...new Set(prepared.match(/\bv\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?/g) || [])].filter((t) => t !== stable);
     const note = stable && named.length ? `<p class="notice warn">The install commands on this page name the newest test release (${esc(named[0])}). The stable release is ${esc(stable)}, on the <a href="${OWNER}/${p.repo}/releases/latest">latest release</a> page.</p>` : "";
-    body = `<h1>${esc(p.title)}</h1><div class="notice toolbox"><p>${esc(p.blurb)}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}${r.html}`;
+    body = `<h1>${esc(p.title)}</h1><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}${r.html}`;
   }
   p.desc = p.kind === "static" ? staticPages[p.slug].lead : p.blurb;
   p.body = body; p.toc = toc; p.mermaid = mermaid;
@@ -341,6 +369,8 @@ pages.length = 0; pages.push(...built);
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 copyFileSync(join(here, "brand-mark.png"), join(dist, "brand-mark.png"));
+mkdirSync(join(dist, "img"), { recursive: true });
+copyFileSync(join(here, "assets", "setup-home.webp"), join(dist, "img", "setup-home.webp"));
 copyFileSync(join(here, "node_modules", "mermaid", "dist", "mermaid.min.js"), join(dist, "mermaid.min.js"));
 for (const p of pages) {
   mkdirSync(join(dist, p.slug), { recursive: true });
@@ -350,10 +380,10 @@ for (const p of pages) {
 const toolPages = pages.filter((p) => p.kind === "readme");
 const startLink = pages.find((p) => p.slug === "getting-started") ? `<a href="/getting-started/">Getting started</a>` : "Getting started";
 const landing = `<h1>HOI4 Factory documentation</h1>
-<p class="notice">HOI4 Factory is a free set of tools. Open source, except HOI4 Live Tools, which is free for non-commercial use. They let you make Hearts of Iron IV mods together with an AI agent, and this site is their user documentation.</p>
+<p class="notice">HOI4 Factory is a free set of tools. They let you make Hearts of Iron IV mods together with an AI agent, and this site is their user documentation.</p>
 <h2 id="what-the-tools-are">What the tools are</h2>
 <p>You pick a coding client such as Claude Code or Codex. HOI4 Agentic Setup prepares your mod for it, and the other tools give the agent the HOI4 knowledge and abilities it lacks on its own. An MCP server is a small program your coding client starts to give the agent extra tools.</p>
-<ul>${toolPages.map((p) => `<li><a href="/${p.slug}/">${esc(p.title)}</a>. ${esc(p.blurb)}</li>`).join("")}</ul>
+<ul>${toolPages.map((p) => `<li><a href="/${p.slug}/">${esc(p.title)}</a>. ${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</li>`).join("")}</ul>
 <h2 id="where-to-start">Where to start</h2>
 <p><a class="btn primary big" href="${SITE}/downloads">Download HOI4 Agentic Setup</a></p>
 <ol>
@@ -395,6 +425,12 @@ for (const f of files) {
   }
   if (/github\.com\/klimPaskov\/hoi4-factory\b/i.test(html)) { console.error(`FORBIDDEN link to the design repository in ${f}`); broken++; }
 }
+let punct = 0;
+for (const f of files) {
+  const vt = visibleText(readFileSync(f, "utf8"));
+  for (const m of vt.matchAll(/[;\u2014]/g)) { console.error(`PUNCTUATION in ${f}: "${vt.slice(Math.max(0, m.index - 40), m.index + 20).replace(/\s+/g, " ")}"`); punct++; }
+}
+if (punct) fail(`${punct} semicolon or em dash character(s) in visible text`);
 writeFileSync(join(here, "external-links.txt"), [...external].sort().join("\n") + "\n");
 if (broken) fail(`${broken} broken internal link(s)`);
 for (const r of referralReport) console.error(`REFERRAL: link without the referral parameters: ${r}`);
