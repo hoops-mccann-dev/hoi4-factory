@@ -381,10 +381,10 @@ ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`
 // ---- pages
 const staticPages = {
   "hoi4-factory": {
-    lead: "A planned app that brings every tool together in your browser, where people and AI agents build Hearts of Iron IV mods.",
-    body: `<p>HOI4 Factory is the free and open-source app this site is named after. It is an early, experimental project with no release date, and the tools you can use today come first. This page says what it is meant to become and what you can use now.</p>
+    lead: "The upcoming all-in-one app that brings every tool together in one place, where people and AI agents build Hearts of Iron IV mods.",
+    body: `<p>HOI4 Factory is the free and open-source app this site is named after, and the product all of today's tools lead to: one app that brings them together, where people and AI agents build mods side by side. It is in development and has no release date yet. The tools below work today on their own, and a preview of the app is already online.</p>
 <h2 id="what-it-is-for">What it is for</h2>
-<p>HOI4 Factory is meant to be one place, in your browser, where you and an AI agent build a real Hearts of Iron IV mod together. These are its goals. None of them can be used today.</p>
+<p>HOI4 Factory will be one place, in your browser, where you and an AI agent build a real Hearts of Iron IV mod together. This is what it is being built to do. None of it can be used today.</p>
 <ul>
 <li><strong>Every tool in one app.</strong> It will build on HOI4 Agentic Setup to create, upload or import a mod, and on the HOI4 tools for focus trees, events, decisions and previews.</li>
 <li><strong>No coding client needed.</strong> The agent will run in the app itself. You will be able to use your own model API key or any OpenAI-compatible service.</li>
@@ -402,7 +402,7 @@ const staticPages = {
 <li>An <a href="${SITE}/signin">HOI4 Factory account</a> signs you in to HOI4 Agentic Setup and the browser edition.</li>
 </ul>
 <h2 id="preview">The preview</h2>
-<p>An early build of the HOI4 Factory interface runs at <a href="https://panel.hoi4factory.app/">panel.hoi4factory.app</a>. It is a preview, not a release. It has its own sign-in, and the parts that need a server say so on the page. Do not use it for work you want to keep.</p>
+<p>A preview of the HOI4 Factory interface runs at <a href="https://panel.hoi4factory.app/">panel.hoi4factory.app</a>. It is not a release. It has its own sign-in, and the parts that need a server say so on the page. Do not use it for work you want to keep.</p>
 <h2 id="follow-along">Follow along</h2>
 <p>Join the <a href="https://discord.gg/rAXesGcT2t">Discord</a> to hear when there is news.</p>`,
   },
@@ -541,7 +541,7 @@ const CARDS = [
   ["comfyui-hoi4-portraits", "i-portrait", "Portrait workflows for ComfyUI."],
   ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
   ["hoi4-engine-accelerator", "i-gauge", "Faster test simulation. No release yet."],
-  ["hoi4-factory", "i-sparkles", "Planned. Every tool in one app in your browser."],
+  ["hoi4-factory", "i-sparkles", "Upcoming. Every tool together in one app."],
 ];
 const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><span class="txt"><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></span></a>`).join("");
 const SEARCH_JS = `<script>(function(){var inp=document.getElementById("dsearch-input"),list=document.getElementById("dsearch-list");if(!inp||!list)return;var idx=null,loading=false,act=-1,items=[];

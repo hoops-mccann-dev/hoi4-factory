@@ -1005,9 +1005,9 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 }
 
 /* a planned app, set apart from the tools you can download */
-.row.rowsoon { border-style: dashed; background: transparent; }
-.row.rowsoon .ricon { background: transparent; }
-.soonpill { display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--space-2); padding: 0 var(--space-2); min-height: 22px; border: var(--border-w) solid var(--color-line-strong); border-radius: 999px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-muted-strong); letter-spacing: .02em; }
+.row.rowsoon { border-color: var(--color-line-accent); background: linear-gradient(100deg, var(--color-card-accent), transparent 70%), var(--color-surface); }
+.row.rowsoon .ricon { color: var(--color-violet); }
+.soonpill { display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--space-2); padding: 0 var(--space-2); min-height: 22px; border: var(--border-w) solid var(--color-line-accent); border-radius: 999px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-violet); letter-spacing: .02em; }
 /* the companion: the brick factory mascot of the HOI4 Factory app, only where the screen leaves room beside the content */
 .mascot-side { display: none; }
 @media (min-width: 1280px) {
