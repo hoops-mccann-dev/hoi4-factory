@@ -69,6 +69,24 @@ jobs:
           path: target/release/setup-accounts
           if-no-files-found: error
 
+  # For Setup's acceptance on Windows runners. A failure here does not fail the pull request.
+  binary-windows-x64:
+    runs-on: windows-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-windows
+      - name: Build setup-accounts (release, Windows)
+        run: cargo build --release --locked -p factory-server --bin setup-accounts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-accounts-x86_64-pc-windows-msvc
+          path: target/release/setup-accounts.exe
+          if-no-files-found: error
+
   # Cross-built with zig as the linker, against glibc 2.28. Not covered by a local run yet, so a
   # failure here does not fail the pull request.
   binary-aarch64:
@@ -95,7 +113,7 @@ jobs:
   # A tag setup-accounts-vX.Y.Z publishes the binaries that deploy/accounts/install.sh downloads.
   release:
     if: startsWith(github.ref, 'refs/tags/setup-accounts-v')
-    needs: [test, binary-x86_64, binary-aarch64]
+    needs: [test, binary-x86_64, binary-aarch64, binary-windows-x64]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -114,6 +132,10 @@ jobs:
               (cd out && sha256sum "setup-accounts-$t" > "setup-accounts-$t.sha256")
             fi
           done
+          if [ -f dist/setup-accounts-x86_64-pc-windows-msvc/setup-accounts.exe ]; then
+            cp dist/setup-accounts-x86_64-pc-windows-msvc/setup-accounts.exe out/setup-accounts-x86_64-pc-windows-msvc.exe
+            (cd out && sha256sum setup-accounts-x86_64-pc-windows-msvc.exe > setup-accounts-x86_64-pc-windows-msvc.exe.sha256)
+          fi
           test -f out/setup-accounts-x86_64-unknown-linux-gnu
           ls -l out
           gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
