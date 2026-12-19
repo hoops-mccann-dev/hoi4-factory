@@ -57,8 +57,21 @@ jobs:
           STORE: ${{ vars.IMPROVEMENT_STORE_URL }}
         run: |
           store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$store?after=0&limit=1")
-          test "$code" = 401
-          code=$(curl -s -o /dev/null -w '%{http_code}' -H "authorization: Bearer $READ_SECRET" "$store?after=0&limit=1")
-          test "$code" = 200
-          echo "The store answers: 401 without the secret, 200 with it."
+          # A new workers.dev route can take a minute to answer, so retry for up to two minutes.
+          seen=""
+          attempt=0
+          deadline=$((SECONDS + 120))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            attempt=$((attempt + 1))
+            open=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$store?after=0&limit=1" || true)
+            auth=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "authorization: Bearer $READ_SECRET" "$store?after=0&limit=1" || true)
+            seen="$seen attempt $attempt: without secret $open, with secret $auth."
+            if [ "$open" = 401 ] && [ "$auth" = 200 ]; then
+              echo "The store answers: 401 without the secret, 200 with it (attempt $attempt)."
+              exit 0
+            fi
+            echo "Attempt $attempt: without the secret $open (want 401), with it $auth (want 200). Waiting 5 s."
+            sleep 5
+          done
+          echo "::error::The store did not answer 401 and 200 within two minutes.$seen"
+          exit 1
