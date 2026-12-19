@@ -13,22 +13,25 @@
   // desktop app, the web edition and the site never overwrite each other. Unknown keys are kept.
   // aiProvider is an older name of assistant: read as a fallback, never written.
   function opts(list) { return list.map(function (o) { return { value: o[0], label: o[1] }; }); }
-  var CLIENTS = [['claude_code', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['qoder', 'Qoder'], ['opencode', 'OpenCode']];
+  var CLIENTS = [['claude_code', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['qoder', 'Qoder'], ['opencode', 'OpenCode'],
+    ['github_copilot', 'GitHub Copilot (VS Code)'], ['gemini_cli', 'Gemini CLI'], ['antigravity', 'Antigravity'], ['grok_build', 'Grok Build'],
+    ['kilo_code', 'Kilo Code'], ['kiro', 'Kiro'], ['qwen_code', 'Qwen Code'], ['cline', 'Cline'], ['devin_desktop', 'Devin Desktop'],
+    ['augment', 'Augment (Auggie CLI)'], ['continue', 'Continue'], ['aider', 'Aider']];
   var PREFS = [
     { key: 'assistant', fallback: 'aiProvider', label: 'Setup assistant', help: 'The AI that reads your mod and suggests the setup.',
-      options: opts([['free', 'Free model'], ['claude_account', 'Claude'], ['codex', 'Codex'], ['gemini_account', 'Gemini (account, experimental)'],
+      options: opts([['free', 'Free model (no sign-up needed)'], ['claude_account', 'Claude'], ['codex', 'Codex'], ['gemini_account', 'Gemini (account, experimental)'],
         ['grok_account', 'Grok (account, experimental)'], ['claude', 'Claude API key'], ['gemini', 'Gemini API key'], ['grok', 'Grok API key'],
         ['kimi', 'Kimi'], ['glm', 'GLM'], ['deepseek', 'DeepSeek'], ['openrouter', 'OpenRouter'], ['local', 'Local model'], ['custom', 'Other provider']]) },
     { key: 'coding_client', label: 'Main coding client', help: 'The client your agent runs in.', options: opts(CLIENTS) },
-    { key: 'extra_clients', label: 'Other coding clients', help: 'Setup also writes their files, so you can switch later.', type: 'list', options: opts(CLIENTS), without: 'coding_client' },
+    // An empty list is a real value here: no other clients.
+    { key: 'extra_clients', label: 'Other coding clients', help: 'Setup also writes their files, so you can switch later.', type: 'list', options: opts(CLIENTS), without: 'coding_client', keepEmpty: true },
     { key: 'agent_permissions', label: 'Command permissions', help: 'Whether the agent asks before it runs commands in a mod.', options: opts([['ask_each_time', 'Ask each time'], ['run_without_asking', 'Run without asking']]) },
-    { key: 'components', label: 'Components', help: 'The parts ticked when you start a new mod.', type: 'list', readonly: true },
-    { key: 'workflows', label: 'Workflows', help: 'The workflows ticked when you start a new mod.', type: 'list', readonly: true },
-    { key: 'git_mode', label: 'Git', help: 'How Setup prepares Git in a new mod.', options: opts([['initialize', 'Start a new repository'], ['preserve', 'Keep the existing repository'], ['skip', 'Skip Git']]) },
-    { key: 'imagegen_route', label: 'Image generation', help: 'Where hoi4-imagegen makes pictures.', options: opts([['chatgpt', 'ChatGPT'], ['runpod', 'RunPod'], ['own_comfyui', 'My own ComfyUI']]) },
+    { key: 'components', label: 'Components', help: 'The parts ticked when you start a new mod.', type: 'list', options: opts([['docs.source', 'Source workflow documentation']]) },
+    { key: 'workflows', label: 'Workflows', help: 'The workflows ticked when you start a new mod.', type: 'list', options: opts([['workflow.3d', '3D models'], ['workflow.live_tools', 'HOI4 Live Tools'], ['workflow.super_events', 'Super Events']]) },
+    { key: 'git_mode', label: 'Git', help: 'How Setup prepares Git in a new mod.', options: opts([['initialize', 'Initialize a Git repository'], ['skip', 'Skip Git setup']]) },
+    { key: 'imagegen_route', label: 'Image generation', help: 'Where hoi4-imagegen makes pictures.', options: opts([['chatgpt_login', 'ChatGPT sign-in'], ['openai', 'OpenAI'], ['gemini', 'Gemini'], ['fal', 'fal'], ['comfyui', 'ComfyUI']]) },
     { key: 'portraits_route', label: 'Portraits', help: 'Off, ComfyUI on this computer, or RunPod.', options: opts([['disabled', 'Off'], ['local', 'ComfyUI on this computer'], ['runpod', 'RunPod']]) },
-    { key: 'models_3d_route', label: '3D models', help: 'Tripo\'s MCP server, the Tripo website, or Meshy.', options: opts([['mcp', 'Tripo MCP server'], ['website', 'Tripo website'], ['meshy', 'Meshy']]) },
-    { key: 'mod_folder', label: 'Mod folder', help: 'Use the suggested folder, or ask each time.', options: opts([['auto', 'Use the suggested folder'], ['ask', 'Ask each time']]) }
+    { key: 'models_3d_route', label: '3D models', help: 'Tripo\'s MCP server, the Tripo website, or Meshy.', options: opts([['mcp', 'Tripo MCP'], ['website', 'Tripo website']]) }
   ];
 
   var body = document.body;
@@ -280,10 +283,8 @@
     list.textContent = '';
     PREFS.forEach(function (p) {
       var v = valueOf(p);
-      // A list the site cannot edit shows only when it is set, as one line.
-      if (p.readonly && !(Array.isArray(v) && v.length)) return;
       var row = document.createElement('div');
-      row.className = 'pref' + (p.type === 'list' && !p.readonly ? ' wide' : '');
+      row.className = 'pref' + (p.type === 'list' && p.options.length > 3 ? ' wide' : '');
       var id = 'pref-' + p.key.replace(/[^a-z0-9]+/gi, '-');
       var info = document.createElement('div');
       info.className = 'preftext';
@@ -302,22 +303,20 @@
         state.textContent = r.ok ? 'Saved' : message(r, 'Not saved.');
         if (r.ok) { clearTimeout(state._t); state._t = setTimeout(function () { state.textContent = ''; }, 3000); }
       };
-      if (p.readonly) {
-        var ro = document.createElement('span'); ro.className = 'prefhelp';
-        ro.textContent = v.length + (v.length === 1 ? ' ticked.' : ' ticked.') + ' Change them in HOI4 Agentic Setup.';
-        ctl.appendChild(ro);
-      } else if (p.type === 'list') {
+      if (p.type === 'list') {
         var box = document.createElement('div'); box.className = 'prefchecks'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', lab.id);
         var main = valueOf(PREFS.filter(function (x) { return x.key === p.without; })[0] || {});
         var chosen = Array.isArray(v) ? v.slice() : [];
-        p.options.forEach(function (o) {
+        var listOpts = p.options.slice();
+        chosen.forEach(function (id) { if (!listOpts.some(function (o) { return o.value === id; })) listOpts.push({ value: id, label: id + ' (not offered here)' }); });
+        listOpts.forEach(function (o) {
           if (o.value === main) return;
           var l = document.createElement('label');
           var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.value; cb.checked = chosen.indexOf(o.value) >= 0;
           cb.addEventListener('change', function () {
             var next = Array.prototype.slice.call(box.querySelectorAll('input:checked')).map(function (x) { return x.value; });
             state.classList.remove('bad'); state.textContent = 'Saving...';
-            savePref(p.key, next.length ? next : undefined).then(report);
+            savePref(p.key, next.length || p.keepEmpty ? next : undefined).then(report);
           });
           l.appendChild(cb); l.appendChild(document.createTextNode(o.label));
           box.appendChild(l);
@@ -326,8 +325,8 @@
       } else {
         var sel = document.createElement('select');
         sel.id = id; sel.setAttribute('aria-describedby', help.id);
-        var list2 = [{ value: '', label: 'Not set' }].concat(p.options);
-        if (typeof v === 'string' && !p.options.some(function (o) { return o.value === v; })) list2.push({ value: v, label: v });
+        var list2 = [{ value: '', label: 'Not chosen yet' }].concat(p.options);
+        if (typeof v === 'string' && !p.options.some(function (o) { return o.value === v; })) list2.push({ value: v, label: v + ' (not offered here)' });
         list2.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === (v || '')) op.selected = true; sel.appendChild(op); });
         sel.addEventListener('change', function () {
           state.classList.remove('bad'); state.textContent = 'Saving...';
