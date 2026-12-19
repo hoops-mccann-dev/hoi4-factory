@@ -51,7 +51,7 @@ ACCOUNTS_MAIL_FROM="${ACCOUNTS_MAIL_FROM:-HOI4 Factory <support@hoi4factory.app>
 ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.1.0}"
 ACCOUNTS_PORT="${ACCOUNTS_PORT:-8788}"
 ACCOUNTS_BACKUP_DAYS="${ACCOUNTS_BACKUP_DAYS:-7}"
-ACCOUNTS_ORIGINS="${ACCOUNTS_ORIGINS:-https://hoi4factory.app,https://panel.hoi4factory.app,https://hoi4-factory-panel.klimpaskov1-3892.workers.dev,tauri://localhost,http://tauri.localhost,https://tauri.localhost}"
+ACCOUNTS_ORIGINS="${ACCOUNTS_ORIGINS:-https://hoi4factory.app,https://app.hoi4factory.app,https://panel.hoi4factory.app,https://hoi4-factory-panel.klimpaskov1-3892.workers.dev,tauri://localhost,http://tauri.localhost,https://tauri.localhost}"
 REPO="klimPaskov/hoi4-factory"
 ETC=/etc/hoi4-accounts
 ENV_FILE="$ETC/env"
@@ -290,9 +290,19 @@ echo "== binary $ACCOUNTS_VERSION ($TARGET)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 BASE="https://github.com/$REPO/releases/download/setup-accounts-v$ACCOUNTS_VERSION"
-curl -fsSL -o "$TMP/setup-accounts" "$BASE/setup-accounts-$TARGET"
-curl -fsSL -o "$TMP/sum" "$BASE/setup-accounts-$TARGET.sha256"
-( cd "$TMP" && echo "$(cut -d' ' -f1 sum)  setup-accounts" | sha256sum -c - >/dev/null )
+if [ -n "${ACCOUNTS_BINARY_FILE:-}" ]; then
+  # A local build, for tests of this script.
+  cp "$ACCOUNTS_BINARY_FILE" "$TMP/setup-accounts"
+else
+  curl -fsSL -o "$TMP/setup-accounts" "$BASE/setup-accounts-$TARGET"
+  curl -fsSL -o "$TMP/sum" "$BASE/setup-accounts-$TARGET.sha256"
+  ( cd "$TMP" && echo "$(cut -d' ' -f1 sum)  setup-accounts" | sha256sum -c - >/dev/null )
+fi
+if systemctl is-active --quiet hoi4-accounts && cmp -s "$TMP/setup-accounts" "$BIN"; then
+  BIN_SAME=1
+else
+  BIN_SAME=0
+fi
 install -m 0755 "$TMP/setup-accounts" "$BIN"
 
 echo "== migrations (as the table owner, apart from the service)"
