@@ -65,6 +65,7 @@ try {
       await page.evaluate(() => document.fonts.ready);
       const findings = await page.evaluate(auditLayout, config.audit);
       findings.push(...await scrollTest(page, vp.height));
+      if (vp.mobile && await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) findings.push({ rule: 'overflow-x', detail: 'the page scrolls sideways at phone width' });
       total += findings.length;
       console.log(`${vp.name} ${url}: ${findings.length} finding(s)`);
       for (const f of findings) console.log(`  [${f.rule}] ${f.detail}${f.sample ? ` :: ${f.sample}` : ''}`);

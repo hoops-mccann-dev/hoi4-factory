@@ -387,6 +387,8 @@
         return;
       }
       body.dataset.accounts = 'up';
+      var title = document.getElementById('signin-title');
+      if (title) title.textContent = 'Welcome back';
       if (r.ok && r.data && r.data.account) {
         setSignedIn(r.data.account);
       } else {

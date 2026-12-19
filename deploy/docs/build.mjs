@@ -139,7 +139,15 @@ function render(repo, md) {
   });
   let html = m.parse(md);
   html = fixText(html);
+  // A picture linked to its raw file is a zoom on GitHub. Link it to the folder that holds it instead.
+  html = html.replace(/<a href="(https:\/\/github\.com\/klimPaskov\/[^\/"]+)\/blob\/HEAD\/([^"]+)\/[^\/"]+\.(?:png|webp|jpe?g|gif)"(>\s*<img )/gi, (mm, base, dir, rest) => `<a href="${base}/tree/HEAD/${dir}"${rest}`);
   html = html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>");
+  // A table whose cells hold only linked pictures becomes one picture per row, full width.
+  html = html.replace(/<div class="tw"><table>[\s\S]*?<\/table><\/div>/g, (blk) => {
+    const cells = [...blk.matchAll(/<td>([\s\S]*?)<\/td>/g)].map((c) => c[1].trim());
+    if (!cells.length || !cells.every((c) => /^<a [^>]*>\s*<img [^>]*>\s*<\/a>$/.test(c))) return blk;
+    return cells.map((c) => `<figure class="pic">${c}<figcaption>${(/alt="([^"]*)"/.exec(c) || [])[1] || ""}</figcaption></figure>`).join("\n");
+  });
   // Referral links: plain Tripo and Meshy links get the maintainer's referral link, and any other one is reported.
   html = html.replace(/href="(https?:\/\/[^"]+)"/g, (mm, u) => {
     const raw = u.replace(/&amp;/g, "&");
@@ -162,6 +170,9 @@ function render(repo, md) {
 const siteCss = readFileSync(join(here, "..", "site", "src", "style.css"), "utf8");
 const siteRoot = /:root\s*\{([\s\S]*?)\n\}/.exec(siteCss);
 if (!siteRoot) fail("deploy/site/src/style.css has no :root token block");
+// The site later overrides tokens in more :root blocks, some inside media queries. Carry them over in order, so the shared header measures the same.
+const siteRootAt = siteCss.indexOf(siteRoot[0]);
+const siteOverrides = [...siteCss.matchAll(/(@media\s*\([^)]*\)\s*\{\s*)?:root\s*\{([^}]*)\}/g)].filter((m) => m.index !== siteRootAt).map((m) => (m[1] ? `${m[1].replace(/\s+/g, " ")}:root{${m[2]}}}` : `:root{${m[2]}}`)).join("\n");
 const siteIcons = readFileSync(join(here, "..", "site", "src", "_icons.html"), "utf8");
 const symbol = (id) => { const m = new RegExp(`<symbol id="${id}"[\\s\\S]*?</symbol>`).exec(siteIcons); if (!m) fail(`site icon ${id} missing`); return m[0]; };
 const SEARCH_ICON = `<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>`;
@@ -193,7 +204,7 @@ const DOCS_TOKENS = `
   --docs-fs-small: var(--fs-sm);
   --docs-fs-label: var(--fs-xs);`;
 const CSS_BODY = `
-*{box-sizing:border-box}html{scroll-padding-top:calc(var(--docs-header-h) + var(--space-5));-webkit-text-size-adjust:100%;scrollbar-color:var(--color-scrollbar) transparent}
+*{box-sizing:border-box}img,svg{max-width:100%}html{scroll-padding-top:calc(var(--docs-header-h) + var(--space-5));-webkit-text-size-adjust:100%;scrollbar-color:var(--color-scrollbar) transparent}
 body{margin:0;background-color:var(--color-canvas);background-image:radial-gradient(var(--glow-w) var(--glow-h) at 50% 0,var(--color-glow-1),transparent),radial-gradient(calc(var(--glow-w) * .7) calc(var(--glow-h) * .8) at 88% 6%,var(--color-glow-2),transparent);background-repeat:no-repeat;color:var(--color-text);font:var(--fw-regular) var(--docs-fs-body)/var(--lh-body) var(--font-body);min-height:100vh}
 a{color:var(--color-link);text-underline-offset:3px}a:hover{color:var(--color-link-hover);text-decoration-thickness:2px}
 a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px;border-radius:var(--radius-sm)}
@@ -221,7 +232,7 @@ footer.site .legal .updated{margin-left:auto}
 .btn:hover{border-color:var(--color-violet);background:var(--color-card-accent);color:var(--color-text-strong)}
 .btn.primary{background:var(--gradient-accent);border-color:transparent;color:var(--color-accent-text)}.btn.primary:hover{filter:brightness(1.12);background:var(--gradient-accent);color:var(--color-accent-text)}
 .btn.small{min-height:var(--btn-h-small);padding:var(--space-1) var(--space-3)}.btn.big{min-height:var(--btn-h-big);padding:var(--space-3) var(--space-5);font-size:var(--fs-btn-big)}
-.cw{position:relative;margin:var(--docs-block-gap) 0}.cw pre{margin:0;padding-right:5.5rem}
+.cw{position:relative;margin:var(--docs-block-gap) 0;min-width:0;max-width:100%}.cw pre{margin:0;padding-right:5.5rem;min-width:0;max-width:100%}
 .cw .copy{position:absolute;top:var(--space-3);right:var(--space-3);font:var(--fw-semibold) var(--docs-fs-label) var(--font-body);color:var(--color-muted-strong);background:var(--color-surface-strong);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-3);cursor:pointer}
 .cw .copy:hover{color:var(--color-text-strong);border-color:var(--color-line-strong);background:var(--color-surface-hover)}
 .cw.ov::after,.mw::after{content:"";position:absolute;top:1px;bottom:1px;right:1px;width:2rem;background:linear-gradient(to right,transparent,var(--color-code));border-radius:0 var(--radius-md) var(--radius-md) 0;pointer-events:none}
@@ -257,7 +268,7 @@ p{margin:0 0 var(--space-4)}
 code,pre{font-family:var(--font-mono);font-size:var(--fs-sm);background:var(--color-code);border-radius:var(--radius-sm)}
 h1 code,h2 code,h3 code,h4 code{font-size:inherit}
 code{padding:var(--space-1) var(--space-2);border:var(--border-w) solid var(--color-line)}pre{padding:var(--space-4) var(--space-5);overflow-x:auto;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);line-height:1.6}pre code{padding:0;background:none;border:0}
-pre{margin:var(--docs-block-gap) 0}
+pre{margin:var(--docs-block-gap) 0;max-width:100%;overflow-x:auto}
 .mw{position:relative;margin:var(--docs-block-gap) 0}.mw pre{margin:0}.mw.noscroll::after{display:none}
 .mw.done pre{background:var(--color-surface)}.mw.done pre svg{display:block;margin:0;width:100%;min-width:1000px;max-width:none!important;height:auto}
 .mw pre.mermaid[data-processed]{padding:var(--space-5)}
@@ -271,9 +282,9 @@ a.card:hover{border-color:var(--color-line-accent);background:var(--card-bg-hove
 a.card:focus-visible{border-radius:var(--radius-lg)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--docs-card-min)),1fr));gap:var(--docs-card-gap);margin:var(--docs-block-gap) 0 0}
 .dcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--docs-card-gap);margin:var(--space-5) 0 0}
-.dcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:var(--space-5);padding:var(--space-5)}
-.dcard .ico{width:44px;height:44px;display:grid;place-items:center;margin-top:var(--space-1);color:var(--color-text-strong)}
-.dcard .ico .icon{width:36px;height:36px;stroke-width:1.5}
+.dcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;align-content:start;column-gap:var(--space-4);padding:var(--space-4) var(--space-5)}
+.dcard .ico{width:36px;height:36px;display:block;margin:0;color:var(--color-text-strong)}
+.dcard .ico .icon{display:block;width:36px;height:36px;stroke-width:1.5}
 .dcard h3{margin:0 0 var(--space-1);font-size:var(--fs-md)}.dcard p{margin:0;color:var(--color-muted-strong);font-size:var(--fs-sm)}
 .dcard span.txt{display:block}
 .pagehead{display:grid;justify-items:var(--title-align);text-align:var(--title-align);margin:0 0 var(--docs-sub-gap)}
@@ -283,7 +294,8 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 .solo main{padding:0}.solo .page{display:block}
 .landing{width:min(100%,50rem);margin-inline:auto}
 .landing .dsearch{max-width:none;margin:var(--space-6) 0 0}
-.landing .more{text-align:var(--title-align);margin:var(--space-6) 0 0;color:var(--color-muted-strong)}.landing .more p{margin:0}
+.nb{white-space:nowrap}
+.landing .more{text-wrap:balance;text-align:var(--title-align);margin:var(--space-6) 0 0;color:var(--color-muted-strong)}.landing .more p{margin:0}
 .dsearch{position:relative}
 .dsearch .field{display:flex;align-items:center;gap:var(--space-3);min-height:var(--btn-h-big);padding:0 var(--space-4);border:var(--border-w) solid var(--color-line-strong);border-radius:var(--radius-lg);background:var(--card-bg);color:var(--color-muted-strong)}
 .dsearch .field:focus-within{border-color:var(--color-violet);box-shadow:0 0 0 3px var(--color-card-accent)}
@@ -294,6 +306,7 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 .dsearch li{margin:0}
 .dsearch li a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);color:var(--color-text-strong);text-decoration:none}
 .dsearch li a small{color:var(--color-muted);font-size:var(--fs-xs)}
+.dsearch li a .ex{flex:0 0 100%;color:var(--color-muted-strong);font-size:var(--fs-sm);line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .dsearch li a:hover,.dsearch li a[aria-selected="true"]{background:var(--color-card-accent);color:var(--color-text-strong)}
 .dsearch .none{padding:var(--space-3);color:var(--color-muted-strong);font-size:var(--fs-sm);margin:0}
 .notice.warn{margin:var(--docs-block-gap) 0;border-color:var(--color-warn-line)}
@@ -301,6 +314,8 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 h1+.notice{margin-bottom:var(--docs-sub-gap)}
 .lead{font-size:var(--fs-lead);color:var(--color-muted-strong);max-width:var(--docs-measure);margin:0 0 var(--docs-sub-gap)}
 .prose img,.card img{max-width:100%;height:auto;border-radius:var(--radius-md)}.prose img{margin:var(--space-2) 0}
+.prose figure.pic{margin:var(--docs-block-gap) 0}.prose figure.pic a{display:block}.prose figure.pic img{display:block;width:100%;margin:0;border:var(--border-w) solid var(--color-line)}.prose figure.pic figcaption{margin-top:var(--space-2);color:var(--color-muted-strong);font-size:var(--docs-fs-small)}
+.prose p>a:only-child>img{display:block;width:100%}
 @media(max-width:1000px){.page{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
 @media(max-width:900px){.shell{display:block}.side{display:none}.menu{display:block}nav.main{display:none}footer.site .frow nav{margin-inline:0}}
 @media(max-width:600px){
@@ -313,6 +328,7 @@ h1+.notice{margin-bottom:var(--docs-sub-gap)}
  .cw.ov::after{display:none}
  .card,.notice{padding:var(--space-5) var(--space-4)}
 }
+@media(max-width:420px){.hactions .btn .lbl{display:none}.hactions .btn{padding:0;width:var(--btn-h-small);gap:0}}
 @media(max-width:900px){
  .mnav{display:block;width:min(var(--wrap-width),100% - var(--wrap-gutter));margin:var(--space-5) auto 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);background:var(--card-bg)}
  .mnav summary{cursor:pointer;padding:var(--space-4) var(--space-5);font-weight:var(--fw-semibold);list-style:none}.mnav summary:hover{color:var(--color-text-strong);background:var(--color-surface-hover);border-radius:var(--radius-md)}.mnav summary::-webkit-details-marker{display:none}
@@ -320,7 +336,7 @@ h1+.notice{margin-bottom:var(--docs-sub-gap)}
  .mnav .navlist{padding:0 var(--space-4) var(--space-5) var(--space-2);max-height:60vh;overflow:auto}
  main{padding:var(--space-6) 0 var(--space-7)}
 }`;
-const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}${CSS_BODY}`;
+const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}\n${siteOverrides}${CSS_BODY}`;
 
 function sections() {
   const order = [];
@@ -342,6 +358,7 @@ const HEADER = readFileSync(join(here, "..", "site", "src", "_header.html"), "ut
   .replace(/\{\{cur:[a-z-]+\}\}/g, "")
   .replace(/<a href="https:\/\/docs\.hoi4factory\.app\/">Docs<\/a>/g, '<a href="/" aria-current="page">Docs</a>')
   .replace(/<a class="brand" href="\/">/, `<a class="brand" href="${SITE}/">`)
+  .replace(/(<a class="btn primary small"[^>]*)>(<svg[^>]*>[\s\S]*?<\/svg>)Download<\/a>/, '$1 aria-label="Download">$2<span class="lbl">Download</span></a>')
   .replace(/href="\/(?!\/)([^"]+)"/g, `href="${SITE}/$1"`);
 if (/\{\{|href="\/[^/]/.test(HEADER.replace(/href="\/"/g, ""))) fail("site header has markup the docs build does not handle");
 // The footer is the site's own footer markup, read at build so the two stay the same. Site-relative links point at hoi4factory.app.
@@ -470,17 +487,21 @@ for (const p of pages) {
 
 // Search index: page titles, their h2 and h3 headings, and the first paragraph of each section. The landing page searches it in the browser.
 const plain = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
-const firstPara = (html) => { const m = /<p(?:\s[^>]*)?>([\s\S]*?)<\/p>|<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/.exec(html); const t = m ? plain(m[1] || m[2] || "") : ""; return t.length > 260 ? t.slice(0, 260).replace(/\s+\S*$/, "") : t; };
+const firstPara = (html) => { let t = ""; for (const m of html.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>|<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/g)) { t = plain(m[1] || m[2] || ""); if (t) break; } return t.length > 260 ? t.slice(0, 260).replace(/\s+\S*$/, "") : t; };
 const searchIndex = [];
 for (const p of pages) {
   const lead = firstPara(p.desc ? `<p>${esc(p.desc)}</p>` : "");
   searchIndex.push({ t: p.title, p: p.section, u: `/${p.slug}/`, d: lead });
-  for (const part of p.body.split(/(?=<h[1-6][\s>])/)) {
+  const parts = p.body.split(/(?=<h[1-6][\s>])/);
+  parts.forEach((part, i) => {
     const m = /^<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/.exec(part);
-    if (!m) continue;
+    if (!m) return;
     const t = plain(m[3]);
-    if (t) searchIndex.push({ t, p: p.title, u: `/${p.slug}/#${m[2]}`, l: +m[1], d: firstPara(part.slice(m[0].length)) });
-  }
+    // A section that opens with a sub-heading or a picture takes the first text of the sections below it.
+    let d = firstPara(part.slice(m[0].length));
+    for (let k = i + 1; !d && k < parts.length && !/^<h[12][\s>]/.test(parts[k]); k++) d = firstPara(parts[k].replace(/^<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/, ""));
+    if (t) searchIndex.push({ t, p: p.title, u: `/${p.slug}/#${m[2]}`, l: +m[1], d });
+  });
 }
 writeFileSync(join(dist, "search-index.json"), JSON.stringify(searchIndex));
 
@@ -499,7 +520,7 @@ function close(){list.hidden=true;inp.setAttribute("aria-expanded","false");inp.
 function mark(n){act=n;items.forEach(function(a,i){a.setAttribute("aria-selected",i===n?"true":"false")});if(items[n]){inp.setAttribute("aria-activedescendant",items[n].id);items[n].scrollIntoView({block:"nearest"})}else inp.removeAttribute("aria-activedescendant")}
 function run(){var q=inp.value.toLowerCase().trim();if(!q){close();return}load(function(){var w=q.split(/\\s+/),out=[];idx.forEach(function(e){var tl=(e.t+" "+e.p).toLowerCase(),h=tl+" "+(e.d||"").toLowerCase();for(var i=0;i<w.length;i++)if(h.indexOf(w[i])<0)return;var inT=true;for(var j=0;j<w.length;j++)if(tl.indexOf(w[j])<0)inT=false;var sc=inT?(e.l?(e.t.toLowerCase().indexOf(q)>=0?2:3):(e.t.toLowerCase().indexOf(q)>=0?0:1)):4;out.push([sc,e])});out.sort(function(a,b){return a[0]-b[0]});out=out.slice(0,8);list.textContent="";items=[];
 if(!out.length){var li=document.createElement("li");li.className="none";li.setAttribute("role","presentation");li.textContent="Nothing matches that.";list.appendChild(li)}
-out.forEach(function(o,i){var e=o[1],li=document.createElement("li"),a=document.createElement("a"),t=document.createElement("span"),s=document.createElement("small");li.setAttribute("role","presentation");a.href=e.u;a.id="dsr-"+i;a.setAttribute("role","option");a.setAttribute("aria-selected","false");t.textContent=e.t;s.textContent=e.p;a.appendChild(t);a.appendChild(s);li.appendChild(a);list.appendChild(li);items.push(a)});
+out.forEach(function(o,i){var e=o[1],li=document.createElement("li"),a=document.createElement("a"),t=document.createElement("span"),s=document.createElement("small");li.setAttribute("role","presentation");a.href=e.u;a.id="dsr-"+i;a.setAttribute("role","option");a.setAttribute("aria-selected","false");t.textContent=e.t;s.textContent=e.p;a.appendChild(t);a.appendChild(s);if(e.d){var x=document.createElement("span");x.className="ex";x.textContent=e.d;a.appendChild(x)}li.appendChild(a);list.appendChild(li);items.push(a)});
 list.hidden=false;inp.setAttribute("aria-expanded","true");act=-1})}
 inp.addEventListener("input",run);inp.addEventListener("focus",function(){if(inp.value.trim())run()});
 inp.addEventListener("keydown",function(e){if(e.key==="ArrowDown"&&items.length&&!list.hidden){e.preventDefault();mark((act+1)%items.length)}else if(e.key==="ArrowUp"&&items.length&&!list.hidden){e.preventDefault();mark(act<=0?items.length-1:act-1)}else if(e.key==="Enter"){var t=items[act>=0?act:0];if(t&&!list.hidden){e.preventDefault();location.href=t.href}}else if(e.key==="Escape"){if(!list.hidden)close();else inp.value=""}});
@@ -510,7 +531,7 @@ const landing = `<div class="landing"><div class="pagehead"><p class="eyebrow">D
 <p class="lead">Everything you need to install the tools, work with your AI agent and build your own Hearts of Iron IV mods.</p></div>
 <div class="dsearch"><label class="field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search the documentation</span><input id="dsearch-input" type="search" placeholder="Search the documentation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dsearch-list" aria-autocomplete="list"></label><ul id="dsearch-list" role="listbox" aria-label="Search results" hidden></ul></div>
 <div class="dcards">${cardHtml}</div>
-<div class="more"><p>New here? ${startLink} covers the install and the first-run warning. Then <a href="${SITE}/downloads">download HOI4 Agentic Setup</a>.</p></div></div>`;
+<div class="more"><p>New here? ${startLink} covers the install and the <span class="nb">first-run</span> warning. Then <a href="${SITE}/downloads">download HOI4 Agentic Setup</a>.</p></div></div>`;
 writeFileSync(join(dist, "index.html"), layout({ title: "HOI4 Factory documentation", current: "", desc: "User documentation for HOI4 Agentic Setup and the tools that let an AI agent help you make Hearts of Iron IV mods.", path: "/", body: landing, wide: true, solo: true, extra: SEARCH_JS }));
 writeFileSync(join(dist, "404.html"), layout({ title: "Page not found · HOI4 Factory docs", current: "", body: `<div class="pagehead"><h1>Page not found</h1></div><div class="prose"><p>This page does not exist. Try the <a href="/">documentation index</a>.</p></div>` }));
 

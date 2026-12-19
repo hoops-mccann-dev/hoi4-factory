@@ -26,7 +26,7 @@
 <div class="phead">
   <div class="wrap pagehead">
     <p class="eyebrow">Sign in</p>
-    <h1>Welcome back</h1>
+    <h1 id="signin-title">Accounts open soon</h1>
     <p class="lead">Sign in to your HOI4 Factory account. An account is optional.</p>
   </div>
 </div>
@@ -71,7 +71,7 @@
   <h2>What an account gives you</h2>
   <ul>
     <li><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg><span>Your projects and settings stay in sync between HOI4 Agentic Setup on your computers.</span></li>
-    <li><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>The same projects and settings are there in the browser edition.</span></li>
+    {{web}}<li><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>The same projects and settings are there in the <a href="{{weburl}}">browser edition</a>.</span></li>{{/web}}
     <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Every tool works without an account.</span></li>
   </ul>
 </div>

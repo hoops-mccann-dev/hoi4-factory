@@ -780,3 +780,59 @@ body[data-accounts="down"] .authcard form .btn.primary { background: rgba(61, 72
 .need h2 { font-size: var(--fs-h3); margin: 0; }
 .need p { margin: 0; color: var(--color-muted-strong); }
 .need .needlinks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* round 13: review fixes */
+/* Home: the map ends well above "What you can build", so the heading and tiles sit on clean canvas */
+.homehero { padding-bottom: 0; }
+.homemap { height: 28rem; opacity: .75; background-size: cover; background-position: center; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 58%, transparent 92%), linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); }
+.homebody .build { padding-top: 28rem; }
+@media (max-width: 900px) { .homemap { height: 22rem; } .homebody .build { padding-top: 22rem; } }
+@media (max-width: 600px) { .homemap { height: 15rem; background-size: 100% auto; background-repeat: no-repeat; } .homebody .build { padding-top: 15rem; } }
+/* captions on picture tiles always sit on a dark fade */
+.shot.tile .cap { background: linear-gradient(180deg, transparent 0, rgba(7, 10, 22, .78) 45%, rgba(7, 10, 22, .94) 100%); }
+/* tool cards: arrow like the Tools rows, smaller titles so names stay on one line */
+.hgrid.five { gap: var(--space-3); }
+.hgrid.five .hcard { padding: var(--space-4) var(--space-3) var(--space-4) var(--space-4); }
+.hgrid.five .hcard h3 { font-size: 18px; }
+.htop { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.hcard .rarrow { width: 22px; height: 22px; color: var(--color-violet); }
+.hcard:hover .rarrow { transform: translateX(3px); color: var(--color-link-hover); }
+@media (max-width: 1100px) { .hgrid.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .hgrid.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .hgrid.five { grid-template-columns: 1fr; } }
+/* video thumbnails: the play mark sits in the corner, never on the title in the picture */
+.vthumb .vplay, .row.vid .vthumb .vplay, .hvid .vthumb .vplay { left: auto; top: auto; right: 8px; bottom: 8px; margin: 0; width: 36px; height: 36px; padding: 10px; }
+.hvid .vthumb .vplay { width: 44px; height: 44px; padding: 12px; right: 10px; bottom: 10px; }
+@media (max-width: 600px) { .vthumb .vplay, .row.vid .vthumb .vplay { width: 28px; height: 28px; padding: 7px; right: 5px; bottom: 5px; margin: 0; } }
+/* Tutorials */
+a.soonbig { text-decoration: none; color: inherit; }
+a.soonbig:hover { border-color: var(--color-violet); }
+.actions.centered { justify-content: center; }
+.row.vid .rtext span { color: var(--color-muted-strong); font-size: var(--fs-sm); }
+/* Downloads: one content width, centred headings */
+.dlgrid, .dlcenter { max-width: none; }
+#manual .section-head { text-align: center; margin-inline: auto; }
+.dltool .ver { font-size: var(--fs-sm); }
+.cmd { max-width: 100%; }
+@media (max-width: 600px) { .cmd code { white-space: pre-wrap; overflow-wrap: anywhere; } }
+/* phone header: the Download button is an icon only below 420px */
+@media (max-width: 420px) {
+  .btn.small.hdl { padding: 0; width: var(--btn-h-small); }
+  .hdl .btxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  header.site .wrap { gap: var(--space-2); }
+  .hactions { gap: var(--space-2); }
+}
+/* Tools */
+section.first:has(+ .hsec) { padding-bottom: 0; }
+/* Get started: the number badge sits fully inside the card */
+.step { padding-left: 84px; }
+.step .num { left: var(--space-4); box-shadow: none; }
+@media (max-width: 600px) { .step { padding-left: 68px; } .step .num { left: var(--space-3); width: 40px; height: 40px; margin-top: -20px; } }
+.need .needlinks { gap: var(--space-5); }
+.need .needlinks a { font-weight: var(--fw-semibold); }
+.shot.tile .cap { height: 5rem; padding-top: 1.75rem; }
+.shot.tile.strip .cap { height: 4rem; padding-top: 1.25rem; font-size: var(--fs-md); }
+.vthumb .vplay, .row.vid .vthumb .vplay, .hvid .vthumb .vplay { top: 8px; bottom: auto; }
+.hvid .vthumb .vplay { top: 10px; }
+@media (max-width: 600px) { .vthumb .vplay, .row.vid .vthumb .vplay { top: 5px; bottom: auto; } .shot.tile .cap { height: 4.5rem; padding-top: 1.25rem; } .shot.tile.strip .cap { height: 3.5rem; } }
+@media (max-width: 600px) { .shot.tile.strip { aspect-ratio: 1 / 1; } .shot.tile.strip .cap { height: 4.5rem; padding-top: 1.5rem; } }

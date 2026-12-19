@@ -148,7 +148,7 @@ function dateText(key) {
 function verHtml(key) {
   const t = tagText(key);
   if (!t) return '';
-  if (key === 'kit') return `<span class="reldate">Released ${esc(t)}</span>`; // the kit's tag already is its date
+  if (key === 'kit') return `<span class="ver">Released ${esc(t)}</span>`; // the kit's tag already is its date
   const live = key === 'setup';
   const d = dateText(key);
   return `<span class="ver${live ? ' js-ver' : ''}">${esc(t)}</span>${d ? `<span class="date${live ? ' js-date' : ''}">${esc(d)}</span>` : ''}`;
@@ -215,16 +215,16 @@ function dlCardsHtml() {
 }
 
 const VIDEOS = [
-  { id: 'qdFbLO92dQI', title: 'One App, All HOI4 Tools', sub: 'HOI4 Agentic Setup', img: 'img/video-setup.webp' },
-  { id: 'Dd36E_NK4rQ', title: 'HOI4 Agent Tools demo', sub: 'HOI4 Agent Tools', img: 'img/video-agent-tools.webp' },
-  { id: '4ko6f-icwDc', title: 'HOI4 Imagegen trailer', sub: 'HOI4 Imagegen', img: 'img/video-imagegen.webp' },
+  { id: 'qdFbLO92dQI', title: 'One App, All HOI4 Tools', sub: 'HOI4 Agentic Setup', img: 'img/video-setup.webp', alt: 'Video thumbnail: One App, All HOI4 Tools, about HOI4 Agentic Setup' },
+  { id: 'Dd36E_NK4rQ', title: 'HOI4 Agent Tools demo', sub: 'HOI4 Agent Tools', img: 'img/video-agent-tools.webp', alt: 'Video thumbnail: HOI4 Agent Tools demo' },
+  { id: '4ko6f-icwDc', title: 'HOI4 Imagegen trailer', sub: 'HOI4 Imagegen', img: 'img/video-imagegen.webp', alt: 'Video thumbnail: HOI4 Imagegen trailer' },
 ];
 const TUTORIAL = 'Zero-to-Hero tutorial';
 const PLAY = '<svg class="icon vplay" aria-hidden="true"><use href="#i-play-solid"/></svg>';
 const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 function smallCard(v) {
-  return `<a class="vcard" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><span class="vtitle">${esc(v.title)}<em>${esc(v.sub)}</em></span></a>`;
+  return `<a class="vcard" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="${esc(v.alt)}">${PLAY}</span><span class="vtitle">${esc(v.title)}<em>${esc(v.sub)}</em></span></a>`;
 }
 
 // One big card and a list of three. The big card is the Zero-to-Hero tutorial once its URL is set,
@@ -238,7 +238,7 @@ function videoHtml() {
     list = VIDEOS.map(smallCard).join('');
   } else {
     const v = VIDEOS[0];
-    big = `<div class="vbig"><a class="vstage" href="${watch(v.id)}" data-yt="${v.id}" aria-label="Play ${esc(v.title)}"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</a><div class="vtext"><h3>${esc(v.title)}</h3><p>${esc(v.sub)}</p></div></div>`;
+    big = `<div class="vbig"><a class="vstage" href="${watch(v.id)}" data-yt="${v.id}" aria-label="Play ${esc(v.title)}"><img src="${v.img}" width="1280" height="720" alt="${esc(v.alt)}">${PLAY}</a><div class="vtext"><h3>${esc(v.title)}</h3><p>${esc(v.sub)}</p></div></div>`;
     list = VIDEOS.slice(1).map(smallCard).join('') + `<div class="vcard soon"><span class="vtitle">${TUTORIAL}<em>Coming soon</em></span></div>`;
   }
   return `<div class="videos">${big}<div class="vlist">${list}</div></div>`;
@@ -250,15 +250,15 @@ function tutorialHtml() {
   if (m) {
     return `<div class="vbig tutbig"><div class="vstage"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${TUTORIAL}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="vtext"><h2>${TUTORIAL}</h2><p>HOI4 Agentic Setup</p></div></div>`;
   }
-  return `<div class="soonbig"><span class="badge">Coming soon</span><h2>${TUTORIAL}</h2><p>The full tutorial will appear here as soon as it is published.</p></div>`;
+  return `<a class="soonbig" href="${esc(CHANNEL_URL)}"><span class="badge">Coming soon</span><h2>${TUTORIAL}</h2><p>The full tutorial will appear here as soon as it is published. Follow the YouTube channel to see it first.</p></a>`;
 }
 const winHref = () => { const a = visibleAssets(releases.setup).find((x) => PLATFORMS[0].test(x.name)); return a ? a.url : '/downloads'; };
 function homeVideosHtml() {
-  return VIDEOS.map((v) => `<a class="hvid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><strong>${esc(v.title)}</strong><span class="hdesc">${esc(v.sub)}</span></a>`).join('');
+  return VIDEOS.map((v) => `<a class="hvid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="${esc(v.alt)}">${PLAY}</span><strong>${esc(v.title)}</strong><span class="hdesc">${esc(v.sub)}</span></a>`).join('');
 }
 const ARROW = '<svg class="icon rarrow" aria-hidden="true"><use href="#i-arrow"/></svg>';
 function videoRowsHtml() {
-  return VIDEOS.map((v) => `<a class="row vid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><div class="rtext"><strong>${esc(v.title)}</strong></div>${ARROW}</a>`).join('');
+  return VIDEOS.map((v) => `<a class="row vid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="${esc(v.alt)}">${PLAY}</span><div class="rtext"><strong>${esc(v.title)}</strong><span>${esc(v.sub)}</span></div>${ARROW}</a>`).join('');
 }
 
 // Releases page: the last 6 stable HOI4 Agentic Setup releases, read from GitHub at build time.
@@ -313,7 +313,7 @@ function releasesHtml() {
   const date = first ? first.date : (releases.setup && releases.setup.date) || '';
   const points = first && first.points.length ? `<ul class="points">${first.points.map((p) => `<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>${esc(p)}</span></li>`).join('')}</ul>` : '';
   const head = `<div class="relhead">${tag ? `<h2>${esc(tag)}</h2>` : '<h2>HOI4 Agentic Setup</h2>'}<span class="pill okpill">Latest</span>${date ? `<span class="reldate">${esc(niceDate(date))}</span>` : ''}</div><p class="relline">The latest release of HOI4 Agentic Setup.</p>`;
-  const latest = `<article class="relcard">${head}${points}<div class="actions relbtns"><a class="btn primary big" id="dl-primary" href="/downloads" ${dlAttrs('setup')}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download${tag ? ' ' + esc(tag) : ''}</span></a><a class="btn big" href="${esc(url)}"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>View changelog</a></div></article>`;
+  const latest = `<article class="relcard">${head}${points}<div class="actions relbtns"><a class="btn primary big" id="dl-primary" href="/downloads" ${dlAttrs('setup')}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download${tag ? ' ' + esc(tag) : ''}</span></a><a class="btn big" href="${esc(url)}"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>View changelog</a></div></article>`;
   const prev = releaseList.slice(1);
   const rows = prev.length
     ? `<h2 class="subhead">Previous releases</h2><div class="rows">${prev.map((r) => `<a class="row slim" href="${esc(r.url)}"><strong>${esc(r.tag)}</strong><span class="rdate">${esc(niceDate(r.date))}</span>${ARROW}</a>`).join('')}</div>`
