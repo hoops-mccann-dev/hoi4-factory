@@ -36,6 +36,8 @@ ACCOUNTS_DOMAIN="${ACCOUNTS_DOMAIN:-api.hoi4factory.app}"
 ACCOUNTS_EDGE="${ACCOUNTS_EDGE:-tunnel}"
 # Where reset links and the GitHub callback land (the panel serves those pages).
 ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://panel.hoi4factory.app}"
+# The list is checked against the address typed, so register an invited address right after the
+# install, before anyone else can guess it.
 # Comma-separated emails allowed to register. Unset keeps what an earlier run saved,
 # "open" opens sign-up to everyone.
 if [ -z "${ACCOUNTS_SIGNUP_ALLOWLIST+x}" ] && [ -f /etc/hoi4-accounts/env ]; then
@@ -94,15 +96,36 @@ fi
 echo "== packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
+if ! dpkg -s postgresql >/dev/null 2>&1; then
+  # PostgreSQL is new on this machine: do not create the default "main" cluster, only ours.
+  apt-get install -y -q postgresql-common
+  if [ ! -d /etc/postgresql ] || [ -z "$(ls -A /etc/postgresql 2>/dev/null)" ]; then
+    mkdir -p /etc/postgresql-common
+    if grep -q '^#\?create_main_cluster' /etc/postgresql-common/createcluster.conf 2>/dev/null; then
+      sed 's/^#\?create_main_cluster.*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf > /etc/postgresql-common/createcluster.conf.new
+      mv /etc/postgresql-common/createcluster.conf.new /etc/postgresql-common/createcluster.conf
+    else
+      echo 'create_main_cluster = false' >> /etc/postgresql-common/createcluster.conf
+    fi
+  fi
+fi
 apt-get install -y -q postgresql curl ca-certificates openssl python3
 
-echo "== PostgreSQL, small"
-PGVER="$(ls /etc/postgresql | sort -n | tail -1)"
-CONF_DIR="/etc/postgresql/$PGVER/main/conf.d"
+echo "== PostgreSQL: our own small cluster, other clusters untouched"
+PGVER="$(ls /usr/lib/postgresql | sort -n | tail -1)"
+PGPORT="${ACCOUNTS_PG_PORT:-5433}"
+CLUSTER=hoi4
+PGUNIT="postgresql@$PGVER-$CLUSTER"
+if ! pg_lsclusters -h | awk '{print $1" "$2}' | grep -qx "$PGVER $CLUSTER"; then
+  pg_createcluster "$PGVER" "$CLUSTER" --port "$PGPORT" >/dev/null
+fi
+CONF_DIR="/etc/postgresql/$PGVER/$CLUSTER/conf.d"
 mkdir -p "$CONF_DIR"
-cat > "$CONF_DIR/hoi4-accounts.conf" <<'EOF'
-# Small settings for a 1 GB VPS shared with other services.
+NEW_CONF="$(mktemp)"
+cat > "$NEW_CONF" <<EOF
+# Small settings for a 1 GB VPS shared with other services. This cluster only.
 listen_addresses = 'localhost'
+port = $PGPORT
 max_connections = 12
 shared_buffers = 16MB
 work_mem = 2MB
@@ -113,15 +136,28 @@ max_wal_size = 256MB
 min_wal_size = 32MB
 huge_pages = off
 EOF
-mkdir -p /etc/systemd/system/postgresql@.service.d
-cat > /etc/systemd/system/postgresql@.service.d/memory.conf <<'EOF'
-[Service]
+PG_CHANGED=0
+if ! cmp -s "$NEW_CONF" "$CONF_DIR/hoi4-accounts.conf"; then
+  mv "$NEW_CONF" "$CONF_DIR/hoi4-accounts.conf"
+  chmod 0644 "$CONF_DIR/hoi4-accounts.conf"
+  PG_CHANGED=1
+else
+  rm -f "$NEW_CONF"
+fi
+mkdir -p "/etc/systemd/system/$PGUNIT.service.d"
+NEW_CAP='[Service]
 MemoryHigh=128M
-MemoryMax=160M
-EOF
+MemoryMax=160M'
+if [ "$(cat "/etc/systemd/system/$PGUNIT.service.d/memory.conf" 2>/dev/null)" != "$NEW_CAP" ]; then
+  printf '%s\n' "$NEW_CAP" > "/etc/systemd/system/$PGUNIT.service.d/memory.conf"
+  PG_CHANGED=1
+fi
 systemctl daemon-reload
-systemctl enable postgresql >/dev/null
-systemctl restart postgresql
+systemctl enable "$PGUNIT" >/dev/null 2>&1 || true
+if [ "$PG_CHANGED" = 1 ] || ! systemctl is-active --quiet "$PGUNIT"; then
+  systemctl restart "$PGUNIT"
+fi
+psql_hoi4() { su postgres -c "psql -q -X -p $PGPORT -v ON_ERROR_STOP=1 $*"; }
 
 mkdir -p "$ETC"
 chmod 0750 "$ETC"
@@ -130,24 +166,46 @@ if ! id hoi4-accounts >/dev/null 2>&1; then
 fi
 chgrp hoi4-accounts "$ETC"
 
-if [ ! -f "$ETC/db.secrets" ]; then
+# Roles and database. Passwords come from db.secrets when it exists, and are applied every run
+# (ALTER ROLE), so the roles always match the file. A new file is written only after success.
+if [ -f "$ETC/db.secrets" ]; then
+  # shellcheck disable=SC1091
+  . "$ETC/db.secrets"
+else
   OWNER_PW="$(openssl rand -hex 24)"
   APP_PW="$(openssl rand -hex 24)"
-  umask 077
-  printf 'OWNER_PW=%s\nAPP_PW=%s\n' "$OWNER_PW" "$APP_PW" > "$ETC/db.secrets"
-  umask 022
-  su postgres -c "psql -q -v ON_ERROR_STOP=1" <<EOF
-CREATE ROLE accounts_owner LOGIN PASSWORD '$OWNER_PW' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-CREATE ROLE factory_app NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
-CREATE ROLE accounts_app LOGIN PASSWORD '$APP_PW' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+fi
+psql_hoi4 <<EOF
+DO \$\$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'accounts_owner') THEN
+    CREATE ROLE accounts_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'factory_app') THEN
+    CREATE ROLE factory_app NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'accounts_app') THEN
+    CREATE ROLE accounts_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+  END IF;
+END
+\$\$;
+ALTER ROLE accounts_owner PASSWORD '$OWNER_PW';
+ALTER ROLE accounts_app PASSWORD '$APP_PW';
 GRANT factory_app TO accounts_app;
-CREATE DATABASE hoi4_accounts OWNER accounts_owner;
+EOF
+if [ "$(su postgres -c "psql -X -p $PGPORT -tAc \"SELECT 1 FROM pg_database WHERE datname = 'hoi4_accounts'\"")" != 1 ]; then
+  psql_hoi4 -c "'CREATE DATABASE hoi4_accounts OWNER accounts_owner'"
+fi
+psql_hoi4 <<'EOF'
 REVOKE ALL ON DATABASE hoi4_accounts FROM PUBLIC;
 GRANT CONNECT ON DATABASE hoi4_accounts TO accounts_app;
 EOF
+if [ ! -f "$ETC/db.secrets" ]; then
+  umask 077
+  printf 'OWNER_PW=%s\nAPP_PW=%s\n' "$OWNER_PW" "$APP_PW" > "$ETC/db.secrets.new"
+  mv "$ETC/db.secrets.new" "$ETC/db.secrets"
+  umask 022
 fi
-# shellcheck disable=SC1091
-. "$ETC/db.secrets"
 
 echo "== host name"
 PUBLIC_IP="$(curl -4fsS --max-time 10 https://api.ipify.org || true)"
@@ -220,8 +278,8 @@ FACTORY_LISTEN=127.0.0.1:$ACCOUNTS_PORT
 FACTORY_TRUST_FORWARDED_FOR=true
 FACTORY_DB_MAX_CONNECTIONS=5
 FACTORY_SIGNUP_ALLOWLIST=$ACCOUNTS_SIGNUP_ALLOWLIST
-DATABASE_URL=postgres://accounts_app:$APP_PW@localhost/hoi4_accounts
-DATABASE_MIGRATION_URL=postgres://accounts_owner:$OWNER_PW@localhost/hoi4_accounts
+FACTORY_SKIP_MIGRATIONS=true
+DATABASE_URL=postgres://accounts_app:$APP_PW@localhost:$PGPORT/hoi4_accounts
 EOF
 cat "$ETC/mail.env" >> "$ENV_FILE"
 umask 022
@@ -237,13 +295,20 @@ curl -fsSL -o "$TMP/sum" "$BASE/setup-accounts-$TARGET.sha256"
 ( cd "$TMP" && echo "$(cut -d' ' -f1 sum)  setup-accounts" | sha256sum -c - >/dev/null )
 install -m 0755 "$TMP/setup-accounts" "$BIN"
 
+echo "== migrations (as the table owner, apart from the service)"
+# The owner password reaches the binary only through this process's environment.
+( DATABASE_MIGRATION_URL="postgres://accounts_owner:$OWNER_PW@localhost:$PGPORT/hoi4_accounts" \
+  DATABASE_URL="postgres://accounts_app:$APP_PW@localhost:$PGPORT/hoi4_accounts" \
+  FACTORY_ENV=production FACTORY_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://$ACCOUNTS_HOST}" \
+  "$BIN" migrate )
+
 echo "== service"
 cat > /etc/systemd/system/hoi4-accounts.service <<EOF
 [Unit]
 Description=HOI4 accounts service (Setup sign-in and sync)
-After=network-online.target postgresql.service
+After=network-online.target $PGUNIT.service
 Wants=network-online.target
-Requires=postgresql.service
+Requires=$PGUNIT.service
 
 [Service]
 User=hoi4-accounts
@@ -252,8 +317,8 @@ EnvironmentFile=$ENV_FILE
 ExecStart=$BIN
 Restart=on-failure
 RestartSec=5
-MemoryHigh=64M
-MemoryMax=96M
+MemoryHigh=96M
+MemoryMax=128M
 CPUQuota=50%
 TasksMax=64
 NoNewPrivileges=true
@@ -285,7 +350,7 @@ Description=Nightly dump of the HOI4 accounts database
 Type=oneshot
 User=postgres
 MemoryMax=128M
-ExecStart=/bin/sh -c 'pg_dump -Fc hoi4_accounts > $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump.part && mv $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump.part $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump && ln -sfn $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump $BACKUP_DIR/latest.dump && find $BACKUP_DIR -name "hoi4_accounts-*.dump" -mtime +$ACCOUNTS_BACKUP_DAYS -delete'
+ExecStart=/bin/sh -c 'pg_dump -p $PGPORT -Fc hoi4_accounts > $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump.part && mv $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump.part $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump && ln -sfn $BACKUP_DIR/hoi4_accounts-\$\$(date -u +%%Y%%m%%d).dump $BACKUP_DIR/latest.dump && find $BACKUP_DIR -name "hoi4_accounts-*.dump" -mtime +$ACCOUNTS_BACKUP_DAYS -delete'
 EOF
 cat > /etc/systemd/system/hoi4-accounts-backup.timer <<'EOF'
 [Unit]
@@ -358,7 +423,9 @@ elif ss -ltnH '( sport = :443 )' | grep -q . && ! systemctl is-active --quiet ca
   echo "Port 443 is already served by another program. Add this to its configuration:"
   echo "  $ACCOUNTS_HOST -> http://127.0.0.1:$ACCOUNTS_PORT (pass X-Forwarded-For)"
 else
+  CADDY_NEW=0
   if ! command -v caddy >/dev/null 2>&1; then
+    CADDY_NEW=1
     if ! apt-get install -y -q caddy; then
       # Not packaged in this release (Ubuntu 22.04): Caddy's own signed apt repository.
       apt-get install -y -q debian-keyring debian-archive-keyring apt-transport-https gnupg
@@ -375,19 +442,28 @@ $ACCOUNTS_HOST {
 	reverse_proxy 127.0.0.1:$ACCOUNTS_PORT
 }
 EOF
+  # Never rewrite an existing Caddyfile: only append our import line, then validate.
   if ! grep -q 'import sites/\*' /etc/caddy/Caddyfile 2>/dev/null; then
-    if grep -q ':80 {' /etc/caddy/Caddyfile 2>/dev/null && [ "$(grep -c . /etc/caddy/Caddyfile)" -lt 30 ]; then
-      # The packaged default page only: replace it.
-      printf 'import sites/*\n' > /etc/caddy/Caddyfile
-    else
-      printf '\nimport sites/*\n' >> /etc/caddy/Caddyfile
-    fi
+    cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-hoi4-accounts 2>/dev/null || true
+    printf '\nimport sites/*\n' >> /etc/caddy/Caddyfile
   fi
-  mkdir -p /etc/systemd/system/caddy.service.d
-  printf '[Service]\nMemoryMax=96M\n' > /etc/systemd/system/caddy.service.d/memory.conf
-  systemctl daemon-reload
+  if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+    rm -f /etc/caddy/sites/hoi4-accounts.caddy
+    echo "Caddy refused the combined configuration. Our site file was removed and Caddy was not" >&2
+    echo "reloaded, so the other sites keep running. Check: caddy validate --config /etc/caddy/Caddyfile" >&2
+    exit 1
+  fi
+  [ "$CADDY_NEW" = 1 ] && mkdir -p /etc/systemd/system/caddy.service.d
+  if [ "$CADDY_NEW" = 1 ] && [ ! -f /etc/systemd/system/caddy.service.d/memory.conf ]; then
+    printf '[Service]\nMemoryMax=96M\n' > /etc/systemd/system/caddy.service.d/memory.conf
+    systemctl daemon-reload
+  fi
   systemctl enable caddy >/dev/null
-  systemctl reload caddy 2>/dev/null || systemctl restart caddy
+  if systemctl is-active --quiet caddy; then
+    systemctl reload caddy
+  else
+    systemctl start caddy
+  fi
   if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
     ufw allow 80/tcp >/dev/null
     ufw allow 443/tcp >/dev/null
@@ -413,7 +489,7 @@ echo "  service local:  $LOCAL (127.0.0.1:$ACCOUNTS_PORT)"
 echo "  public https:   $PUBLIC (https://$ACCOUNTS_HOST)"
 echo "  reset mail:     $MAIL_STATE"
 if [ -n "$ACCOUNTS_SIGNUP_ALLOWLIST" ]; then echo "  sign-up:        invite-only ($(echo "$ACCOUNTS_SIGNUP_ALLOWLIST" | tr , "\n" | grep -c .) addresses)"; else echo "  sign-up:        open"; fi
-echo "  memory at rest: service $(mem hoi4-accounts), postgresql $(mem "postgresql@$PGVER-main"), $EDGE_MEM $(mem "$EDGE_MEM")"
+echo "  memory at rest: service $(mem hoi4-accounts), postgresql $(mem "$PGUNIT"), $EDGE_MEM $(mem "$EDGE_MEM")"
 echo "  free now:       $(free -m | awk '/^Mem:/ {print $7}') MB available"
 echo "  backups:        nightly in $BACKUP_DIR, kept $ACCOUNTS_BACKUP_DAYS days"
 if [ "$ACCOUNTS_EDGE" = caddy ] && [ "$ACCOUNTS_HOST" != "$ACCOUNTS_DOMAIN" ] && [ -n "$PUBLIC_IP" ]; then

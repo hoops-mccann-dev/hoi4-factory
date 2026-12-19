@@ -12,6 +12,8 @@ set -eu
 : "${ACCOUNTS_SSH:?set ACCOUNTS_SSH to user@host of the VPS}"
 DEST="${ACCOUNTS_BACKUP_DEST:-$HOME/Backups/hoi4-accounts}"
 KEEP="${ACCOUNTS_KEEP:-14}"
+# Dumps hold emails and password hashes: readable by this user only.
+umask 077
 mkdir -p "$DEST"
 
 stamp="$(date -u +%Y%m%d-%H%M%S)"
@@ -30,11 +32,15 @@ fi
 mv "$part" "$DEST/hoi4_accounts-$stamp.dump"
 echo "Saved $DEST/hoi4_accounts-$stamp.dump ($(wc -c < "$DEST/hoi4_accounts-$stamp.dump") bytes)."
 
-# Keep the newest KEEP dumps. Names sort by time.
-count=0
-for f in $(ls -1 "$DEST"/hoi4_accounts-*.dump 2>/dev/null | sort -r); do
-  count=$((count + 1))
-  if [ "$count" -gt "$KEEP" ]; then
-    rm -f "$f"
-  fi
+# Keep the newest KEEP dumps. Names sort by time; the glob is in ascending order.
+total=0
+for f in "$DEST"/hoi4_accounts-*.dump; do
+  [ -e "$f" ] && total=$((total + 1))
+done
+drop=$((total - KEEP))
+for f in "$DEST"/hoi4_accounts-*.dump; do
+  [ "$drop" -gt 0 ] || break
+  [ -e "$f" ] || continue
+  rm -f "$f"
+  drop=$((drop - 1))
 done
