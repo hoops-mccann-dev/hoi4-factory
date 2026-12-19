@@ -148,6 +148,9 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-386](../operations.md#d-386) | 2026-12-19 | The maintainer streams his first full playtest of his total conversion mod on 20 December 2026. Until then that mod is the first priority of every lane: map, geography, borders, water, terrain, textures and every interface screen are improved and checked on MCP renders, and the tools are improved where a render falls short. |
 | [D-387](../operations.md#d-387) | 2026-12-19 | Chaos Redux development resumes on the evening of 19 December 2026 and the mod is released on 1 January 2027. The existing mod is audited and repaired first. From the evening of 20 December ten new events are implemented per day, in an order set by shared systems and dependencies. |
 | [D-388](../operations.md#d-388) | 2026-12-19 | Work is finished, not left partial. Every project has milestones with dates the maintainer commits to in a consultation, and low-priority projects never take disk, memory or slots from the critical ones. |
+| [D-389](../operations.md#d-389) | 2026-12-19 | Every tool release is out on 19 December 2026 by 21:00: Agent Tools 4.23.0, imagegen 1.0.0, the kit and Setup 1.0.0. What is not ready moves to the next patch release. |
+| [D-390](../operations.md#d-390) | 2026-12-19 | The Zero-to-Hero tutorial is filmed on Monday 21 December 2026. Everything it needs is ready on 19 December, the Live Tools videos and the trailer of the total conversion mod included. |
+| [D-391](../operations.md#d-391) | 2026-12-19 | The full Chaos Redux trailer is built on 30 December 2026. It is the final trailer, with a story, and the most impressive one so far. |
 
 ## Replaced or expired on this topic
 

@@ -2982,6 +2982,64 @@
       "amended_by": []
     },
     {
+      "id": "D-389",
+      "ids": [
+        "D-389"
+      ],
+      "label": "D-389",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "releases-and-promotion"
+      ],
+      "rule": "Every tool release is out on 19 December 2026 by 21:00: Agent Tools 4.23.0, imagegen 1.0.0, the kit and Setup 1.0.0. What is not ready moves to the next patch release.",
+      "entry": "operations.md#d-389",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-390",
+      "ids": [
+        "D-390"
+      ],
+      "label": "D-390",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "trailers-and-video"
+      ],
+      "rule": "The Zero-to-Hero tutorial is filmed on Monday 21 December 2026. Everything it needs is ready on 19 December, the Live Tools videos and the trailer of the total conversion mod included.",
+      "entry": "operations.md#d-390",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-391",
+      "ids": [
+        "D-391"
+      ],
+      "label": "D-391",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "trailers-and-video",
+        "chaos-redux"
+      ],
+      "rule": "The full Chaos Redux trailer is built on 30 December 2026. It is the final trailer, with a story, and the most impressive one so far.",
+      "entry": "operations.md#d-391",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
