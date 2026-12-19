@@ -55,8 +55,52 @@ async function tallScreenTest(browser, pages, scrollPages) {
   await context.close();
   return count;
 }
+// Focus test: on each form page, a real mouse click into every field of every view must leave the
+// focus in that field 500 ms later, and typed text must land there. The accounts API is answered
+// with 401 (signed out, service up), so the forms are enabled whatever host serves the page.
+// Config: "focusPages": [{ "url": ".../signin", "views": ["", "#create-account", "#forgot"], "toggle": "#signin-show" }]
+async function focusTest(browser, focusPages) {
+  let count = 0;
+  for (const vp of viewports) {
+    const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile });
+    await context.route(/\/api\/v1\//, (route) => route.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': route.request().headers().origin || '*', 'access-control-allow-credentials': 'true' }, body: '{"error":{"code":"unauthenticated","message":"Sign in to continue."}}' }));
+    const page = await context.newPage();
+    for (const fp of focusPages) {
+      const findings = [];
+      for (const view of fp.views || ['']) {
+        await page.goto(fp.url + view, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.body.dataset.accounts && document.body.dataset.accounts !== 'checking');
+        if (await page.evaluate(() => document.body.dataset.accounts) !== 'up') { findings.push({ rule: 'focus', detail: `view "${view || 'default'}": the forms stayed disabled (accounts not up)` }); continue; }
+        const ids = await page.evaluate(() => [...document.querySelectorAll('form:not([hidden]) input:not([type=hidden])')].filter((i) => i.offsetParent).map((i) => i.id));
+        if (!ids.length) findings.push({ rule: 'focus', detail: `view "${view || 'default'}" shows no input` });
+        for (const id of ids) {
+          await page.mouse.click(5, 5);
+          await page.locator('#' + id).click();
+          await page.keyboard.type('ab');
+          await page.waitForTimeout(500);
+          const state = await page.evaluate((i) => ({ active: document.activeElement && document.activeElement.id, value: document.getElementById(i).value }), id);
+          if (state.active !== id) findings.push({ rule: 'focus', detail: `view "${view || 'default'}": clicking #${id} left the focus on ${state.active ? '#' + state.active : 'the page'}` });
+          else if (!state.value.endsWith('ab')) findings.push({ rule: 'focus', detail: `view "${view || 'default'}": typing into #${id} did not reach it` });
+        }
+        if (fp.toggle && !view && await page.locator(fp.toggle).isVisible()) {
+          const field = await page.evaluate((t) => document.querySelector(t).closest('form').querySelector('input[type=password]')?.id, fp.toggle);
+          await page.locator(fp.toggle).click();
+          const type = field ? await page.evaluate((i) => document.getElementById(i).type, field) : null;
+          if (type !== 'text') findings.push({ rule: 'focus', detail: `${fp.toggle} did not show the password` });
+        }
+      }
+      count += findings.length;
+      console.log(`${vp.name} focus ${fp.url}: ${findings.length} finding(s)`);
+      for (const f of findings) console.log(`  [${f.rule}] ${f.detail}`);
+    }
+    await context.close();
+  }
+  return count;
+}
+
 const browser = await chromium.launch();
 try {
+  total += await focusTest(browser, config.focusPages || []);
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile });
     const page = await context.newPage();
