@@ -113,14 +113,20 @@ jobs:
             source="run $RUN, commit $(gh api "repos/klimPaskov/HOI4-Mod-Setup/actions/runs/$RUN" -q .head_sha)"
           elif curl -fsSL --max-time 120 -o "$RUNNER_TEMP/web.zip" "$ZIP_URL"; then
             unzip -q "$RUNNER_TEMP/web.zip" -d "$dir"
-            # A zip that wraps one folder is unwrapped.
-            if [ ! -f "$dir/index.html" ] && [ "$(ls -A "$dir" | wc -l)" = 1 ] && [ -d "$dir/$(ls -A "$dir")" ]; then
-              inner="$dir/$(ls -A "$dir")"; mv "$inner" "$RUNNER_TEMP/setup-web-inner"; rmdir "$dir"; mv "$RUNNER_TEMP/setup-web-inner" "$dir"
-            fi
             source="release web-edition: $(gh release view web-edition --repo klimPaskov/HOI4-Mod-Setup --json body -q .body | head -3 | tr '\n' ' ')"
           else
             echo "No web edition published yet: the site links no web app."
             exit 0
+          fi
+          # The CI artifact holds web-edition-site.zip itself: open one inner zip.
+          if [ ! -f "$dir/index.html" ] && [ "$(ls -A "$dir" | wc -l)" = 1 ] && [ -f "$dir/$(ls -A "$dir")" ]; then
+            case "$(ls -A "$dir")" in
+              *.zip) inner="$dir/$(ls -A "$dir")"; echo "inner zip sha256 $(sha256sum "$inner" | cut -c1-64)"; mv "$inner" "$RUNNER_TEMP/inner.zip"; unzip -q "$RUNNER_TEMP/inner.zip" -d "$dir" ;;
+            esac
+          fi
+          # A zip that wraps one folder is unwrapped.
+          if [ ! -f "$dir/index.html" ] && [ "$(ls -A "$dir" | wc -l)" = 1 ] && [ -d "$dir/$(ls -A "$dir")" ]; then
+            inner="$dir/$(ls -A "$dir")"; mv "$inner" "$RUNNER_TEMP/setup-web-inner"; rmdir "$dir"; mv "$RUNNER_TEMP/setup-web-inner" "$dir"
           fi
           test -f "$dir/index.html"
           echo "Web edition: $(find "$dir" -type f | wc -l) files, from $source"
