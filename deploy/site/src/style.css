@@ -836,3 +836,10 @@ section.first:has(+ .hsec) { padding-bottom: 0; }
 .hvid .vthumb .vplay { top: 10px; }
 @media (max-width: 600px) { .vthumb .vplay, .row.vid .vthumb .vplay { top: 5px; bottom: auto; } .shot.tile .cap { height: 4.5rem; padding-top: 1.25rem; } .shot.tile.strip .cap { height: 3.5rem; } }
 @media (max-width: 600px) { .shot.tile.strip { aspect-ratio: 1 / 1; } .shot.tile.strip .cap { height: 4.5rem; padding-top: 1.5rem; } }
+
+/* phone polish */
+.homemap { background-position: center 62%; }
+@media (max-width: 600px) {
+  .shot.tile .cap { height: auto; font-size: var(--fs-sm); line-height: 1.2; padding: 1.75rem var(--space-2) var(--space-2); align-items: flex-end; }
+  .homeband .actions .btn.big, .actions .btn.big { white-space: nowrap; font-size: var(--fs-md); padding-inline: var(--space-3); }
+}
