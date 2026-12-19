@@ -416,5 +416,19 @@
   $('retry').addEventListener('click', load);
   window.addEventListener('hf-account', function (e) { if (!e.detail && body.dataset.state === 'ready') setState('signedout'); });
   window.addEventListener('online', function () { if (body.dataset.state === 'down') load(); });
+  // The section nav marks the section you are reading.
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.acnav a')), spyQueued = false;
+  function spy() {
+    spyQueued = false;
+    if (body.dataset.state !== 'ready') return;
+    var current = navLinks[0];
+    navLinks.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s && s.getBoundingClientRect().top <= 140) current = a; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = navLinks[navLinks.length - 1];
+    navLinks.forEach(function (a) { if (a === current) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  function queueSpy() { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }
+  window.addEventListener('scroll', queueSpy, { passive: true });
+  window.addEventListener('resize', queueSpy);
+  new MutationObserver(queueSpy).observe(body, { attributes: true, attributeFilter: ['data-state'] });
   load();
 })();

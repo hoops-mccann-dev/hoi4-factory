@@ -326,7 +326,7 @@ h1+.notice{margin-bottom:var(--docs-sub-gap)}
  .cw.ov::after{display:none}
  .card,.notice{padding:var(--space-5) var(--space-4)}
 }
-@media(max-width:420px){.hactions .btn .lbl{display:none}.hactions .btn{padding:0;width:var(--btn-h-small);gap:0}}
+@media(max-width:420px){.hactions .btn .lbl,.hactions .btn .btxt{display:none}.hactions .btn{padding:0;width:var(--btn-h-small);gap:0}}
 @media(max-width:900px){
  .mnav{display:block;width:min(var(--wrap-width),100% - var(--wrap-gutter));margin:var(--space-5) auto 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);background:var(--card-bg)}
  .mnav summary{cursor:pointer;padding:var(--space-4) var(--space-5);font-weight:var(--fw-semibold);list-style:none}.mnav summary:hover{color:var(--color-text-strong);background:var(--color-surface-hover);border-radius:var(--radius-md)}.mnav summary::-webkit-details-marker{display:none}
@@ -380,6 +380,32 @@ ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`
 
 // ---- pages
 const staticPages = {
+  "hoi4-factory": {
+    lead: "A planned app that brings every tool together in your browser, where people and AI agents build Hearts of Iron IV mods.",
+    body: `<p>HOI4 Factory is the free and open-source app this site is named after. It is an early, experimental project with no release date, and the tools you can use today come first. This page says what it is meant to become and what you can use now.</p>
+<h2 id="what-it-is-for">What it is for</h2>
+<p>HOI4 Factory is meant to be one place, in your browser, where you and an AI agent build a real Hearts of Iron IV mod together. These are its goals. None of them can be used today.</p>
+<ul>
+<li><strong>Every tool in one app.</strong> It will build on HOI4 Agentic Setup to create, upload or import a mod, and on the HOI4 tools for focus trees, events, decisions and previews.</li>
+<li><strong>No coding client needed.</strong> The agent will run in the app itself. You will be able to use your own model API key or any OpenAI-compatible service.</li>
+<li><strong>Your mod stays yours.</strong> The source will be ordinary mod files with their Git history. You will be able to download it, push it to GitHub and carry on outside the app at any time.</li>
+<li><strong>Words, visuals or both.</strong> You will be able to describe a task in plain language or make a change in a visual preview. Both will lead to the same mod files.</li>
+<li><strong>Every change can be reviewed.</strong> The app will check what the agent changed, show it as a diff, say what was checked and what was not, and let you undo it.</li>
+<li><strong>Work together.</strong> You will be able to invite other people into a project, and each will work on their own branch.</li>
+</ul>
+<p>Map editing and more editors are planned for later.</p>
+<h2 id="use-today">What you can use today</h2>
+<ul>
+<li><a href="/hoi4-agentic-setup/">HOI4 Agentic Setup</a> prepares your mod and installs the tools, on Windows, macOS and Linux. <a href="/getting-started/">Getting started</a> walks you through it.</li>
+<li>Its <a href="${SITE}/setup/">browser edition</a> prepares a mod in your browser and gives it to you as a ZIP file. The desktop app does the full setup.</li>
+<li>The <a href="/">HOI4 tools</a> work with the coding client you already use, such as Claude Code or Codex. Each tool's page says what it needs and whether it has a release yet.</li>
+<li>An <a href="${SITE}/signin">HOI4 Factory account</a> signs you in to HOI4 Agentic Setup and the browser edition.</li>
+</ul>
+<h2 id="preview">The preview</h2>
+<p>An early build of the HOI4 Factory interface runs at <a href="https://panel.hoi4factory.app/">panel.hoi4factory.app</a>. It is a preview, not a release. It has its own sign-in, and the parts that need a server say so on the page. Do not use it for work you want to keep.</p>
+<h2 id="follow-along">Follow along</h2>
+<p>Join the <a href="https://discord.gg/rAXesGcT2t">Discord</a> to hear when there is news.</p>`,
+  },
   "getting-started": {
     lead: "Install HOI4 Agentic Setup, open it on your mod, and start working with your AI agent.",
     body: `<p>HOI4 Agentic Setup is a free app that prepares a new or existing Hearts of Iron IV mod for AI-assisted development. It gives your coding client project instructions, skills (written how-to guides the agent follows), specialist agents (helpers for one kind of task, such as focus trees or events), the HOI4 tools and an offline wiki.</p>
@@ -515,6 +541,7 @@ const CARDS = [
   ["comfyui-hoi4-portraits", "i-portrait", "Portrait workflows for ComfyUI."],
   ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
   ["hoi4-engine-accelerator", "i-gauge", "Faster test simulation. No release yet."],
+  ["hoi4-factory", "i-sparkles", "Planned. Every tool in one app in your browser."],
 ];
 const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><span class="txt"><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></span></a>`).join("");
 const SEARCH_JS = `<script>(function(){var inp=document.getElementById("dsearch-input"),list=document.getElementById("dsearch-list");if(!inp||!list)return;var idx=null,loading=false,act=-1,items=[];

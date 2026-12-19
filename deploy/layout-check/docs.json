@@ -8,7 +8,8 @@
     "http://127.0.0.1:8793/hoi4-imagegen/",
     "http://127.0.0.1:8793/hoi4-live-tools/",
     "http://127.0.0.1:8793/comfyui-hoi4-portraits/",
-    "http://127.0.0.1:8793/hoi4-engine-accelerator/"
+    "http://127.0.0.1:8793/hoi4-engine-accelerator/",
+    "http://127.0.0.1:8793/hoi4-factory/"
   ],
   "audit": {
     "scroller": "html",

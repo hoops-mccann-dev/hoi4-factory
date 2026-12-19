@@ -924,6 +924,7 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 .acnav { position: sticky; top: 96px; display: flex; flex-direction: column; gap: var(--space-1); }
 .acnav a { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-text-soft); text-decoration: none; font-weight: var(--fw-semibold); font-size: var(--fs-md); }
 .acnav a:hover, .acnav a:focus-visible { background: var(--color-surface-hover); color: var(--color-text-strong); }
+.acnav a[aria-current] { background: var(--color-card-accent); color: var(--color-text-strong); box-shadow: inset 3px 0 0 var(--color-violet); }
 .acmain { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .acmain .authstatus { max-width: none; margin: 0 !important; }
 .accard { scroll-margin-top: 96px; padding: var(--space-6) var(--space-5); margin: 0; border: var(--border-w) solid var(--color-line-accent); border-radius: var(--radius-lg); background: var(--card-bg-accent); box-shadow: var(--shadow-card); }
@@ -1009,4 +1010,10 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 @media (max-width: 900px) {
   .acnav { justify-content: center; gap: var(--space-2); }
   .acnav a { padding: var(--space-2) var(--space-3); border: var(--border-w) solid var(--color-line); border-radius: 999px; min-height: 40px; display: inline-flex; align-items: center; }
+  .acnav a[aria-current] { box-shadow: none; border-color: var(--color-violet); }
 }
+
+/* a planned app, set apart from the tools you can download */
+.row.rowsoon { border-style: dashed; background: transparent; }
+.row.rowsoon .ricon { background: transparent; }
+.soonpill { display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--space-2); padding: 0 var(--space-2); min-height: 22px; border: var(--border-w) solid var(--color-line-strong); border-radius: 999px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-muted-strong); letter-spacing: .02em; }
