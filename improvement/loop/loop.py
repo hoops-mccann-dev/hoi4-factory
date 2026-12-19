@@ -254,6 +254,9 @@ class GhGitHub(DraftGitHub):
 		self.run = run or (lambda args: subprocess.run(args, check=True, capture_output=True, text=True, encoding="utf-8").stdout)
 		self.actions, self.issues, self.drafts, self.path = [], [], None, None
 		for repo in REPOSITORIES.values():
+			for label in LABELS:  # gh refuses an issue whose label does not exist yet
+				self.run(["gh", "label", "create", label, "--repo", repo, "--force", "--color", "5319e7",
+					"--description", "Improvement loop"])
 			out = self.run(["gh", "issue", "list", "--repo", repo, "--state", "all", "--label", "loop", "--limit", "500",
 				"--json", "number,state,labels,body,comments"])
 			for item in json.loads(out or "[]"):

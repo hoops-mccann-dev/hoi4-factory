@@ -1,0 +1,53 @@
+name: Improvement loop
+
+# Weekly. Pulls the anonymous usage records, files or updates one issue per recurring problem in the right repository,
+# and checks whether shipped fixes made their signature's rate fall. The log and the committed state file hold counts
+# only, never record contents, notes or install ids. Contract: docs/02-architecture/improvement-loop-contract.md.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: improvement-loop
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    environment: improvement-store
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Test the loop
+        run: python -m unittest improvement/tests/test_loop.py improvement/tests/test_usage_record.py
+      - name: Mint the issue token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.LOOP_APP_ID }}
+          private-key: ${{ secrets.LOOP_APP_PRIVATE_KEY }}
+          owner: klimPaskov
+          repositories: Agentic-HOI4-Modding,hoi4-agent-tools,hoi4-imagegen-mcp,HOI4-Live-Tools,HOI4-Mod-Setup,chaosx-discord-bot
+      - name: Run the loop
+        env:
+          READ_SECRET: ${{ secrets.READ_SECRET }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          STORE: ${{ vars.IMPROVEMENT_STORE_URL }}
+        run: |
+          store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
+          python improvement/loop/loop.py --store "$store" --state improvement/loop/state.json
+      - name: Commit the aggregate state
+        # A commit a week also keeps this schedule alive past GitHub's 60-day pause.
+        run: |
+          git config user.name "hoi4-improvement-loop"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add improvement/loop/state.json
+          git commit -m "Improvement loop: weekly aggregate state" || exit 0
+          git push
