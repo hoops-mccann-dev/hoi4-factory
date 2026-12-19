@@ -145,6 +145,9 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-383](../operations.md#d-383) | 2026-12-18 | The underlying architecture of every tool is to be Rust in the long run, the Agent Tools server included. Python and other scripts around it stay. |
 | [D-384](../operations.md#d-384) | 2026-12-18 | The game is never started only to check a 3D model. A model is checked offline, and it is seen in the game when a run made for another purpose loads it. |
 | [D-385](../operations.md#d-385) | 2026-12-18 | On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands. |
+| [D-386](../operations.md#d-386) | 2026-12-19 | The maintainer streams his first full playtest of his total conversion mod on 20 December 2026. Until then that mod is the first priority of every lane: map, geography, borders, water, terrain, textures and every interface screen are improved and checked on MCP renders, and the tools are improved where a render falls short. |
+| [D-387](../operations.md#d-387) | 2026-12-19 | Chaos Redux development resumes on the evening of 19 December 2026 and the mod is released on 1 January 2027. The existing mod is audited and repaired first. From the evening of 20 December ten new events are implemented per day, in an order set by shared systems and dependencies. |
+| [D-388](../operations.md#d-388) | 2026-12-19 | Work is finished, not left partial. Every project has milestones with dates the maintainer commits to in a consultation, and low-priority projects never take disk, memory or slots from the critical ones. |
 
 ## Replaced or expired on this topic
 

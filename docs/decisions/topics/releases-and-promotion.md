@@ -86,6 +86,8 @@ Release cadence, pins and what a promotion involves. These are the rules in forc
 | [D-361](../operations.md#d-361) | 2026-12-17 | Every place that sends a person to Tripo or RunPod to open an account uses the maintainer's referral link: apps, READMEs, guides, release notes, videos and posts. It is named as a referral link. A check in each repository refuses a plain sign-up or home page link to these services. |
 | [D-379](../operations.md#d-379) | 2026-12-18 | Game acceleration becomes a capability of the tools for testing. Agents may run the HOI4 Performance Accelerator on the maintainer's PC, its release files included, as an exception to D-112 and D-168. It is used as the separate component it is. |
 | [D-380](../operations.md#d-380) | 2026-12-18 | A release goes out without waiting for the maintainer once every required check is green on the final build and the thing is truly ready. This includes the tag of Setup 1.0.0. |
+| [D-387](../operations.md#d-387) | 2026-12-19 | Chaos Redux development resumes on the evening of 19 December 2026 and the mod is released on 1 January 2027. The existing mod is audited and repaired first. From the evening of 20 December ten new events are implemented per day, in an order set by shared systems and dependencies. |
+| [D-387 (see operations)](../operations.md#d-387) | 2026-12-19 | Chaos Redux resumes on 19 December 2026 and is released on 1 January 2027: audit and repair first, then ten new events per day from 20 December. |
 
 ## Replaced or expired on this topic
 

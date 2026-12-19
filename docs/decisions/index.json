@@ -2926,6 +2926,62 @@
       "amended_by": []
     },
     {
+      "id": "D-386",
+      "ids": [
+        "D-386"
+      ],
+      "label": "D-386",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "The maintainer streams his first full playtest of his total conversion mod on 20 December 2026. Until then that mod is the first priority of every lane: map, geography, borders, water, terrain, textures and every interface screen are improved and checked on MCP renders, and the tools are improved where a render falls short.",
+      "entry": "operations.md#d-386",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-387",
+      "ids": [
+        "D-387"
+      ],
+      "label": "D-387",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "releases-and-promotion",
+        "chaos-redux"
+      ],
+      "rule": "Chaos Redux development resumes on the evening of 19 December 2026 and the mod is released on 1 January 2027. The existing mod is audited and repaired first. From the evening of 20 December ten new events are implemented per day, in an order set by shared systems and dependencies.",
+      "entry": "operations.md#d-387",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-388",
+      "ids": [
+        "D-388"
+      ],
+      "label": "D-388",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "Work is finished, not left partial. Every project has milestones with dates the maintainer commits to in a consultation, and low-priority projects never take disk, memory or slots from the critical ones.",
+      "entry": "operations.md#d-388",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
@@ -11003,6 +11059,41 @@
       ],
       "rule": "Projects with stricter rules keep them, such as ZIN's unique clips per unit.",
       "entry": "../08-expansion-research/00-decision-record.md",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-386",
+      "ids": [
+        "D-386"
+      ],
+      "label": "D-386 (see operations)",
+      "file": "mods.md",
+      "group": "Both mods",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [],
+      "rule": "The maintainer streams his first full playtest of his total conversion mod on 20 December 2026, and until then it is the first priority of every lane.",
+      "entry": "operations.md#d-386",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-387",
+      "ids": [
+        "D-387"
+      ],
+      "label": "D-387 (see operations)",
+      "file": "mods.md",
+      "group": "Both mods",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "chaos-redux"
+      ],
+      "rule": "Chaos Redux resumes on 19 December 2026 and is released on 1 January 2027: audit and repair first, then ten new events per day from 20 December.",
+      "entry": "operations.md#d-387",
       "replaces": [],
       "amended_by": []
     },

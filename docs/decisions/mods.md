@@ -24,6 +24,8 @@ Decisions recorded for the maintainer's own mods, Chaos Redux and ZIN. New decis
 | **Both mods** | | | |
 | 3D-13 (originals rule) | 2026-11-08 | The maintainer's original drawings stay out of every output and repository. | [expansion record](../08-expansion-research/00-decision-record.md) |
 | 3D-6 (stricter rules) | 2026-11-06 | Projects with stricter rules keep them, such as ZIN's unique clips per unit. | [expansion record](../08-expansion-research/00-decision-record.md) |
+| D-386 (see operations) | 2026-12-19 | The maintainer streams his first full playtest of his total conversion mod on 20 December 2026, and until then it is the first priority of every lane. | [operations](operations.md#d-386) |
+| D-387 (see operations) | 2026-12-19 | Chaos Redux resumes on 19 December 2026 and is released on 1 January 2027: audit and repair first, then ten new events per day from 20 December. | [operations](operations.md#d-387) |
 | D-23, D-33 (see operations) | 2026-11-08 | Agents merge and push in mod repositories without asking. Each mod's own rules still govern any game launch. See operations. | [expansion record](../08-expansion-research/00-decision-record.md) |
 
 ## Decisions
