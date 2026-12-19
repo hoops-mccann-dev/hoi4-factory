@@ -5853,6 +5853,25 @@
       "amended_by": []
     },
     {
+      "id": "D-407",
+      "ids": [
+        "D-407"
+      ],
+      "label": "D-407",
+      "file": "factory.md",
+      "group": "Quality bar and workflow proposals",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "factory-product",
+        "quality"
+      ],
+      "rule": "On the public website the brick factory mascot is the companion visitors see. It may stand on a page where a wide screen leaves obvious empty room, such as beside the hero on Home, one figure a screen, hidden where it would crowd the content. This amends ADR-025's rule against page decoration for the website only. Inside the app the mascot stays for tips, tutorials and when called up. The site and docs also present HOI4 Factory itself as the upcoming all-in-one product that every tool leads to.",
+      "entry": "factory.md#d-407",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-07",
       "ids": [
         "D-07"
