@@ -18,6 +18,7 @@ pub const SIGNUP_EMAIL: &str = "signup_email";
 pub const RESEND_ACCOUNT: &str = "resend_account";
 pub const RESET_IP: &str = "reset_ip";
 pub const RESET_EMAIL: &str = "reset_email";
+pub const PICTURE_ACCOUNT: &str = "picture_account";
 
 /// Admission control keyed by a rule name and a subject (an IP address, an email address).
 pub trait RateLimiter: Send + Sync + 'static {
@@ -53,6 +54,8 @@ impl Default for RateLimitConfig {
             (RESEND_ACCOUNT, rule(3, 300)),
             (RESET_IP, rule(5, 60)),
             (RESET_EMAIL, rule(3, 600)),
+            // Picture uploads per account: a burst of 10, then one every 6 seconds.
+            (PICTURE_ACCOUNT, rule(10, 6)),
         ]
         .into_iter()
         .map(|(k, v)| (k.to_owned(), v))

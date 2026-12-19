@@ -115,3 +115,26 @@ pub async fn put_preferences(
             .await?,
     ))
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PatchPreferences {
+    #[serde(default)]
+    set: serde_json::Map<String, Value>,
+    #[serde(default)]
+    remove: Vec<String>,
+}
+
+/// Sets and removes single keys. Other keys stay, so clients writing different keys never
+/// overwrite each other. No version is needed. The answer carries the new version.
+pub async fn patch_preferences(
+    State(state): State<AccountsState>,
+    principal: Principal,
+    ApiJson(body): ApiJson<PatchPreferences>,
+) -> Result<Json<Value>, ApiError> {
+    Ok(Json(
+        state
+            .sync_patch_preferences(principal.account_id(), body.set, body.remove)
+            .await?,
+    ))
+}

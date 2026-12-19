@@ -104,6 +104,9 @@ pub struct Account {
     pub display_name: String,
     /// One name from [`crate::text::AVATAR_COLORS`], or `None` when the person has not chosen.
     pub avatar_color: Option<String>,
+    /// Set when the account has a profile picture. It changes with every upload, so a client
+    /// asks for `GET /account/picture?v={picture_version}` and may cache the answer forever.
+    pub picture_version: Option<i64>,
     pub github_linked: bool,
     pub has_password: bool,
     pub created_at: DateTime<Utc>,

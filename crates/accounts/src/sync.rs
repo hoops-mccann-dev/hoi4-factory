@@ -18,6 +18,25 @@ pub const MAX_PROJECTS: i64 = 200;
 pub const MAX_NAME_CHARS: usize = 200;
 pub const MAX_FOLDER_CHARS: usize = 200;
 pub const MAX_REMOTE_CHARS: usize = 500;
+/// Preference keys: at most this many per account, each 1 to 64 of `A-Z a-z 0-9 _ . -`.
+pub const MAX_PREFERENCE_KEYS: usize = 100;
+pub const MAX_PREFERENCE_KEY_CHARS: usize = 64;
+
+fn preference_key(key: &str) -> Result<(), ApiError> {
+    let ok = !key.is_empty()
+        && key.len() <= MAX_PREFERENCE_KEY_CHARS
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-'));
+    if ok {
+        Ok(())
+    } else {
+        Err(ApiError::invalid_request(format!(
+            "A preference key is 1 to {MAX_PREFERENCE_KEY_CHARS} letters, digits, '_', '.' or '-'."
+        ))
+        .with_id("field", "preferences"))
+    }
+}
 
 /// One synced Setup project as clients see it.
 #[derive(Debug, Clone, Serialize)]
@@ -58,6 +77,13 @@ fn map_project(row: &PgRow) -> Result<SyncProject, sqlx::Error> {
         created_at: row.try_get("created_at")?,
         updated_at: row.try_get("updated_at")?,
     })
+}
+
+fn too_many_keys() -> ApiError {
+    ApiError::invalid_request(format!(
+        "An account may keep at most {MAX_PREFERENCE_KEYS} preference keys."
+    ))
+    .with_id("field", "preferences")
 }
 
 fn too_large(field: &'static str) -> ApiError {
@@ -363,5 +389,58 @@ impl AccountsState {
                 }))
             }
         }
+    }
+
+    /// Sets and removes single keys in one statement, merged with what is stored.
+    pub async fn sync_patch_preferences(
+        &self,
+        account: AccountId,
+        set: Map<String, Value>,
+        remove: Vec<String>,
+    ) -> Result<Value, ApiError> {
+        if set.is_empty() && remove.is_empty() {
+            return self.sync_get_preferences(account).await;
+        }
+        for key in set.keys().chain(remove.iter()) {
+            preference_key(key)?;
+        }
+        if set.len() > MAX_PREFERENCE_KEYS {
+            return Err(too_many_keys());
+        }
+        let set = Value::Object(set);
+        if serde_json::to_vec(&set).map_or(true, |bytes| bytes.len() > MAX_JSON_BYTES) {
+            return Err(too_large("preferences"));
+        }
+        let now = self.now();
+        let mut tx = self.scoped(account).begin().await?;
+        let row = sqlx::query(
+            "INSERT INTO account_preferences AS p (account_id, preferences, version, updated_at)
+             VALUES ($1, $2, 1, $4)
+             ON CONFLICT (account_id) DO UPDATE
+                 SET preferences = (p.preferences - $3::text[]) || EXCLUDED.preferences,
+                     version = p.version + 1, updated_at = EXCLUDED.updated_at
+             RETURNING preferences, version, updated_at",
+        )
+        .bind(account.0)
+        .bind(&set)
+        .bind(&remove)
+        .bind(now)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(|e| {
+            // The table's CHECK holds the 64 KiB cap on the merged object.
+            if matches!(&e, sqlx::Error::Database(db) if db.code().as_deref() == Some("23514")) {
+                too_large("preferences")
+            } else {
+                e.into()
+            }
+        })?;
+        let merged: Value = row.try_get("preferences")?;
+        if merged.as_object().map_or(0, Map::len) > MAX_PREFERENCE_KEYS {
+            return Err(too_many_keys());
+        }
+        let out = preferences_json(merged, row.try_get("version")?, Some(row.try_get("updated_at")?));
+        tx.commit().await?;
+        Ok(out)
     }
 }
