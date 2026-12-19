@@ -1,24 +1,6 @@
 // Builds the static site: copies src to dist and fills release data from GitHub.
 // Plain Node 22, no dependencies. Set GITHUB_TOKEN to raise the API rate limit.
-//
-// PAGE BACKDROPS. Every page title area has an optional picture slot over the gradient and glow.
-// To use one: drop an image file in src/img/backdrops/ and put its file name in the map below,
-// for example downloads: 'my-picture.webp'. An empty string means no picture, and every page
-// must look complete without one. A picture is laid under a darkening gradient so the text stays readable.
-// Use only real pictures (renders, captures, thumbnails), never generated or painted art.
-// The page names are the file names without .html (index is home).
-const BACKDROPS = {
-  home: '',
-  tools: '',
-  downloads: '',
-  'get-started': '',
-  tutorials: '',
-  showcase: '',
-  community: '',
-  releases: '',
-  signin: '',
-  '404': '',
-};
+
 import { readFile, writeFile, readdir, mkdir, rm, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -333,10 +315,6 @@ function render(html, root, partials, page) {
     .replace(/\{\{web\}\}([\s\S]*?)\{\{\/web\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? inner : ''))
     .replace(/\{\{noweb\}\}([\s\S]*?)\{\{\/noweb\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? '' : inner))
     .replace(/\{\{cur:([\w-]+)\}\}/g, (_, p) => (p === page ? ' aria-current="page"' : ''))
-    .replace(/\{\{backdrop\}\}/g, () => {
-      const name = BACKDROPS[page === 'index' ? 'home' : page] || '';
-      return name ? ` data-backdrop style="--backdrop: url('/img/backdrops/${esc(name)}')"` : '';
-    })
     .replace(/\{\{dlcards\}\}/g, () => dlCardsHtml())
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
