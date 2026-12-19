@@ -6,6 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ["setup-accounts-v*"]
 
 permissions:
   contents: read
@@ -90,3 +91,31 @@ jobs:
           name: setup-accounts-aarch64-unknown-linux-gnu
           path: target/aarch64-unknown-linux-gnu/release/setup-accounts
           if-no-files-found: error
+
+  # A tag setup-accounts-vX.Y.Z publishes the binaries that deploy/accounts/install.sh downloads.
+  release:
+    if: startsWith(github.ref, 'refs/tags/setup-accounts-v')
+    needs: [test, binary-x86_64, binary-aarch64]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            if [ -f "dist/setup-accounts-$t/setup-accounts" ]; then
+              cp "dist/setup-accounts-$t/setup-accounts" "out/setup-accounts-$t"
+              (cd out && sha256sum "setup-accounts-$t" > "setup-accounts-$t.sha256")
+            fi
+          done
+          test -f out/setup-accounts-x86_64-unknown-linux-gnu
+          ls -l out
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
+            --title "Setup accounts service ${GITHUB_REF_NAME#setup-accounts-v}" \
+            --notes "The accounts and sync service of HOI4 Agentic Setup (setup-accounts). Install with deploy/accounts/install.sh."
