@@ -21,6 +21,7 @@ pub(crate) struct AccountRow {
     pub password_hash: Option<String>,
     pub github_user_id: Option<i64>,
     pub display_name: String,
+    pub avatar_color: Option<String>,
     pub created_at: DateTime<Utc>,
     pub disabled_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
@@ -33,6 +34,7 @@ impl AccountRow {
             email: self.email.clone(),
             email_verified: self.email_verified_at.is_some(),
             display_name: self.display_name.clone(),
+            avatar_color: self.avatar_color.clone(),
             github_linked: self.github_user_id.is_some(),
             has_password: self.password_hash.is_some(),
             created_at: self.created_at,
@@ -47,7 +49,7 @@ impl AccountRow {
 
 /// Column list for queries over `accounts a`.
 const ACCOUNT_COLUMNS: &str = "a.id, a.email, a.email_verified_at, a.password_hash, a.github_user_id, \
-     a.display_name, a.created_at, a.disabled_at, a.deleted_at";
+     a.display_name, a.avatar_color, a.created_at, a.disabled_at, a.deleted_at";
 
 fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
     Ok(AccountRow {
@@ -57,6 +59,7 @@ fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
         password_hash: row.try_get("password_hash")?,
         github_user_id: row.try_get("github_user_id")?,
         display_name: row.try_get("display_name")?,
+        avatar_color: row.try_get("avatar_color")?,
         created_at: row.try_get("created_at")?,
         disabled_at: row.try_get("disabled_at")?,
         deleted_at: row.try_get("deleted_at")?,
@@ -531,6 +534,29 @@ impl Store {
             .execute(&self.pool)
             .await?;
         Ok(done.rows_affected() > 0)
+    }
+
+    /// Sets the profile fields that are `Some`. `avatar_color: Some(None)` clears the colour.
+    pub async fn update_profile(
+        &self,
+        account: AccountId,
+        display_name: Option<&str>,
+        avatar_color: Option<Option<&str>>,
+    ) -> Result<Option<AccountRow>, ApiError> {
+        let row = sqlx::query(&format!(
+            "UPDATE accounts AS a SET
+                 display_name = COALESCE($2, a.display_name),
+                 avatar_color = CASE WHEN $3 THEN $4 ELSE a.avatar_color END
+             WHERE a.id = $1 AND a.deleted_at IS NULL AND a.disabled_at IS NULL
+             RETURNING {ACCOUNT_COLUMNS}"
+        ))
+        .bind(account.0)
+        .bind(display_name)
+        .bind(avatar_color.is_some())
+        .bind(avatar_color.flatten())
+        .fetch_optional(&self.pool)
+        .await?;
+        Ok(row.as_ref().map(map_account).transpose()?)
     }
 
     /// Sets a new password hash and ends every session except `keep`, in one transaction.

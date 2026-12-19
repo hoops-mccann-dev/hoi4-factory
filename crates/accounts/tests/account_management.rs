@@ -738,3 +738,72 @@ async fn configured_link_templates_reach_the_mails() {
     );
     assert!(!reset.text.contains("?token="));
 }
+
+#[tokio::test]
+async fn the_profile_changes_its_name_and_colour_and_nothing_else() {
+    let app = TestApp::new().await;
+    let (client, token, id) = signup_token(&app, "profile@example.org").await;
+    let me = client.bearer("GET", "/api/v1/auth/me", &token, None).await;
+    assert_eq!(me.body["account"]["display_name"], "profile");
+    assert!(me.body["account"]["avatar_color"].is_null());
+
+    let patch = |body| {
+        let client = &client;
+        let token = token.clone();
+        async move { client.bearer("PATCH", "/api/v1/account/profile", &token, Some(body)).await }
+    };
+
+    // Both fields at once. The colour is a palette name in any case.
+    let resp = patch(json!({"display_name": "  Field Marshal  ", "avatar_color": " Teal "})).await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(resp.body["account"]["id"], id.as_str());
+    assert_eq!(resp.body["account"]["display_name"], "Field Marshal");
+    assert_eq!(resp.body["account"]["avatar_color"], "teal");
+
+    // A field left out stays. Null clears the colour. An empty name goes back to the default.
+    let resp = patch(json!({"avatar_color": "purple"})).await;
+    assert_eq!(resp.body["account"]["display_name"], "Field Marshal");
+    assert_eq!(resp.body["account"]["avatar_color"], "purple");
+    let resp = patch(json!({"avatar_color": null})).await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert!(resp.body["account"]["avatar_color"].is_null());
+    let resp = patch(json!({"display_name": "   "})).await;
+    assert_eq!(resp.body["account"]["display_name"], "profile");
+
+    // What is stored is what /auth/me and the export show.
+    patch(json!({"display_name": "Kim", "avatar_color": "amber"})).await;
+    let me = client.bearer("GET", "/api/v1/auth/me", &token, None).await;
+    assert_eq!(me.body["account"]["display_name"], "Kim");
+    assert_eq!(me.body["account"]["avatar_color"], "amber");
+    let export = client.bearer("GET", "/api/v1/account/export", &token, None).await;
+    assert_eq!(export.status, 200, "{}", export.text);
+    assert!(export.text.contains("amber"), "{}", export.text);
+
+    // Refusals change nothing.
+    for (body, field) in [
+        (json!({"avatar_color": "#ff0000"}), "avatar_color"),
+        (json!({"avatar_color": "chartreuse"}), "avatar_color"),
+        (json!({"display_name": "x".repeat(81)}), "display_name"),
+    ] {
+        let resp = patch(body).await;
+        assert_eq!(resp.status, 400, "{}", resp.text);
+        assert_eq!(resp.body["error"]["affected_ids"]["field"], field, "{}", resp.text);
+    }
+    let resp = patch(json!({"email": "other@example.org"})).await;
+    assert_eq!(resp.status, 400, "unknown fields are refused: {}", resp.text);
+    let me = client.bearer("GET", "/api/v1/auth/me", &token, None).await;
+    assert_eq!(me.body["account"]["display_name"], "Kim");
+    assert_eq!(me.body["account"]["avatar_color"], "amber");
+    assert_eq!(me.body["account"]["email"], "profile@example.org");
+
+    // Signed out, nothing changes. Another account's profile is untouched.
+    let stranger = app.client();
+    let resp = stranger
+        .send("PATCH", "/api/v1/account/profile", Some(json!({"display_name": "x"})), &[])
+        .await;
+    assert_eq!(resp.status, 401);
+    let (other, other_token, _) = signup_token(&app, "other-profile@example.org").await;
+    let theirs = other.bearer("GET", "/api/v1/auth/me", &other_token, None).await;
+    assert_eq!(theirs.body["account"]["display_name"], "other-profile");
+    assert!(theirs.body["account"]["avatar_color"].is_null());
+}
