@@ -108,16 +108,19 @@ function labelFor(name, key) {
   const plat = platformName(name);
   const fmt = formatName(name);
   if (key === 'live' && plat) return `${plat}, native runtime${/Linux/.test(plat) ? ' for developers' : ''} (${fmt})`;
-  if (key === 'live' && /\.zip$/i.test(name)) return 'Live Tools package (zip)';
+  if (key === 'live' && /\.zip$/i.test(name)) return 'All systems, installer package (zip)';
   if (key === 'tools' && /\.tgz$/i.test(name)) return 'npm package (tgz)';
-  if (key === 'kit' && /\.zip$/i.test(name)) return 'Kit with skills, agents and wiki (zip)';
+  if (key === 'kit' && /\.zip$/i.test(name)) return 'Kit with skills, specialist agents and wiki (zip)';
   if (plat) return fmt ? `${plat} (${fmt})` : plat;
   return name;
 }
 
 function tagText(key) {
   const r = releases[key];
-  return r && !r.none && r.tag ? r.tag : '';
+  if (!(r && !r.none && r.tag)) return '';
+  // a tag such as package-2026-12-05.1 shows as its date
+  const m = r.tag.match(/^package-(\d{4}-\d{2}-\d{2})(?:\.\d+)?$/);
+  return m ? m[1] : r.tag;
 }
 function dateText(key) {
   const r = releases[key];
@@ -152,8 +155,9 @@ function platformsHtml(key) {
 function filesHtml(key) {
   const r = releases[key];
   if (r && r.none) return '';
-  const assets = visibleAssets(r);
-  const all = `<p class="note allfiles"><a href="${esc(latestHref(key))}">All release files on GitHub</a>, with checksums and signatures.</p>`;
+  const assets = visibleAssets(r).filter((a) => !(key === 'live' && /native/i.test(a.name)));
+  const sums = r && !r.none && r.assets.some((a) => /sha256|checksum/i.test(a.name));
+  const all = `<p class="note allfiles"><a href="${esc(latestHref(key))}">All release files on GitHub</a>${sums ? ', with checksums' : ''}.</p>`;
   if (!assets.length) {
     return `<p><a href="${esc(latestHref(key))}">Open the latest release on GitHub</a></p>`;
   }
@@ -169,7 +173,7 @@ function filesHtml(key) {
 function dlAttrs(key) {
   const assets = visibleAssets(releases[key]);
   const get = (i) => { const a = assets.find((x) => PLATFORMS[i].test(x.name)); return a ? a.url : ''; };
-  const out = { win: get(0), 'mac-arm': get(1), 'mac-x64': get(2), linux: get(3) };
+  const out = { win: get(0), 'mac-arm': get(1), 'mac-x64': get(2), linux: get(3), 'linux-deb': get(4) };
   return Object.entries(out).filter(([, v]) => v).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
 }
 
@@ -202,16 +206,17 @@ function videoHtml() {
   return `<div class="video soon"><span class="vplay"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><h3>Zero-to-Hero video tutorial</h3><p>Coming soon on YouTube.</p><a class="btn" href="${esc(CHANNEL_URL)}">Visit the YouTube channel</a></div>`;
 }
 
-const builtNote = `Updated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+const builtNote = `Updated ${new Date().toISOString().slice(0, 10)}`;
 
 async function partial(name) {
   return (await readFile(path.join(srcDir, `_${name}.html`), 'utf8')).trimEnd();
 }
 
-function render(html, root, partials) {
+function render(html, root, partials, page) {
   let out = html.replace(/\{\{>(\w+)\}\}/g, (_, n) => partials[n] ?? (() => { throw new Error(`missing partial ${n}`); })());
   out = out
     .replace(/\{\{web\}\}([\s\S]*?)\{\{\/web\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? inner : ''))
+    .replace(/\{\{cur:(\w+)\}\}/g, (_, p) => (p === page ? ' aria-current="page"' : ''))
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
     .replace(/\{\{weburl\}\}/g, esc(SETUP_WEB_URL))
@@ -253,7 +258,7 @@ for (const file of await readdir(srcDir)) {
   if (file.endsWith('.html')) {
     // 404.html is served at any path, so its links are absolute
     const root = file === '404.html' ? '/' : '';
-    await writeFile(path.join(distDir, file), render(bytes.toString('utf8'), root, partials));
+    await writeFile(path.join(distDir, file), render(bytes.toString('utf8'), root, partials, file.replace(/\.html$/, '')));
   } else {
     await writeFile(path.join(distDir, file), bytes);
   }

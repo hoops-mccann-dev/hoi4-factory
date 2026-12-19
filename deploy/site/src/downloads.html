@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Downloads | HOI4 Factory</title>
 <meta name="description" content="Download HOI4 Agentic Setup and the other HOI4 modding tools from their latest GitHub releases.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HOI4 Factory">
+<meta property="og:title" content="Downloads | HOI4 Factory">
+<meta property="og:description" content="Download HOI4 Agentic Setup and the other HOI4 modding tools from their latest GitHub releases.">
+<meta property="og:url" content="https://hoi4factory.app/downloads">
+<meta property="og:image" content="https://hoi4factory.app/brand-mark.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Downloads | HOI4 Factory">
+<meta name="twitter:description" content="Download HOI4 Agentic Setup and the other HOI4 modding tools from their latest GitHub releases.">
+<meta name="twitter:image" content="https://hoi4factory.app/brand-mark.png">
 <meta name="theme-color" content="#080c14">
 <link rel="icon" href="brand-mark.png" type="image/png">
 <link rel="stylesheet" href="style.css">
@@ -13,55 +23,60 @@
 {{>icons}}
 {{>header}}
 <main id="main">
-<div class="hero">
+<div class="hero compact">
   <div class="wrap">
     <p class="eyebrow">Downloads</p>
     <h1>Latest releases</h1>
-    <p class="lead">Every file comes straight from the project's GitHub release. Check the checksums on the release page when one is listed.</p>
+    <p class="lead">Most people need only HOI4 Agentic Setup. It installs the rest.</p>
   </div>
 </div>
 
-<section class="first" aria-labelledby="d-setup">
+<section class="first" id="d-setup" aria-labelledby="d-setup-h">
   <div class="wrap">
-    <h2 id="d-setup">HOI4 Agentic Setup</h2>
-    <p>{{ver:setup}}</p>
+    <h2 id="d-setup-h">HOI4 Agentic Setup</h2>
+    <p class="vline">{{ver:setup}}</p>
     {{platforms:setup}}
-    <p class="note" style="margin-top:12px">On Intel Macs, HOI4 Agent Tools and the 3D workflow are not available.</p>
+    <p class="note">The AppImage is a single file that runs on most Linux systems. The .deb is the installer for Debian and Ubuntu. On Intel Macs, HOI4 Agent Tools and the 3D workflow are not available.</p>
+    <p class="note">Windows and macOS warn the first time you open it. That is expected, and <a href="/#get-started">Get started</a> shows what to click.</p>
     {{web}}<p class="note">The browser edition needs no install. <a href="{{weburl}}">Use it in your browser</a>. It prepares a mod and exports a ZIP, while the desktop app does the full setup.</p>{{/web}}
+    <p class="note allfiles"><a href="{{latest:setup}}">All release files on GitHub</a>.</p>
   </div>
 </section>
 
-<section aria-labelledby="d-kit">
+<section id="manual" aria-labelledby="manual-h">
   <div class="wrap">
-    <h2 id="d-kit">Agentic HOI4 Modding</h2>
-    <p>{{ver:kit}}</p>
-    {{files:kit}}
-  </div>
-</section>
+    <div class="section-head">
+      <h2 id="manual-h">For manual install</h2>
+      <p>You only need these files if you install a tool yourself. HOI4 Agentic Setup does it for you.</p>
+    </div>
 
-<section aria-labelledby="d-tools">
-  <div class="wrap">
-    <h2 id="d-tools">HOI4 Agent Tools</h2>
-    <p>{{ver:tools}}<span class="note"> Also on <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a>.</span></p>
-    <p class="note">Install from npm with Node.js 22 or 24:</p>
-    <pre class="cmd"><code>npm install --global hoi4-agent-tools</code></pre>
-    {{files:tools}}
-  </div>
-</section>
+    <div class="dltool" id="d-kit">
+      <h3>Agentic HOI4 Modding kit</h3>
+      <p class="vline">{{ver:kit}}</p>
+      {{files:kit}}
+    </div>
 
-<section aria-labelledby="d-img">
-  <div class="wrap">
-    <h2 id="d-img">HOI4 Imagegen</h2>
-    <p>{{ver:imagegen}}</p>
-    {{files:imagegen}}
-  </div>
-</section>
+    <div class="dltool" id="d-tools">
+      <h3>HOI4 Agent Tools</h3>
+      <p class="vline">{{ver:tools}}<span class="note"> Also on <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a>.</span></p>
+      <p class="note">Install from npm with Node.js 22 (22.19 or later) or 24:</p>
+      <pre class="cmd"><code>npm install --global hoi4-agent-tools</code></pre>
+      <p class="note">Then connect it to your coding client. The <a href="https://docs.hoi4factory.app/hoi4-agent-tools/">HOI4 Agent Tools docs page</a> shows how. HOI4 Agentic Setup does this for you.</p>
+      {{files:tools}}
+    </div>
 
-<section aria-labelledby="d-live">
-  <div class="wrap">
-    <h2 id="d-live">HOI4 Live Tools <span class="exp">Experimental</span></h2>
-    <p>{{ver:live}}</p>
-    {{files:live}}
+    <div class="dltool" id="d-img">
+      <h3>HOI4 Imagegen</h3>
+      <p class="vline">{{ver:imagegen}}</p>
+      {{files:imagegen}}
+    </div>
+
+    <div class="dltool" id="d-live">
+      <h3>HOI4 Live Tools <span class="exp">Experimental</span></h3>
+      <p class="vline">{{ver:live}}</p>
+      <p class="note">Unpack the zip and run <code>python install.py</code> (<code>python3 install.py</code> on macOS and Linux). It needs Python 3.9 or newer. The installer fetches the runtime files, so you do not need to download them yourself.</p>
+      {{files:live}}
+    </div>
   </div>
 </section>
 </main>
