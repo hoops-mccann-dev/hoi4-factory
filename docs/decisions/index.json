@@ -7801,6 +7801,24 @@
       "amended_by": []
     },
     {
+      "id": "D-403",
+      "ids": [
+        "D-403"
+      ],
+      "label": "D-403",
+      "file": "setup.md",
+      "group": "",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "setup"
+      ],
+      "rule": "HOI4 Agentic Setup gets one account system for desktop and web: registration, sign-in, password recovery and account management. Accounts sync the project list, Setup's configuration and preferences, and point at each mod's Git remote rather than uploading mod folders. It reuses the HOI4 Factory accounts crate and becomes the shared account base Factory builds on. Simple for hobbyists, with privacy controls (export, delete).",
+      "entry": "setup.md#d-403",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-15",
       "ids": [
         "D-15"
