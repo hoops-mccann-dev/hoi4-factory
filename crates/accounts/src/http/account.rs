@@ -22,6 +22,34 @@ pub struct PasswordBody {
     new_password: String,
 }
 
+/// Keeps "left out" (`None`) apart from "set to null" (`Some(None)`).
+fn present<'de, D>(deserializer: D) -> Result<Option<Option<String>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<String>::deserialize(deserializer).map(Some)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileBody {
+    #[serde(default)]
+    display_name: Option<String>,
+    #[serde(default, deserialize_with = "present")]
+    avatar_color: Option<Option<String>>,
+}
+
+pub async fn update_profile(
+    State(state): State<AccountsState>,
+    principal: Principal,
+    ApiJson(body): ApiJson<ProfileBody>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    let account = state
+        .update_profile(&principal, body.display_name, body.avatar_color)
+        .await?;
+    Ok(Json(json!({ "account": account })))
+}
+
 pub async fn change_password(
     State(state): State<AccountsState>,
     principal: Principal,
