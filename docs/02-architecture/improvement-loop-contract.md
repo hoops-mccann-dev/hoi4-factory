@@ -1,6 +1,9 @@
 # Improvement loop contract
 
-Status: proposed, version 1, 19 December 2026. It implements D-396 and builds on D-198, D-394, D-395 and D-181. The storage choice in section 3 is the maintainer's.
+Status: accepted, version 1, 19 December 2026. It implements D-396 and builds on D-198, D-394, D-395 and D-181.
+
+- Storage is option A, the Worker with D1 on his existing Cloudflare account (D-397).
+- ChaosX counts member questions in daily totals by default, with an opt-out command (D-397).
 
 ## 1. The record
 
@@ -31,7 +34,7 @@ One key, `share_usage_data` in `~/.hoi4-agent/settings.json`, beside `install_id
 - Nothing is written or sent until the user confirms. Setup then writes `true` or `false`. A missing key means no. Without Setup, the kit's agent asks once with the same paragraph. The MCP tools never ask and emit only when the key is `true`.
 - Every emitter reads the key before it writes to `outbox.jsonl`, and the sender reads it again before sending. Turning it off empties the outbox. Sent records move to `sent.jsonl`.
 - Reset empties the outbox, asks the store to delete the old id's records, then makes a new id.
-- ChaosX is the one exception. It sends only daily aggregates of the bot itself (questions per category and outcome, unanswered counts, its own faults), never a record per message or member, under its operator's setting `CHAOSX_SHARE_USAGE_DATA`. One aggregate is a `usage-record/1` per category and outcome a day, with `install_id` one random id per bot instance and the number of questions in `counts.turns`. A question it could not answer is `failed`, with `missing_capability: true` when no tool does what was asked. It never sends a `note` and never another tool's faults. Being one install, its records add to category and feature totals but never raise an issue alone. Its privacy note says so, and a member's opt-out command removes their questions from the counts. Counting members by default with an opt-out, rather than asking each first, is for the maintainer to confirm.
+- ChaosX is the one exception. It sends only daily aggregates of the bot itself (questions per category and outcome, unanswered counts, its own faults), never a record per message or member, under its operator's setting `CHAOSX_SHARE_USAGE_DATA`. One aggregate is a `usage-record/1` per category and outcome a day, with `install_id` one random id per bot instance and the number of questions in `counts.turns`. A question it could not answer is `failed`, with `missing_capability: true` when no tool does what was asked. It never sends a `note` and never another tool's faults. Being one install, its records add to category and feature totals but never raise an issue alone. Its privacy note says so, and a member's opt-out command removes their questions from the counts.
 
 ## 3. Transport and store
 
