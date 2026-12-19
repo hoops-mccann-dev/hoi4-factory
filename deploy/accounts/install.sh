@@ -34,6 +34,10 @@ set -eu
 
 ACCOUNTS_DOMAIN="${ACCOUNTS_DOMAIN:-api.hoi4factory.app}"
 ACCOUNTS_EDGE="${ACCOUNTS_EDGE:-tunnel}"
+# Mail links open Setup's web edition, which reads the token from the address. Set the
+# variables to the link up to the token; the token goes at the end.
+ACCOUNTS_RESET_LINK="${ACCOUNTS_RESET_LINK:-https://hoi4factory.app/setup/?reset_token=}{token}"
+ACCOUNTS_VERIFY_LINK="${ACCOUNTS_VERIFY_LINK:-https://hoi4factory.app/setup/?verify_token=}{token}"
 # Where reset links and the GitHub callback land (the panel serves those pages).
 ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://panel.hoi4factory.app}"
 # The list is checked against the address typed, so register an invited address right after the
@@ -278,8 +282,8 @@ FACTORY_LISTEN=127.0.0.1:$ACCOUNTS_PORT
 FACTORY_TRUST_FORWARDED_FOR=true
 FACTORY_DB_MAX_CONNECTIONS=5
 FACTORY_SIGNUP_ALLOWLIST=$ACCOUNTS_SIGNUP_ALLOWLIST
-FACTORY_RESET_LINK=${ACCOUNTS_RESET_LINK:-https://hoi4factory.app/setup/?reset_token={token}}
-FACTORY_VERIFY_LINK=${ACCOUNTS_VERIFY_LINK:-https://hoi4factory.app/setup/?verify_token={token}}
+FACTORY_RESET_LINK=$ACCOUNTS_RESET_LINK
+FACTORY_VERIFY_LINK=$ACCOUNTS_VERIFY_LINK
 FACTORY_SKIP_MIGRATIONS=true
 DATABASE_URL=postgres://accounts_app:$APP_PW@localhost:$PGPORT/hoi4_accounts
 EOF
