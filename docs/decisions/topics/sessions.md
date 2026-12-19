@@ -153,6 +153,7 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-391](../operations.md#d-391) | 2026-12-19 | The full Chaos Redux trailer is built on 30 December 2026. It is the final trailer, with a story, and the most impressive one so far. |
 | [D-392](../operations.md#d-392) | 2026-12-19 | Chaos Redux ships all 88 specified events at full depth on 1 January 2027, beside the 38 built ones. No large event is cut down. Each daily batch is split over parallel event lanes. |
 | [D-396](../operations.md#d-396) | 2026-12-19 | The public ecosystem gets a continuous improvement system: users share minimized usage and diagnostic data (a setting in Setup, ticked by default, disclosed, confirmed before collection, switchable off), and agents turn the feedback into issues, fixes and validated improvements without the maintainer. ChaosX takes part. |
+| [D-397](../operations.md#d-397) | 2026-12-19 | The improvement loop stores its records in a Cloudflare Worker with a D1 database on the maintainer's existing account. ChaosX counts members' questions in daily totals by default, with an opt-out command. |
 
 ## Replaced or expired on this topic
 
