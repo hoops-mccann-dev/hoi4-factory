@@ -2395,6 +2395,8 @@ textarea {
   }
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
+    /* The top bar keeps its own height: without this the two implicit rows share the spare height. */
+    grid-template-rows: auto 1fr;
   }
   .app-side {
     position: static;
