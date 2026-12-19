@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "http://127.0.0.1:8793/",
+    "http://127.0.0.1:8793/getting-started/",
+    "http://127.0.0.1:8793/hoi4-agentic-setup/",
+    "http://127.0.0.1:8793/agentic-hoi4-modding-kit/",
+    "http://127.0.0.1:8793/hoi4-agent-tools/",
+    "http://127.0.0.1:8793/hoi4-imagegen/",
+    "http://127.0.0.1:8793/hoi4-live-tools/"
+  ],
+  "audit": {
+    "scroller": "html",
+    "card": ".card, .notice",
+    "heading": "h2, h3",
+    "loose": "p, .muted",
+    "looseExempt": ".prose, header, nav, footer, .side, .toc, .mnav, .menu",
+    "sizes": [12, 14, 16, 17, 19, 20, 28, 32, 40],
+    "weights": [400, 600, 700],
+    "colors": ["#e8edf6", "#f0f4fc", "#ffffff", "#cfd8e6", "#aab5c7", "#8a98ad"]
+  }
+}

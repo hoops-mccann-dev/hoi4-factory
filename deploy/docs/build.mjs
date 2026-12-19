@@ -48,7 +48,11 @@ function fixText(html) {
   let out = "", last = 0;
   const fix = (t) => t
     .replace(/(&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)|;(\s*)(\p{L})?/giu, (m, ent, sp, ch) => (ent ? ent : `.${sp}${ch ? ch.toUpperCase() : ""}`))
-    .replace(/(?<![\w\/.-])hoi4-imagegen(?![-\w\/])/g, "HOI4 Imagegen");
+    .replace(/(?<![\w\/.-])hoi4-imagegen(?![-\w\/])/g, "HOI4 Imagegen")
+    .replace(/\bsubagents\b/g, "specialist agents").replace(/\bSubagents\b/g, "Specialist agents")
+    .replace(/Agentic HOI4 Modding workflow/g, "Agentic HOI4 Modding kit")
+    .replace(/(?<![\w\/.-])(?<!Agentic )(?<!Mod )Setup(?![-\w\/])/g, "HOI4 Agentic Setup")
+    .replace(/Windows and macOS\. Slower/g, "Windows and Apple silicon Macs. Slower");
   for (const m of html.matchAll(PROTECT)) { out += fix(html.slice(last, m.index)) + m[0]; last = m.index + m[0].length; }
   return out + fix(html.slice(last));
 }
@@ -73,6 +77,8 @@ function prepare(repo, md) {
   const isRel = (u) => !/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith("#") && !u.startsWith("//") && u !== "";
   return outsideFences(md, (s) => {
     s = s.replace(/<!--[\s\S]*?-->/g, blank);
+    // Live Tools runs on Apple silicon Macs only.
+    s = s.replace(/(\| HOI4 Live Tools \(experimental\) \| Yes \| )Yes( \| No \|)/g, "$1Apple silicon$2");
     // The web edition lives at the site: point its temporary address there.
     s = s.replace(/\[((?:[^\]\\]|\\.)*)\]\(https?:\/\/klimpaskov\.github\.io\/[^)]*\)/gi, `[$1](${SITE}/setup/)`);
     s = s.replace(/<a [^>]*href="https?:\/\/klimpaskov\.github\.io\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
@@ -160,87 +166,130 @@ const siteIcons = readFileSync(join(here, "..", "site", "src", "_icons.html"), "
 const symbol = (id) => { const m = new RegExp(`<symbol id="${id}"[\\s\\S]*?</symbol>`).exec(siteIcons); if (!m) fail(`site icon ${id} missing`); return m[0]; };
 const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${symbol("i-github-mark")}${symbol("i-download")}${symbol("i-menu")}</svg>`;
 const DOCS_TOKENS = `
-  /* docs layout */
-  --docs-header-h: 60px;
-  --docs-sidebar-w: 290px;
-  --docs-measure: 76ch;
-  --docs-toc-w: 14rem;
-  --docs-gap: 3rem;
-  --docs-fs-h1: clamp(30px, 4.2vw, 40px);
-  --docs-fs-body: 16.5px;
-  --docs-fs-code-phone: 14px;
-  --docs-fs-small: 13.5px;
-  --docs-fs-label: 12px;`;
+  /* docs layout. Every measurement points at a site token or is a docs-only measure. */
+  --docs-header-h: calc(var(--btn-h-small) + var(--space-3) * 2 + var(--border-w));
+  --docs-phone-pad: calc(var(--wrap-gutter) / 2);
+  --docs-sidebar-w: 15rem;
+  --docs-measure: 70ch;
+  --docs-toc-w: 12rem;
+  --docs-gutter: var(--space-5);
+  --docs-gap: var(--space-6);
+  --docs-main-pad: var(--space-7);
+  --docs-section-gap: var(--space-8);
+  --docs-sub-gap: var(--space-6);
+  --docs-block-gap: var(--space-5);
+  --docs-card-pad: var(--space-5);
+  --docs-card-gap: var(--space-5);
+  --docs-card-min: 16rem;
+  --docs-accent-w: 3px;
+  --docs-nav-inset: calc(var(--docs-accent-w) + var(--space-3));
+  --docs-fs-h1: 40px;
+  --docs-fs-h1-phone: 32px;
+  --docs-fs-body: var(--fs-md);
+  --docs-fs-small: var(--fs-sm);
+  --docs-fs-label: var(--fs-xs);`;
 const CSS_BODY = `
-*{box-sizing:border-box}html{scroll-padding-top:calc(var(--docs-header-h) + var(--space-4));-webkit-text-size-adjust:100%;scrollbar-color:var(--color-scrollbar) transparent}
+*{box-sizing:border-box}html{scroll-padding-top:calc(var(--docs-header-h) + var(--space-5));-webkit-text-size-adjust:100%;scrollbar-color:var(--color-scrollbar) transparent}
 body{margin:0;background:var(--color-canvas);color:var(--color-text);font:var(--fw-regular) var(--docs-fs-body)/var(--lh-body) var(--font-body);min-height:100vh}
-a{color:var(--color-link);text-underline-offset:3px}a:hover{color:var(--color-link-hover)}
+a{color:var(--color-link);text-underline-offset:3px}a:hover{color:var(--color-link-hover);text-decoration-thickness:2px}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px;border-radius:var(--radius-sm)}
 .icon{width:20px;height:20px;flex:none;fill:currentColor;stroke:none}
-header.top{position:sticky;top:0;z-index:20;height:var(--docs-header-h);background:var(--color-header);border-bottom:var(--border-w) solid var(--color-line);display:flex;align-items:center;gap:var(--space-4) var(--space-6);padding:0 var(--space-5)}
-header.top .brand{display:flex;align-items:center;gap:var(--space-3);color:var(--color-text-strong);text-decoration:none;font-weight:var(--fw-bold)}
-header.top .brand img{width:34px;height:34px;border-radius:var(--radius-md);display:block}
-header.top .brand span{color:var(--color-muted);font-weight:var(--fw-regular)}
-header.top nav{margin-left:auto}header.top nav ul{display:flex;gap:var(--space-1) 22px;list-style:none;margin:0;padding:0;font-size:15px}
-header.top nav a{color:var(--color-text-soft);text-decoration:none;padding:6px 0;white-space:nowrap}
-header.top nav a:hover,header.top nav a[aria-current]{color:#fff}header.top nav a[aria-current]{box-shadow:0 2px 0 var(--color-accent)}
+.skip{position:absolute;left:var(--space-3);top:-60px;z-index:30;background:var(--color-surface-strong);color:var(--color-text-strong);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md)}.skip:focus{top:var(--space-3)}
+.wrap{width:min(var(--wrap-width),100% - var(--wrap-gutter));margin-inline:auto}
+header.site{position:sticky;top:0;z-index:20;border-bottom:var(--border-w) solid var(--color-line);background:var(--color-header)}
+header.site .wrap{display:flex;align-items:center;gap:var(--space-4) var(--space-6);padding:var(--space-3) 0}
+.brand{display:flex;align-items:center;gap:var(--space-3);color:var(--color-text-strong);font-weight:var(--fw-bold);text-decoration:none}
+.brand:hover{color:var(--color-accent-text)}.brand img{width:34px;height:34px;border-radius:var(--radius-md);display:block}
+.brand span{color:var(--color-muted);font-weight:var(--fw-regular)}
+nav.main{margin-left:auto}nav.main ul{display:flex;gap:var(--space-1) var(--space-5);list-style:none;margin:0;padding:0;font-size:var(--fs-sm)}
+nav.main a{display:block;color:var(--color-text-soft);text-decoration:none;padding:var(--space-2) 0;white-space:nowrap}
+nav.main a:hover,nav.main a[aria-current]{color:var(--color-accent-text)}nav.main a[aria-current]{box-shadow:0 2px 0 var(--color-accent)}
+nav.main a:hover:not([aria-current]){box-shadow:0 2px 0 var(--color-line-strong)}
 .hactions{display:flex;align-items:center;gap:var(--space-2)}
+footer.site{border-top:var(--border-w) solid var(--color-line);padding:var(--space-7) 0;color:var(--color-muted);font-size:var(--fs-sm);background:var(--color-footer)}
+footer.site .cols{display:grid;gap:var(--space-5) var(--space-6);grid-template-columns:1.6fr 1fr 1fr 1fr}
+footer.site .fbrand p{margin:var(--space-3) 0 0;max-width:22rem}
+footer.site ul{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-2)}footer.site li{margin:0}
+footer.site strong{color:var(--color-text-soft)}
+footer.site a{color:var(--color-muted-strong);text-decoration:none}footer.site a:hover{color:var(--color-accent-text);text-decoration:underline}
+footer.site .brand{color:var(--color-text-strong)}footer.site .brand img{width:28px;height:28px}
+footer.site .legal{margin:var(--space-5) 0 0;padding-top:var(--space-4);border-top:var(--border-w) solid var(--color-line);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);justify-content:space-between;font-size:var(--fs-xs)}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:var(--btn-h-small);height:var(--btn-h-small);border-radius:var(--radius-md);color:var(--color-text-soft);border:var(--border-w) solid var(--color-line)}
-.iconbtn:hover{color:#fff;border-color:var(--color-line-strong)}
+.iconbtn:hover{color:var(--color-accent-text);border-color:var(--color-line-strong);background:var(--color-surface-hover)}
+.iconbtn:focus-visible,.btn:focus-visible,.menu summary:focus-visible{border-radius:var(--radius-md)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--btn-h);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);border:var(--border-w) solid var(--color-line);background:var(--color-surface-strong);color:var(--color-text-strong);font-size:var(--fs-btn);font-weight:var(--fw-semibold);text-decoration:none}
-.btn:hover{border-color:var(--color-line-strong);color:#fff}
-.btn.primary{background:var(--gradient-accent);border-color:transparent;color:var(--color-accent-text)}.btn.primary:hover{filter:brightness(1.1);color:var(--color-accent-text)}
-.btn.small{min-height:var(--btn-h-small);padding:6px 14px}.btn.big{min-height:var(--btn-h-big);padding:10px 26px;font-size:var(--fs-btn-big)}
-.cw{position:relative;margin:1.2em 0}.cw pre{margin:0;padding-right:4.6rem}
-.cw .copy{position:absolute;top:var(--space-2);right:var(--space-2);font:var(--fw-semibold) var(--docs-fs-label) var(--font-body);color:var(--color-muted);background:var(--color-surface);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-sm);padding:3px 9px;cursor:pointer}.cw .copy:hover{color:var(--color-text)}
+.btn:hover{border-color:var(--color-line-strong);background:var(--color-surface-hover);color:var(--color-accent-text)}
+.btn.primary{background:var(--gradient-accent);border-color:transparent;color:var(--color-accent-text)}.btn.primary:hover{filter:brightness(1.12);color:var(--color-accent-text)}
+.btn.small{min-height:var(--btn-h-small);padding:var(--space-2) var(--space-4)}.btn.big{min-height:var(--btn-h-big);padding:var(--space-3) var(--space-6);font-size:var(--fs-btn-big)}
+.cw{position:relative;margin:var(--docs-block-gap) 0}.cw pre{margin:0;padding-right:5.5rem}
+.cw .copy{position:absolute;top:var(--space-3);right:var(--space-3);font:var(--fw-semibold) var(--docs-fs-label) var(--font-body);color:var(--color-muted-strong);background:var(--color-surface);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-3);cursor:pointer}
+.cw .copy:hover{color:var(--color-accent-text);border-color:var(--color-line-strong);background:var(--color-surface-hover)}
 .cw.ov::after,.mw::after{content:"";position:absolute;top:1px;bottom:1px;right:1px;width:2rem;background:linear-gradient(to right,transparent,var(--color-code));border-radius:0 var(--radius-md) var(--radius-md) 0;pointer-events:none}
-.shell{display:grid;grid-template-columns:var(--docs-sidebar-w) minmax(0,1fr);background:linear-gradient(to right,var(--color-surface) calc(var(--docs-sidebar-w) - 1px),var(--color-line) calc(var(--docs-sidebar-w) - 1px),var(--color-line) var(--docs-sidebar-w),transparent var(--docs-sidebar-w))}
-.side{position:sticky;top:var(--docs-header-h);height:calc(100vh - var(--docs-header-h));overflow:auto;padding:var(--space-4) var(--space-3) var(--space-6);font-size:var(--docs-fs-small);align-self:start}
-.side h2,.mnav h2,.toc h2{font-size:var(--docs-fs-label);text-transform:uppercase;letter-spacing:var(--ls-eyebrow);color:var(--color-muted);margin:var(--space-5) var(--space-2) var(--space-2);font-weight:var(--fw-semibold)}
-.side h2:first-child,.mnav h2:first-of-type{margin-top:var(--space-1)}
-.navlist ul{list-style:none;margin:0;padding:0}
-.navlist li a{display:block;padding:5px var(--space-3);border-radius:var(--radius-md);color:var(--color-text);text-decoration:none;border-left:3px solid transparent;font-size:15px}
-.navlist li a:hover{background:var(--color-card-accent)}
+.shell{display:grid;grid-template-columns:var(--docs-sidebar-w) minmax(0,1fr)}
+.side{position:sticky;top:var(--docs-header-h);height:calc(100vh - var(--docs-header-h));overflow:auto;padding:var(--space-6) var(--space-4) var(--space-7) 0;align-self:start;border-right:var(--border-w) solid var(--color-line)}
+.navhead{font-size:var(--docs-fs-label);text-transform:uppercase;letter-spacing:var(--ls-eyebrow);color:var(--color-muted);margin:var(--space-6) 0 var(--space-3) var(--docs-nav-inset);font-weight:var(--fw-semibold);line-height:var(--lh-tight)}
+.navlist .navhead:first-child{margin-top:0}
+.navlist ul{list-style:none;margin:0;padding:0}.navlist li{margin:var(--space-1) 0}
+.navlist li a{display:block;padding:var(--space-2) var(--space-3);margin-right:var(--space-2);border-radius:var(--radius-md);color:var(--color-text);text-decoration:none;border-left:var(--docs-accent-w) solid transparent;font-size:var(--fs-md)}
+.navlist li a:hover{background:var(--color-surface-hover);color:var(--color-accent-text)}
 .navlist li a[aria-current]{background:var(--color-glow-1);border-left-color:var(--color-accent);font-weight:var(--fw-semibold);border-top-left-radius:2px;border-bottom-left-radius:2px}
 .menu{display:none;position:relative}.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:var(--btn-h-small);height:var(--btn-h-small);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);color:var(--color-text-soft)}
-.menu summary::-webkit-details-marker{display:none}.menu[open] summary{color:#fff;border-color:var(--color-line-strong)}.menu .icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.menu ul{position:absolute;right:0;top:48px;width:240px;margin:0;padding:var(--space-2);list-style:none;background:var(--color-surface-strong);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
-.menu li a{display:block;padding:10px var(--space-3);color:var(--color-text-soft);text-decoration:none;font-size:15px;border-radius:var(--radius-sm)}.menu li a:hover,.menu li a[aria-current]{background:var(--color-surface-hover);color:#fff}
+.menu summary:hover{color:var(--color-accent-text);border-color:var(--color-line-strong);background:var(--color-surface-hover)}
+.menu summary::-webkit-details-marker{display:none}.menu[open] summary{color:var(--color-accent-text);border-color:var(--color-line-strong)}.menu .icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.menu ul{position:absolute;right:0;top:calc(var(--btn-h-small) + var(--space-2));width:15rem;margin:0;padding:var(--space-2);list-style:none;background:var(--color-surface-strong);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
+.menu li a{display:block;padding:var(--space-3);color:var(--color-text-soft);text-decoration:none;font-size:var(--fs-md);border-radius:var(--radius-sm)}.menu li a:hover,.menu li a[aria-current]{background:var(--color-surface-hover);color:var(--color-accent-text)}
 .mnav{display:none}
-main{min-width:0;padding:var(--space-7) var(--space-5) var(--space-8)}
-.cols{display:grid;grid-template-columns:minmax(0,var(--docs-measure)) var(--docs-toc-w);gap:var(--docs-gap);justify-content:center}
+main{min-width:0;padding:var(--space-8) 0 var(--space-8) var(--docs-main-pad)}.cw .copy:focus-visible{border-radius:var(--radius-sm)}
+.page{display:grid;grid-template-columns:minmax(0,var(--docs-measure)) var(--docs-toc-w);gap:var(--docs-gap);justify-content:start}
 article{min-width:0}
-.toc{position:sticky;top:calc(var(--docs-header-h) + var(--space-5));align-self:start;font-size:var(--docs-fs-small);max-height:calc(100vh - var(--docs-header-h) - var(--space-6));overflow:auto}
-.toc h2{margin:0 0 var(--space-2)}
-.toc ul{list-style:none;margin:0;padding:0;border-left:var(--border-w) solid var(--color-line)}
-.toc a{display:block;padding:3px var(--space-3);color:var(--color-muted);text-decoration:none}.toc a:hover{color:var(--color-text)}
-h1,h2,h3,h4{color:var(--color-text-strong);font-weight:var(--fw-bold);letter-spacing:var(--ls-heading);line-height:1.3}
-h1{line-height:var(--lh-tight);font-size:var(--docs-fs-h1);margin:0 0 var(--space-4)}
-h2{font-size:var(--fs-h2);margin:2em 0 var(--heading-gap);line-height:var(--lh-tight)}h3{font-size:var(--fs-h3);margin:1.8em 0 var(--space-2)}
-p{margin:0 0 var(--space-3)}
-code,pre{font-family:var(--font-mono);font-size:.88em;background:var(--color-code);border-radius:var(--radius-sm)}
-code{padding:.12em .35em;border:var(--border-w) solid var(--color-line)}pre{padding:var(--space-3) var(--space-4);overflow-x:auto;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);line-height:1.5}pre code{padding:0;background:none;border:0}
-.mw{position:relative;margin:1.2em 0}.mw pre{margin:0}.mw.noscroll::after{display:none}
-.mw.done pre{background:var(--color-surface)}.mw.done pre svg{display:block;margin:0 auto;width:100%;min-width:1000px;max-width:none!important;height:auto}
-.mw pre.mermaid[data-processed]{padding:var(--space-5) var(--space-4)}
-.tw{overflow-x:auto;margin:1.2em 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md)}table{border-collapse:collapse;font-size:15px;min-width:100%}
-th,td{border-bottom:var(--border-w) solid var(--color-line);border-right:var(--border-w) solid var(--color-line);padding:var(--space-2) var(--space-3);text-align:left;vertical-align:top}th{background:var(--color-surface)}tr:last-child td{border-bottom:0}th:last-child,td:last-child{border-right:0}
-blockquote{margin:1em 0;padding:.1em var(--space-4);border-left:3px solid var(--color-accent-2);color:var(--color-text)}
-.notice{color:var(--color-text);border:var(--border-w) solid var(--color-line);background:var(--color-surface);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
-.notice.warn{margin:var(--space-4) 0;border-color:var(--color-warn-line)}
-li{margin:.2em 0}.lead{font-size:var(--fs-lead);color:var(--color-muted-strong);margin-top:calc(var(--space-2) * -1)}.toolbox p{margin:var(--space-1) 0}
-img{max-width:100%;height:auto;border-radius:var(--radius-md)}article h1+.notice{margin-bottom:var(--space-5)}
-footer{margin-top:var(--space-7);color:var(--color-muted);font-size:var(--docs-fs-small);border-top:var(--border-w) solid var(--color-line);padding-top:var(--space-4)}
-@media(max-width:1180px){.cols{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
+.toc{position:sticky;top:calc(var(--docs-header-h) + var(--space-6));align-self:start;font-size:var(--docs-fs-small);max-height:calc(100vh - var(--docs-header-h) - var(--space-8));overflow:auto}
+.toc .navhead{margin:0 0 var(--space-3) var(--space-4)}
+.toc ul{list-style:none;margin:0;padding:0;border-left:var(--border-w) solid var(--color-line)}.toc li{margin:0}
+.toc a{display:block;padding:var(--space-1) var(--space-4);color:var(--color-muted-strong);text-decoration:none;border-left:var(--docs-accent-w) solid transparent;margin-left:calc(var(--docs-accent-w) * -1)}.toc a:hover{color:var(--color-accent-text);border-left-color:var(--color-accent)}
+h1,h2,h3,h4{color:var(--color-text-strong);font-weight:var(--fw-bold);letter-spacing:var(--ls-heading);line-height:var(--lh-tight);text-align:left}
+h1{font-size:var(--docs-fs-h1);margin:0 0 var(--space-5)}
+h2{font-size:var(--fs-h2);margin:var(--docs-section-gap) 0 var(--space-4)}h3{font-size:var(--fs-h3);margin:var(--docs-sub-gap) 0 var(--space-3)}h4{font-size:var(--fs-md);margin:var(--space-5) 0 var(--space-2)}
+.prose>:first-child,.card>:first-child,.notice>:first-child{margin-top:0}.prose>:last-child,.card>:last-child,.notice>:last-child{margin-bottom:0}
+p{margin:0 0 var(--space-4)}
+code,pre{font-family:var(--font-mono);font-size:var(--fs-sm);background:var(--color-code);border-radius:var(--radius-sm)}
+h1 code,h2 code,h3 code,h4 code{font-size:inherit}
+code{padding:var(--space-1) var(--space-2);border:var(--border-w) solid var(--color-line)}pre{padding:var(--space-4) var(--space-5);overflow-x:auto;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);line-height:1.6}pre code{padding:0;background:none;border:0}
+pre{margin:var(--docs-block-gap) 0}
+.mw{position:relative;margin:var(--docs-block-gap) 0}.mw pre{margin:0}.mw.noscroll::after{display:none}
+.mw.done pre{background:var(--color-surface)}.mw.done pre svg{display:block;margin:0;width:100%;min-width:1000px;max-width:none!important;height:auto}
+.mw pre.mermaid[data-processed]{padding:var(--space-5)}
+.tw{overflow-x:auto;margin:var(--docs-block-gap) 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md)}table{border-collapse:collapse;font-size:var(--fs-sm);min-width:100%}
+th,td{border-bottom:var(--border-w) solid var(--color-line);border-right:var(--border-w) solid var(--color-line);padding:var(--space-3) var(--space-4);text-align:left;vertical-align:top}th{background:var(--color-surface)}tr:last-child td{border-bottom:0}th:last-child,td:last-child{border-right:0}
+blockquote{margin:var(--docs-block-gap) 0;padding:var(--space-2) var(--space-5);border-left:var(--docs-accent-w) solid var(--color-accent-2);color:var(--color-text)}
+ul,ol{margin:0 0 var(--space-4);padding-left:var(--space-6)}li{margin:var(--space-2) 0}li>ul,li>ol{margin:var(--space-2) 0 0}
+.card,.notice{display:block;color:var(--color-text);border:var(--border-w) solid var(--color-line);background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--docs-card-pad);text-decoration:none}
+.card p,.notice p{margin:0 0 var(--space-3)}.card h3{margin:0 0 var(--space-3);font-size:var(--fs-h3)}
+.card .more{display:inline-block;margin-top:var(--space-2);color:var(--color-link);font-weight:var(--fw-semibold);font-size:var(--fs-sm)}
+a.card:hover{border-color:var(--color-line-strong);background:var(--color-surface-hover);color:var(--color-text)}a.card:hover .more{color:var(--color-link-hover)}a.card:hover h3{color:var(--color-accent-text)}
+a.card:focus-visible{border-radius:var(--radius-lg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--docs-card-min)),1fr));gap:var(--docs-card-gap);margin:var(--docs-block-gap) 0 0}
+.notice.warn{margin:var(--docs-block-gap) 0;border-color:var(--color-warn-line)}
+.notice+.prose,.notice+.notice,.notice+.cards{margin-top:var(--docs-block-gap)}.toolbox+.prose{margin-top:var(--docs-sub-gap)}
+h1+.notice{margin-bottom:var(--docs-sub-gap)}
+.lead{font-size:var(--fs-lead);color:var(--color-muted-strong);max-width:var(--docs-measure);margin:0 0 var(--docs-sub-gap)}
+.prose img,.card img{max-width:100%;height:auto;border-radius:var(--radius-md)}.prose img{margin:var(--space-2) 0}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
+@media(max-width:900px){footer.site .cols{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){footer.site .cols{grid-template-columns:1fr}}
 @media(max-width:860px){
  .shell{display:block;background:none}.side{display:none}
- .menu{display:block}header.top{padding:0 var(--space-3);gap:var(--space-2)}header.top nav{display:none}header.top .brand{white-space:nowrap;gap:var(--space-2);font-size:15px;margin-right:auto}header.top .brand img{width:30px;height:30px}header.top .btn.small{padding:6px 10px}header.top .btn.small .icon{display:none}
- pre{font-size:var(--docs-fs-code-phone)}
- .mnav{display:block;margin:var(--space-3) var(--space-4) 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface)}
- .mnav summary{cursor:pointer;padding:var(--space-3) var(--space-4);font-weight:var(--fw-semibold);list-style:none}.mnav summary::-webkit-details-marker{display:none}
+ .menu{display:block}nav.main{display:none}.hactions{margin-left:auto}header.site .wrap{gap:var(--space-2)}
+ h1{font-size:var(--docs-fs-h1-phone)}
+ .btn.small{display:none}
+ .cw{display:flex;flex-direction:column-reverse}.cw .copy{position:static;display:block;margin:0 0 var(--space-2) auto}.cw pre{padding-right:var(--space-5)}
+ .cw.ov::after{display:none}
+ .mnav{width:min(var(--wrap-width),100% - var(--wrap-gutter))}
+ .mnav{display:block;width:min(var(--wrap-width),100% - var(--wrap-gutter));margin:var(--space-5) auto 0;border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface)}
+ .mnav summary{cursor:pointer;padding:var(--space-4) var(--space-5);font-weight:var(--fw-semibold);list-style:none}.mnav summary:hover{color:var(--color-accent-text);background:var(--color-surface-hover);border-radius:var(--radius-md)}.mnav summary::-webkit-details-marker{display:none}
  .mnav summary::after{content:"+";float:right;color:var(--color-muted)}.mnav[open] summary::after{content:"\\2212"}
- .mnav .navlist{padding:0 var(--space-3) var(--space-4);max-height:60vh;overflow:auto}
- main{padding:var(--space-5) var(--space-4) var(--space-7)}
+ .mnav .navlist{padding:0 var(--space-4) var(--space-5) var(--space-2);max-height:60vh;overflow:auto}
+ main{padding:var(--space-6) 0 var(--space-7)}
+ .card,.notice{padding:var(--space-5) var(--space-4)}
 }`;
 const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}${CSS_BODY}`;
 
@@ -250,7 +299,7 @@ function sections() {
   return order;
 }
 function navList(current) {
-  return `<div class="navlist">` + sections().map((s) => `<h2>${esc(s.name)}</h2><ul>` + s.items.map((p) => `<li><a href="/${p.slug}/"${p.slug === current ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("") + "</ul>").join("") + `</div>`;
+  return `<div class="navlist">` + sections().map((s) => `<p class="navhead">${esc(s.name)}</p><ul>` + s.items.map((p) => `<li><a href="/${p.slug}/"${p.slug === current ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("") + "</ul>").join("") + `</div>`;
 }
 const MERMAID_JS = `<script src="/mermaid.min.js"></script><script>
 (function(){if(!window.mermaid)return;var dark=true;
@@ -259,14 +308,22 @@ themeVariables:dark?{background:"#101725",primaryColor:"#101725",primaryTextColo
 mermaid.run({querySelector:"pre.mermaid"}).then(function(){document.querySelectorAll(".mw").forEach(function(e){e.classList.add("done");var p=e.firstChild;if(p.scrollWidth<=p.clientWidth+1)e.classList.add("noscroll")})}).catch(function(){});})();
 </script>`;
 const CODE_JS = `<script>(function(){document.querySelectorAll("article pre:not(.mermaid)").forEach(function(pre){var w=document.createElement("div");w.className="cw";pre.parentNode.insertBefore(w,pre);w.appendChild(pre);if(pre.scrollWidth>pre.clientWidth+1)w.classList.add("ov");if(navigator.clipboard){var b=document.createElement("button");b.type="button";b.className="copy";b.textContent="Copy";b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)})};w.appendChild(b)}})})();</script>`;
-const NAVLINKS = [["Get started", `${SITE}/#get-started`], ["Tools", `${SITE}/#tools`], ["Downloads", `${SITE}/downloads`], ["Community", `${SITE}/#community`], ["Docs", "/"]].map(([t, h]) => `<li><a href="${h}"${t === "Docs" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("");
+const NAVLINKS = [["Get started", `${SITE}/#get-started`], ["Tools", `${SITE}/#tools`], ["Community", `${SITE}/#community`], ["Docs", "/"]].map(([t, h]) => `<li><a href="${h}"${t === "Docs" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("");
+// The footer is the site's own footer markup, read at build so the two stay the same. Site-relative links point at hoi4factory.app.
+const FOOTER = readFileSync(join(here, "..", "site", "src", "_footer.html"), "utf8")
+  .replace(/\{\{root\}\}/g, "/")
+  .replace(/\{\{builtnote\}\}/g, "Documentation text comes from each tool's public README.")
+  .replace(/href="\/(?!\/)/g, `href="${SITE}/`)
+  .replace(/<a class="brand" href="https:\/\/hoi4factory\.app\/">/, `<a class="brand" href="${SITE}/">`);
 const MENU_JS = `<script>(function(){var m=document.querySelector("details.menu");if(!m)return;m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.removeAttribute("open")});document.addEventListener("keydown",function(e){if(e.key==="Escape")m.removeAttribute("open")});document.addEventListener("click",function(e){if(!m.contains(e.target))m.removeAttribute("open")})})();</script>`;
 function layout({ title, current, body, toc = [], mermaid = false, desc = "", path = "/" }) {
-  const tocHtml = toc.length > 1 ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join("")}</ul></aside>` : "";
+  const tocHtml = toc.length > 1 ? `<aside class="toc" aria-label="On this page"><p class="navhead">On this page</p><ul>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join("")}</ul></aside>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(title)}</title><link rel="icon" href="/brand-mark.png"><meta name="description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="HOI4 Factory docs"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="https://docs.hoi4factory.app${path}"><meta property="og:image" content="https://docs.hoi4factory.app/brand-mark.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="https://docs.hoi4factory.app/brand-mark.png"><style>${CSS}</style></head><body>${ICONS}
-<header class="top"><a class="brand" href="/"><img src="/brand-mark.png" alt="" width="34" height="34">HOI4 Factory <span>docs</span></a><nav aria-label="Main"><ul>${NAVLINKS}</ul></nav><div class="hactions"><a class="iconbtn" href="${TOP_GH}" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github-mark"/></svg></a><a class="btn primary small" href="${SITE}/downloads"><svg class="icon" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><use href="#i-download"/></svg>Download</a><details class="menu"><summary aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></summary><ul>${NAVLINKS}</ul></details></div></header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap"><a class="brand" href="/"><img src="/brand-mark.png" alt="" width="34" height="34">HOI4 Factory <span>docs</span></a><nav class="main" aria-label="Main"><ul>${NAVLINKS}</ul></nav><div class="hactions"><a class="iconbtn" href="${TOP_GH}" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github-mark"/></svg></a><a class="btn primary small" href="${SITE}/downloads"><svg class="icon" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><use href="#i-download"/></svg>Download</a><details class="menu"><summary aria-label="Menu"><svg class="icon" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><use href="#i-menu"/></svg></summary><ul>${NAVLINKS}</ul></details></div></div></header>
 <details class="mnav"><summary>Contents</summary>${navList(current)}</details>
-<div class="shell"><aside class="side" aria-label="Documentation">${navList(current)}</aside><main><div class="cols"><div><article>${body}</article><footer>HOI4 Factory is a free set of tools. Open source, except HOI4 Live Tools, which is free for non-commercial use. Start at <a href="${SITE}">hoi4factory.app</a>.</footer></div>${tocHtml}</div></main></div>${CODE_JS}${MENU_JS}${mermaid ? MERMAID_JS : ""}</body></html>`;
+<div class="wrap shell"><aside class="side" aria-label="Documentation">${navList(current)}</aside><main id="main"><div class="page"><article>${body}</article>${tocHtml}</div></main></div>
+${FOOTER}${CODE_JS}${MENU_JS}${mermaid ? MERMAID_JS : ""}</body></html>`;
 }
 
 
@@ -295,8 +352,7 @@ const staticPages = {
 <p>The builds are free and not signed with a paid certificate, so Windows shows a warning the first time. This is expected and does not mean the file is damaged.</p>
 <ol>
 <li>Double-click <code>HOI4-Mod-Setup-windows-x64-setup.exe</code> in your Downloads folder.</li>
-<li>In the blue <strong>Windows protected your PC</strong> window, click <strong>More info</strong>. Do not click <strong>Don't run</strong>.</li>
-<li>Windows SmartScreen may say <strong>Unknown publisher</strong>. That is expected for a free app that is not signed with a paid certificate. Check that the file name is the installer you downloaded.</li>
+<li>In the blue <strong>Windows protected your PC</strong> window, click <strong>More info</strong>. Do not click <strong>Don't run</strong>. SmartScreen may say <strong>Unknown publisher</strong>, which is expected for a free app that is not signed with a paid certificate. Check that the file name is the installer you downloaded.</li>
 <li>Click <strong>Run anyway</strong>.</li>
 <li>Answer the user account control question with <strong>Yes</strong> and finish the installer.</li>
 </ol>
@@ -321,15 +377,16 @@ const staticPages = {
 <p>The <a href="${OWNER}/HOI4-Mod-Setup/blob/HEAD/docs/LINUX.md">Linux guide</a> covers missing FUSE, Steam and mod locations, and API keys.</p>
 <h2 id="set-up-your-mod">Set up your mod</h2>
 <ol>
-<li>Open HOI4 Agentic Setup and choose <strong>Create new mod</strong> or <strong>Import existing mod</strong>. Importing only reads the folder, and your mod's content is kept as it is.</li>
+<li>Open HOI4 Agentic Setup. On <strong>Start a mod project</strong>, choose <strong>Create new mod</strong>, which starts from a short description, or <strong>Import existing mod</strong>, which scans your folder without changing it. Then click <strong>Continue</strong>.</li>
 <li>Pick your mod folder when the app asks for it.</li>
-<li>Pick the coding client you will use as the primary one, and any others. Each gets its files in the place and format that client reads.</li>
-<li>Follow the steps. A setup assistant fills in your mod's details and suggests components. It needs no account, and every step can be checked and changed before anything is written.</li>
-<li>Review the list of changes and let HOI4 Agentic Setup apply them. It downloads only what you select and checks every file first.</li>
+<li>Under <strong>Setup assistant</strong>, keep <strong>Free model</strong> or choose <strong>Use my own AI</strong> and pick a provider, a local model or another one. The assistant reads your description and fills in your mod's details. It does not choose the AI you use later for development.</li>
+<li>Follow the steps in the list on the left: <strong>Project</strong>, <strong>Components</strong>, <strong>Workflows</strong> and <strong>Git</strong>. On <strong>Components</strong>, tick the coding clients you use and pick your <strong>Main client</strong>. Each client gets its files in the place and format it reads. Every step can be checked and changed before anything is written.</li>
+<li>On <strong>Install</strong>, review the list of changes and let HOI4 Agentic Setup apply them. It downloads only what you select and checks every file first.</li>
 </ol>
-<p>The setup assistant sends your mod's description to an AI model. The default free model may keep what you send, so pick <strong>Local model</strong> to keep everything on your computer.</p>
+<p>The free setup assistant may keep what you send, so choose <strong>Use my own AI</strong> and a local model if you want everything to stay on your computer.</p>
 <h2 id="work-with-the-agent">Work with the agent</h2>
-<p>When setup is done, open your coding client in the prepared mod folder. For Claude Code and Codex, <strong>Open project terminal</strong> in the app opens a terminal there, and you run <code>claude</code> or <code>codex</code> yourself. Other coding clients show the project path for you to open. Then ask the agent for what you want, such as a new focus tree, an event chain or a localisation pass. The kit's <a href="${OWNER}/Agentic-HOI4-Modding/blob/main/docs/first-run.md">first-run guide</a> shows how to check that your agent works.</p>
+<p>The last screen, <strong>Project ready</strong>, has a button named after your main client, such as <strong>Open in Codex</strong> or <strong>Open in Claude Code</strong>. It opens your mod in that client and starts the agent. The screen warns that the agent runs commands on your computer without asking each time, and <strong>Agent settings</strong> changes that. It also shows your mod folder with a <strong>Copy</strong> button, so you can open the folder in a client yourself.</p>
+<p>Then ask the agent for what you want, such as a new focus tree, an event chain or a localisation pass. The screen offers a first message to try. The kit's <a href="${OWNER}/Agentic-HOI4-Modding/blob/main/docs/first-run.md">first-run guide</a> shows how to check that your agent works.</p>
 <p>The other pages describe each tool in detail.</p>`,
   },
 };
@@ -345,7 +402,7 @@ for (const p of pages) {
     const hits = gate(p.slug, s.body);
     if (hits.length) { console.error(`PRIVACY GATE: ${hits.join(", ")}`); gateFailed++; continue; }
     const r = { html: s.body };
-    body = `<h1>${esc(p.title)}</h1><p class="lead">${esc(s.lead)}</p>${r.html}`;
+    body = `<h1>${esc(p.title)}</h1><div class="prose"><p class="lead">${esc(s.lead)}</p>${r.html}</div>`;
     toc = [...s.body.matchAll(/<h2 id="([^"]+)">([^<]*)<\/h2>/g)].map((x) => ({ id: x[1], text: x[2] }));
   } else {
     const prepared = prepare(p.repo, await fetchReadme(p.repo));
@@ -356,7 +413,7 @@ for (const p of pages) {
     const stable = await latestTag(p.repo);
     const named = [...new Set(prepared.match(/\bv\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?/g) || [])].filter((t) => t !== stable);
     const note = stable && named.length ? `<p class="notice warn">The install commands on this page name the newest test release (${esc(named[0])}). The stable release is ${esc(stable)}, on the <a href="${OWNER}/${p.repo}/releases/latest">latest release</a> page.</p>` : "";
-    body = `<h1>${esc(p.title)}</h1><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}${r.html}`;
+    body = `<h1>${esc(p.title)}</h1><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}<div class="prose">${r.html}</div>`;
   }
   p.desc = p.kind === "static" ? staticPages[p.slug].lead : p.blurb;
   p.body = body; p.toc = toc; p.mermaid = mermaid;
@@ -380,20 +437,21 @@ for (const p of pages) {
 const toolPages = pages.filter((p) => p.kind === "readme");
 const startLink = pages.find((p) => p.slug === "getting-started") ? `<a href="/getting-started/">Getting started</a>` : "Getting started";
 const landing = `<h1>HOI4 Factory documentation</h1>
-<p class="notice">HOI4 Factory is a free set of tools. They let you make Hearts of Iron IV mods together with an AI agent, and this site is their user documentation.</p>
+<p class="notice">HOI4 Factory is a free set of tools that lets an AI agent help you make Hearts of Iron IV mods. This site is their user documentation.</p>
 <h2 id="what-the-tools-are">What the tools are</h2>
-<p>You pick a coding client such as Claude Code or Codex. HOI4 Agentic Setup prepares your mod for it, and the other tools give the agent the HOI4 knowledge and abilities it lacks on its own. An MCP server is a small program your coding client starts to give the agent extra tools.</p>
-<ul>${toolPages.map((p) => `<li><a href="/${p.slug}/">${esc(p.title)}</a>. ${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</li>`).join("")}</ul>
+<div class="prose"><p>HOI4 Agentic Setup prepares your mod for your coding client, such as Claude Code or Codex, and the other tools give its agent HOI4 knowledge and abilities. Some are MCP servers, small programs your client starts to give the agent extra tools.</p></div>
+<div class="cards">${toolPages.map((p) => `<a class="card" href="/${p.slug}/"><h3>${esc(p.title)}</h3><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><span class="more">Read the page</span></a>`).join("")}</div>
 <h2 id="where-to-start">Where to start</h2>
-<p><a class="btn primary big" href="${SITE}/downloads">Download HOI4 Agentic Setup</a></p>
-<ol>
-<li>Download HOI4 Agentic Setup from <a href="${SITE}/">hoi4factory.app</a>, the official starting point.</li>
-<li>Read ${startLink} to install it, get past the first-run warning on your system, and set up your mod.</li>
-<li>Open your coding client in the prepared mod folder and ask the agent for what you want to build.</li>
+<div class="prose"><ol>
+<li>Download the app</li>
+<li>Pick your mod and client</li>
+<li>Let it install the tools</li>
+<li>Ask your agent to build</li>
 </ol>
-<p>HOI4 Agentic Setup installs the other tools for you, so you only need their pages when you want to know what one of them does.</p>`;
+<p>${startLink} covers the install and the first-run warning on your system. HOI4 Agentic Setup installs the other tools for you, so you only need their pages when you want to know what one of them does.</p>
+<p><a class="btn primary big" href="${SITE}/downloads">Download HOI4 Agentic Setup</a></p></div>`;
 writeFileSync(join(dist, "index.html"), layout({ title: "HOI4 Factory documentation", current: "", desc: "User documentation for HOI4 Agentic Setup and the tools that let an AI agent help you make Hearts of Iron IV mods.", path: "/", body: landing, toc: [{ id: "what-the-tools-are", text: "What the tools are" }, { id: "where-to-start", text: "Where to start" }] }));
-writeFileSync(join(dist, "404.html"), layout({ title: "Page not found · HOI4 Factory docs", current: "", body: `<h1>Page not found</h1><p>This page does not exist. Try the <a href="/">documentation index</a>.</p>` }));
+writeFileSync(join(dist, "404.html"), layout({ title: "Page not found · HOI4 Factory docs", current: "", body: `<h1>Page not found</h1><div class="prose"><p>This page does not exist. Try the <a href="/">documentation index</a>.</p></div>` }));
 
 // guard the landing page and the rendered output once more
 let outBad = 0;
