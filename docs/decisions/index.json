@@ -3135,6 +3135,26 @@
       "amended_by": []
     },
     {
+      "id": "D-406",
+      "ids": [
+        "D-406"
+      ],
+      "label": "D-406",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "releases-and-promotion",
+        "quality"
+      ],
+      "rule": "A release the maintainer calls real is a professional one. A final version is tagged only when it works end to end for a real user and looks finished: every function he named for it is built and proven on the real service, its acceptance run is green on the release commit, a fresh review of every screen finds nothing major or medium, and a first use at realistic volume has been tried. A known fault is fixed before the tag, never listed as known. No release is cut to meet an hour.",
+      "entry": "operations.md#d-406",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
