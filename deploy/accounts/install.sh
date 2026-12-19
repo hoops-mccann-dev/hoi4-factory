@@ -497,7 +497,19 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
   if curl -fsS --max-time 10 "https://$ACCOUNTS_HOST/readyz" >/dev/null 2>&1; then PUBLIC=ok; break; fi
   sleep 5
 done
-mem() { v="$(systemctl show -p MemoryCurrent --value "$1" 2>/dev/null)"; case "$v" in ''|'[not set]') echo "?";; *) echo "$((v / 1048576)) MB";; esac; }
+# Resident memory of a unit's processes, summed from ps (cgroup counters differ between hosts).
+mem() {
+  pids="$(systemctl show -p MainPID --value "$1" 2>/dev/null)"
+  cg="$(systemctl show -p ControlGroup --value "$1" 2>/dev/null)"
+  if [ -n "$cg" ] && [ -r "/sys/fs/cgroup$cg/cgroup.procs" ]; then pids="$(cat "/sys/fs/cgroup$cg/cgroup.procs")"; fi
+  kb=0
+  for pid in $pids; do
+    [ "$pid" -gt 0 ] 2>/dev/null || continue
+    r="$(ps -o rss= -p "$pid" 2>/dev/null | tr -d ' ')"
+    [ -n "$r" ] && kb=$((kb + r))
+  done
+  if [ "$kb" -gt 0 ]; then echo "$((kb / 1024)) MB"; else echo "not running"; fi
+}
 
 echo
 echo "RESULT"
