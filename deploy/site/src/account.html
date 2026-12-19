@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account | HOI4 Factory</title>
+<meta name="description" content="Your HOI4 Factory account: profile, settings shared with HOI4 Agentic Setup, security and your data.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a16">
+<link rel="icon" href="brand-mark.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="loading">
+{{>icons}}
+{{>header}}
+<main id="main">
+<div class="phead">
+  <div class="wrap pagehead">
+    <p class="eyebrow">Account</p>
+    <h1>Your account</h1>
+    <p class="lead">Your profile, the settings HOI4 Agentic Setup shares between your computers, and your data.</p>
+  </div>
+</div>
+<section class="first" aria-label="Account"><div class="wrap">
+
+<div class="acstate" data-for="loading" role="status"><span class="spin" aria-hidden="true"></span>Loading your account...</div>
+
+<div class="acstate card" data-for="signedout">
+  <h2>Sign in to see your account</h2>
+  <p>Your profile, settings and synced projects are here once you sign in.</p>
+  <a class="btn primary" href="/signin">Sign in</a>
+</div>
+
+<div class="acstate card" data-for="down" role="alert">
+  <h2 id="down-title">Could not reach the accounts service</h2>
+  <p id="down-text">Check your connection and try again. Every tool works without an account.</p>
+  <button class="btn primary" type="button" id="retry">Try again</button>
+</div>
+
+<div class="acgrid" data-for="ready">
+  <nav class="acnav" aria-label="Account sections">
+    <a href="#profile">Profile</a>
+    <a href="#settings">Settings</a>
+    <a href="#security">Security</a>
+    <a href="#data">Your data</a>
+  </nav>
+
+  <div class="acmain">
+    <p id="ac-status" class="authstatus" role="status" aria-live="polite"></p>
+
+    <section class="accard" id="profile" aria-labelledby="h-profile">
+      <h2 id="h-profile">Profile</h2>
+      <div class="prof">
+        <span class="bigav" data-acct-av aria-hidden="true"></span>
+        <div class="profwho">
+          <strong data-acct-name></strong>
+          <span class="profmail"><span id="p-email"></span> <span id="p-verified" class="okpill">Verified</span><span id="p-unverified" class="warnpill" hidden>Not verified</span></span>
+          <span class="profmeta" id="p-since"></span>
+        </div>
+      </div>
+      <p id="p-verify" class="acnote" hidden>Check your inbox for the verification link. <button id="p-resend" class="linkbtn" type="button">Send the link again</button></p>
+      <form id="profile-form" novalidate>
+        <div class="field"><label for="p-name">Display name</label><input id="p-name" name="display_name" type="text" maxlength="64" autocomplete="nickname" placeholder="How your name shows in HOI4 Agentic Setup"></div>
+        <fieldset class="swatches">
+          <legend>Avatar colour</legend>
+          <div class="swrow" id="p-colours"></div>
+        </fieldset>
+        <p id="profile-error" class="autherr" role="alert" hidden></p>
+        <div class="acactions"><button id="profile-save" class="btn primary" type="submit">Save profile</button><span id="profile-ok" class="authok" role="status" hidden>Saved</span></div>
+      </form>
+    </section>
+
+    <section class="accard" id="settings" aria-labelledby="h-settings">
+      <h2 id="h-settings">Settings</h2>
+      <p class="acsub">These settings sync with HOI4 Agentic Setup on every computer where you sign in, and in the browser edition.</p>
+      <form id="prefs-form" novalidate>
+        <div id="prefs-list" class="prefs"></div>
+        <p id="prefs-empty" class="acempty" hidden>No settings to change here yet.</p>
+        <p id="prefs-error" class="autherr" role="alert" hidden></p>
+        <div class="acactions"><button id="prefs-save" class="btn primary" type="submit">Save settings</button><span id="prefs-ok" class="authok" role="status" hidden>Saved</span></div>
+      </form>
+    </section>
+
+    <section class="accard" id="security" aria-labelledby="h-security">
+      <h2 id="h-security">Security</h2>
+      <h3>Password</h3>
+      <form id="pw-form" novalidate>
+        <div class="field"><label for="pw-current">Current password</label><input id="pw-current" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="pw-new">New password (at least 10 characters)</label><input id="pw-new" type="password" autocomplete="new-password" minlength="10" required></div>
+        <p id="pw-error" class="autherr" role="alert" hidden></p>
+        <div class="acactions"><button id="pw-save" class="btn primary" type="submit">Change password</button><span id="pw-ok" class="authok" role="status" hidden>Password changed. Your other devices are signed out.</span></div>
+      </form>
+      <p id="pw-github" class="acnote" hidden>You sign in with GitHub, so this account has no password.</p>
+
+      <h3>Devices and sessions</h3>
+      <ul id="sessions" class="rowsl"></ul>
+      <p id="sessions-error" class="autherr" role="alert" hidden></p>
+      <div class="acactions"><button id="signout-all" class="btn" type="button">Sign out everywhere</button></div>
+    </section>
+
+    <section class="accard" id="data" aria-labelledby="h-data">
+      <h2 id="h-data">Your data</h2>
+      <h3>Synced projects</h3>
+      <ul id="projects" class="rowsl"></ul>
+      <p id="projects-empty" class="acempty" hidden>No projects synced yet. Sign in to HOI4 Agentic Setup with this account and your projects appear here.</p>
+      <p id="projects-error" class="autherr" role="alert" hidden></p>
+
+      <h3>Export</h3>
+      <p class="acsub">One JSON file with everything HOI4 Factory holds about your account.</p>
+      <div class="acactions"><button id="export" class="btn" type="button">Download my data</button><span id="export-error" class="autherr inline" role="alert" hidden></span></div>
+
+      <h3>Delete account</h3>
+      <p class="acsub">This deletes your account, your sessions and your synced projects and settings. Your mods on your computer are not touched. This cannot be undone.</p>
+      <button id="del-open" class="btn danger" type="button">Delete my account</button>
+      <form id="del-form" class="delbox" novalidate hidden>
+        <p><strong>Are you sure?</strong> Type your email address to confirm.</p>
+        <div class="field"><label for="del-email">Email address</label><input id="del-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <div class="field" id="del-pw-field"><label for="del-pw">Password</label><input id="del-pw" type="password" autocomplete="current-password"></div>
+        <p id="del-error" class="autherr" role="alert" hidden></p>
+        <div class="acactions"><button id="del-confirm" class="btn danger" type="submit">Delete my account</button><button id="del-cancel" class="btn" type="button">Cancel</button></div>
+      </form>
+    </section>
+  </div>
+</div>
+
+</div></section>
+</main>
+{{>footer}}
+<script src="site.js"></script>
+<script src="account.js" defer></script>
+</body>
+</html>

@@ -98,11 +98,24 @@ async function focusTest(browser, focusPages) {
   return count;
 }
 
+// "mockAccount": true answers the accounts API as a signed-in account with sample data, so the
+// account page and the signed-in header are audited in their full state on any host.
+async function mockAccount(context) {
+  const acct = { id: 'a', email: 'modder@example.com', email_verified: true, display_name: 'Field Marshal', has_password: true, github_linked: false, created_at: '2026-12-19T19:00:00Z', avatar_color: 'teal' };
+  const data = { '/auth/me': { account: acct }, '/sync/preferences': { preferences: {}, version: 1 }, '/sync/projects': { projects: [{ id: 'p', name: 'Sample mod', mod_folder: 'sample_mod', updated_at: '2026-12-19T18:00:00Z' }] }, '/account/sessions': { sessions: [{ id: 's', created_at: '2026-12-19T19:00:00Z', last_seen_at: '2026-12-19T19:30:00Z', user_agent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/131', current: true }] } };
+  await context.route(/\/api\/v1\//, (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/v1', '');
+    const headers = { 'access-control-allow-origin': route.request().headers().origin || '*', 'access-control-allow-credentials': 'true' };
+    route.fulfill({ status: data[path] ? 200 : 404, contentType: 'application/json', headers, body: JSON.stringify(data[path] || { error: { code: 'not_found' } }) });
+  });
+}
+
 const browser = await chromium.launch();
 try {
   total += await focusTest(browser, config.focusPages || []);
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile });
+    if (config.mockAccount) await mockAccount(context);
     const page = await context.newPage();
     for (const url of config.pages) {
       await page.goto(url, { waitUntil: 'load' });
