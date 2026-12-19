@@ -140,6 +140,8 @@ jobs:
           fi
 
       - name: Build the documentation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           cd deploy/docs
           npm ci --no-audit --no-fund
@@ -197,7 +199,7 @@ jobs:
             # A new route or certificate can take a few minutes, so retry for up to five.
             deadline=$((SECONDS + 300))
             while [ "$SECONDS" -lt "$deadline" ]; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$u" || true)
+              code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 10 "$u" || true)
               [ "$code" = 200 ] && break
               sleep 10
             done
