@@ -27,7 +27,17 @@ jobs:
           python-version: "3.13"
       - name: Test the loop
         run: python -m unittest improvement/tests/test_loop.py improvement/tests/test_usage_record.py
+      - name: Check the setup
+        id: ready
+        env:
+          HAS_SECRET: ${{ secrets.READ_SECRET != '' && secrets.LOOP_APP_ID != '' && secrets.LOOP_APP_PRIVATE_KEY != '' }}
+        run: |
+          echo "ok=$HAS_SECRET" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_SECRET" != "true" ]; then
+            echo "::notice::The improvement loop is not set up yet: READ_SECRET, LOOP_APP_ID and LOOP_APP_PRIVATE_KEY are missing from the improvement-store environment. Nothing was pulled or filed."
+          fi
       - name: Mint the issue token
+        if: steps.ready.outputs.ok == 'true'
         id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -36,6 +46,7 @@ jobs:
           owner: klimPaskov
           repositories: Agentic-HOI4-Modding,hoi4-agent-tools,hoi4-imagegen-mcp,HOI4-Live-Tools,HOI4-Mod-Setup,chaosx-discord-bot
       - name: Run the loop
+        if: steps.ready.outputs.ok == 'true'
         env:
           READ_SECRET: ${{ secrets.READ_SECRET }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -44,6 +55,7 @@ jobs:
           store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
           python improvement/loop/loop.py --store "$store" --state improvement/loop/state.json
       - name: Commit the aggregate state
+        if: steps.ready.outputs.ok == 'true'
         # A commit a week also keeps this schedule alive past GitHub's 60-day pause.
         run: |
           git config user.name "hoi4-improvement-loop"
