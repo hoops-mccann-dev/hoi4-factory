@@ -534,7 +534,7 @@ fn load_github_credentials(
 }
 
 /// Connects, retrying while the database comes up.
-async fn connect(
+pub(crate) async fn connect(
     url: &str,
     settings: &PoolSettings,
     clock: &Arc<dyn Clock>,

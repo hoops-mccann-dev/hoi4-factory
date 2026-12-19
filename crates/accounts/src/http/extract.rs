@@ -35,8 +35,20 @@ where
     }
 }
 
-/// The signed-in account, resolved from the `hf_session` cookie. Any router whose state can
-/// produce an [`AccountsState`] may use it as an extractor argument.
+/// The session token of a request: the `hf_session` cookie first, then `Authorization: Bearer`.
+pub(crate) fn session_token(headers: &axum::http::HeaderMap) -> Option<String> {
+    if let Some(token) = read_cookie(headers, SESSION_COOKIE) {
+        return Some(token);
+    }
+    let value = headers.get(axum::http::header::AUTHORIZATION)?.to_str().ok()?;
+    let (scheme, token) = value.split_once(' ')?;
+    (scheme.eq_ignore_ascii_case("bearer") && !token.trim().is_empty())
+        .then(|| token.trim().to_owned())
+}
+
+/// The signed-in account, resolved from the `hf_session` cookie or an `Authorization: Bearer`
+/// header (the cookie wins when both are present). Any router whose state can produce an
+/// [`AccountsState`] may use it as an extractor argument.
 impl<S> FromRequestParts<S> for Principal
 where
     AccountsState: FromRef<S>,
@@ -46,8 +58,7 @@ where
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let accounts = AccountsState::from_ref(state);
-        let token =
-            read_cookie(&parts.headers, SESSION_COOKIE).ok_or_else(ApiError::unauthenticated)?;
+        let token = session_token(&parts.headers).ok_or_else(ApiError::unauthenticated)?;
         accounts.authenticate(&token).await
     }
 }

@@ -15,14 +15,14 @@ async fn migrations_are_idempotent_and_ignore_other_crates_versions() {
     assert_eq!(
         app.count("SELECT count(*) FROM _sqlx_migrations WHERE success")
             .await,
-        2
+        3
     );
     let versions: Vec<i64> =
         sqlx::query_scalar("SELECT version FROM _sqlx_migrations ORDER BY version")
             .fetch_all(&app.db.admin)
             .await
             .unwrap();
-    assert_eq!(versions, vec![100, 101]);
+    assert_eq!(versions, vec![100, 101, 102]);
 
     // Another crate's migration (0200 range) is recorded in the same table. This crate's
     // migrator must not choke on a version it does not know.
@@ -64,8 +64,14 @@ async fn the_application_role_has_only_the_privileges_it_needs() {
         assert!(can("SELECT", table).await, "{table}");
         assert!(!can("TRUNCATE", table).await, "{table}");
     }
-    assert!(!can("DELETE", "accounts").await);
-    assert!(!can("DELETE", "projects").await);
+    // Erasure (0102): DELETE on accounts and projects exists, but the policies only let a
+    // transaction that declares app.erasing_account delete the signed-in account's own rows.
+    assert!(can("DELETE", "accounts").await);
+    assert!(can("DELETE", "projects").await);
+    for table in ["sync_projects", "account_preferences"] {
+        assert!(can("SELECT", table).await, "{table}");
+        assert!(!can("TRUNCATE", table).await, "{table}");
+    }
     assert!(can("DELETE", "sessions").await);
     // The application role is not the owner, not a superuser and has no BYPASSRLS.
     let (superuser, bypass): (bool, bool) =

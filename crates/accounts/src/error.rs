@@ -35,6 +35,9 @@ pub struct ApiError {
     pub retry_class: RetryClass,
     pub affected_ids: BTreeMap<&'static str, String>,
     pub retry_after: Option<Duration>,
+    /// Further fields placed inside the `error` object (for example `current` on a version
+    /// conflict).
+    pub extra: BTreeMap<&'static str, serde_json::Value>,
 }
 
 impl ApiError {
@@ -51,7 +54,13 @@ impl ApiError {
             retry_class,
             affected_ids: BTreeMap::new(),
             retry_after: None,
+            extra: BTreeMap::new(),
         }
+    }
+
+    pub fn with_extra(mut self, key: &'static str, value: serde_json::Value) -> Self {
+        self.extra.insert(key, value);
+        self
     }
 
     pub fn with_id(mut self, key: &'static str, value: impl ToString) -> Self {
@@ -128,6 +137,37 @@ impl ApiError {
         Self::new(StatusCode::CONFLICT, code, message, RetryClass::Terminal)
     }
 
+    pub fn signup_closed() -> Self {
+        Self::new(
+            StatusCode::FORBIDDEN,
+            "signup_closed",
+            "Sign-up is invite-only for now.",
+            RetryClass::Terminal,
+        )
+    }
+
+    /// The server has no mail transport, so mail-based flows cannot work.
+    pub fn mail_unavailable() -> Self {
+        Self::new(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "mail_unavailable",
+            "Password reset is not available yet.",
+            RetryClass::Terminal,
+        )
+    }
+
+    /// A sync write named a version that is no longer the stored one. `current` is the stored
+    /// record, or null when it does not exist.
+    pub fn version_conflict(current: serde_json::Value) -> Self {
+        Self::new(
+            StatusCode::CONFLICT,
+            "version_conflict",
+            "This record changed since you read it. Read the current version and decide again.",
+            RetryClass::RefreshPreconditions,
+        )
+        .with_extra("current", current)
+    }
+
     pub fn rate_limited(retry_after: Duration) -> Self {
         let mut e = Self::new(
             StatusCode::TOO_MANY_REQUESTS,
@@ -168,7 +208,7 @@ impl From<sqlx::Error> for ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let body = json!({
+        let mut body = json!({
             "error": {
                 "code": self.code,
                 "message": self.message,
@@ -177,6 +217,9 @@ impl IntoResponse for ApiError {
                 "evidence_refs": [],
             }
         });
+        for (key, value) in self.extra {
+            body["error"][key] = value;
+        }
         let mut response = (self.status, Json(body)).into_response();
         if let Some(wait) = self.retry_after {
             let secs = wait.as_secs().max(1).to_string();

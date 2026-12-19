@@ -5,16 +5,18 @@ use axum::extract::{Request, State};
 use axum::http::{Method, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post, put};
 
 use crate::config::origin_of;
 use crate::error::{ApiError, RetryClass};
 use crate::service::AccountsState;
 
+mod account;
 mod auth;
 pub mod cookies;
 mod extract;
 mod projects;
+mod sync;
 
 pub use extract::{ApiJson, ClientIp};
 
@@ -33,6 +35,12 @@ pub use extract::{ApiJson, ClientIp};
 /// | `POST /auth/resend-verification` | Send a new verification mail |
 /// | `GET /auth/github/start` | Begin GitHub sign-in (`?link=1` links the signed-in account) |
 /// | `GET /auth/github/callback` | Finish GitHub sign-in |
+/// | `POST /account/password` | Change the password, end every other session |
+/// | `GET /account/sessions`, `DELETE /account/sessions/{id}` | List, end one session |
+/// | `GET /account/export` | One JSON document with everything held about the account |
+/// | `DELETE /account` | Erase the account and all its rows |
+/// | `GET /sync/projects`, `PUT`, `DELETE /sync/projects/{id}` | Setup project sync with a version check |
+/// | `GET`, `PUT /sync/preferences` | Setup preferences with a version check |
 /// | `POST /projects`, `GET /projects` | Create, list |
 /// | `GET`, `PATCH`, `DELETE /projects/{id}` | Open, rename or change visibility, mark for deletion |
 /// | `POST /projects/{id}/restore` | Cancel a pending deletion |
@@ -59,6 +67,20 @@ pub fn router(state: AccountsState) -> Router {
         .route("/auth/resend-verification", post(auth::resend_verification))
         .route("/auth/github/start", get(auth::github_start))
         .route("/auth/github/callback", get(auth::github_callback))
+        .route("/account/password", post(account::change_password))
+        .route("/account/sessions", get(account::list_sessions))
+        .route("/account/sessions/{id}", delete(account::revoke_session))
+        .route("/account/export", get(account::export))
+        .route("/account", delete(account::delete))
+        .route("/sync/projects", get(sync::list_projects))
+        .route(
+            "/sync/projects/{id}",
+            put(sync::put_project).delete(sync::delete_project),
+        )
+        .route(
+            "/sync/preferences",
+            get(sync::get_preferences).put(sync::put_preferences),
+        )
         .route("/projects", post(projects::create).get(projects::list))
         .route(
             "/projects/{id}",
@@ -72,7 +94,7 @@ pub fn router(state: AccountsState) -> Router {
         .with_state(state)
 }
 
-/// Cross-site request protection for state-changing requests, on top of SameSite=Lax. A request
+/// Cross-site request protection for state-changing requests, on top of SameSite=Lax. Every route also accepts `Authorization: Bearer`. A request
 /// that names an origin must name one of ours. Without an Origin header, a browser-declared
 /// cross-site fetch is refused. Non-browser clients send neither and pass.
 async fn origin_guard(

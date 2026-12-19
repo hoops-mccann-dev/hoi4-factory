@@ -7,7 +7,9 @@
 //! | `FACTORY_ENV` | `development` or `production` | `production` |
 //! | `FACTORY_PUBLIC_URL` | Public origin of the service, used for links, redirect URI and origin checks | `http://localhost:8080` in development, required in production (https) |
 //! | `FACTORY_ALLOWED_ORIGINS` | Extra comma separated origins accepted on unsafe requests (for example a Vite dev server) | none |
-//! | `FACTORY_SMTP_URL` | SMTP transport URL | `smtp://mailpit:1025` |
+//! | `FACTORY_SMTP_URL` | SMTP transport URL. Unset in production means no mail | `smtp://mailpit:1025` in development |
+//! | `FACTORY_SIGNUP_ALLOWLIST` | Comma separated emails allowed to create an account (password or GitHub). Existing accounts still sign in | unset: open |
+//! | `FACTORY_MAIL_DISABLED` | `true` switches mail off: password reset answers 503 `mail_unavailable`, no verification mail | `false` |
 //! | `FACTORY_MAIL_FROM` | From address | `HOI4 Factory <noreply@localhost>` |
 //! | `FACTORY_TRUST_FORWARDED_FOR` | `true` when a trusted reverse proxy sets `X-Forwarded-For` | `false` |
 //! | `FACTORY_GITHUB_CLIENT_ID`, `FACTORY_GITHUB_CLIENT_SECRET` | GitHub App user authorization credentials. GitHub sign-in is disabled when absent | none |
@@ -106,6 +108,11 @@ pub struct AccountsConfig {
     pub verify_link_base: String,
     pub post_login_redirect: String,
     pub smtp_url: String,
+    /// False when no mail transport is configured. Password reset then answers 503 and no
+    /// verification mail is sent.
+    pub mail_enabled: bool,
+    /// Lowercased addresses allowed to create an account. Empty means sign-up is open.
+    pub signup_allowlist: Vec<String>,
     pub mail_from: String,
     pub trust_forwarded_for: bool,
     /// Absolute lifetime of a session.
@@ -138,6 +145,8 @@ impl AccountsConfig {
             allowed_origins: Vec::new(),
             post_login_redirect: "/".to_owned(),
             smtp_url: "smtp://mailpit:1025".to_owned(),
+            mail_enabled: true,
+            signup_allowlist: Vec::new(),
             mail_from: "HOI4 Factory <noreply@localhost>".to_owned(),
             trust_forwarded_for: false,
             session_ttl: 30 * DAY,
@@ -191,7 +200,20 @@ impl AccountsConfig {
                 .filter(|s| !s.is_empty())
                 .collect();
         }
-        if let Some(v) = get("FACTORY_SMTP_URL") {
+        if let Some(list) = get("FACTORY_SIGNUP_ALLOWLIST") {
+            cfg.signup_allowlist = list
+                .split(',')
+                .map(crate::text::email_key)
+                .filter(|s| !s.is_empty())
+                .collect();
+        }
+        let smtp = get("FACTORY_SMTP_URL").filter(|v| !v.trim().is_empty());
+        let mail_off = matches!(
+            get("FACTORY_MAIL_DISABLED").as_deref(),
+            Some("true" | "1")
+        );
+        cfg.mail_enabled = !mail_off && (smtp.is_some() || environment == Environment::Development);
+        if let Some(v) = smtp {
             cfg.smtp_url = v;
         }
         if let Some(v) = get("FACTORY_MAIL_FROM") {
@@ -243,6 +265,14 @@ impl AccountsConfig {
             }
         }
         Ok(cfg)
+    }
+
+    /// Whether `email` may create an account: always when no allowlist is set.
+    pub fn signup_allowed(&self, email: &str) -> bool {
+        self.signup_allowlist.is_empty()
+            || self
+                .signup_allowlist
+                .contains(&crate::text::email_key(email))
     }
 
     /// Origins accepted on state-changing requests.
@@ -353,6 +383,34 @@ mod tests {
         ]))
         .unwrap();
         assert_eq!(cfg.session_idle_ttl, cfg.session_ttl);
+    }
+
+    #[test]
+    fn mail_is_off_in_production_without_smtp_or_when_disabled() {
+        let prod = [("FACTORY_PUBLIC_URL", "https://example.org")];
+        assert!(!AccountsConfig::from_lookup(lookup(&prod)).unwrap().mail_enabled);
+        let smtp = [prod[0], ("FACTORY_SMTP_URL", "smtps://u:p@mail.example:465")];
+        assert!(AccountsConfig::from_lookup(lookup(&smtp)).unwrap().mail_enabled);
+        let off = [smtp[0], smtp[1], ("FACTORY_MAIL_DISABLED", "true")];
+        assert!(!AccountsConfig::from_lookup(lookup(&off)).unwrap().mail_enabled);
+        // Development keeps Mailpit unless switched off.
+        let dev = [("FACTORY_ENV", "development")];
+        assert!(AccountsConfig::from_lookup(lookup(&dev)).unwrap().mail_enabled);
+        let dev_off = [dev[0], ("FACTORY_MAIL_DISABLED", "1")];
+        assert!(!AccountsConfig::from_lookup(lookup(&dev_off)).unwrap().mail_enabled);
+    }
+
+    #[test]
+    fn the_signup_allowlist_is_normalised_and_empty_means_open() {
+        let open = AccountsConfig::from_lookup(lookup(&[("FACTORY_ENV", "development")])).unwrap();
+        assert!(open.signup_allowed("anyone@example.org"));
+        let closed = AccountsConfig::from_lookup(lookup(&[
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_SIGNUP_ALLOWLIST", " A@Example.org, ,b@example.org "),
+        ]))
+        .unwrap();
+        assert_eq!(closed.signup_allowlist, ["a@example.org", "b@example.org"]);
+        assert!(closed.signup_allowed("A@EXAMPLE.org") && !closed.signup_allowed("c@example.org"));
     }
 
     #[test]

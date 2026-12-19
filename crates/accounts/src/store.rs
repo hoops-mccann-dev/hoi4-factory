@@ -63,6 +63,14 @@ fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
     })
 }
 
+/// What the account's own session list shows. Never the token.
+pub(crate) struct SessionMeta {
+    pub id: SessionId,
+    pub created_at: DateTime<Utc>,
+    pub last_seen_at: DateTime<Utc>,
+    pub user_agent: Option<String>,
+}
+
 /// A live session joined with its (active) account.
 pub(crate) struct SessionRow {
     pub session_id: SessionId,
@@ -480,5 +488,75 @@ impl Store {
             .await?;
         tx.commit().await?;
         Ok(Some((account, updated.try_get("email")?)))
+    }
+
+    // ----- account management ---------------------------------------------------------------
+
+    /// Live sessions of the account, newest first.
+    pub async fn list_sessions(
+        &self,
+        account: AccountId,
+        now: DateTime<Utc>,
+    ) -> Result<Vec<SessionMeta>, ApiError> {
+        let rows = sqlx::query(
+            "SELECT id, created_at, last_seen_at, user_agent FROM sessions
+             WHERE account_id = $1 AND expires_at > $2 ORDER BY created_at DESC, id",
+        )
+        .bind(account.0)
+        .bind(now)
+        .fetch_all(&self.pool)
+        .await?;
+        rows.iter()
+            .map(|row| {
+                Ok(SessionMeta {
+                    id: SessionId(row.try_get::<Uuid, _>("id")?),
+                    created_at: row.try_get("created_at")?,
+                    last_seen_at: row.try_get("last_seen_at")?,
+                    user_agent: row.try_get("user_agent")?,
+                })
+            })
+            .collect::<Result<_, sqlx::Error>>()
+            .map_err(Into::into)
+    }
+
+    /// Ends one session of `account`. False when it is not one of the account's.
+    pub async fn delete_session_by_id(
+        &self,
+        account: AccountId,
+        session: SessionId,
+    ) -> Result<bool, ApiError> {
+        let done = sqlx::query("DELETE FROM sessions WHERE id = $1 AND account_id = $2")
+            .bind(session.0)
+            .bind(account.0)
+            .execute(&self.pool)
+            .await?;
+        Ok(done.rows_affected() > 0)
+    }
+
+    /// Sets a new password hash and ends every session except `keep`, in one transaction.
+    pub async fn change_password(
+        &self,
+        account: AccountId,
+        new_hash: &str,
+        keep: SessionId,
+    ) -> Result<u64, ApiError> {
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("UPDATE accounts SET password_hash = $2 WHERE id = $1")
+            .bind(account.0)
+            .bind(new_hash)
+            .execute(&mut *tx)
+            .await?;
+        let ended = sqlx::query("DELETE FROM sessions WHERE account_id = $1 AND id <> $2")
+            .bind(account.0)
+            .bind(keep.0)
+            .execute(&mut *tx)
+            .await?
+            .rows_affected();
+        sqlx::query("DELETE FROM password_reset_tokens WHERE account_id = $1")
+            .bind(account.0)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(ended)
     }
 }

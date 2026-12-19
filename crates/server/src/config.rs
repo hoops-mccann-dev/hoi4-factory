@@ -332,7 +332,7 @@ fn github_app_settings(
 }
 
 /// CORS must never be allow-all: every entry is a plain `scheme://host[:port]` origin.
-fn validate_origins(origins: &[String]) -> Result<(), ConfigError> {
+pub(crate) fn validate_origins(origins: &[String]) -> Result<(), ConfigError> {
     for origin in origins {
         let invalid = |why: &str| {
             ConfigError::Invalid("FACTORY_ALLOWED_ORIGINS", format!("`{origin}`: {why}"))

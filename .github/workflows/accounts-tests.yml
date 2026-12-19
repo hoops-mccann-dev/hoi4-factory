@@ -1,0 +1,92 @@
+name: Accounts tests
+
+# The accounts and sync system of HOI4 Agentic Setup (D-403): the factory-accounts tests against a
+# real PostgreSQL, and the slim `setup-accounts` binary built for the small server. Linux only.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accounts-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # A superuser: the tests create their own roles and one database each (tests/common).
+      FACTORY_TEST_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Test factory-accounts
+        run: cargo test --no-fail-fast -p factory-accounts
+      - name: Test the accounts-only server configuration
+        run: cargo test --no-fail-fast -p factory-server --lib accounts_only
+      - name: Build the accounts-only binary
+        run: cargo build -p factory-server --bin setup-accounts
+
+  binary-x86_64:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-x86_64
+      - name: Build setup-accounts (release)
+        run: cargo build --release --locked -p factory-server --bin setup-accounts
+      - name: Check the binary
+        run: |
+          file target/release/setup-accounts
+          ls -l target/release/setup-accounts
+          ldd target/release/setup-accounts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-accounts-x86_64-unknown-linux-gnu
+          path: target/release/setup-accounts
+          if-no-files-found: error
+
+  # Cross-built with zig as the linker, against glibc 2.28. Not covered by a local run yet, so a
+  # failure here does not fail the pull request.
+  binary-aarch64:
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-aarch64
+      - name: Install the cross toolchain
+        run: |
+          pip install ziglang cargo-zigbuild
+          rustup target add aarch64-unknown-linux-gnu
+      - name: Build setup-accounts (release, aarch64)
+        run: cargo zigbuild --release --locked --target aarch64-unknown-linux-gnu.2.28 -p factory-server --bin setup-accounts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-accounts-aarch64-unknown-linux-gnu
+          path: target/aarch64-unknown-linux-gnu/release/setup-accounts
+          if-no-files-found: error

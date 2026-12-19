@@ -401,14 +401,15 @@ async fn application_role_cannot_reassign_owners_or_hard_delete() {
         .execute(&mut *tx)
         .await
         .unwrap();
-    // No DELETE privilege on projects: removal happens in the retention job under another role.
-    assert!(
-        sqlx::query("DELETE FROM projects WHERE id = $1")
-            .bind(p.id.0)
-            .execute(&mut *tx)
-            .await
-            .is_err()
-    );
+    // The DELETE policy on projects applies only while a transaction declares
+    // app.erasing_account (account erasure, migration 0102). An ordinary request deletes nothing.
+    let removed = sqlx::query("DELETE FROM projects WHERE id = $1")
+        .bind(p.id.0)
+        .execute(&mut *tx)
+        .await
+        .map(|done| done.rows_affected())
+        .unwrap_or(0);
+    assert_eq!(removed, 0);
     tx.rollback().await.unwrap();
     assert_eq!(app.count("SELECT count(*) FROM projects").await, 1);
 }

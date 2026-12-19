@@ -13,7 +13,7 @@ use super::cookies::{
     GITHUB_STATE_COOKIE, SESSION_COOKIE, clear_github_state_cookie, clear_session_cookie,
     github_state_cookie, read_cookie, session_cookie,
 };
-use super::extract::{ApiJson, ClientIp};
+use super::extract::{ApiJson, ClientIp, session_token};
 use crate::error::{ApiError, RetryClass};
 use crate::ids::AccountId;
 use crate::service::{AccountsState, ClientInfo, GitHubOutcome, Principal, SessionGrant};
@@ -45,6 +45,9 @@ pub struct SignUpBody {
     email: String,
     password: String,
     display_name: Option<String>,
+    /// Also return the session token in the body, for clients that cannot keep cookies.
+    #[serde(default)]
+    session_token: bool,
 }
 
 pub async fn sign_up(
@@ -65,14 +68,14 @@ pub async fn sign_up(
             &client,
         )
         .await?;
-    let mut response = (
-        StatusCode::CREATED,
-        Json(json!({
-            "account": signed_in.account,
-            "verification_email_sent": signed_in.verification_email_sent,
-        })),
-    )
-        .into_response();
+    let mut payload = json!({
+        "account": signed_in.account,
+        "verification_email_sent": signed_in.verification_email_sent,
+    });
+    if body.session_token {
+        payload["session_token"] = json!(signed_in.session.token);
+    }
+    let mut response = (StatusCode::CREATED, Json(payload)).into_response();
     let cookie = session_cookie_for(&state, &signed_in.session, state.db().clock().now());
     push_cookie(&mut response, &cookie);
     Ok(response)
@@ -83,6 +86,8 @@ pub async fn sign_up(
 pub struct SignInBody {
     email: String,
     password: String,
+    #[serde(default)]
+    session_token: bool,
 }
 
 pub async fn sign_in(
@@ -96,7 +101,11 @@ pub async fn sign_in(
         user_agent: user_agent(&headers),
     };
     let signed_in = state.sign_in(&body.email, body.password, &client).await?;
-    let mut response = Json(json!({ "account": signed_in.account })).into_response();
+    let mut payload = json!({ "account": signed_in.account });
+    if body.session_token {
+        payload["session_token"] = json!(signed_in.session.token);
+    }
+    let mut response = Json(payload).into_response();
     let cookie = session_cookie_for(&state, &signed_in.session, state.db().clock().now());
     push_cookie(&mut response, &cookie);
     Ok(response)
@@ -107,7 +116,7 @@ pub async fn sign_out(
     State(state): State<AccountsState>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
-    if let Some(token) = read_cookie(&headers, SESSION_COOKIE) {
+    if let Some(token) = session_token(&headers) {
         state.sign_out(&token).await?;
     }
     let mut response = StatusCode::NO_CONTENT.into_response();
@@ -158,6 +167,7 @@ pub async fn request_password_reset(
 #[serde(deny_unknown_fields)]
 pub struct ResetConfirmBody {
     token: String,
+    #[serde(alias = "password")]
     new_password: String,
 }
 
