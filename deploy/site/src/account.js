@@ -5,22 +5,31 @@
   'use strict';
   var API = 'https://api.hoi4factory.app/api/v1';
   var TIMEOUT_MS = 12000;
-  var COLOURS = ['red', 'orange', 'amber', 'green', 'teal', 'blue', 'indigo', 'purple', 'pink', 'slate'];
+  var PICTURE_SIZE = 256;
+  var PICTURE_LIMIT = 64 * 1024;
 
-  // Settings shared with HOI4 Agentic Setup, by their key in /sync/preferences. Unknown keys are kept.
-  // The setup assistant: the labels are the ones HOI4 Agentic Setup shows. Older desktop builds
-  // stored it as aiProvider, so that is read as a fallback, and only assistant is written.
-  var ASSISTANTS = [
-    ['free', 'Free model'], ['claude_account', 'Claude'], ['codex', 'Codex'], ['gemini_account', 'Gemini (account, experimental)'],
-    ['grok_account', 'Grok (account, experimental)'], ['claude', 'Claude API key'], ['gemini', 'Gemini API key'], ['grok', 'Grok API key'],
-    ['openai', 'OpenAI API key'], ['kimi', 'Kimi'], ['glm', 'GLM'], ['deepseek', 'DeepSeek'], ['openrouter', 'OpenRouter'],
-    ['local', 'Local model'], ['custom', 'Other provider']
+  // Setup defaults: the synced preferences, with the keys, labels and help lines of the shared
+  // field list (ACCOUNT-FIELDS.md in HOI4 Agentic Setup). Each change is one PATCH of one key, so the
+  // desktop app, the web edition and the site never overwrite each other. Unknown keys are kept.
+  // aiProvider is an older name of assistant: read as a fallback, never written.
+  function opts(list) { return list.map(function (o) { return { value: o[0], label: o[1] }; }); }
+  var CLIENTS = [['claude_code', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['qoder', 'Qoder'], ['opencode', 'OpenCode']];
+  var PREFS = [
+    { key: 'assistant', fallback: 'aiProvider', label: 'Setup assistant', help: 'The AI that reads your mod and suggests the setup.',
+      options: opts([['free', 'Free model'], ['claude_account', 'Claude'], ['codex', 'Codex'], ['gemini_account', 'Gemini (account, experimental)'],
+        ['grok_account', 'Grok (account, experimental)'], ['claude', 'Claude API key'], ['gemini', 'Gemini API key'], ['grok', 'Grok API key'],
+        ['kimi', 'Kimi'], ['glm', 'GLM'], ['deepseek', 'DeepSeek'], ['openrouter', 'OpenRouter'], ['local', 'Local model'], ['custom', 'Other provider']]) },
+    { key: 'coding_client', label: 'Main coding client', help: 'The client your agent runs in.', options: opts(CLIENTS) },
+    { key: 'extra_clients', label: 'Other coding clients', help: 'Setup also writes their files, so you can switch later.', type: 'list', options: opts(CLIENTS), without: 'coding_client' },
+    { key: 'agent_permissions', label: 'Command permissions', help: 'Whether the agent asks before it runs commands in a mod.', options: opts([['ask_each_time', 'Ask each time'], ['run_without_asking', 'Run without asking']]) },
+    { key: 'components', label: 'Components', help: 'The parts ticked when you start a new mod.', type: 'list', readonly: true },
+    { key: 'workflows', label: 'Workflows', help: 'The workflows ticked when you start a new mod.', type: 'list', readonly: true },
+    { key: 'git_mode', label: 'Git', help: 'How Setup prepares Git in a new mod.', options: opts([['initialize', 'Start a new repository'], ['preserve', 'Keep the existing repository'], ['skip', 'Skip Git']]) },
+    { key: 'imagegen_route', label: 'Image generation', help: 'Where hoi4-imagegen makes pictures.', options: opts([['chatgpt', 'ChatGPT'], ['runpod', 'RunPod'], ['own_comfyui', 'My own ComfyUI']]) },
+    { key: 'portraits_route', label: 'Portraits', help: 'Off, ComfyUI on this computer, or RunPod.', options: opts([['disabled', 'Off'], ['local', 'ComfyUI on this computer'], ['runpod', 'RunPod']]) },
+    { key: 'models_3d_route', label: '3D models', help: 'Tripo\'s MCP server, the Tripo website, or Meshy.', options: opts([['mcp', 'Tripo MCP server'], ['website', 'Tripo website'], ['meshy', 'Meshy']]) },
+    { key: 'mod_folder', label: 'Mod folder', help: 'Use the suggested folder, or ask each time.', options: opts([['auto', 'Use the suggested folder'], ['ask', 'Ask each time']]) }
   ];
-  var PREFS = [{
-    key: 'assistant', fallback: 'aiProvider', label: 'Setup assistant', default: 'free',
-    help: 'The AI that analyzes and prepares your mod in HOI4 Agentic Setup. Keys and sign-ins stay on each computer.',
-    options: ASSISTANTS.map(function (a) { return { value: a[0], label: a[1] }; })
-  }];
 
   var body = document.body;
   var account = null;
@@ -112,24 +121,100 @@
     show($('p-verify'), !account.email_verified);
     text($('p-since'), account.created_at ? 'Member since ' + date(account.created_at) : '');
     $('p-name').value = account.display_name || '';
-    var row = $('p-colours');
-    row.textContent = '';
-    var choices = [''].concat(COLOURS);
-    choices.forEach(function (c) {
-      var id = 'sw-' + (c || 'auto');
-      var lab = document.createElement('label');
-      lab.className = 'sw';
-      lab.title = c ? c.charAt(0).toUpperCase() + c.slice(1) : 'Automatic';
-      var inp = document.createElement('input');
-      inp.type = 'radio'; inp.name = 'avatar_color'; inp.value = c; inp.id = id;
-      inp.checked = (account.avatar_color || '') === c;
-      inp.setAttribute('aria-label', lab.title);
-      var dot = document.createElement('span');
-      dot.className = 'swdot' + (c ? '' : ' auto');
-      dot.style.background = window.HFAccount ? (c ? window.HFAccount.colour(c) : window.HFAccount.autoColour(account)) : '';
-      if (!c) { dot.textContent = 'Auto'; }
-      lab.appendChild(inp); lab.appendChild(dot);
-      row.appendChild(lab);
+    var has = !!account.picture_version;
+    $('p-avatar').setAttribute('aria-label', has ? 'Change profile picture' : 'Add a profile picture');
+    text($('p-upload'), has ? 'Replace picture' : 'Upload a picture');
+    show($('p-remove'), has);
+  }
+
+  // ---------- profile picture: changed on the avatar itself ----------
+  function menuOpen(on) {
+    show($('p-avmenu'), on);
+    $('p-avatar').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) $('p-upload').focus();
+  }
+  function pictureMessage(r) {
+    if (r && (r.status === 404 || r.status === 405)) return 'Profile pictures are not available yet. Try again later.';
+    if (r && r.status === 429) return 'Too many pictures in a short time. Wait a few minutes and try again.';
+    if (r && (r.status === 413 || r.status === 415) && r.error && r.error.message) return r.error.message;
+    if (r && r.status === 413) return 'That picture is too large. Use a smaller one.';
+    return message(r);
+  }
+  function pictureDone(version) {
+    account.picture_version = version || null;
+    if (window.HFAccount) window.HFAccount.set(account);
+    renderProfile();
+    text($('ac-status'), version ? 'Profile picture saved.' : 'Profile picture removed.');
+  }
+
+  var crop = { img: null };
+  function drawCrop() {
+    var img = crop.img; if (!img) return;
+    var c = $('crop-canvas'), g = c.getContext('2d');
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var side = Math.min(w, h) / parseFloat($('crop-zoom').value);
+    var sx = (w - side) * parseFloat($('crop-x').value), sy = (h - side) * parseFloat($('crop-y').value);
+    g.clearRect(0, 0, PICTURE_SIZE, PICTURE_SIZE);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, sx, sy, side, side, 0, 0, PICTURE_SIZE, PICTURE_SIZE);
+  }
+  function onFile() {
+    var f = $('p-file').files && $('p-file').files[0];
+    $('p-file').value = '';
+    if (!f) return;
+    err($('pic-error'), '');
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { err($('pic-error'), 'Use a PNG, JPEG or WebP picture.'); return; }
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      crop.img = img;
+      $('crop-zoom').value = 1; $('crop-x').value = 0.5; $('crop-y').value = 0.5;
+      err($('crop-error'), '');
+      drawCrop();
+      $('crop').showModal();
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); err($('pic-error'), 'That file could not be read as a picture.'); };
+    img.src = url;
+  }
+  function closeCrop() {
+    if (crop.img) { URL.revokeObjectURL(crop.img.src); crop.img = null; }
+    if ($('crop').open) $('crop').close();
+    $('p-avatar').focus();
+  }
+  // WebP where the browser writes it, lowering the quality until it fits, else PNG.
+  function encode(canvas) {
+    var qs = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4];
+    function attempt(i) {
+      return new Promise(function (res) { canvas.toBlob(res, 'image/webp', qs[i]); }).then(function (b) {
+        if (b && b.type === 'image/webp') return b.size <= PICTURE_LIMIT || i === qs.length - 1 ? b : attempt(i + 1);
+        return new Promise(function (res) { canvas.toBlob(res, 'image/png'); });
+      });
+    }
+    return attempt(0);
+  }
+  function onCropUse(e) {
+    e.preventDefault();
+    var btn = $('crop-use');
+    err($('crop-error'), '');
+    busy(btn, true, 'Saving...');
+    encode($('crop-canvas')).then(function (blob) {
+      if (!blob) throw new Error('encode');
+      return fetch(API + '/account/picture', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': blob.type, Accept: 'application/json' }, body: blob })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, status: r.status, data: d, error: d && d.error ? d.error : null }; }); },
+          function () { return { network: true, ok: false, status: 0 }; });
+    }).then(function (r) {
+      busy(btn, false);
+      if (r.ok && r.data) { closeCrop(); pictureDone(r.data.picture_version); }
+      else err($('crop-error'), pictureMessage(r));
+    }, function () { busy(btn, false); err($('crop-error'), 'Your browser could not prepare the picture. Try another one.'); });
+  }
+  function onRemovePicture() {
+    menuOpen(false);
+    err($('pic-error'), '');
+    api('DELETE', '/account/picture').then(function (r) {
+      if (r.ok) pictureDone(null);
+      else err($('pic-error'), pictureMessage(r));
+      $('p-avatar').focus();
     });
   }
 
@@ -137,9 +222,7 @@
     e.preventDefault();
     err($('profile-error'), '');
     var name = $('p-name').value.trim();
-    var picked = document.querySelector('input[name="avatar_color"]:checked');
-    var colour = picked ? picked.value : '';
-    var payload = { display_name: name, avatar_color: colour || null };
+    var payload = { display_name: name };
     var btn = $('profile-save');
     busy(btn, true, 'Saving...');
     api('PATCH', '/account/profile', payload).then(function (r) {
@@ -150,7 +233,7 @@
         renderProfile();
         flash($('profile-ok'));
       } else if (r.status === 404 || r.status === 405) {
-        err($('profile-error'), 'Changing your profile opens with the next accounts update. Your name and colour are not saved yet.');
+        err($('profile-error'), 'Changing your name is not available yet. Try again later.');
       } else {
         err($('profile-error'), message(r));
       }
@@ -163,42 +246,100 @@
     api('POST', '/auth/resend-verification').then(function (r) {
       busy(b, false);
       if (r.ok) { text($('ac-status'), r.data && r.data.already_verified ? 'Your email address is already verified.' : 'Verification email sent. Check your inbox.'); }
-      else text($('ac-status'), message(r));
+      else text($('ac-status'), r.status === 429 ? 'Too many emails in a short time. Wait a few minutes and try again.' : message(r));
     });
   }
 
-  // ---------- settings ----------
+  // ---------- setup defaults ----------
+  function has(k) { return k && Object.prototype.hasOwnProperty.call(prefsData, k) && prefsData[k] !== null && prefsData[k] !== ''; }
+  function valueOf(p) { return has(p.key) ? prefsData[p.key] : has(p.fallback) ? prefsData[p.fallback] : undefined; }
+  function labelOf(p, v) { var o = (p.options || []).filter(function (x) { return x.value === v; })[0]; return o ? o.label : v; }
+
+  // One key per request: PATCH {"set"} or {"remove"}. Before the merge route is live the server
+  // answers 404 or 405, and the change goes as a whole-object PUT on the latest version instead.
+  function savePref(key, value) {
+    var patch = value === undefined ? { remove: [key] } : { set: {} };
+    if (value !== undefined) patch.set[key] = value;
+    return api('PATCH', '/sync/preferences', patch).then(function (r) {
+      if (r.status !== 404 && r.status !== 405) return r;
+      return api('GET', '/sync/preferences').then(function (g) {
+        if (!g.ok || !g.data) return g;
+        var next = {}, cur = g.data.preferences || {};
+        for (var k in cur) if (Object.prototype.hasOwnProperty.call(cur, k)) next[k] = cur[k];
+        if (value === undefined) delete next[key]; else next[key] = value;
+        return api('PUT', '/sync/preferences', { preferences: next, base_version: g.data.version || 0 });
+      });
+    }).then(function (r) {
+      if (r.ok && r.data) { prefsData = r.data.preferences || prefsData; prefsVersion = r.data.version || prefsVersion; }
+      return r;
+    });
+  }
+
   function renderPrefs() {
     var list = $('prefs-list');
     list.textContent = '';
-    show($('prefs-empty'), !PREFS.length);
-    show($('prefs-save').parentNode, !!PREFS.length);
     PREFS.forEach(function (p) {
-      var has = function (k) { return k && Object.prototype.hasOwnProperty.call(prefsData, k) && prefsData[k] !== null && prefsData[k] !== ''; };
-      var v = has(p.key) ? prefsData[p.key] : has(p.fallback) ? prefsData[p.fallback] : p.default;
+      var v = valueOf(p);
+      // A list the site cannot edit shows only when it is set, as one line.
+      if (p.readonly && !(Array.isArray(v) && v.length)) return;
       var row = document.createElement('div');
-      row.className = 'pref';
+      row.className = 'pref' + (p.type === 'list' && !p.readonly ? ' wide' : '');
       var id = 'pref-' + p.key.replace(/[^a-z0-9]+/gi, '-');
       var info = document.createElement('div');
       info.className = 'preftext';
-      var lab = document.createElement('label');
-      lab.htmlFor = id; lab.textContent = p.label;
+      var lab = document.createElement(p.type === 'list' ? 'span' : 'label');
+      lab.className = 'preflabel';
+      if (p.type !== 'list') lab.htmlFor = id;
+      lab.id = id + '-label';
+      lab.textContent = p.label;
       info.appendChild(lab);
-      if (p.help) { var h = document.createElement('span'); h.className = 'prefhelp'; h.textContent = p.help; info.appendChild(h); }
+      var help = document.createElement('span'); help.className = 'prefhelp'; help.id = id + '-help'; help.textContent = p.help; info.appendChild(help);
       row.appendChild(info);
-      var ctl;
-      if (p.type === 'boolean') {
-        ctl = document.createElement('input');
-        ctl.type = 'checkbox'; ctl.className = 'switch'; ctl.checked = !!v; ctl.setAttribute('role', 'switch');
-      } else if (p.options) {
-        ctl = document.createElement('select');
-        var opts = p.options.slice();
-        if (typeof v === 'string' && !opts.some(function (o) { return o.value === v; })) opts.unshift({ value: v, label: v });
-        opts.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === v) op.selected = true; ctl.appendChild(op); });
+      var ctl = document.createElement('div'); ctl.className = 'prefctl';
+      var state = document.createElement('span'); state.className = 'prefstate'; state.setAttribute('role', 'status'); state.setAttribute('aria-live', 'polite');
+      var report = function (r) {
+        state.classList.toggle('bad', !r.ok);
+        state.textContent = r.ok ? 'Saved' : message(r, 'Not saved.');
+        if (r.ok) { clearTimeout(state._t); state._t = setTimeout(function () { state.textContent = ''; }, 3000); }
+      };
+      if (p.readonly) {
+        var ro = document.createElement('span'); ro.className = 'prefhelp';
+        ro.textContent = v.length + (v.length === 1 ? ' ticked.' : ' ticked.') + ' Change them in HOI4 Agentic Setup.';
+        ctl.appendChild(ro);
+      } else if (p.type === 'list') {
+        var box = document.createElement('div'); box.className = 'prefchecks'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', lab.id);
+        var main = valueOf(PREFS.filter(function (x) { return x.key === p.without; })[0] || {});
+        var chosen = Array.isArray(v) ? v.slice() : [];
+        p.options.forEach(function (o) {
+          if (o.value === main) return;
+          var l = document.createElement('label');
+          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.value; cb.checked = chosen.indexOf(o.value) >= 0;
+          cb.addEventListener('change', function () {
+            var next = Array.prototype.slice.call(box.querySelectorAll('input:checked')).map(function (x) { return x.value; });
+            state.classList.remove('bad'); state.textContent = 'Saving...';
+            savePref(p.key, next.length ? next : undefined).then(report);
+          });
+          l.appendChild(cb); l.appendChild(document.createTextNode(o.label));
+          box.appendChild(l);
+        });
+        ctl.appendChild(box);
       } else {
-        ctl = document.createElement('input'); ctl.type = 'text'; ctl.value = v == null ? '' : v;
+        var sel = document.createElement('select');
+        sel.id = id; sel.setAttribute('aria-describedby', help.id);
+        var list2 = [{ value: '', label: 'Not set' }].concat(p.options);
+        if (typeof v === 'string' && !p.options.some(function (o) { return o.value === v; })) list2.push({ value: v, label: v });
+        list2.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === (v || '')) op.selected = true; sel.appendChild(op); });
+        sel.addEventListener('change', function () {
+          state.classList.remove('bad'); state.textContent = 'Saving...';
+          savePref(p.key, sel.value || undefined).then(function (r) {
+            report(r);
+            // The other coding clients never include the main one.
+            if (r.ok && p.key === 'coding_client') renderPrefs();
+          });
+        });
+        ctl.appendChild(sel);
       }
-      ctl.id = id; ctl.dataset.key = p.key; ctl.dataset.type = p.type || 'string';
+      ctl.appendChild(state);
       row.appendChild(ctl);
       list.appendChild(row);
     });
@@ -206,6 +347,7 @@
 
   function loadPrefs() {
     return api('GET', '/sync/preferences').then(function (r) {
+      err($('prefs-error'), '');
       if (r.ok && r.data) {
         prefsData = r.data.preferences || {};
         prefsVersion = r.data.version || 0;
@@ -217,39 +359,19 @@
     });
   }
 
-  function onPrefs(e) {
-    e.preventDefault();
-    err($('prefs-error'), '');
-    var next = {};
-    for (var k in prefsData) if (Object.prototype.hasOwnProperty.call(prefsData, k)) next[k] = prefsData[k];
-    Array.prototype.forEach.call($('prefs-list').querySelectorAll('[data-key]'), function (c) {
-      next[c.dataset.key] = c.dataset.type === 'boolean' ? c.checked : c.value;
-    });
-    var btn = $('prefs-save');
-    busy(btn, true, 'Saving...');
-    api('PUT', '/sync/preferences', { preferences: next, base_version: prefsVersion }).then(function (r) {
-      busy(btn, false);
-      if (r.ok && r.data) {
-        prefsData = r.data.preferences || next; prefsVersion = r.data.version || prefsVersion + 1;
-        renderPrefs(); flash($('prefs-ok'));
-      } else if (r.status === 409) {
-        loadPrefs().then(function () { err($('prefs-error'), MESSAGES.conflict); });
-      } else err($('prefs-error'), message(r));
-    });
-  }
-
   // ---------- security ----------
   function onPassword(e) {
     e.preventDefault();
     err($('pw-error'), '');
-    var cur = $('pw-current').value, nw = $('pw-new').value;
+    var cur = $('pw-current').value, nw = $('pw-new').value, nw2 = $('pw-new2').value;
     if (!cur || !nw) { err($('pw-error'), 'Enter your current password and a new one.'); return; }
     if (nw.length < 10) { err($('pw-error'), 'Use a new password of at least 10 characters.'); return; }
+    if (nw !== nw2) { err($('pw-error'), 'The two new passwords are different. Type them again.'); return; }
     var btn = $('pw-save');
     busy(btn, true, 'Changing...');
     api('POST', '/account/password', { current_password: cur, new_password: nw }).then(function (r) {
       busy(btn, false);
-      $('pw-current').value = ''; $('pw-new').value = '';
+      $('pw-current').value = ''; $('pw-new').value = ''; $('pw-new2').value = '';
       if (r.ok) { flash($('pw-ok')); loadSessions(); }
       else err($('pw-error'), message(r));
     });
@@ -274,7 +396,7 @@
         main.appendChild(m);
         li.appendChild(main);
         var btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'btn small'; btn.textContent = s.current ? 'Sign out here' : 'Sign out';
+        btn.type = 'button'; btn.className = 'btn small'; btn.textContent = 'Sign out';
         btn.setAttribute('aria-label', 'Sign out ' + device(s.user_agent) + (s.current ? ', this device' : ''));
         btn.addEventListener('click', function () {
           busy(btn, true, 'Signing out...');
@@ -315,7 +437,7 @@
         var main = document.createElement('div'); main.className = 'rowlt';
         var t = document.createElement('strong'); t.textContent = p.name || 'Unnamed project';
         var m = document.createElement('span'); m.className = 'rowlm';
-        m.textContent = [p.mod_folder, p.updated_at ? 'synced ' + ago(p.updated_at) : ''].filter(Boolean).join(' \u00b7 ');
+        m.textContent = [p.mod_folder, p.updated_at ? 'Synced ' + ago(p.updated_at) : ''].filter(Boolean).join('. ');
         main.appendChild(t); main.appendChild(m);
         li.appendChild(main);
         ul.appendChild(li);
@@ -406,7 +528,16 @@
 
   $('profile-form').addEventListener('submit', onProfile);
   $('p-resend').addEventListener('click', onResend);
-  $('prefs-form').addEventListener('submit', onPrefs);
+  $('p-avatar').addEventListener('click', function () { menuOpen($('p-avmenu').hidden); });
+  $('p-upload').addEventListener('click', function () { menuOpen(false); $('p-file').click(); });
+  $('p-remove').addEventListener('click', onRemovePicture);
+  $('p-file').addEventListener('change', onFile);
+  document.addEventListener('click', function (e) { if (!$('p-avmenu').hidden && !e.target.closest('.avwrap')) menuOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('p-avmenu').hidden) { menuOpen(false); $('p-avatar').focus(); } });
+  ['crop-zoom', 'crop-x', 'crop-y'].forEach(function (id) { $(id).addEventListener('input', drawCrop); });
+  $('crop-form').addEventListener('submit', onCropUse);
+  $('crop-cancel').addEventListener('click', closeCrop);
+  $('crop').addEventListener('cancel', function (e) { e.preventDefault(); closeCrop(); });
   $('pw-form').addEventListener('submit', onPassword);
   $('signout-all').addEventListener('click', onSignoutAll);
   $('export').addEventListener('click', onExport);

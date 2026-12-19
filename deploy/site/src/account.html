@@ -40,7 +40,7 @@
 <div class="acgrid" data-for="ready">
   <nav class="acnav" aria-label="Account sections">
     <a href="#profile">Profile</a>
-    <a href="#settings">Settings</a>
+    <a href="#settings">Setup defaults</a>
     <a href="#security">Security</a>
     <a href="#data">Your data</a>
   </nav>
@@ -51,35 +51,34 @@
     <section class="accard" id="profile" aria-labelledby="h-profile">
       <h2 id="h-profile">Profile</h2>
       <div class="prof">
-        <span class="bigav" data-acct-av aria-hidden="true"></span>
+        <div class="avwrap">
+          <button id="p-avatar" class="avbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="p-avmenu" aria-label="Add a profile picture"><span class="bigav" data-acct-av aria-hidden="true"></span><span class="avbadge" aria-hidden="true"><svg class="icon"><use href="#i-pencil"/></svg></span></button>
+          <div id="p-avmenu" class="avmenu" role="menu" hidden>
+            <button id="p-upload" type="button" role="menuitem">Upload a picture</button>
+            <button id="p-remove" class="avremove" type="button" role="menuitem" hidden>Remove picture</button>
+          </div>
+          <input id="p-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
         <div class="profwho">
           <strong data-acct-name></strong>
           <span class="profmail"><span id="p-email"></span> <span id="p-verified" class="okpill">Verified</span><span id="p-unverified" class="warnpill" hidden>Not verified</span></span>
           <span class="profmeta" id="p-since"></span>
         </div>
       </div>
-      <p id="p-verify" class="verifynote" hidden>Confirm your address with the link we sent you. <button id="p-resend" class="linkbtn" type="button">Send the link again</button></p>
+      <p id="pic-error" class="autherr" role="alert" hidden></p>
+      <p id="p-verify" class="verifynote" hidden>Check your inbox for the verification link. <button id="p-resend" class="linkbtn" type="button">Send the link again</button></p>
       <form id="profile-form" novalidate>
-        <div class="field"><label for="p-name">Display name</label><input id="p-name" name="display_name" type="text" maxlength="64" autocomplete="nickname" placeholder="How your name shows in HOI4 Agentic Setup"></div>
-        <fieldset class="swatches">
-          <legend>Avatar colour</legend>
-          <div class="swrow" id="p-colours"></div>
-        </fieldset>
+        <div class="field"><label for="p-name">Display name</label><input id="p-name" name="display_name" type="text" maxlength="80" autocomplete="nickname" aria-describedby="p-name-help"><span id="p-name-help" class="fieldhelp">Up to 80 characters. Leave it empty to use the first part of your email address.</span></div>
         <p id="profile-error" class="autherr" role="alert" hidden></p>
-        <div class="acactions"><button id="profile-save" class="btn primary" type="submit">Save profile</button><span id="profile-ok" class="authok" role="status" hidden>Saved</span></div>
+        <div class="acactions"><button id="profile-save" class="btn primary" type="submit">Save name</button><span id="profile-ok" class="authok" role="status" hidden>Saved</span></div>
       </form>
     </section>
 
     <section class="accard" id="settings" aria-labelledby="h-settings">
-      <h2 id="h-settings">Settings</h2>
-      <p class="acsub">These settings sync with HOI4 Agentic Setup on every computer where you sign in, and in the browser edition.</p>
-      <form id="prefs-form" novalidate>
-        <div id="prefs-list" class="prefs"></div>
-        <p id="prefs-empty" class="acempty" hidden>No settings to change here yet.</p>
-        <p class="acnote">Usage sharing and fault reports are set on each computer, in HOI4 Agentic Setup and the tools.</p>
-        <p id="prefs-error" class="autherr" role="alert" hidden></p>
-        <div class="acactions"><button id="prefs-save" class="btn primary" type="submit">Save settings</button><span id="prefs-ok" class="authok" role="status" hidden>Saved</span></div>
-      </form>
+      <h2 id="h-settings">Setup defaults</h2>
+      <p class="acsub">HOI4 Agentic Setup picks these for you on every computer where you sign in, and in the browser edition. You can still change them on each install screen. Each change saves at once.</p>
+      <div id="prefs-list" class="prefs"></div>
+      <p id="prefs-error" class="autherr" role="alert" hidden></p>
     </section>
 
     <section class="accard" id="security" aria-labelledby="h-security">
@@ -88,6 +87,7 @@
       <form id="pw-form" novalidate>
         <div class="field"><label for="pw-current">Current password</label><input id="pw-current" type="password" autocomplete="current-password" required></div>
         <div class="field"><label for="pw-new">New password (at least 10 characters)</label><input id="pw-new" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="pw-new2">Type the new password again</label><input id="pw-new2" type="password" autocomplete="new-password" minlength="10" required></div>
         <p id="pw-error" class="autherr" role="alert" hidden></p>
         <div class="acactions"><button id="pw-save" class="btn primary" type="submit">Change password</button><span id="pw-ok" class="authok" role="status" hidden>Password changed. Your other devices are signed out.</span></div>
       </form>
@@ -96,14 +96,14 @@
       <h3>Devices and sessions</h3>
       <ul id="sessions" class="rowsl"></ul>
       <p id="sessions-error" class="autherr" role="alert" hidden></p>
-      <div class="acactions"><button id="signout-all" class="btn" type="button">Sign out of all devices</button><span class="acnote inline">This device too.</span></div>
+      <div class="acactions"><button id="signout-all" class="btn" type="button">Sign out everywhere</button></div>
     </section>
 
     <section class="accard" id="data" aria-labelledby="h-data">
       <h2 id="h-data">Your data</h2>
       <h3>Synced projects</h3>
       <ul id="projects" class="rowsl"></ul>
-      <p id="projects-empty" class="acempty" hidden>No projects synced yet. Sign in to HOI4 Agentic Setup with this account and your projects appear here.</p>
+      <p id="projects-empty" class="acempty" hidden>No projects synced yet. Projects you open in HOI4 Agentic Setup while signed in appear here.</p>
       <p id="projects-error" class="autherr" role="alert" hidden></p>
 
       <h3>Export</h3>
@@ -127,6 +127,17 @@
 </div>
 
 </div></section>
+<dialog id="crop" class="cropdlg" aria-labelledby="crop-title">
+  <form id="crop-form" method="dialog">
+    <h2 id="crop-title">Profile picture</h2>
+    <canvas id="crop-canvas" width="256" height="256" role="img" aria-label="Preview of your profile picture"></canvas>
+    <div class="field"><label for="crop-zoom">Zoom</label><input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1"></div>
+    <div class="field"><label for="crop-x">Left and right</label><input id="crop-x" type="range" min="0" max="1" step="0.005" value="0.5"></div>
+    <div class="field"><label for="crop-y">Up and down</label><input id="crop-y" type="range" min="0" max="1" step="0.005" value="0.5"></div>
+    <p id="crop-error" class="autherr" role="alert" hidden></p>
+    <div class="acactions"><button id="crop-cancel" class="btn" type="button">Cancel</button><button id="crop-use" class="btn primary" type="submit">Use this picture</button></div>
+  </form>
+</dialog>
 </main>
 {{>footer}}
 <script src="site.js"></script>
