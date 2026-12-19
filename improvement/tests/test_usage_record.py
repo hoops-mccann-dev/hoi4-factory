@@ -106,6 +106,23 @@ class NoteFilterTests(unittest.TestCase):
 		self.assertTrue(record["missing_capability"])
 		self.assertEqual(ur.validate(record), [])
 
+	def test_report_allows_relative_paths_and_length(self):
+		report = ("Reproduction: create common/ideas/abc_ideas.txt with one idea `abc_example_idea` and a modifier "
+			"block, then run hoi4_idea_write on events/example_events.txt. The tool answers blocked with "
+			"IDEA_SCOPE_UNKNOWN although the scope is valid. Expected: the idea is written. " * 2)
+		ok, problems = ur.filter_report(report, self.root)
+		self.assertTrue(ok, problems)
+		self.assertTrue(ur.filter_report("Edit common/national_focus/abc_focus_tree_2024_v3.txt then render.", self.root)[0])
+
+	def test_report_refuses_everything_private(self):
+		for text in ("Failed on C:\\Users\\someone\\mods\\x", "The file /home/someone/mod/events was missing.",
+				"Open ~/Documents/mod first.", "See https://example.com/thread.", "Mail a.person@example.org.",
+				"Asked by @someone.", "The key sk-abcdef1234567890 was rejected.", "Token ghp_ABCDEFGHIJ0123456789.",
+				"Value Zq81mXv0LpT6rWs3NbY29kQ was wrong.", "The VLM tag broke in common/ideas/vlm_ideas.txt.",
+				"Velmora events in events/example.txt did not fire.", "Share \\\\server\\share\\mod."):
+			ok, problems = ur.filter_report(text, self.root)
+			self.assertFalse(ok, text)
+
 	def test_unknown_tool_names_become_other(self):
 		record = ur.make_record("agent_tools", "4.23.0", known_tools=["hoi4_focus_rewrite"],
 			tools_used=["hoi4_focus_rewrite", "my_private_server_tool"],

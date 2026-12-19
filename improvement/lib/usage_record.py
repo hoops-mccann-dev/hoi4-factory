@@ -260,13 +260,41 @@ def filter_note(text: str, workspace: Optional[Path] = None, extra_words: Sequen
 	if len(text) > NOTE_MAX:
 		problems.append(f"the note is over {NOTE_MAX} characters")
 	problems += note_pattern_problems(text)
+	problems += _workspace_problems(text, workspace, extra_words)
+	return not problems, problems
+
+
+def _workspace_problems(text: str, workspace: Optional[Path], extra_words: Sequence[str]) -> List[str]:
 	for word in list(workspace_words(workspace)) + [w for w in extra_words if w]:
 		squeezed = word.replace(" ", "")
 		if re.search(r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])", text, re.IGNORECASE) or (
 				len(squeezed) >= 4 and squeezed.lower() in text.replace(" ", "").lower()):
-			problems.append("a name from the workspace")
-			break
-	return not problems, problems
+			return ["a name from the workspace"]
+	return []
+
+
+ABSOLUTE_PATH = re.compile(r"[A-Za-z]:[\\/]|\\\\[\w.$-]|file://|(?:^|[\s\"'(`=])(?:~[\\/]|/(?:home|Users|root|mnt|tmp|var|opt|etc|private|Volumes|srv|media)\b)")
+
+
+def filter_report(text: str, workspace: Optional[Path] = None, extra_words: Sequence[str] = ()) -> Tuple[bool, List[str]]:
+	"""The note filter for a public fault report (the kit's report_fault.py). A report needs a reproduction, so it may
+	be long and may name relative mod paths and file names such as common/ideas/abc_ideas.txt. Everything else stays
+	refused: absolute paths, links, emails, handles, long numbers, token shapes and every name from the workspace."""
+	if not isinstance(text, str) or not text.strip():
+		return False, ["the report is empty"]
+	problems: List[str] = []
+	if ABSOLUTE_PATH.search(text):
+		problems.append("an absolute path")
+	problems += [reason for reason, pattern in NOTE_PATTERNS if reason not in ("a path", "a file name") and pattern.search(text)]
+	for run in SECRET_RUN.findall(text):
+		# A relative path or an identifier is not a secret: check each piece between slashes, underscores and dashes.
+		# Named token prefixes (sk-, ghp_, github_pat_) are refused above whatever their length.
+		for part in re.split(r"[/\\_-]", run):
+			if len(part) >= 16 and re.search(r"[A-Za-z]", part) and re.search(r"\d", part):
+				problems.append("a token-shaped string")
+				break
+	problems += _workspace_problems(text, workspace, extra_words)
+	return not problems, list(dict.fromkeys(problems))
 
 
 def make_record(client: str, client_version: str, *, task_category: str = "other", request_shape: str = "question",
