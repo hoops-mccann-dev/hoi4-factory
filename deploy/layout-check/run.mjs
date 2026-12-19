@@ -1,5 +1,8 @@
 // Layout check for the static sites (hoi4factory.app and its docs).
 // Usage: node run.mjs <config.json> [playwright module path]
+// appPages: URL parts of pages that are another app inside the site (the browser edition at /setup/, which is
+// only on the deployed site, so add https://hoi4factory.app/setup/ to pages for a live run). They get the chrome,
+// overflow and scroll checks, not the site's type scale.
 // config.json: { "pages": ["http://127.0.0.1:8080/", ...], "audit": { scroller, card, heading, loose, looseExempt, sizes, weights, colors } }
 // Runs auditLayout (layout-rules.ts, from HOI4 Agentic Setup's capture tests) on every page
 // at desktop 1280x820 and phone 390x844, prints the findings and exits 1 when there are any.
@@ -122,9 +125,12 @@ try {
       // Pages that fill in from an API (the account page) are audited once it has answered.
       await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
-      const findings = await page.evaluate(auditLayout, config.audit);
+      // An app page (the browser edition at /setup/) has its own type scale and tokens: there only the shared
+      // header and footer, overflow and scrolling are the site's to check.
+      const appPage = (config.appPages || []).some((p) => url.includes(p));
+      const findings = (await page.evaluate(auditLayout, config.audit)).filter((f) => !appPage || f.rule !== 'text-style');
       // "chrome": every page carries the shared header and footer, with their links.
-      if (config.chrome) findings.push(...await page.evaluate((c) => { const out = []; if (!document.querySelector(c.header)) out.push({ rule: 'chrome', detail: 'the header has no ' + c.header }); const links = [...document.querySelectorAll('footer.site nav a')].map((a) => a.textContent.trim()); for (const want of c.footerLinks) if (!links.includes(want)) out.push({ rule: 'chrome', detail: 'the footer has no "' + want + '" link' }); for (const el of document.querySelectorAll('header.site a, header.site button, header.site summary')) { if (!el.offsetParent || el.closest('nav, .apop, [hidden]')) continue; if (el.scrollWidth > el.clientWidth + 1) out.push({ rule: 'chrome', detail: 'a header control spills out of its box: ' + (el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 30) }); } return out; }, config.chrome));
+      if (config.chrome) findings.push(...await page.evaluate((c) => { const out = []; if (!document.querySelector(c.header)) out.push({ rule: 'chrome', detail: 'the header has no ' + c.header }); const links = [...document.querySelectorAll('footer.site nav a, footer.hf-site-footer nav a')].map((a) => a.textContent.trim()); for (const want of c.footerLinks) if (!links.includes(want)) out.push({ rule: 'chrome', detail: 'the footer has no "' + want + '" link' }); for (const el of document.querySelectorAll('header.site a, header.site button, header.site summary, header.hf-site a, header.hf-site button, header.hf-site summary')) { if (!el.offsetParent || el.closest('nav, .apop, [hidden]')) continue; if (el.scrollWidth > el.clientWidth + 1) out.push({ rule: 'chrome', detail: 'a header control spills out of its box: ' + (el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 30) }); } return out; }, config.chrome));
       findings.push(...await scrollTest(page, vp.height));
       // A mobile browser widens its layout viewport to fit wide content, so compare with the device width.
       if (vp.mobile && await page.evaluate((w) => document.documentElement.scrollWidth > w + 1 || innerWidth > w + 1, vp.width)) findings.push({ rule: 'overflow-x', detail: 'the page scrolls sideways at phone width' });

@@ -62,7 +62,7 @@
     ]
   },
   "chrome": {
-    "header": "header.site a[aria-label=\"Join the Discord\"][href^=\"https://discord.gg/\"]",
+    "header": "header.site a[aria-label=\"Join the Discord\"][href^=\"https://discord.gg/\"], header.hf-site a[aria-label=\"Join the Discord\"][href^=\"https://discord.gg/\"]",
     "footerLinks": [
       "Docs",
       "Releases",
@@ -71,5 +71,8 @@
       "Discord",
       "License"
     ]
-  }
+  },
+  "appPages": [
+    "/setup/"
+  ]
 }
