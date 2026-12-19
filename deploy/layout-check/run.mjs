@@ -17,6 +17,44 @@ const viewports = [
   { name: 'phone', width: 390, height: 844, mobile: true },
 ];
 let total = 0;
+
+// Scroll test: a page taller than the window must scroll with the mouse wheel until the footer's bottom is in view.
+async function scrollTest(page, viewportHeight) {
+  const out = [];
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 2);
+  if (!tall) return out;
+  await page.mouse.move(Math.round((page.viewportSize()?.width ?? 800) / 2), Math.round(viewportHeight / 2));
+  for (let i = 0; i < 80; i++) {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(25);
+    const done = await page.evaluate(() => { const f = document.querySelector('footer'); return f ? f.getBoundingClientRect().bottom <= innerHeight + 2 : true; });
+    if (done) return out;
+  }
+  const state = await page.evaluate(() => ({ y: Math.round(scrollY), h: document.documentElement.scrollHeight, oy: getComputedStyle(document.documentElement).overflowY + '/' + getComputedStyle(document.body).overflowY }));
+  out.push({ rule: 'scroll', detail: `the wheel did not reach the footer (scrollY ${state.y} of ${state.h}, overflow ${state.oy})` });
+  return out;
+}
+
+// Tall screen test: the main pages must be taller than a 1440 px window, so they scroll on a large monitor, and must reach the footer.
+async function tallScreenTest(browser, pages, scrollPages) {
+  let count = 0;
+  const context = await browser.newContext({ viewport: { width: 2560, height: 1440 } });
+  const page = await context.newPage();
+  for (const url of pages) {
+    await page.goto(url, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const findings = [];
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (h <= 1440) findings.push({ rule: 'scroll', detail: `page is ${h}px tall, not taller than a 1440 px window, so it cannot scroll on a large monitor` });
+    findings.push(...await scrollTest(page, 1440));
+    count += findings.length;
+    console.log(`2560x1440 ${url}: ${findings.length} finding(s)`);
+    for (const f of findings) console.log(`  [${f.rule}] ${f.detail}`);
+  }
+  await context.close();
+  return count;
+}
 const browser = await chromium.launch();
 try {
   for (const vp of viewports) {
@@ -26,12 +64,14 @@ try {
       await page.goto(url, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       const findings = await page.evaluate(auditLayout, config.audit);
+      findings.push(...await scrollTest(page, vp.height));
       total += findings.length;
       console.log(`${vp.name} ${url}: ${findings.length} finding(s)`);
       for (const f of findings) console.log(`  [${f.rule}] ${f.detail}${f.sample ? ` :: ${f.sample}` : ''}`);
     }
     await context.close();
   }
+  total += await tallScreenTest(browser, config.scrollPages || [], config.scrollPages);
 } finally {
   await browser.close();
 }

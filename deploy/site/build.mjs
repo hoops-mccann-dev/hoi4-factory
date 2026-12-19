@@ -8,7 +8,7 @@
 // Use only real pictures (renders, captures, thumbnails), never generated or painted art.
 // The page names are the file names without .html (index is home).
 const BACKDROPS = {
-  home: 'home-kit.webp',
+  home: '',
   tools: '',
   downloads: '',
   'get-started': '',
@@ -250,11 +250,15 @@ function tutorialHtml() {
   if (m) {
     return `<div class="vbig tutbig"><div class="vstage"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${TUTORIAL}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="vtext"><h2>${TUTORIAL}</h2><p>HOI4 Agentic Setup</p></div></div>`;
   }
-  return `<div class="soonbig"><span class="pill">Coming soon</span><h2>${TUTORIAL}</h2><p>The full tutorial will appear here as soon as it is published. Until then, the videos below show the tools.</p></div>`;
+  return `<div class="soonbig"><span class="badge">Coming soon</span><h2>${TUTORIAL}</h2><p>The full tutorial will appear here as soon as it is published.</p></div>`;
+}
+const winHref = () => { const a = visibleAssets(releases.setup).find((x) => PLATFORMS[0].test(x.name)); return a ? a.url : '/downloads'; };
+function homeVideosHtml() {
+  return VIDEOS.map((v) => `<a class="hvid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><strong>${esc(v.title)}</strong><span class="hdesc">${esc(v.sub)}</span></a>`).join('');
 }
 const ARROW = '<svg class="icon rarrow" aria-hidden="true"><use href="#i-arrow"/></svg>';
 function videoRowsHtml() {
-  return VIDEOS.map((v) => `<a class="row vid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><div class="rtext"><strong>${esc(v.title)}</strong><span>${esc(v.sub)}</span></div>${ARROW}</a>`).join('');
+  return VIDEOS.map((v) => `<a class="row vid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><div class="rtext"><strong>${esc(v.title)}</strong></div>${ARROW}</a>`).join('');
 }
 
 // Releases page: the last 6 stable HOI4 Agentic Setup releases, read from GitHub at build time.
@@ -301,17 +305,18 @@ async function fetchReleaseList(repo) {
 const releaseList = await fetchReleaseList(REPOS.setup);
 console.log(`release list ${releaseList.length}: ${releaseList.map((r) => r.tag).join(', ')}`);
 
+const niceDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1]} ${+m[3]}, ${m[1]}` : d; };
 function releasesHtml() {
   const first = releaseList[0];
   const url = first ? first.url : latestUrl('setup');
   const tag = first ? first.tag : tagText('setup');
   const date = first ? first.date : (releases.setup && releases.setup.date) || '';
   const points = first && first.points.length ? `<ul class="points">${first.points.map((p) => `<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>${esc(p)}</span></li>`).join('')}</ul>` : '';
-  const head = `<div class="relhead"><span class="pill">Latest</span>${tag ? `<h2>${esc(tag)}</h2>` : '<h2>HOI4 Agentic Setup</h2>'}${date ? `<span class="reldate">Released ${esc(date)}</span>` : ''}</div>`;
-  const latest = `<article class="relcard">${head}${points}<div class="actions"><a class="btn primary" id="dl-primary" href="/downloads" ${dlAttrs('setup')}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download HOI4 Agentic Setup</span></a><a class="btn" href="${esc(url)}">Full notes on GitHub</a></div></article>`;
+  const head = `<div class="relhead">${tag ? `<h2>${esc(tag)}</h2>` : '<h2>HOI4 Agentic Setup</h2>'}<span class="pill okpill">Latest</span>${date ? `<span class="reldate">${esc(niceDate(date))}</span>` : ''}</div><p class="relline">The latest release of HOI4 Agentic Setup.</p>`;
+  const latest = `<article class="relcard">${head}${points}<div class="actions relbtns"><a class="btn primary big" id="dl-primary" href="/downloads" ${dlAttrs('setup')}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download${tag ? ' ' + esc(tag) : ''}</span></a><a class="btn big" href="${esc(url)}"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>View changelog</a></div></article>`;
   const prev = releaseList.slice(1);
   const rows = prev.length
-    ? `<h2 class="subhead">Previous releases</h2><div class="rows">${prev.map((r) => `<a class="row slim" href="${esc(r.url)}"><strong>${esc(r.tag)}</strong><span class="rdate">${esc(r.date)}</span>${ARROW}</a>`).join('')}</div>`
+    ? `<h2 class="subhead">Previous releases</h2><div class="rows">${prev.map((r) => `<a class="row slim" href="${esc(r.url)}"><strong>${esc(r.tag)}</strong><span class="rdate">${esc(niceDate(r.date))}</span>${ARROW}</a>`).join('')}</div>`
     : '';
   return latest + rows;
 }
@@ -337,6 +342,8 @@ function render(html, root, partials, page) {
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
     .replace(/\{\{weburl\}\}/g, esc(SETUP_WEB_URL))
     .replace(/\{\{video\}\}/g, () => videoHtml())
+    .replace(/\{\{homevideos\}\}/g, () => homeVideosHtml())
+    .replace(/\{\{winurl\}\}/g, () => esc(winHref()))
     .replace(/\{\{tutorial\}\}/g, () => tutorialHtml())
     .replace(/\{\{videorows\}\}/g, () => videoRowsHtml())
     .replace(/\{\{releasepage\}\}/g, () => releasesHtml())

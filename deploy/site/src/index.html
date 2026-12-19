@@ -32,31 +32,67 @@
       <div class="actions">
         <a class="btn primary big" id="dl-primary" href="/downloads" {{dl:setup}}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download HOI4 Agentic Setup</span></a>
         {{web}}<a class="btn big ghost" href="{{weburl}}"><svg class="icon" aria-hidden="true"><use href="#i-play-solid"/></svg>Open in your browser</a>{{/web}}
-        {{noweb}}<a class="btn big ghost" href="/downloads">All platforms</a>{{/noweb}}
+        {{noweb}}<a class="btn big ghost" href="/downloads"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg>All platforms</a>{{/noweb}}
       </div>
       <p class="altline" id="dl-alt"><a href="/downloads">Also for macOS and Linux</a></p>
     </div>
 
-    <div class="build" id="make">
+    <div class="homebody"><div class="build" id="make">
       <h2>What you can build</h2>
       <div class="tiles">
-        <button type="button" class="shot tile" aria-haspopup="dialog"><img src="img/map-europe.webp" width="1000" height="750" alt="A state map of Europe rendered from a mod"><span class="cap">Maps<svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></span></button>
-        <button type="button" class="shot tile" aria-haspopup="dialog"><img src="img/focus-tree.webp" width="880" height="550" alt="A focus tree drawn in the look of the game, with readable icons"><span class="cap">Focus trees and events<svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></span></button>
-        <button type="button" class="shot tile" aria-haspopup="dialog"><img src="img/imagegen.webp" width="1600" height="1000" alt="A sheet of icons, portraits and flags made by HOI4 Imagegen"><span class="cap">Portraits and icons<svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></span></button>
-        <button type="button" class="shot tile" aria-haspopup="dialog"><img src="img/tank-model.webp" width="1040" height="650" alt="A 3D tank model made with the kit, rendered in Blender"><span class="cap">3D units<svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></span></button>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="img/map-ingame.webp" width="400" height="250" alt="A state map of Europe rendered from a mod"><span class="cap">Maps</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="img/focus-tree.webp" width="880" height="550" alt="A focus tree drawn in the look of the game, with readable icons"><span class="cap">Focus trees and events</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-imagegen/"><img src="img/portraits.webp" width="590" height="420" alt="A sheet of icons, portraits and flags made by HOI4 Imagegen"><span class="cap">Portraits and icons</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/agentic-hoi4-modding-kit/"><img src="img/tank-model.webp" width="1040" height="650" alt="A 3D tank model made with the kit, rendered in Blender"><span class="cap">3D units</span></a>
       </div>
-    </div>
+    </div></div>
   </div>
 </div>
 
-<dialog class="lightbox" id="lightbox" aria-label="Picture">
-  <div class="lbbox">
-    <button type="button" class="lbclose" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-    <img src="" alt="" width="1100" height="700">
-    <div class="lbcap"></div>
-  </div>
-</dialog>
 
+<section class="hsec" aria-labelledby="h-tools"><div class="wrap">
+  <h2 id="h-tools">The tools</h2>
+  <div class="hgrid five">
+<a class="hcard" href="https://docs.hoi4factory.app/hoi4-agentic-setup/"><span class="ricon"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></span><h3>HOI4 Agentic Setup</h3><span class="hdesc">Prepares your mod and installs the other tools for you.</span></a>
+<a class="hcard" href="https://docs.hoi4factory.app/agentic-hoi4-modding-kit/"><span class="ricon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span><h3>Agentic HOI4 Modding&nbsp;kit</h3><span class="hdesc">Guides and helpers that teach your agent HOI4 modding.</span></a>
+<a class="hcard" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><span class="ricon"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></span><h3>HOI4 Agent Tools</h3><span class="hdesc">Lets your agent edit focus trees, events, decisions and maps.</span></a>
+<a class="hcard" href="https://docs.hoi4factory.app/hoi4-imagegen/"><span class="ricon"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></span><h3>HOI4 Imagegen</h3><span class="hdesc">Makes game art in the size and format the game expects.</span></a>
+<a class="hcard" href="https://docs.hoi4factory.app/hoi4-live-tools/"><span class="ricon"><svg class="icon" aria-hidden="true"><use href="#i-play-tri"/></svg></span><h3>HOI4 Live Tools</h3><span class="hdesc">Experimental. Lets your agent test your mod in the running game.</span></a>
+  </div>
+</div></section>
+
+<section class="hsec" aria-labelledby="h-how"><div class="wrap">
+  <h2 id="h-how">How it works</h2>
+  <div class="hgrid three">
+<a class="hcard hstep" href="/get-started"><span class="num">1</span><h3>Download</h3><span class="hdesc">Get HOI4 Agentic Setup for Windows, macOS or Linux.</span></a>
+<a class="hcard hstep" href="/get-started"><span class="num">2</span><h3>Describe your mod</h3><span class="hdesc">Tell the AI agent what you want to build in plain language.</span></a>
+<a class="hcard hstep" href="/get-started"><span class="num">3</span><h3>Let the agent build it</h3><span class="hdesc">The agent uses the tools to create your mod, which you can then test and iterate.</span></a>
+  </div>
+</div></section>
+
+<section class="hsec" aria-labelledby="h-vid"><div class="wrap">
+  <h2 id="h-vid">Watch the tools at work</h2>
+  <div class="hgrid three">{{homevideos}}</div>
+</div></section>
+
+<section class="hsec" aria-labelledby="h-show"><div class="wrap">
+  <h2 id="h-show">Made with the tools</h2>
+  <div class="tiles strips">
+<a class="shot tile strip" href="/showcase"><img src="img/agent-tools-tree.webp" width="880" height="550" alt="Checked layouts"><span class="cap">Checked layouts</span></a>
+<a class="shot tile strip" href="/showcase"><img src="img/imagegen-icons.webp" width="1280" height="800" alt="Game icons"><span class="cap">Game icons</span></a>
+<a class="shot tile strip" href="/showcase"><img src="img/kit-tank.webp" width="1280" height="800" alt="From reference to model"><span class="cap">From reference to model</span></a>
+<a class="shot tile strip" href="/showcase"><img src="img/kit.webp" width="1344" height="722" alt="3D units in the game"><span class="cap">3D units in the game</span></a>
+  </div>
+  <p class="more-link note"><a class="more" href="/showcase">See the showcase<svg class="icon rarrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+</div></section>
+
+<section class="hsec" aria-label="Download"><div class="wrap">
+  <div class="gsend band">
+    <h2>Start building your mod</h2>
+    <p>One download installs the tools and opens the AI agent in your mod.</p>
+    <div class="actions"><a class="btn primary big" href="{{winurl}}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>{{web}}<a class="btn big ghost" href="{{weburl}}"><svg class="icon" aria-hidden="true"><use href="#i-play-solid"/></svg>Open in your browser</a>{{/web}}{{noweb}}<a class="btn big ghost" href="/downloads"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg>All platforms</a>{{/noweb}}</div>
+  </div>
+</div></section>
 </main>
 {{>footer}}
 <script src="site.js"></script>

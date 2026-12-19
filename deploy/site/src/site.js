@@ -143,32 +143,6 @@
     });
   }
 
-  // Pictures that open large in a dialog.
-  var dlg = document.getElementById('lightbox');
-  if (dlg && typeof dlg.showModal === 'function') {
-    var big = dlg.querySelector('img');
-    var cap = dlg.querySelector('.lbcap');
-    var closeBtn = dlg.querySelector('.lbclose');
-    var opener = null;
-    Array.prototype.forEach.call(document.querySelectorAll('button.shot'), function (b) {
-      b.addEventListener('click', function () {
-        var src = b.querySelector('img');
-        opener = b;
-        big.src = src.currentSrc || src.src;
-        big.alt = src.alt;
-        cap.textContent = b.getAttribute('data-title') || b.querySelector('.cap').textContent;
-        dlg.showModal();
-        closeBtn.focus();
-      });
-    });
-    closeBtn.addEventListener('click', function () { dlg.close(); });
-    // The dialog fills its whole box, so a click that lands on the dialog itself is a click on the backdrop.
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    // The close button is the only control, so Tab stays on it.
-    dlg.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); } });
-    dlg.addEventListener('close', function () { if (opener) opener.focus(); });
-  }
-
   // Phone menu: close on a link click, on Escape and on a click outside.
   var menu = document.querySelector('details.menu');
   if (menu) {

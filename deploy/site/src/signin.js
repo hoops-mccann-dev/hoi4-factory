@@ -338,7 +338,7 @@
     var hidden = field.type === 'password';
     field.type = hidden ? 'text' : 'password';
     el.signinShow.setAttribute('aria-pressed', hidden ? 'true' : 'false');
-    el.signinShow.textContent = hidden ? 'Hide' : 'Show';
+    el.signinShow.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
   }
 
   function onNavClick(event) {

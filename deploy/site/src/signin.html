@@ -26,8 +26,8 @@
 <div class="phead">
   <div class="wrap pagehead">
     <p class="eyebrow">Sign in</p>
-    <h1>Sign in to <span class="hi">HOI4 Factory</span></h1>
-    <p class="lead">An account is optional. You can use every tool without one.</p>
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to your HOI4 Factory account. An account is optional.</p>
   </div>
 </div>
 <section class="first" aria-label="Account"><div class="wrap">
@@ -35,12 +35,11 @@
 <div class="authgrid">
 <div class="authcard">
 
-  <form id="signin-form" novalidate>
-    <h2>Sign in</h2>
+  <form id="signin-form" aria-label="Sign in" novalidate>
     <p id="signin-error" class="autherr" role="alert" hidden></p>
-    <div class="field"><label for="signin-email">Email address</label><input id="signin-email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-    <div class="field"><label for="signin-password">Password</label><div class="pw"><input id="signin-password" name="password" type="password" autocomplete="current-password" required><button id="signin-show" class="showpw" type="button" aria-controls="signin-password" aria-pressed="false">Show</button></div></div>
-    <button id="signin-submit" class="btn primary block" type="submit">Sign in</button>
+    <div class="field ifield"><label class="sr" for="signin-email">Email address</label><svg class="icon fic" aria-hidden="true"><use href="#i-mail"/></svg><input id="signin-email" name="email" type="email" placeholder="Email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="field ifield"><label class="sr" for="signin-password">Password</label><svg class="icon fic" aria-hidden="true"><use href="#i-lock"/></svg><div class="pw"><input id="signin-password" name="password" type="password" placeholder="Password" autocomplete="current-password" required><button id="signin-show" class="showpw" type="button" aria-controls="signin-password" aria-pressed="false" aria-label="Show password"><svg class="icon eyeon" aria-hidden="true"><use href="#i-eye"/></svg><svg class="icon eyeoff" aria-hidden="true"><use href="#i-eye-off"/></svg></button></div></div>
+    <button id="signin-submit" class="btn primary block big" type="submit">Sign in</button>
     <p class="authlinks"><a href="#create-account" data-view="signup">Create an account</a><a href="#forgot" data-view="forgot">Forgot your password?</a></p>
   </form>
 

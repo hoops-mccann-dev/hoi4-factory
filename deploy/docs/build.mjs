@@ -165,7 +165,10 @@ if (!siteRoot) fail("deploy/site/src/style.css has no :root token block");
 const siteIcons = readFileSync(join(here, "..", "site", "src", "_icons.html"), "utf8");
 const symbol = (id) => { const m = new RegExp(`<symbol id="${id}"[\\s\\S]*?</symbol>`).exec(siteIcons); if (!m) fail(`site icon ${id} missing`); return m[0]; };
 const SEARCH_ICON = `<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>`;
-const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge"].map(symbol).join("")}${SEARCH_ICON}</svg>`;
+const ROCKET_ICON = `<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3.5 2.2 5 5.8 4.5 10.5l-2 2.5h-5l-2-2.500C7 8.300 8.500 4.700 12 2.5z"/><circle cx="12" cy="9.500" r="1.700"/><path d="M7.500 12.500 4.500 15.500l.7 3.300 3.300-1.800M16.500 12.500l3 3-.7 3.300-3.300-1.800M12 17.500V21"/></symbol>`;
+const BOOK_ICON = `<symbol id="i-openbook" viewBox="0 0 24 24"><path d="M12 6.5C10 4.800 7 4.200 3.500 4.500v14c3.500-.3 6.500.3 8.500 2 2-1.700 5-2.300 8.500-2v-14C17 4.200 14 4.800 12 6.500zM12 6.500V20.500"/></symbol>`;
+const LAYERS_ICON = `<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.500l9 4.500 9-4.500z"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500"/></symbol>`;
+const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
 const DOCS_TOKENS = `
   /* docs layout. Every measurement points at a site token or is a docs-only measure. */
   --docs-header-h: calc(var(--btn-h-small) + var(--space-3) * 2 + var(--border-w));
@@ -245,7 +248,7 @@ article{min-width:0}
 .toc ul{list-style:none;margin:0;padding:0;border-left:var(--border-w) solid var(--color-line)}.toc li{margin:0}
 .toc a{display:block;padding:var(--space-1) var(--space-4);color:var(--color-muted-strong);text-decoration:none;border-left:var(--docs-accent-w) solid transparent;margin-left:calc(var(--docs-accent-w) * -1)}.toc a:hover{color:var(--color-text-strong);border-left-color:var(--color-accent-2)}
 h1,h2,h3,h4{color:var(--color-text-strong);font-weight:var(--fw-bold);letter-spacing:var(--ls-heading);line-height:var(--lh-tight);text-align:left}
-h1{font-size:var(--docs-fs-h1);margin:0 0 var(--space-5)}
+h1{font-size:var(--docs-fs-h1);margin:0 0 var(--space-5);text-align:var(--title-align)}
 h2{font-size:var(--fs-h2);margin:var(--docs-section-gap) 0 var(--space-4)}h3{font-size:var(--fs-h3);margin:var(--docs-sub-gap) 0 var(--space-3)}h4{font-size:var(--fs-md);margin:var(--space-5) 0 var(--space-2)}
 .accent{background-clip:text;-webkit-background-clip:text;color:transparent;background-image:var(--gradient-text)}
 .eyebrow{color:var(--color-violet);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:var(--ls-eyebrow);text-transform:uppercase;margin:0 0 var(--space-3)}
@@ -267,13 +270,21 @@ ul,ol{margin:0 0 var(--space-4);padding-left:var(--space-6)}li{margin:var(--spac
 a.card:hover{border-color:var(--color-line-accent);background:var(--card-bg-hover);color:var(--color-text)}a.card:hover h3{color:var(--color-accent-text)}
 a.card:focus-visible{border-radius:var(--radius-lg)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--docs-card-min)),1fr));gap:var(--docs-card-gap);margin:var(--docs-block-gap) 0 0}
-.dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--docs-card-gap);margin:var(--space-6) 0 0}
-.dcard{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);padding:var(--space-4)}
-.dcard .ico{width:44px;height:44px;border-radius:var(--radius-md);display:grid;place-items:center;color:var(--color-violet);background:var(--color-card-accent);border:var(--border-w) solid var(--color-line-accent);margin-bottom:var(--space-2)}
-.dcard .ico .icon{width:22px;height:22px}
-.dcard h3{margin:0;font-size:var(--fs-md)}.dcard p{margin:0;color:var(--color-muted-strong);font-size:var(--fs-sm)}
-.dochead{max-width:44rem}.dochead h1{font-size:var(--fs-title);margin:0}.dochead .lead{margin:var(--space-3) 0 0}
-.dsearch{position:relative;max-width:44rem;margin:var(--space-5) 0 0}
+.dcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--docs-card-gap);margin:var(--space-5) 0 0}
+.dcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:var(--space-5);padding:var(--space-5)}
+.dcard .ico{width:44px;height:44px;display:grid;place-items:center;margin-top:var(--space-1);color:var(--color-text-strong)}
+.dcard .ico .icon{width:36px;height:36px;stroke-width:1.5}
+.dcard h3{margin:0 0 var(--space-1);font-size:var(--fs-md)}.dcard p{margin:0;color:var(--color-muted-strong);font-size:var(--fs-sm)}
+.dcard span.txt{display:block}
+.pagehead{display:grid;justify-items:var(--title-align);text-align:var(--title-align);margin:0 0 var(--docs-sub-gap)}
+.pagehead>*{max-width:44rem}.pagehead .eyebrow{margin:0 0 var(--space-3)}.pagehead h1{margin:0}
+.pagehead .lead{margin:var(--space-3) 0 0}
+.solo{display:block;padding:var(--space-8) 0 var(--space-8)}
+.solo main{padding:0}.solo .page{display:block}
+.landing{width:min(100%,50rem);margin-inline:auto}
+.landing .dsearch{max-width:none;margin:var(--space-6) 0 0}
+.landing .more{text-align:var(--title-align);margin:var(--space-6) 0 0;color:var(--color-muted-strong)}.landing .more p{margin:0}
+.dsearch{position:relative}
 .dsearch .field{display:flex;align-items:center;gap:var(--space-3);min-height:var(--btn-h-big);padding:0 var(--space-4);border:var(--border-w) solid var(--color-line-strong);border-radius:var(--radius-lg);background:var(--card-bg);color:var(--color-muted-strong)}
 .dsearch .field:focus-within{border-color:var(--color-violet);box-shadow:0 0 0 3px var(--color-card-accent)}
 .dsearch input{flex:1;min-width:0;border:0;background:none;color:var(--color-text-strong);font:inherit;font-size:var(--fs-md);padding:var(--space-3) 0}
@@ -285,21 +296,19 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 .dsearch li a small{color:var(--color-muted);font-size:var(--fs-xs)}
 .dsearch li a:hover,.dsearch li a[aria-selected="true"]{background:var(--color-card-accent);color:var(--color-text-strong)}
 .dsearch .none{padding:var(--space-3);color:var(--color-muted-strong);font-size:var(--fs-sm);margin:0}
-ol.steps{list-style:none;margin:var(--space-5) 0 var(--space-5);padding:0;display:grid;gap:var(--docs-card-gap);grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:g}
-ol.steps>li{margin:0;counter-increment:g;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-lg);background:var(--card-bg);box-shadow:var(--shadow-card);color:var(--color-text-soft);font-weight:var(--fw-semibold);font-size:var(--fs-sm)}
-ol.steps>li::before{content:counter(g);flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--gradient-accent);color:var(--color-accent-text);font-weight:var(--fw-bold);font-size:var(--fs-sm)}
 .notice.warn{margin:var(--docs-block-gap) 0;border-color:var(--color-warn-line)}
 .notice+.prose,.notice+.notice,.notice+.cards{margin-top:var(--docs-block-gap)}.toolbox+.prose{margin-top:var(--docs-sub-gap)}
 h1+.notice{margin-bottom:var(--docs-sub-gap)}
 .lead{font-size:var(--fs-lead);color:var(--color-muted-strong);max-width:var(--docs-measure);margin:0 0 var(--docs-sub-gap)}
 .prose img,.card img{max-width:100%;height:auto;border-radius:var(--radius-md)}.prose img{margin:var(--space-2) 0}
-@media(max-width:1100px){.dcards{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.page{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
 @media(max-width:900px){.shell{display:block}.side{display:none}.menu{display:block}nav.main{display:none}footer.site .frow nav{margin-inline:0}}
 @media(max-width:600px){
  .signin{display:none}
- .dcards,ol.steps{grid-template-columns:1fr}
- h1,.dochead h1{font-size:var(--docs-fs-h1-phone)}
+ .dcards{grid-template-columns:1fr}
+ h1{font-size:var(--docs-fs-h1-phone)}
+ .solo{padding:var(--space-6) 0 var(--space-7)}
+ .dcard{padding:var(--space-4);column-gap:var(--space-4)}
  .cw{display:flex;flex-direction:column-reverse}.cw .copy{position:static;display:block;margin:0 0 var(--space-2) auto}.cw pre{padding-right:var(--space-5)}
  .cw.ov::after{display:none}
  .card,.notice{padding:var(--space-5) var(--space-4)}
@@ -342,12 +351,12 @@ const FOOTER = readFileSync(join(here, "..", "site", "src", "_footer.html"), "ut
   .replace(/href="\/(?!\/)/g, `href="${SITE}/`)
   .replace(/<a class="brand" href="https:\/\/hoi4factory\.app\/">/, `<a class="brand" href="${SITE}/">`);
 const MENU_JS = `<script>(function(){var m=document.querySelector("details.menu");if(!m)return;m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.removeAttribute("open")});document.addEventListener("keydown",function(e){if(e.key==="Escape")m.removeAttribute("open")});document.addEventListener("click",function(e){if(!m.contains(e.target))m.removeAttribute("open")})})();</script>`;
-function layout({ title, current, body, toc = [], mermaid = false, desc = "", path = "/", wide = false, extra = "" }) {
+function layout({ title, current, body, toc = [], mermaid = false, desc = "", path = "/", wide = false, solo = false, extra = "" }) {
   const tocHtml = toc.length > 1 ? `<aside class="toc" aria-label="On this page"><p class="navhead">On this page</p><ul>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join("")}</ul></aside>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(title)}</title><link rel="icon" href="/brand-mark.png"><meta name="description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="HOI4 Factory docs"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="https://docs.hoi4factory.app${path}"><meta property="og:image" content="https://docs.hoi4factory.app/brand-mark.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="https://docs.hoi4factory.app/brand-mark.png"><style>${CSS}</style></head><body>${ICONS}
 ${HEADER}
-<details class="mnav"><summary>Contents</summary>${navList(current)}</details>
-<div class="wrap shell"><aside class="side" aria-label="Documentation">${navList(current)}</aside><main id="main"><div class="page${wide ? " wide" : ""}"><article>${body}</article>${tocHtml}</div></main></div>
+${solo ? "" : `<details class="mnav"><summary>Contents</summary>${navList(current)}</details>`}
+<div class="wrap shell${solo ? " solo" : ""}">${solo ? "" : `<aside class="side" aria-label="Documentation">${navList(current)}</aside>`}<main id="main"><div class="page${wide ? " wide" : ""}"><article>${body}</article>${tocHtml}</div></main></div>
 ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`;
 }
 
@@ -427,7 +436,7 @@ for (const p of pages) {
     const hits = gate(p.slug, s.body);
     if (hits.length) { console.error(`PRIVACY GATE: ${hits.join(", ")}`); gateFailed++; continue; }
     const r = { html: s.body };
-    body = `<h1>${esc(p.title)}</h1><div class="prose"><p class="lead">${esc(s.lead)}</p>${r.html}</div>`;
+    body = `<div class="pagehead"><h1>${esc(p.title)}</h1><p class="lead">${esc(s.lead)}</p></div><div class="prose">${r.html}</div>`;
     toc = [...s.body.matchAll(/<h2 id="([^"]+)">([^<]*)<\/h2>/g)].map((x) => ({ id: x[1], text: x[2] }));
   } else {
     const prepared = prepare(p.repo, await fetchReadme(p.repo));
@@ -438,7 +447,7 @@ for (const p of pages) {
     const stable = await latestTag(p.repo);
     const named = [...new Set(prepared.match(/\bv\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?/g) || [])].filter((t) => t !== stable);
     const note = stable && named.length ? `<p class="notice warn">The install commands on this page name the newest test release (${esc(named[0])}). The stable release is ${esc(stable)}, on the <a href="${OWNER}/${p.repo}/releases/latest">latest release</a> page.</p>` : "";
-    body = `<h1>${esc(p.title)}</h1><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}<div class="prose">${r.html}</div>`;
+    body = `<div class="pagehead"><h1>${esc(p.title)}</h1></div><div class="notice toolbox"><p>${esc(p.blurb)}${p.note ? " " + esc(p.note) : ""}</p><p><a href="${OWNER}/${p.repo}/releases/latest">Latest release</a> · <a href="${OWNER}/${p.repo}">GitHub</a></p></div>${note}<div class="prose">${r.html}</div>`;
   }
   p.desc = p.kind === "static" ? staticPages[p.slug].lead : p.blurb;
   p.body = body; p.toc = toc; p.mermaid = mermaid;
@@ -459,52 +468,51 @@ for (const p of pages) {
   writeFileSync(join(dist, p.slug, "index.html"), layout({ title: `${p.title} · HOI4 Factory docs`, current: p.slug, body: p.body, toc: p.toc, mermaid: p.mermaid, desc: p.desc, path: `/${p.slug}/` }));
 }
 
-// Search index: page titles and their h2 and h3 headings. The landing page searches it in the browser.
+// Search index: page titles, their h2 and h3 headings, and the first paragraph of each section. The landing page searches it in the browser.
 const plain = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+const firstPara = (html) => { const m = /<p(?:\s[^>]*)?>([\s\S]*?)<\/p>|<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/.exec(html); const t = m ? plain(m[1] || m[2] || "") : ""; return t.length > 260 ? t.slice(0, 260).replace(/\s+\S*$/, "") : t; };
 const searchIndex = [];
 for (const p of pages) {
-  searchIndex.push({ t: p.title, p: p.section, u: `/${p.slug}/` });
-  for (const m of p.body.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)) { const t = plain(m[3]); if (t) searchIndex.push({ t, p: p.title, u: `/${p.slug}/#${m[2]}`, l: +m[1] }); }
+  const lead = firstPara(p.desc ? `<p>${esc(p.desc)}</p>` : "");
+  searchIndex.push({ t: p.title, p: p.section, u: `/${p.slug}/`, d: lead });
+  for (const part of p.body.split(/(?=<h[1-6][\s>])/)) {
+    const m = /^<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/.exec(part);
+    if (!m) continue;
+    const t = plain(m[3]);
+    if (t) searchIndex.push({ t, p: p.title, u: `/${p.slug}/#${m[2]}`, l: +m[1], d: firstPara(part.slice(m[0].length)) });
+  }
 }
 writeFileSync(join(dist, "search-index.json"), JSON.stringify(searchIndex));
 
 const CARDS = [
-  ["getting-started", "i-book", "Install the app and start your first mod project."],
-  ["hoi4-agentic-setup", "i-desktop", "The app that prepares your mod for your AI coding client."],
-  ["agentic-hoi4-modding-kit", "i-sparkles", "Instructions, skills and an offline wiki that teach your agent."],
-  ["hoi4-agent-tools", "i-wrench", "Edit focus trees, events, decisions and maps with previews."],
-  ["hoi4-imagegen", "i-image", "Make and install game-ready images and icons."],
-  ["hoi4-live-tools", "i-gauge", "Experimental. Test your mod in the running game."],
+  ["getting-started", "i-rocket", "Install the app and start your first mod."],
+  ["hoi4-agentic-setup", "i-openbook", "Prepares your mod for your AI coding client."],
+  ["agentic-hoi4-modding-kit", "i-layers", "Instructions, skills and an offline wiki."],
+  ["hoi4-agent-tools", "i-cube", "Focus trees, events, decisions and maps."],
+  ["hoi4-imagegen", "i-image", "Game-ready images, icons and portraits."],
+  ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
 ];
-const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></a>`).join("");
+const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><span class="txt"><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></span></a>`).join("");
 const SEARCH_JS = `<script>(function(){var inp=document.getElementById("dsearch-input"),list=document.getElementById("dsearch-list");if(!inp||!list)return;var idx=null,loading=false,act=-1,items=[];
 function load(cb){if(idx)return cb();if(loading)return;loading=true;fetch("/search-index.json").then(function(r){return r.json()}).then(function(j){idx=j;cb()}).catch(function(){loading=false})}
 function close(){list.hidden=true;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant");act=-1}
 function mark(n){act=n;items.forEach(function(a,i){a.setAttribute("aria-selected",i===n?"true":"false")});if(items[n]){inp.setAttribute("aria-activedescendant",items[n].id);items[n].scrollIntoView({block:"nearest"})}else inp.removeAttribute("aria-activedescendant")}
-function run(){var q=inp.value.toLowerCase().trim();if(!q){close();return}load(function(){var w=q.split(/\\s+/),out=[];idx.forEach(function(e){var h=(e.t+" "+e.p).toLowerCase();for(var i=0;i<w.length;i++)if(h.indexOf(w[i])<0)return;var sc=e.l?(e.t.toLowerCase().indexOf(q)>=0?2:3):(e.t.toLowerCase().indexOf(q)>=0?0:1);out.push([sc,e])});out.sort(function(a,b){return a[0]-b[0]});out=out.slice(0,8);list.textContent="";items=[];
-if(!out.length){var li=document.createElement("li");li.className="none";li.setAttribute("role","presentation");li.textContent="No pages match that.";list.appendChild(li)}
+function run(){var q=inp.value.toLowerCase().trim();if(!q){close();return}load(function(){var w=q.split(/\\s+/),out=[];idx.forEach(function(e){var tl=(e.t+" "+e.p).toLowerCase(),h=tl+" "+(e.d||"").toLowerCase();for(var i=0;i<w.length;i++)if(h.indexOf(w[i])<0)return;var inT=true;for(var j=0;j<w.length;j++)if(tl.indexOf(w[j])<0)inT=false;var sc=inT?(e.l?(e.t.toLowerCase().indexOf(q)>=0?2:3):(e.t.toLowerCase().indexOf(q)>=0?0:1)):4;out.push([sc,e])});out.sort(function(a,b){return a[0]-b[0]});out=out.slice(0,8);list.textContent="";items=[];
+if(!out.length){var li=document.createElement("li");li.className="none";li.setAttribute("role","presentation");li.textContent="Nothing matches that.";list.appendChild(li)}
 out.forEach(function(o,i){var e=o[1],li=document.createElement("li"),a=document.createElement("a"),t=document.createElement("span"),s=document.createElement("small");li.setAttribute("role","presentation");a.href=e.u;a.id="dsr-"+i;a.setAttribute("role","option");a.setAttribute("aria-selected","false");t.textContent=e.t;s.textContent=e.p;a.appendChild(t);a.appendChild(s);li.appendChild(a);list.appendChild(li);items.push(a)});
 list.hidden=false;inp.setAttribute("aria-expanded","true");act=-1})}
 inp.addEventListener("input",run);inp.addEventListener("focus",function(){if(inp.value.trim())run()});
 inp.addEventListener("keydown",function(e){if(e.key==="ArrowDown"&&items.length&&!list.hidden){e.preventDefault();mark((act+1)%items.length)}else if(e.key==="ArrowUp"&&items.length&&!list.hidden){e.preventDefault();mark(act<=0?items.length-1:act-1)}else if(e.key==="Enter"){var t=items[act>=0?act:0];if(t&&!list.hidden){e.preventDefault();location.href=t.href}}else if(e.key==="Escape"){if(!list.hidden)close();else inp.value=""}});
 document.addEventListener("click",function(e){if(!e.target.closest(".dsearch"))close()});})();</script>`;
 const startLink = pages.find((p) => p.slug === "getting-started") ? `<a href="/getting-started/">Getting started</a>` : "Getting started";
-const landing = `<div class="dochead"><p class="eyebrow">Documentation</p>
-<h1>HOI4 Factory <span class="accent">documentation</span></h1>
-<p class="lead">Guides and tool pages for letting an AI agent help you make Hearts of Iron IV mods.</p></div>
+const landing = `<div class="landing"><div class="pagehead"><p class="eyebrow">Documentation</p>
+<h1>HOI4 Factory Docs</h1>
+<p class="lead">Everything you need to install the tools, work with your AI agent and build your own Hearts of Iron IV mods.</p></div>
 <div class="dsearch"><label class="field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search the documentation</span><input id="dsearch-input" type="search" placeholder="Search the documentation" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dsearch-list" aria-autocomplete="list"></label><ul id="dsearch-list" role="listbox" aria-label="Search results" hidden></ul></div>
 <div class="dcards">${cardHtml}</div>
-<h2 id="where-to-start">Where to start</h2>
-<div class="prose"><ol class="steps">
-<li>Download the app</li>
-<li>Pick your mod and client</li>
-<li>Let it install the tools</li>
-<li>Ask your agent to build</li>
-</ol>
-<p>${startLink} covers the install and the first-run warning on your system. HOI4 Agentic Setup installs the other tools for you, so you only need their pages when you want to know what one of them does.</p>
-<p><a class="btn primary big" href="${SITE}/downloads">Download HOI4 Agentic Setup</a></p></div>`;
-writeFileSync(join(dist, "index.html"), layout({ title: "HOI4 Factory documentation", current: "", desc: "User documentation for HOI4 Agentic Setup and the tools that let an AI agent help you make Hearts of Iron IV mods.", path: "/", body: landing, wide: true, extra: SEARCH_JS }));
-writeFileSync(join(dist, "404.html"), layout({ title: "Page not found · HOI4 Factory docs", current: "", body: `<h1>Page not found</h1><div class="prose"><p>This page does not exist. Try the <a href="/">documentation index</a>.</p></div>` }));
+<div class="more"><p>New here? ${startLink} covers the install and the first-run warning. Then <a href="${SITE}/downloads">download HOI4 Agentic Setup</a>.</p></div></div>`;
+writeFileSync(join(dist, "index.html"), layout({ title: "HOI4 Factory documentation", current: "", desc: "User documentation for HOI4 Agentic Setup and the tools that let an AI agent help you make Hearts of Iron IV mods.", path: "/", body: landing, wide: true, solo: true, extra: SEARCH_JS }));
+writeFileSync(join(dist, "404.html"), layout({ title: "Page not found · HOI4 Factory docs", current: "", body: `<div class="pagehead"><h1>Page not found</h1></div><div class="prose"><p>This page does not exist. Try the <a href="/">documentation index</a>.</p></div>` }));
 
 // guard the landing page and the rendered output once more
 let outBad = 0;
