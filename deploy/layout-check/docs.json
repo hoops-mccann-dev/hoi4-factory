@@ -14,8 +14,24 @@
     "heading": "h2, h3",
     "loose": "p, .muted",
     "looseExempt": ".prose, header, nav, footer, .side, .toc, .mnav, .menu",
-    "sizes": [12, 14, 16, 17, 19, 20, 28, 32, 40],
-    "weights": [400, 600, 700],
-    "colors": ["#e8edf6", "#f0f4fc", "#ffffff", "#cfd8e6", "#aab5c7", "#8a98ad"]
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      28,
+      32,
+      40,
+      44
+    ],
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "colors": [
+      "transparent"
+    ]
   }
 }
