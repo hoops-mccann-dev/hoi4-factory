@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downloads | HOI4 Factory</title>
+<meta name="description" content="Download HOI4 Agentic Setup and the other HOI4 modding tools from their latest GitHub releases.">
+<meta name="theme-color" content="#080c14">
+<link rel="icon" href="brand-mark.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+{{>icons}}
+{{>header}}
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Downloads</p>
+    <h1>Latest releases</h1>
+    <p class="lead">Every file comes straight from the project's GitHub release. Check the checksums on the release page when one is listed.</p>
+  </div>
+</div>
+
+<section class="first" aria-labelledby="d-setup">
+  <div class="wrap">
+    <h2 id="d-setup">HOI4 Agentic Setup</h2>
+    <p>{{ver:setup}}</p>
+    {{platforms:setup}}
+    <p class="note" style="margin-top:12px">A browser edition needs no install. Find it in the <a href="https://github.com/klimPaskov/HOI4-Mod-Setup#web-edition-lightweight">project guide</a>.</p>
+    {{files:setup}}
+  </div>
+</section>
+
+<section aria-labelledby="d-tools">
+  <div class="wrap">
+    <h2 id="d-tools">HOI4 Agent Tools</h2>
+    <p>{{ver:tools}} Also on <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a>.</p>
+    {{files:tools}}
+  </div>
+</section>
+
+<section aria-labelledby="d-kit">
+  <div class="wrap">
+    <h2 id="d-kit">Agentic HOI4 Modding</h2>
+    <p>{{ver:kit}}</p>
+    {{files:kit}}
+  </div>
+</section>
+
+<section aria-labelledby="d-live">
+  <div class="wrap">
+    <h2 id="d-live">HOI4 Live Tools</h2>
+    <p>{{ver:live}}</p>
+    {{files:live}}
+  </div>
+</section>
+
+<section aria-labelledby="d-img">
+  <div class="wrap">
+    <h2 id="d-img">hoi4-imagegen</h2>
+    <p>{{ver:imagegen}}</p>
+    {{files:imagegen}}
+  </div>
+</section>
+
+<section aria-labelledby="d-acc">
+  <div class="wrap">
+    <h2 id="d-acc">HOI4 Engine Accelerator</h2>
+    <p>{{ver:accel}}</p>
+    {{files:accel}}
+    <p>There is no release yet. Follow progress on <a href="https://github.com/klimPaskov/hoi4-engine-accelerator">GitHub</a>.</p>
+  </div>
+</section>
+
+<section aria-labelledby="d-fac">
+  <div class="wrap">
+    <h2 id="d-fac">HOI4 Factory</h2>
+    <p>HOI4 Factory is a hosted preview, so there is nothing to download. <a href="https://panel.hoi4factory.app">Open the panel</a> or read the <a href="https://docs.hoi4factory.app">docs</a>.</p>
+  </div>
+</section>
+</main>
+{{>footer}}
+</body>
+</html>

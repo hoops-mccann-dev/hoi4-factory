@@ -1,0 +1,15 @@
+# The HOI4 Factory panel: the web/ client as static assets, and a small Worker that forwards
+# the server paths to API_ORIGIN. Deployed by .github/workflows/web-deploy.yml.
+name = "hoi4-factory-panel"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/healthz", "/readyz"]
+
+[vars]
+# Replaced at deploy time from the workflow input or the PANEL_API_ORIGIN repository variable.
+API_ORIGIN = "https://api.hoi4factory.app"

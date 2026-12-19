@@ -1,0 +1,155 @@
+name: Deploy the websites
+
+# Manual only (D-404). Builds and deploys the three static parts to Cloudflare Workers with static
+# assets: the main website (hoi4factory.app), the documentation (docs.) and the panel (panel.),
+# whose small Worker forwards the server paths to the API. Each is live on its workers.dev
+# address. With attach_domains the same deploy also attaches the custom domains, which needs the
+# zone permissions on the token (Zone Read, Workers Routes Edit, DNS Edit on hoi4factory.app).
+on:
+  workflow_dispatch:
+    inputs:
+      attach_domains:
+        description: Attach hoi4factory.app, www., docs. and panel. as custom domains
+        type: boolean
+        default: false
+      api_origin:
+        description: The API origin the panel forwards to (empty uses PANEL_API_ORIGIN or https://api.hoi4factory.app)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # The Cloudflare token lives in this environment.
+    environment: improvement-store
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER: npx --yes wrangler@4.146.0
+      WORKERS_DEV: klimpaskov1-3892.workers.dev
+      ATTACH: ${{ inputs.attach_domains }}
+      API_ORIGIN: ${{ inputs.api_origin || vars.PANEL_API_ORIGIN || 'https://api.hoi4factory.app' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Check the token
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Add CLOUDFLARE_API_TOKEN to the improvement-store environment first." >&2
+            exit 1
+          fi
+
+      - name: Check the zone permission
+        if: inputs.attach_domains
+        run: |
+          # Prints found or the API's own error, never the token. Lists only the type of records
+          # on the four names the Workers take, so a conflicting CNAME shows before the deploy.
+          zones=$(curl -s --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/zones?name=hoi4factory.app")
+          zone=$(printf '%s' "$zones" | jq -r '.result[0].id // empty')
+          if [ -z "$zone" ]; then
+            echo "Zone hoi4factory.app: not found with this token."
+            printf '%s' "$zones" | jq -c '{success, errors, messages, count: (.result | length)}'
+            exit 1
+          fi
+          echo "Zone hoi4factory.app: found."
+          for n in hoi4factory.app www.hoi4factory.app docs.hoi4factory.app panel.hoi4factory.app; do
+            r=$(curl -s --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/zones/$zone/dns_records?name=$n")
+            if [ "$(printf '%s' "$r" | jq -r .success)" != true ]; then
+              echo "DNS read for $n failed:"; printf '%s' "$r" | jq -c '.errors'; exit 1
+            fi
+            echo "$n: $(printf '%s' "$r" | jq -r '[.result[].type] | if length == 0 then "no records" else join(", ") end')"
+          done
+
+      - name: Test the panel Worker
+        run: node --test deploy/panel/worker.node-test.mjs
+      - name: Build the panel
+        run: |
+          cd web
+          npm ci --no-audit --no-fund
+          npm run build
+          cd ..
+          node deploy/panel/build.mjs
+      - name: Build the main website
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node deploy/site/build.mjs
+      - name: Build the documentation
+        run: |
+          cd deploy/docs
+          npm ci --no-audit --no-fund
+          node build.mjs
+
+      - name: Write the deploy configurations
+        run: |
+          add_domains() {
+            file="$1"; shift
+            cp "$file" "${file%.toml}.deploy.toml"
+            if [ "$ATTACH" = "true" ]; then
+              {
+                echo
+                printf 'routes = ['
+                sep=""
+                for d in "$@"; do printf '%s{ pattern = "%s", custom_domain = true }' "$sep" "$d"; sep=", "; done
+                echo ']'
+              } > routes.part
+              # routes must sit before the first table, so put it right after the top-level keys.
+              awk 'BEGIN{done=0} /^\[/ && !done {while ((getline l < "routes.part") > 0) print l; print ""; done=1} {print}' \
+                "$file" > "${file%.toml}.deploy.toml"
+              rm routes.part
+            fi
+          }
+          add_domains deploy/site/wrangler.toml hoi4factory.app www.hoi4factory.app
+          add_domains deploy/docs/wrangler.toml docs.hoi4factory.app
+          add_domains deploy/panel/wrangler.toml panel.hoi4factory.app
+          for f in deploy/*/wrangler.deploy.toml; do echo "== $f"; cat "$f"; done
+
+      - name: Deploy the main website
+        working-directory: deploy/site
+        run: $WRANGLER deploy --config wrangler.deploy.toml
+      - name: Deploy the documentation
+        working-directory: deploy/docs
+        run: $WRANGLER deploy --config wrangler.deploy.toml
+      - name: Deploy the panel
+        working-directory: deploy/panel
+        run: $WRANGLER deploy --config wrangler.deploy.toml --var "API_ORIGIN:$API_ORIGIN"
+
+      - name: Check the live addresses
+        run: |
+          urls="https://hoi4-factory-site.$WORKERS_DEV/ https://hoi4-factory-docs.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/preview.js"
+          if [ "$ATTACH" = "true" ]; then
+            urls="$urls https://hoi4factory.app/ https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/"
+          fi
+          failed=""
+          for u in $urls; do
+            code=000
+            # A new route or certificate can take a few minutes, so retry for up to five.
+            deadline=$((SECONDS + 300))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$u" || true)
+              [ "$code" = 200 ] && break
+              sleep 10
+            done
+            echo "$u -> $code"
+            [ "$code" = 200 ] || failed="$failed $u"
+          done
+          # The panel's server path must answer, even when the server is down (503 with a JSON body).
+          api=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://hoi4-factory-panel.$WORKERS_DEV/readyz" || true)
+          echo "panel /readyz -> $api (200 when the API is up, 503 when it is not)"
+          case "$api" in 200|503) ;; *) failed="$failed panel-readyz" ;; esac
+          if [ -n "$failed" ]; then
+            echo "::error::Not answering 200:$failed"
+            exit 1
+          fi

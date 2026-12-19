@@ -1,0 +1,110 @@
+[
+  {
+    "source": "docs/01-product/product-requirements.md",
+    "title": "Product requirements",
+    "section": "Product",
+    "order": 1
+  },
+  {
+    "source": "docs/01-product/users-and-workflows.md",
+    "title": "Users and workflows",
+    "section": "Product",
+    "order": 2
+  },
+  {
+    "source": "docs/01-product/visual-and-autonomy-model.md",
+    "title": "Visual and autonomy model",
+    "section": "Product",
+    "order": 3
+  },
+  {
+    "source": "docs/02-architecture/recommended-architecture.md",
+    "title": "Recommended architecture",
+    "section": "Architecture",
+    "order": 4
+  },
+  {
+    "source": "docs/02-architecture/contracts-and-interfaces.md",
+    "title": "Contracts and interfaces",
+    "section": "Architecture",
+    "order": 5
+  },
+  {
+    "source": "docs/02-architecture/data-context-and-state.md",
+    "title": "Data, context and state",
+    "section": "Architecture",
+    "order": 6
+  },
+  {
+    "source": "docs/02-architecture/deployment-and-security.md",
+    "title": "Deployment and security",
+    "section": "Architecture",
+    "order": 7
+  },
+  {
+    "source": "docs/03-subsystem-specs/001-onboarding-and-mod-setup.md",
+    "title": "Onboarding and mod setup",
+    "section": "Subsystem specifications",
+    "order": 8
+  },
+  {
+    "source": "docs/03-subsystem-specs/002-native-runtime-and-models.md",
+    "title": "Native runtime and models",
+    "section": "Subsystem specifications",
+    "order": 9
+  },
+  {
+    "source": "docs/03-subsystem-specs/003-orchestration-and-recovery.md",
+    "title": "Orchestration and recovery",
+    "section": "Subsystem specifications",
+    "order": 10
+  },
+  {
+    "source": "docs/03-subsystem-specs/004-context-memory-and-runtime-learning.md",
+    "title": "Context, memory and runtime learning",
+    "section": "Subsystem specifications",
+    "order": 11
+  },
+  {
+    "source": "docs/03-subsystem-specs/005-git-collaboration-and-review.md",
+    "title": "Git, collaboration and review",
+    "section": "Subsystem specifications",
+    "order": 12
+  },
+  {
+    "source": "docs/03-subsystem-specs/006-hoi4-tools-and-validation.md",
+    "title": "HOI4 tools and validation",
+    "section": "Subsystem specifications",
+    "order": 13
+  },
+  {
+    "source": "docs/03-subsystem-specs/008-maps.md",
+    "title": "Maps",
+    "section": "Subsystem specifications",
+    "order": 14
+  },
+  {
+    "source": "docs/03-subsystem-specs/009-focus-and-other-editors.md",
+    "title": "Focus and other editors",
+    "section": "Subsystem specifications",
+    "order": 15
+  },
+  {
+    "source": "docs/03-subsystem-specs/010-assets-localization-and-content.md",
+    "title": "Assets, localization and content",
+    "section": "Subsystem specifications",
+    "order": 16
+  },
+  {
+    "source": "docs/03-subsystem-specs/011-extensibility-sandbox-and-permissions.md",
+    "title": "Extensibility, sandbox and permissions",
+    "section": "Subsystem specifications",
+    "order": 17
+  },
+  {
+    "source": "docs/03-subsystem-specs/012-engineering-guidance-skills-and-learning.md",
+    "title": "Engineering guidance, skills and learning",
+    "section": "Subsystem specifications",
+    "order": 18
+  }
+]
