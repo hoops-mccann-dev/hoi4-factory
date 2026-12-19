@@ -1053,3 +1053,12 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 .preftext .preflabel { color: var(--color-text-strong); font-weight: var(--fw-semibold); font-size: var(--fs-md); }
 .pref select { width: 15rem; }
 @media (max-width: 600px) { .pref select { width: auto; } }
+/* one companion beside a page title, only where wide screens leave room */
+.mascot-page { display: none; }
+@media (min-width: 1280px) {
+  .pagehead { position: relative; }
+  .pagehead > .mascot-page { display: block; position: absolute; top: 50%; left: calc(50% + 24rem + var(--space-6)); height: 176px; width: auto; max-width: none; transform: translateY(-50%); pointer-events: none; user-select: none; }
+}
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .pagehead > .mascot-page { animation: mascot-in .6s ease-out both .2s; }
+}
