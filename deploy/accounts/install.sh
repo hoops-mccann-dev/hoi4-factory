@@ -38,8 +38,8 @@ ACCOUNTS_EDGE="${ACCOUNTS_EDGE:-tunnel}"
 # variables to the link up to the token; the token goes at the end.
 ACCOUNTS_RESET_LINK="${ACCOUNTS_RESET_LINK:-https://hoi4factory.app/setup/?reset_token=}{token}"
 ACCOUNTS_VERIFY_LINK="${ACCOUNTS_VERIFY_LINK:-https://hoi4factory.app/setup/?verify_token=}{token}"
-# Where reset links and the GitHub callback land (the panel serves those pages).
-ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://panel.hoi4factory.app}"
+# The public site. GitHub sign-in stays off until its client id and secret are set.
+ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://hoi4factory.app}"
 # The list is checked against the address typed, so register an invited address right after the
 # install, before anyone else can guess it.
 # Comma-separated emails allowed to register. Unset keeps what an earlier run saved,
