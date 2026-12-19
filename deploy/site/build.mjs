@@ -129,8 +129,9 @@ function dateText(key) {
 function verHtml(key) {
   const t = tagText(key);
   if (!t) return '';
+  if (key === 'kit') return `<span class="reldate">Released ${esc(t)}</span>`; // the kit's tag already is its date
   const live = key === 'setup';
-  const d = key === 'kit' ? '' : dateText(key); // the kit's tag already is its date
+  const d = dateText(key);
   return `<span class="ver${live ? ' js-ver' : ''}">${esc(t)}</span>${d ? `<span class="date${live ? ' js-date' : ''}">${esc(d)}</span>` : ''}`;
 }
 
@@ -176,13 +177,34 @@ function dlAttrs(key) {
   return Object.entries(out).filter(([, v]) => v).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
 }
 
+const VIDEOS = [
+  { id: 'qdFbLO92dQI', title: 'One App, All HOI4 Tools', sub: 'HOI4 Agentic Setup', img: 'img/video-setup.webp' },
+  { id: 'Dd36E_NK4rQ', title: 'HOI4 Agent Tools demo', sub: 'HOI4 Agent Tools', img: 'img/video-agent-tools.webp' },
+  { id: '4ko6f-icwDc', title: 'HOI4 Imagegen trailer', sub: 'HOI4 Imagegen', img: 'img/video-imagegen.webp' },
+];
+const TUTORIAL = 'Zero-to-Hero tutorial';
+const PLAY = '<svg class="icon vplay" aria-hidden="true"><use href="#i-play-solid"/></svg>';
+const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
+
+function smallCard(v) {
+  return `<a class="vcard" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><span class="vtitle">${esc(v.title)}<em>${esc(v.sub)}</em></span></a>`;
+}
+
+// One big card and a list of three. The big card is the Zero-to-Hero tutorial once its URL is set,
+// otherwise the published setup video, and the tutorial is a small "coming soon" item.
 function videoHtml() {
   const m = TUTORIAL_VIDEO_URL.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);
-  const title = '<div class="vtext"><h3>Zero-to-Hero tutorial</h3>';
+  let big;
+  let list;
   if (m) {
-    return `<div class="vbig"><div class="vstage"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Zero-to-Hero tutorial" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${title}<p>HOI4 Agentic Setup</p></div></div>`;
+    big = `<div class="vbig"><div class="vstage"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${TUTORIAL}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="vtext"><h3>${TUTORIAL}</h3><p>HOI4 Agentic Setup</p></div></div>`;
+    list = VIDEOS.map(smallCard).join('');
+  } else {
+    const v = VIDEOS[0];
+    big = `<div class="vbig"><a class="vstage" href="${watch(v.id)}" data-yt="${v.id}" aria-label="Play ${esc(v.title)}"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</a><div class="vtext"><h3>${esc(v.title)}</h3><p>${esc(v.sub)}</p></div></div>`;
+    list = VIDEOS.slice(1).map(smallCard).join('') + `<div class="vcard soon"><span class="vtitle">${TUTORIAL}<em>Coming soon</em></span></div>`;
   }
-  return `<div class="vbig soon"><div class="vstage" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></div>${title}<p>Coming soon</p></div></div>`;
+  return `<div class="videos">${big}<div class="vlist">${list}</div></div>`;
 }
 
 const builtNote = `Updated ${new Date().toISOString().slice(0, 10)}`;

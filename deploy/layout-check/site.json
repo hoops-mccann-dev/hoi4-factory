@@ -1,0 +1,13 @@
+{
+  "pages": ["http://127.0.0.1:8791/", "http://127.0.0.1:8791/downloads.html", "http://127.0.0.1:8791/404.html"],
+  "audit": {
+    "scroller": "html",
+    "card": ".tcard, .vcard, .shot, ol.gs > li, .flow, .platforms .btn, .cmd",
+    "heading": ".eyebrow, h2, h3",
+    "loose": "p",
+    "looseExempt": ".section-head, .hero, footer, header, .gsnote, .note, .vline, .altline, .lbbox",
+    "sizes": [12, 14, 16, 17, 18, 19, 20, 25, 28, 34, 60],
+    "weights": [400, 600, 700],
+    "colors": ["transparent"]
+  }
+}

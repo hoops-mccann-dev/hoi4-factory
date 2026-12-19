@@ -48,7 +48,7 @@
       // Apple silicon is the default, because browsers cannot reliably tell the chip. Intel is the secondary link.
       btn.href = d.macArm || d.macX64;
       label.textContent = 'Download for Mac (Apple silicon)';
-      if (d.macArm && d.macX64) setAlt('Intel Mac?', d.macX64, 'Get the Intel build.');
+      if (d.macArm && d.macX64) setAlt('Intel Mac?', d.macX64, 'Get the Intel build (without HOI4 Agent Tools and 3D).');
     }
   }
   function syncStep() {
@@ -101,6 +101,51 @@
       pick();
       syncStep();
     }).catch(function () {});
+  }
+
+  // Big video card: play in place with the no-cookie YouTube player. Without script it is a plain link.
+  var vs = document.querySelector('a.vstage[data-yt]');
+  if (vs) {
+    vs.addEventListener('click', function (e) {
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + vs.getAttribute('data-yt') + '?autoplay=1';
+      f.title = vs.getAttribute('aria-label').replace(/^Play /, '');
+      f.allow = 'autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      var box = document.createElement('div');
+      box.className = 'vstage';
+      box.appendChild(f);
+      vs.replaceWith(box);
+      f.focus();
+    });
+  }
+
+  // Pictures that open large in a dialog.
+  var dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    var big = dlg.querySelector('img');
+    var cap = dlg.querySelector('.lbcap');
+    var closeBtn = dlg.querySelector('.lbclose');
+    var opener = null;
+    Array.prototype.forEach.call(document.querySelectorAll('button.shot'), function (b) {
+      b.addEventListener('click', function () {
+        var src = b.querySelector('img');
+        opener = b;
+        big.src = src.currentSrc || src.src;
+        big.alt = src.alt;
+        cap.textContent = b.querySelector('.cap').textContent;
+        dlg.showModal();
+        closeBtn.focus();
+      });
+    });
+    closeBtn.addEventListener('click', function () { dlg.close(); });
+    // The dialog fills its whole box, so a click that lands on the dialog itself is a click on the backdrop.
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    // The close button is the only control, so Tab stays on it.
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); } });
+    dlg.addEventListener('close', function () { if (opener) opener.focus(); });
   }
 
   // Phone menu: close on a link click, on Escape and on a click outside.
