@@ -3,6 +3,8 @@
 name = "hoi4-factory-panel"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+# Keep the workers.dev address when custom domains are attached (routes turn it off by default).
+workers_dev = true
 
 [assets]
 directory = "./dist"
