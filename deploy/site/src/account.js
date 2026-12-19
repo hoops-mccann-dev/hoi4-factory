@@ -346,6 +346,7 @@
         var open = function (focusIdx) {
           closeAllMsel(dd);
           lb.hidden = false; btn.setAttribute('aria-expanded', 'true'); dd.classList.add('open');
+          cue();
           var i = typeof focusIdx === 'number' ? focusIdx : Math.max(0, items.findIndex(function (li) { return li.getAttribute('aria-selected') === 'true'; }));
           if (items[i]) items[i].focus();
         };
@@ -371,6 +372,8 @@
         btn.addEventListener('keydown', function (e) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowUp' ? items.length - 1 : undefined); }
         });
+        var cue = function () { lb.classList.toggle('more', lb.scrollTop + lb.clientHeight < lb.scrollHeight - 2); };
+        lb.addEventListener('scroll', cue);
         lb.addEventListener('click', function (e) { var li = e.target.closest('[role="option"]'); if (li) { toggle(li); li.focus(); } });
         lb.addEventListener('keydown', function (e) {
           var i = items.indexOf(document.activeElement);
