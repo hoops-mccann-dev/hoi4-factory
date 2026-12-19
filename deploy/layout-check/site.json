@@ -35,7 +35,7 @@
     "card": ".tcard, .vcard, .shot, ol.gs > li, .flow, .dlcard, .step, .dltool, .cmd, .row, .gcard, .soonbig, .relcard, .hcard, .hvid",
     "heading": ".eyebrow, h2, h3",
     "loose": "p",
-    "looseExempt": ".section-head, .hero, .pagehead, footer, header, .gsnote, .note, .vline, .altline, .lbbox, .gsend, .dlcenter",
+    "looseExempt": ".section-head, .hero, .pagehead, footer, header, .gsnote, .note, .vline, .altline, .lbbox, .gsend, .dlcenter, .dlweb",
     "sizes": [
       12,
       14,
