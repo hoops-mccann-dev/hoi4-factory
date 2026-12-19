@@ -119,10 +119,15 @@ try {
     const page = await context.newPage();
     for (const url of config.pages) {
       await page.goto(url, { waitUntil: 'load' });
+      // Pages that fill in from an API (the account page) are audited once it has answered.
+      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
       const findings = await page.evaluate(auditLayout, config.audit);
       findings.push(...await scrollTest(page, vp.height));
-      if (vp.mobile && await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) findings.push({ rule: 'overflow-x', detail: 'the page scrolls sideways at phone width' });
+      // A mobile browser widens its layout viewport to fit wide content, so compare with the device width.
+      if (vp.mobile && await page.evaluate((w) => document.documentElement.scrollWidth > w + 1 || innerWidth > w + 1, vp.width)) findings.push({ rule: 'overflow-x', detail: 'the page scrolls sideways at phone width' });
+      // Content can also run past the edge while an ancestor clips it, so nothing scrolls: find it by box.
+      if (vp.mobile) { const past = await page.evaluate((w) => { const out = []; for (const el of document.querySelectorAll('main *')) { const r = el.getBoundingClientRect(); if (r.width && r.height && r.right > w + 1 && getComputedStyle(el).position !== 'fixed' && !el.closest('[hidden], details:not([open]) > :not(summary)')) out.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '')) + ' right ' + Math.round(r.right)); } return out.slice(0, 3); }, vp.width); if (past.length) findings.push({ rule: 'overflow-x', detail: 'content runs past the right edge at phone width: ' + past.join(', ') }); }
       total += findings.length;
       console.log(`${vp.name} ${url}: ${findings.length} finding(s)`);
       for (const f of findings) console.log(`  [${f.rule}] ${f.detail}${f.sample ? ` :: ${f.sample}` : ''}`);

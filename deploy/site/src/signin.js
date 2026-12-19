@@ -170,17 +170,23 @@
   }
 
   function render() {
-    if (!account && body.dataset.accounts === 'up') {
+    var resetting = view === 'reset';
+    if (view === 'reset') {
+      setText($('signin-title'), 'Choose a new password');
+      setText($('signin-eyebrow'), 'Password reset');
+      setText($('signin-lead'), 'Pick a new password for your HOI4 Factory account.');
+    } else if (!account && body.dataset.accounts === 'up') {
       setText($('signin-title'), 'Welcome back');
       setText($('signin-eyebrow'), 'Sign in');
       setText($('signin-lead'), 'Sign in to your HOI4 Factory account. An account is optional.');
     }
     var signedIn = !!account;
-    show(el.signedIn, signedIn);
+    show(el.signedIn, signedIn && !resetting);
+    show($('reset-form'), resetting);
     show(el.signin, !signedIn && view === 'signin');
     show(el.signup, !signedIn && view === 'signup');
     show(el.forgot, !signedIn && view === 'forgot');
-    body.dataset.view = signedIn ? 'signed-in' : view;
+    body.dataset.view = resetting ? 'reset' : signedIn ? 'signed-in' : view;
     if (signedIn) {
       setText(el.signedInEmail, account.email);
       show(el.verifyNote, account.email_verified === false);
@@ -213,7 +219,7 @@
     var title = document.getElementById('signin-title');
     if (title) title.textContent = 'You are signed in';
     setText($('signin-eyebrow'), 'Account');
-    setText($('signin-lead'), 'Your projects and settings stay in sync with HOI4 Agentic Setup.');
+    setText($('signin-lead'), 'Use this account in HOI4 Agentic Setup and in the browser edition.');
     if (el.signinPassword) el.signinPassword.value = '';
     if (el.signupPassword) el.signupPassword.value = '';
     render();
@@ -376,7 +382,81 @@
     showError(el.signinError, text);
   }
 
+  // ---------- mail links ---------------------------------------------------------------
+
+  var resetToken = '';
+
+  // Reads verify_token and reset_token once, then removes them from the address.
+  function takeTokens() {
+    var found = { verify: '', reset: '' };
+    if (typeof URLSearchParams !== 'function') return found;
+    var params = new URLSearchParams(location.search || '');
+    found.verify = params.get('verify_token') || '';
+    found.reset = params.get('reset_token') || '';
+    if (found.verify || found.reset) {
+      params.delete('verify_token');
+      params.delete('reset_token');
+      var rest = params.toString();
+      if (history.replaceState) history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    }
+    return found;
+  }
+
+  function mailNote(on) { show($('mail-note'), on); }
+
+  function verifyEmail(token) {
+    setStatus('Confirming your email address...');
+    return api('POST', '/auth/verify-email', { token: token }).then(function (r) {
+      if (r.ok) {
+        setStatus('Your email address is confirmed.');
+        mailNote(true);
+      } else if (r.network || r.status >= 500) {
+        setStatus(r.network ? NETWORK_TEXT : SERVER_TEXT);
+      } else {
+        setStatus('This link has expired or was already used. Sign in to send a new one.');
+      }
+    });
+  }
+
+  function onReset(event) {
+    event.preventDefault();
+    var err = $('reset-error');
+    showError(err, '');
+    show($('reset-expired'), false);
+    var p1 = $('reset-password').value, p2 = $('reset-password2').value;
+    if (!p1 || !p2) { showError(err, 'Type your new password twice.'); return; }
+    if (p1 !== p2) { showError(err, 'The two passwords are not the same.'); return; }
+    var btn = $('reset-submit');
+    busy($('reset-form'), btn, true, 'Changing...');
+    api('POST', '/auth/password-reset/confirm', { token: resetToken, new_password: p1 }).then(function (r) {
+      busy($('reset-form'), btn, false);
+      $('reset-password').value = '';
+      $('reset-password2').value = '';
+      if (r.ok) {
+        resetToken = '';
+        account = null;
+        if (window.HFAccount) window.HFAccount.clear();
+        setStatus('Your password is changed. Sign in with your new password.');
+        mailNote(true);
+        goto('signin');
+        return;
+      }
+      var code = r.error && r.error.code;
+      if (code === 'invalid_request' && r.error.message) { showError(err, r.error.message); return; }
+      if (!r.network && r.status < 500 && r.status !== 429) {
+        showError(err, 'This link has expired or was already used. Reset links work for 30 minutes, once.');
+        show($('reset-expired'), true);
+        return;
+      }
+      showError(err, messageFor(r));
+    });
+  }
+
   function start() {
+    var tokens = takeTokens();
+    resetToken = tokens.reset;
+    if ($('reset-form')) $('reset-form').addEventListener('submit', onReset);
+    if ($('reset-again')) $('reset-again').addEventListener('click', function () { show($('reset-expired'), false); showError($('reset-error'), ''); goto('forgot'); });
     if (el.signin) el.signin.addEventListener('submit', onSignin);
     if (el.signup) el.signup.addEventListener('submit', onSignup);
     if (el.forgot) el.forgot.addEventListener('submit', onForgot);
@@ -394,19 +474,19 @@
       render();
     });
 
-    view = viewFromHash();
+    view = resetToken ? 'reset' : viewFromHash();
     body.dataset.accounts = 'checking';
     render();
     errorFromQuery();
 
-    api('GET', '/auth/me').then(function (r) {
+    (tokens.verify ? verifyEmail(tokens.verify) : Promise.resolve()).then(function () { return api('GET', '/auth/me'); }).then(function (r) {
       if (r.network || r.status >= 500) {
         setDown();
         return;
       }
       body.dataset.accounts = 'up';
       var title = document.getElementById('signin-title');
-      if (title) title.textContent = 'Welcome back';
+      if (title && view !== 'reset') title.textContent = 'Welcome back';
       if (r.ok && r.data && r.data.account) {
         setSignedIn(r.data.account);
       } else {

@@ -58,7 +58,7 @@
           <span class="profmeta" id="p-since"></span>
         </div>
       </div>
-      <p id="p-verify" class="acnote" hidden>Check your inbox for the verification link. <button id="p-resend" class="linkbtn" type="button">Send the link again</button></p>
+      <p id="p-verify" class="verifynote" hidden>Confirm your address with the link we sent you. <button id="p-resend" class="linkbtn" type="button">Send the link again</button></p>
       <form id="profile-form" novalidate>
         <div class="field"><label for="p-name">Display name</label><input id="p-name" name="display_name" type="text" maxlength="64" autocomplete="nickname" placeholder="How your name shows in HOI4 Agentic Setup"></div>
         <fieldset class="swatches">
@@ -76,6 +76,7 @@
       <form id="prefs-form" novalidate>
         <div id="prefs-list" class="prefs"></div>
         <p id="prefs-empty" class="acempty" hidden>No settings to change here yet.</p>
+        <p class="acnote">Usage sharing and fault reports are set on each computer, in HOI4 Agentic Setup and the tools.</p>
         <p id="prefs-error" class="autherr" role="alert" hidden></p>
         <div class="acactions"><button id="prefs-save" class="btn primary" type="submit">Save settings</button><span id="prefs-ok" class="authok" role="status" hidden>Saved</span></div>
       </form>
@@ -95,7 +96,7 @@
       <h3>Devices and sessions</h3>
       <ul id="sessions" class="rowsl"></ul>
       <p id="sessions-error" class="autherr" role="alert" hidden></p>
-      <div class="acactions"><button id="signout-all" class="btn" type="button">Sign out everywhere</button></div>
+      <div class="acactions"><button id="signout-all" class="btn" type="button">Sign out of all devices</button><span class="acnote inline">This device too.</span></div>
     </section>
 
     <section class="accard" id="data" aria-labelledby="h-data">
@@ -109,16 +110,18 @@
       <p class="acsub">One JSON file with everything HOI4 Factory holds about your account.</p>
       <div class="acactions"><button id="export" class="btn" type="button">Download my data</button><span id="export-error" class="autherr inline" role="alert" hidden></span></div>
 
+      <div class="dangerzone">
       <h3>Delete account</h3>
       <p class="acsub">This deletes your account, your sessions and your synced projects and settings. Your mods on your computer are not touched. This cannot be undone.</p>
       <button id="del-open" class="btn danger" type="button">Delete my account</button>
       <form id="del-form" class="delbox" novalidate hidden>
-        <p><strong>Are you sure?</strong> Type your email address to confirm.</p>
+        <p id="del-ask"><strong>Are you sure?</strong> Type your email address and password to confirm.</p>
         <div class="field"><label for="del-email">Email address</label><input id="del-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
         <div class="field" id="del-pw-field"><label for="del-pw">Password</label><input id="del-pw" type="password" autocomplete="current-password"></div>
         <p id="del-error" class="autherr" role="alert" hidden></p>
-        <div class="acactions"><button id="del-confirm" class="btn danger" type="submit">Delete my account</button><button id="del-cancel" class="btn" type="button">Cancel</button></div>
+        <div class="acactions"><button id="del-cancel" class="btn" type="button">Cancel</button><button id="del-confirm" class="btn danger" type="submit">Delete my account</button></div>
       </form>
+      </div>
     </section>
   </div>
 </div>

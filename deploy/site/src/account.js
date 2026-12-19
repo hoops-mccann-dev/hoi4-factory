@@ -8,7 +8,19 @@
   var COLOURS = ['red', 'orange', 'amber', 'green', 'teal', 'blue', 'indigo', 'purple', 'pink', 'slate'];
 
   // Settings shared with HOI4 Agentic Setup, by their key in /sync/preferences. Unknown keys are kept.
-  var PREFS = window.HF_PREFS || [];
+  // The setup assistant: the labels are the ones HOI4 Agentic Setup shows. Older desktop builds
+  // stored it as aiProvider, so that is read as a fallback, and only assistant is written.
+  var ASSISTANTS = [
+    ['free', 'Free model'], ['claude_account', 'Claude'], ['codex', 'Codex'], ['gemini_account', 'Gemini (account, experimental)'],
+    ['grok_account', 'Grok (account, experimental)'], ['claude', 'Claude API key'], ['gemini', 'Gemini API key'], ['grok', 'Grok API key'],
+    ['openai', 'OpenAI API key'], ['kimi', 'Kimi'], ['glm', 'GLM'], ['deepseek', 'DeepSeek'], ['openrouter', 'OpenRouter'],
+    ['local', 'Local model'], ['custom', 'Other provider']
+  ];
+  var PREFS = [{
+    key: 'assistant', fallback: 'aiProvider', label: 'Setup assistant', default: 'free',
+    help: 'The AI that analyzes and prepares your mod in HOI4 Agentic Setup. Keys and sign-ins stay on each computer.',
+    options: ASSISTANTS.map(function (a) { return { value: a[0], label: a[1] }; })
+  }];
 
   var body = document.body;
   var account = null;
@@ -114,8 +126,8 @@
       inp.setAttribute('aria-label', lab.title);
       var dot = document.createElement('span');
       dot.className = 'swdot' + (c ? '' : ' auto');
-      dot.style.background = window.HFAccount && c ? window.HFAccount.colour(c) : '';
-      if (!c) dot.textContent = 'A';
+      dot.style.background = window.HFAccount ? (c ? window.HFAccount.colour(c) : window.HFAccount.autoColour(account)) : '';
+      if (!c) { dot.textContent = 'Auto'; }
       lab.appendChild(inp); lab.appendChild(dot);
       row.appendChild(lab);
     });
@@ -162,7 +174,8 @@
     show($('prefs-empty'), !PREFS.length);
     show($('prefs-save').parentNode, !!PREFS.length);
     PREFS.forEach(function (p) {
-      var v = Object.prototype.hasOwnProperty.call(prefsData, p.key) ? prefsData[p.key] : p.default;
+      var has = function (k) { return k && Object.prototype.hasOwnProperty.call(prefsData, k) && prefsData[k] !== null && prefsData[k] !== ''; };
+      var v = has(p.key) ? prefsData[p.key] : has(p.fallback) ? prefsData[p.fallback] : p.default;
       var row = document.createElement('div');
       row.className = 'pref';
       var id = 'pref-' + p.key.replace(/[^a-z0-9]+/gi, '-');
@@ -179,7 +192,9 @@
         ctl.type = 'checkbox'; ctl.className = 'switch'; ctl.checked = !!v; ctl.setAttribute('role', 'switch');
       } else if (p.options) {
         ctl = document.createElement('select');
-        p.options.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === v) op.selected = true; ctl.appendChild(op); });
+        var opts = p.options.slice();
+        if (typeof v === 'string' && !opts.some(function (o) { return o.value === v; })) opts.unshift({ value: v, label: v });
+        opts.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === v) op.selected = true; ctl.appendChild(op); });
       } else {
         ctl = document.createElement('input'); ctl.type = 'text'; ctl.value = v == null ? '' : v;
       }
@@ -259,7 +274,7 @@
         main.appendChild(m);
         li.appendChild(main);
         var btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'btn small'; btn.textContent = 'Sign out';
+        btn.type = 'button'; btn.className = 'btn small'; btn.textContent = s.current ? 'Sign out here' : 'Sign out';
         btn.setAttribute('aria-label', 'Sign out ' + device(s.user_agent) + (s.current ? ', this device' : ''));
         btn.addEventListener('click', function () {
           busy(btn, true, 'Signing out...');
@@ -300,7 +315,7 @@
         var main = document.createElement('div'); main.className = 'rowlt';
         var t = document.createElement('strong'); t.textContent = p.name || 'Unnamed project';
         var m = document.createElement('span'); m.className = 'rowlm';
-        m.textContent = (p.mod_folder ? p.mod_folder + '. ' : '') + (p.updated_at ? 'Synced ' + ago(p.updated_at) : '');
+        m.textContent = [p.mod_folder, p.updated_at ? 'synced ' + ago(p.updated_at) : ''].filter(Boolean).join(' \u00b7 ');
         main.appendChild(t); main.appendChild(m);
         li.appendChild(main);
         ul.appendChild(li);
@@ -332,7 +347,13 @@
     show($('del-form'), true);
     show($('del-open'), false);
     show($('del-pw-field'), account.has_password !== false);
-    $('del-email').focus();
+    text($('del-ask'), '');
+    var ask = $('del-ask');
+    var strong = document.createElement('strong'); strong.textContent = 'Are you sure?';
+    ask.appendChild(strong);
+    ask.appendChild(document.createTextNode(account.has_password !== false ? ' Type your email address and password to confirm.' : ' Type your email address to confirm.'));
+    $('del-form').scrollIntoView({ block: 'nearest' });
+    $('del-email').focus({ preventScroll: true });
   }
   function onDeleteCancel() {
     show($('del-form'), false);

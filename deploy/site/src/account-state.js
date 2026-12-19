@@ -77,6 +77,7 @@
     api: API,
     get: function () { return current; },
     colour: function (name) { return SHADES[name] || ''; },
+    autoColour: function (a) { return colourOf({ id: a && a.id, email: a && a.email }); },
     set: set,
     clear: clear,
     signout: signout,

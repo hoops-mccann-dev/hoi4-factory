@@ -32,6 +32,7 @@
 </div>
 <section class="first" aria-label="Account"><div class="wrap">
 <p id="signin-status" class="authstatus" role="status" aria-live="polite"></p>
+<p id="mail-note" class="authnote" hidden>Registered in HOI4 Agentic Setup? You can return to it now.</p>
 <div class="authgrid">
 <div class="authcard">
 
@@ -56,7 +57,17 @@
     <h2>Reset your password</h2>
     <div class="field"><label for="forgot-email">Email address</label><input id="forgot-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div>
     <button id="forgot-submit" class="btn primary block" type="submit">Send reset link</button>
-    <p id="forgot-done" class="authok" role="status" hidden>If an account exists for that address, a reset link is on its way. The link opens the reset page of HOI4 Agentic Setup.</p>
+    <p id="forgot-done" class="authok" role="status" hidden>If an account exists for that address, a reset link is on its way. It works for 30 minutes.</p>
+    <p class="authlinks"><a href="#signin" data-view="signin">Back to sign in</a></p>
+  </form>
+
+  <form id="reset-form" novalidate hidden>
+    <h2>Choose a new password</h2>
+    <p id="reset-error" class="autherr" role="alert" hidden></p>
+    <p id="reset-expired" class="authlinks resetagain" hidden><button id="reset-again" class="btn block" type="button">Send a new link</button></p>
+    <div class="field"><label for="reset-password">New password (at least 10 characters)</label><input id="reset-password" name="new-password" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="field"><label for="reset-password2">Type it again</label><input id="reset-password2" name="new-password-again" type="password" autocomplete="new-password" required></div>
+    <button id="reset-submit" class="btn primary block" type="submit">Change password</button>
     <p class="authlinks"><a href="#signin" data-view="signin">Back to sign in</a></p>
   </form>
 
