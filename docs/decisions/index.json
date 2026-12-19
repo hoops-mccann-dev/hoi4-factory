@@ -5808,7 +5808,7 @@
         "factory-product",
         "quality"
       ],
-      "rule": "The existing HOI4 Factory build is deployed on the maintainer's Cloudflare account, on free Cloudflare products wherever possible: hoi4factory.app is the main website with product information and downloads, panel. is the web interface, api. is the backend API and docs. is the documentation. Deployment only, no new Factory features. No Oracle Cloud, no bought server and no paid service without his approval, and the domain's mail records are never touched.",
+      "rule": "The existing HOI4 Factory build is deployed on the maintainer's Cloudflare account, on free Cloudflare products wherever possible: hoi4factory.app is the main website with product information and downloads, panel. is the web interface, api. is the backend API and docs. is the documentation. The latest build is deployed as it is, and functionality comes later: the site need not be fully functional, parts that need the server say plainly that they are not connected, and no bigger host is sought. No Oracle Cloud, no bought server and no paid service without his approval, and the domain's mail records are never touched.",
       "entry": "factory.md#d-404",
       "replaces": [],
       "amended_by": []
