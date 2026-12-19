@@ -102,6 +102,8 @@ pub struct Account {
     /// Agent tasks are gated on this flag by later stages (see `Principal::require_verified`).
     pub email_verified: bool,
     pub display_name: String,
+    /// One name from [`crate::text::AVATAR_COLORS`], or `None` when the person has not chosen.
+    pub avatar_color: Option<String>,
     pub github_linked: bool,
     pub has_password: bool,
     pub created_at: DateTime<Utc>,

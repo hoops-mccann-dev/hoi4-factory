@@ -4,7 +4,9 @@ use serde_json::{Value, json};
 
 use crate::error::ApiError;
 use crate::ids::{AccountId, SessionId};
+use crate::model::Account;
 use crate::password::PasswordHasher;
+use crate::text::{normalize_avatar_color, normalize_display_name};
 use crate::ratelimit;
 use crate::service::{AccountsState, Principal};
 use crate::store::SessionMeta;
@@ -42,6 +44,35 @@ impl AccountsState {
         } else {
             Err(ApiError::invalid_credentials())
         }
+    }
+
+    /// Changes the display name and the avatar colour. A field left out stays as it is. An empty
+    /// display name goes back to the address's local part, and `avatar_color: null` clears it.
+    pub async fn update_profile(
+        &self,
+        principal: &Principal,
+        display_name: Option<String>,
+        avatar_color: Option<Option<String>>,
+    ) -> Result<Account, ApiError> {
+        let display_name = display_name
+            .map(|name| normalize_display_name(Some(&name), &principal.account.email))
+            .transpose()?;
+        let avatar_color = match avatar_color {
+            None => None,
+            Some(None) => Some(None),
+            Some(Some(raw)) => Some(Some(normalize_avatar_color(&raw)?)),
+        };
+        let row = self
+            .inner
+            .store
+            .update_profile(
+                principal.account_id(),
+                display_name.as_deref(),
+                avatar_color.as_ref().map(|c| c.as_deref()),
+            )
+            .await?
+            .ok_or_else(ApiError::unauthenticated)?;
+        Ok(row.view())
     }
 
     /// Sets a new password and ends every other session. The caller's own session stays.

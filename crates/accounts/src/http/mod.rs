@@ -5,7 +5,7 @@ use axum::extract::{Request, State};
 use axum::http::{Method, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, post, put};
+use axum::routing::{delete, get, patch, post, put};
 
 use crate::config::origin_of;
 use crate::error::{ApiError, RetryClass};
@@ -35,6 +35,7 @@ pub use extract::{ApiJson, ClientIp};
 /// | `POST /auth/resend-verification` | Send a new verification mail |
 /// | `GET /auth/github/start` | Begin GitHub sign-in (`?link=1` links the signed-in account) |
 /// | `GET /auth/github/callback` | Finish GitHub sign-in |
+/// | `PATCH /account/profile` | Change the display name or the avatar colour (a palette name or null) |
 /// | `POST /account/password` | Change the password, end every other session |
 /// | `GET /account/sessions`, `DELETE /account/sessions/{id}` | List, end one session |
 /// | `GET /account/export` | One JSON document with everything held about the account |
@@ -67,6 +68,7 @@ pub fn router(state: AccountsState) -> Router {
         .route("/auth/resend-verification", post(auth::resend_verification))
         .route("/auth/github/start", get(auth::github_start))
         .route("/auth/github/callback", get(auth::github_callback))
+        .route("/account/profile", patch(account::update_profile))
         .route("/account/password", post(account::change_password))
         .route("/account/sessions", get(account::list_sessions))
         .route("/account/sessions/{id}", delete(account::revoke_session))
