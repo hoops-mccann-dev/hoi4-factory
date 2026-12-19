@@ -151,6 +151,7 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-389](../operations.md#d-389) | 2026-12-19 | Every tool release is out on 19 December 2026 by 21:00: Agent Tools 4.23.0, imagegen 1.0.0, the kit and Setup 1.0.0. What is not ready moves to the next patch release. |
 | [D-390](../operations.md#d-390) | 2026-12-19 | The Zero-to-Hero tutorial is filmed on Monday 21 December 2026. Everything it needs is ready on 19 December, the Live Tools videos and the trailer of the total conversion mod included. |
 | [D-391](../operations.md#d-391) | 2026-12-19 | The full Chaos Redux trailer is built on 30 December 2026. It is the final trailer, with a story, and the most impressive one so far. |
+| [D-392](../operations.md#d-392) | 2026-12-19 | Chaos Redux ships all 88 specified events at full depth on 1 January 2027, beside the 38 built ones. No large event is cut down. Each daily batch is split over parallel event lanes. |
 
 ## Replaced or expired on this topic
 

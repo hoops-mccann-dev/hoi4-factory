@@ -33,6 +33,7 @@ Decisions governing the Chaos Redux mod. These are the rules in force on this to
 | [D-387](../operations.md#d-387) | 2026-12-19 | Chaos Redux development resumes on the evening of 19 December 2026 and the mod is released on 1 January 2027. The existing mod is audited and repaired first. From the evening of 20 December ten new events are implemented per day, in an order set by shared systems and dependencies. |
 | [D-387 (see operations)](../operations.md#d-387) | 2026-12-19 | Chaos Redux resumes on 19 December 2026 and is released on 1 January 2027: audit and repair first, then ten new events per day from 20 December. |
 | [D-391](../operations.md#d-391) | 2026-12-19 | The full Chaos Redux trailer is built on 30 December 2026. It is the final trailer, with a story, and the most impressive one so far. |
+| [D-392](../operations.md#d-392) | 2026-12-19 | Chaos Redux ships all 88 specified events at full depth on 1 January 2027, beside the 38 built ones. No large event is cut down. Each daily batch is split over parallel event lanes. |
 
 ## Replaced or expired on this topic
 

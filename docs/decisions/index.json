@@ -3040,6 +3040,25 @@
       "amended_by": []
     },
     {
+      "id": "D-392",
+      "ids": [
+        "D-392"
+      ],
+      "label": "D-392",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "chaos-redux"
+      ],
+      "rule": "Chaos Redux ships all 88 specified events at full depth on 1 January 2027, beside the 38 built ones. No large event is cut down. Each daily batch is split over parallel event lanes.",
+      "entry": "operations.md#d-392",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
