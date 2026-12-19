@@ -178,7 +178,7 @@ const SEARCH_ICON = `<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" c
 const ROCKET_ICON = `<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3.5 2.2 5 5.8 4.5 10.5l-2 2.5h-5l-2-2.500C7 8.300 8.500 4.700 12 2.5z"/><circle cx="12" cy="9.500" r="1.700"/><path d="M7.500 12.500 4.500 15.500l.7 3.300 3.300-1.800M16.500 12.500l3 3-.7 3.300-3.300-1.800M12 17.500V21"/></symbol>`;
 const BOOK_ICON = `<symbol id="i-openbook" viewBox="0 0 24 24"><path d="M12 6.5C10 4.800 7 4.200 3.500 4.500v14c3.500-.3 6.500.3 8.500 2 2-1.700 5-2.300 8.500-2v-14C17 4.200 14 4.800 12 6.500zM12 6.500V20.500"/></symbol>`;
 const LAYERS_ICON = `<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.500l9 4.500 9-4.500z"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500"/></symbol>`;
-const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play", "i-portrait"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
+const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-chevron", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play", "i-portrait"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
 const DOCS_TOKENS = `
   /* docs layout. Every measurement points at a site token or is a docs-only measure. */
   --docs-header-h: calc(var(--btn-h-small) + var(--space-3) * 2 + var(--border-w));
@@ -333,7 +333,9 @@ h1+.notice{margin-bottom:var(--docs-sub-gap)}
  .mnav .navlist{padding:0 var(--space-4) var(--space-5) var(--space-2);max-height:60vh;overflow:auto}
  main{padding:var(--space-6) 0 var(--space-7)}
 }`;
-const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}\n${siteOverrides}${CSS_BODY}`;
+// The signed-in header menu: the same rules as the site, from its marked block.
+const ACCOUNT_CSS = (readFileSync(join(here, "..", "site", "src", "style.css"), "utf8").match(/\/\* account-menu start[\s\S]*?account-menu end \*\//) || fail("site style.css has no account-menu block"))[0];
+const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}\n${siteOverrides}${CSS_BODY}\n${ACCOUNT_CSS}`;
 
 function sections() {
   const order = [];
@@ -474,6 +476,7 @@ pages.length = 0; pages.push(...built);
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 copyFileSync(join(here, "brand-mark.png"), join(dist, "brand-mark.png"));
+copyFileSync(join(here, "..", "site", "src", "account-state.js"), join(dist, "account-state.js"));
 mkdirSync(join(dist, "img"), { recursive: true });
 copyFileSync(join(here, "assets", "setup-home.webp"), join(dist, "img", "setup-home.webp"));
 copyFileSync(join(here, "node_modules", "mermaid", "dist", "mermaid.min.js"), join(dist, "mermaid.min.js"));

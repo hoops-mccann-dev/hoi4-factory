@@ -13,6 +13,16 @@
     </nav>
     <div class="hactions">
       <a class="signin" href="/signin"{{cur:signin}}>Sign in</a>
+      <details class="acct" hidden>
+        <summary aria-label="Your account"><span class="av" aria-hidden="true"></span><span class="aname"></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <div class="apop">
+          <p class="awho"><span class="av" aria-hidden="true"></span><span><strong class="aname"></strong><span class="aemail"></span></span></p>
+          <ul>
+            <li><a href="/signin">Account</a></li>
+            <li><button type="button" class="asignout">Sign out</button></li>
+          </ul>
+        </div>
+      </details>
       <a class="btn primary small hdl" href="/downloads" aria-label="Download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span class="btxt">Download</span></a>
       <details class="menu">
         <summary aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></summary>
@@ -22,10 +32,12 @@
           <li><a href="https://docs.hoi4factory.app/">Docs</a></li>
           <li><a href="/tutorials">Tutorials</a></li>
           <li><a href="/community">Community</a></li>
-          <li><a href="/signin">Sign in</a></li>
+          <li class="m-signin"><a href="/signin">Sign in</a></li>
+          <li class="m-acct" hidden><a href="/signin">Account</a></li>
           <li><a href="/downloads">Download</a></li>
         </ul>
       </details>
     </div>
   </div>
 </header>
+<script src="/account-state.js"></script>

@@ -850,3 +850,44 @@ footer.site .legal .updated { margin-left: 0; }
 @media (max-width: 1000px) { .hgrid.seven { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hgrid.seven .hcard:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .hgrid.seven { grid-template-columns: 1fr; } }
 .rtext h3, .hcard h3 { text-wrap: balance; }
+
+/* account-menu start: the signed-in header, shared with the docs build */
+.acct[hidden], .signin[hidden], .m-signin[hidden], .m-acct[hidden] { display: none !important; }
+.acct { position: relative; }
+.acct summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); height: var(--btn-h-small); padding: 0 var(--space-2) 0 4px; border: var(--border-w) solid var(--color-line); border-radius: 999px; color: var(--color-text-strong); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.acct summary::-webkit-details-marker { display: none; }
+.acct summary:hover, .acct[open] summary { border-color: var(--color-line-strong); background: var(--color-surface-hover); }
+.acct summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.acct .av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: var(--fs-sm); font-weight: var(--fw-bold, 700); line-height: 1; background: #6d5efc; }
+.acct summary .aname { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct .chev { width: 16px; height: 16px; color: var(--color-text-soft); transition: transform .15s; }
+.acct[open] .chev { transform: rotate(180deg); }
+.acct .apop { position: absolute; right: 0; top: 52px; z-index: 30; width: 272px; padding: var(--space-2); background: var(--color-surface-strong); border: var(--border-w) solid var(--color-line); border-radius: var(--radius-md); box-shadow: var(--shadow-pop); }
+.acct .awho { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); border-bottom: var(--border-w) solid var(--color-line); }
+.acct .awho > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.acct .awho strong, .acct .awho .aemail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct .awho strong { color: var(--color-text-strong); font-size: var(--fs-md); }
+.acct .awho .aemail { color: var(--color-text-soft); font-size: var(--fs-sm); }
+.acct ul { margin: 0; padding: 0; list-style: none; }
+.acct li { margin: 0; }
+.acct li a, .acct li button { display: block; width: 100%; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--color-text-soft); text-align: left; text-decoration: none; font: inherit; font-size: var(--fs-md); border-radius: var(--radius-sm); cursor: pointer; }
+.acct li a:hover, .acct li button:hover, .acct li a:focus-visible, .acct li button:focus-visible { background: var(--color-surface-hover); color: var(--color-text-strong); }
+@media (max-width: 900px) { .acct summary .aname, .acct summary .chev { display: none; } .acct summary { padding: 0 3px; } }
+/* account-menu end */
+
+/* signed-in card on the sign-in page */
+#signed-in { display: flex; flex-direction: column; gap: var(--space-3); padding: 0; margin: 0; }
+#signed-in .btn { font-family: inherit; }
+.authcard #signed-in [hidden] { display: none; }
+#signed-in[hidden] { display: none; }
+.whoami { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-2); }
+.whoami > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.whoami strong { color: var(--color-text-strong); font-size: var(--fs-lg); overflow-wrap: anywhere; }
+.whoami #signed-in-email { color: var(--color-text-soft); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; }
+.bigav { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 50%; color: #fff; font-size: var(--fs-xl); font-weight: var(--fw-bold); background: #6d5efc; }
+@media (max-width: 900px) {
+  header.site .wrap { position: relative; }
+  .acct { position: static; }
+  .acct .apop { right: 0; top: calc(100% - 4px); width: min(300px, calc(100vw - 2 * var(--space-4))); }
+}
+.acct .awho strong, .acct .awho .aemail { white-space: normal; overflow-wrap: anywhere; }

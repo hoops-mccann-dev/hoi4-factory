@@ -170,6 +170,11 @@
   }
 
   function render() {
+    if (!account && body.dataset.accounts === 'up') {
+      setText($('signin-title'), 'Welcome back');
+      setText($('signin-eyebrow'), 'Sign in');
+      setText($('signin-lead'), 'Sign in to your HOI4 Factory account. An account is optional.');
+    }
     var signedIn = !!account;
     show(el.signedIn, signedIn);
     show(el.signin, !signedIn && view === 'signin');
@@ -204,6 +209,11 @@
 
   function setSignedIn(acct) {
     account = acct;
+    if (window.HFAccount) window.HFAccount.set(acct);
+    var title = document.getElementById('signin-title');
+    if (title) title.textContent = 'You are signed in';
+    setText($('signin-eyebrow'), 'Account');
+    setText($('signin-lead'), 'Your projects and settings stay in sync with HOI4 Agentic Setup.');
     if (el.signinPassword) el.signinPassword.value = '';
     if (el.signupPassword) el.signupPassword.value = '';
     render();
@@ -315,6 +325,7 @@
         return;
       }
       account = null;
+      if (window.HFAccount) window.HFAccount.clear();
       view = 'signin';
       setStatus('You are signed out.');
       render();
@@ -373,6 +384,10 @@
     if (el.resend) el.resend.addEventListener('click', onResend);
     if (el.signinShow && el.signinPassword) el.signinShow.addEventListener('click', onShow);
     document.addEventListener('click', onNavClick);
+    // The header menu signed out on this page: show the form again.
+    window.addEventListener('hf-account', function (e) {
+      if (!e.detail && account) { account = null; view = 'signin'; setStatus('You are signed out.'); render(); }
+    });
     window.addEventListener('hashchange', function () {
       view = viewFromHash();
       clearErrors();
@@ -395,6 +410,7 @@
       if (r.ok && r.data && r.data.account) {
         setSignedIn(r.data.account);
       } else {
+        if (window.HFAccount) window.HFAccount.clear();
         render();
       }
     });

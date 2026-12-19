@@ -25,9 +25,9 @@
 <main id="main">
 <div class="phead">
   <div class="wrap pagehead">
-    <p class="eyebrow">Sign in</p>
+    <p class="eyebrow" id="signin-eyebrow">Sign in</p>
     <h1 id="signin-title">Accounts open soon</h1>
-    <p class="lead">Sign in to your HOI4 Factory account. An account is optional.</p>
+    <p class="lead" id="signin-lead">Sign in to your HOI4 Factory account. An account is optional.</p>
   </div>
 </div>
 <section class="first" aria-label="Account"><div class="wrap">
@@ -61,10 +61,10 @@
   </form>
 
   <section id="signed-in" hidden>
-    <h2>You are signed in</h2>
-    <p>Signed in as <strong id="signed-in-email"></strong>.</p>
+    <p class="whoami"><span class="bigav" data-acct-av aria-hidden="true"></span><span><strong data-acct-name></strong><span id="signed-in-email" data-acct-email></span></span></p>
     <p id="signed-in-verify" hidden>Your email address is not verified yet. <button id="resend-verification" class="linkbtn" type="button">Send the link again</button></p>
-    <button id="signout" class="btn" type="button">Sign out</button>
+    <!--account-link-->
+    <button id="signout" class="btn block" type="button">Sign out</button>
   </section>
 </div>
 <div class="benefits">
