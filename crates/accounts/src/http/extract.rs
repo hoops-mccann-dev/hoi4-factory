@@ -35,19 +35,33 @@ where
     }
 }
 
-/// The session token of a request: the `hf_session` cookie first, then `Authorization: Bearer`.
-pub(crate) fn session_token(headers: &axum::http::HeaderMap) -> Option<String> {
-    if let Some(token) = read_cookie(headers, SESSION_COOKIE) {
-        return Some(token);
-    }
+/// The bearer token of a request, if it sends `Authorization: Bearer`.
+fn bearer_token(headers: &axum::http::HeaderMap) -> Option<String> {
     let value = headers.get(axum::http::header::AUTHORIZATION)?.to_str().ok()?;
     let (scheme, token) = value.split_once(' ')?;
     (scheme.eq_ignore_ascii_case("bearer") && !token.trim().is_empty())
         .then(|| token.trim().to_owned())
 }
 
-/// The signed-in account, resolved from the `hf_session` cookie or an `Authorization: Bearer`
-/// header (the cookie wins when both are present). Any router whose state can produce an
+/// The session token of a request: `Authorization: Bearer` when present (the cookie is then
+/// ignored, so a stale cookie cannot break a token client), else the `hf_session` cookie.
+pub(crate) fn session_token(headers: &axum::http::HeaderMap) -> Option<String> {
+    bearer_token(headers).or_else(|| read_cookie(headers, SESSION_COOKIE))
+}
+
+/// Every session token the request carries: the bearer's and the cookie's.
+pub(crate) fn session_tokens(headers: &axum::http::HeaderMap) -> Vec<String> {
+    let mut tokens: Vec<String> = bearer_token(headers).into_iter().collect();
+    if let Some(cookie) = read_cookie(headers, SESSION_COOKIE) {
+        if !tokens.contains(&cookie) {
+            tokens.push(cookie);
+        }
+    }
+    tokens
+}
+
+/// The signed-in account, resolved from an `Authorization: Bearer` header or the `hf_session`
+/// cookie (the header wins when both are present). Any router whose state can produce an
 /// [`AccountsState`] may use it as an extractor argument.
 impl<S> FromRequestParts<S> for Principal
 where

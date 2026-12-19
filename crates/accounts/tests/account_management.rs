@@ -64,7 +64,7 @@ async fn bearer_token_authenticates_and_signs_out() {
         .await;
     assert_eq!(basic.status, 401);
 
-    // The cookie is read first: a bad cookie is not rescued by a good header.
+    // The header wins: a stale cookie does not break a token client.
     let mixed = app.client();
     mixed.set_cookie("hf_session", "stale");
     assert_eq!(
@@ -72,9 +72,8 @@ async fn bearer_token_authenticates_and_signs_out() {
             .bearer("GET", "/api/v1/auth/me", &token, None)
             .await
             .status,
-        401
+        200
     );
-
     // Sign-in with the flag returns another token. Sign-out with a bearer ends that session only.
     let second = app.client();
     let resp = second
@@ -610,7 +609,10 @@ async fn an_allowlist_makes_sign_up_invite_only() {
         .await;
     assert_eq!(denied.status, 403);
     assert_eq!(denied.error_code(), "signup_closed");
-    assert_eq!(denied.body["error"]["message"], "Sign-up is invite-only for now.");
+    assert_eq!(
+        denied.body["error"]["message"],
+        "Sign-up is invite-only for now."
+    );
     assert_eq!(app.count("SELECT count(*) FROM accounts").await, 0);
     let ok = app
         .client()
@@ -629,4 +631,110 @@ async fn an_allowlist_makes_sign_up_invite_only() {
         )
         .await;
     assert_eq!(again.status, 200);
+}
+
+#[tokio::test]
+async fn sign_out_ends_the_bearer_session_and_the_cookie_session() {
+    let app = TestApp::new().await;
+    // Client A holds a cookie session (from sign-up) and a second, token-only session.
+    let (client, cookie_session_token, _) = signup_token(&app, "both@example.org").await;
+    let cookie = client.cookie("hf_session").unwrap();
+    assert_eq!(cookie, cookie_session_token);
+    let other = app.client();
+    let r = other
+        .post(
+            "/api/v1/auth/signin",
+            json!({"email": "both@example.org", "password": GOOD_PASSWORD, "session_token": true}),
+        )
+        .await;
+    let bearer_token = r.body["session_token"].as_str().unwrap().to_owned();
+    let third = app.client();
+    let r = third
+        .post(
+            "/api/v1/auth/signin",
+            json!({"email": "both@example.org", "password": GOOD_PASSWORD, "session_token": true}),
+        )
+        .await;
+    let untouched = r.body["session_token"].as_str().unwrap().to_owned();
+
+    // One request sends both. Both sessions end. The third stays.
+    let value = format!("Bearer {bearer_token}");
+    let out = client
+        .send(
+            "POST",
+            "/api/v1/auth/signout",
+            None,
+            &[("authorization", value.as_str())],
+        )
+        .await;
+    assert_eq!(out.status, 204);
+    let probe = app.client();
+    for dead in [&cookie, &bearer_token] {
+        assert_eq!(
+            probe
+                .bearer("GET", "/api/v1/auth/me", dead, None)
+                .await
+                .status,
+            401
+        );
+    }
+    assert_eq!(
+        probe
+            .bearer("GET", "/api/v1/auth/me", &untouched, None)
+            .await
+            .status,
+        200
+    );
+}
+
+#[tokio::test]
+async fn configured_link_templates_reach_the_mails() {
+    let app = TestApp::builder()
+        .config(|c| {
+            c.reset_link_template = Some("https://example.org/setup/?reset_token={token}".into());
+            c.verify_link_template = Some("https://example.org/setup/?verify_token={token}".into());
+        })
+        .build()
+        .await;
+    app.client()
+        .post(
+            "/api/v1/auth/signup",
+            json!({"email": "links@example.org", "password": GOOD_PASSWORD}),
+        )
+        .await;
+    let verify = app.mailer.last_to("links@example.org").unwrap();
+    assert!(
+        verify
+            .text
+            .contains("https://example.org/setup/?verify_token="),
+        "{}",
+        verify.text
+    );
+    assert!(!verify.text.contains("?token="));
+    app.client()
+        .post(
+            "/api/v1/auth/password-reset/request",
+            json!({"email": "links@example.org"}),
+        )
+        .await;
+    let mut reset = None;
+    for _ in 0..100 {
+        reset = app
+            .mailer
+            .last_to("links@example.org")
+            .filter(|m| m.subject.contains("Reset"));
+        if reset.is_some() {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    let reset = reset.expect("reset mail");
+    assert!(
+        reset
+            .text
+            .contains("https://example.org/setup/?reset_token="),
+        "{}",
+        reset.text
+    );
+    assert!(!reset.text.contains("?token="));
 }

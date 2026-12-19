@@ -41,6 +41,9 @@ pub struct AccountsOnlyConfig {
     pub migration_database_url: Option<Redacted<String>>,
     pub pool: PoolSettings,
     pub max_body_bytes: usize,
+    /// `FACTORY_SKIP_MIGRATIONS=true`: the serving process runs no migration. Run
+    /// `setup-accounts migrate` as a separate step instead.
+    pub skip_migrations: bool,
 }
 
 impl AccountsOnlyConfig {
@@ -79,6 +82,10 @@ impl AccountsOnlyConfig {
             migration_database_url: non_empty("DATABASE_MIGRATION_URL").map(Redacted),
             pool,
             max_body_bytes,
+            skip_migrations: matches!(
+                get("FACTORY_SKIP_MIGRATIONS").as_deref(),
+                Some("true" | "1")
+            ),
         })
     }
 
@@ -109,21 +116,25 @@ pub async fn initialize_with(
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let db = connect(&config.database_url.0, &config.pool, &clock).await?;
 
-    match &config.migration_database_url {
-        Some(url) => {
-            let settings = PoolSettings {
-                max_connections: 1,
-                min_connections: 0,
-                ..config.pool.clone()
-            };
-            let owner = connect(&url.0, &settings, &clock).await?;
-            let result = factory_accounts::migrator().run(owner.pool()).await;
-            owner.pool().close().await;
-            result?
+    if config.skip_migrations {
+        tracing::info!("migrations skipped: FACTORY_SKIP_MIGRATIONS is set");
+    } else {
+        match &config.migration_database_url {
+            Some(url) => {
+                let settings = PoolSettings {
+                    max_connections: 1,
+                    min_connections: 0,
+                    ..config.pool.clone()
+                };
+                let owner = connect(&url.0, &settings, &clock).await?;
+                let result = factory_accounts::migrator().run(owner.pool()).await;
+                owner.pool().close().await;
+                result?
+            }
+            None => factory_accounts::migrator().run(db.pool()).await?,
         }
-        None => factory_accounts::migrator().run(db.pool()).await?,
+        tracing::info!("accounts migrations applied");
     }
-    tracing::info!("accounts migrations applied");
 
     if config.is_development() {
         match db.rls_posture().await {
@@ -155,6 +166,31 @@ pub async fn initialize_with(
         max_body_bytes: config.max_body_bytes,
         cors_origins: cors_origins(&config.accounts.allowed_origins),
     })
+}
+
+/// `setup-accounts migrate`: applies the accounts migrations with the table-owner role in
+/// `DATABASE_MIGRATION_URL` and returns. It needs nothing else from the environment, so the
+/// owner password never has to be in the serving process's environment.
+pub async fn migrate_from_env() -> Result<(), StartupError> {
+    let url = std::env::var("DATABASE_MIGRATION_URL")
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .ok_or_else(|| {
+            StartupError::Database(sqlx::Error::Configuration(
+                "DATABASE_MIGRATION_URL is not set".into(),
+            ))
+        })?;
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let settings = PoolSettings {
+        max_connections: 1,
+        ..PoolSettings::default()
+    };
+    let owner = connect(&url, &settings, &clock).await?;
+    let result = factory_accounts::migrator().run(owner.pool()).await;
+    owner.pool().close().await;
+    result?;
+    tracing::info!("accounts migrations applied");
+    Ok(())
 }
 
 /// Removes expired sessions and spent tokens once an hour.
@@ -254,6 +290,26 @@ mod tests {
         ]))
         .unwrap();
         assert_eq!(cfg.pool.max_connections, 9);
+    }
+
+    #[test]
+    fn migrations_can_be_skipped_and_need_no_owner_url() {
+        let base = [
+            ("FACTORY_ENV", "development"),
+            ("DATABASE_URL", "postgres://x@y/z"),
+        ];
+        assert!(
+            !AccountsOnlyConfig::from_lookup(lookup(&base))
+                .unwrap()
+                .skip_migrations
+        );
+        let cfg = AccountsOnlyConfig::from_lookup(lookup(&[
+            base[0],
+            base[1],
+            ("FACTORY_SKIP_MIGRATIONS", "true"),
+        ]))
+        .unwrap();
+        assert!(cfg.skip_migrations && cfg.migration_database_url.is_none());
     }
 
     #[test]

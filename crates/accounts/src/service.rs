@@ -346,7 +346,7 @@ impl AccountsState {
             tracing::error!(account_id = %account.id, "could not store verification token");
             return false;
         }
-        let link = format!("{}?token={}", self.inner.config.verify_link_base, token);
+        let link = self.inner.config.verify_link(&token);
         let hours = self.inner.config.verification_ttl.as_secs() / 3600;
         let mail = OutgoingMail {
             to: account.email.clone(),
@@ -473,11 +473,13 @@ impl AccountsState {
 
 Someone asked to reset the password of this HOI4 Factory account.                  To choose a new password, open this link:
 
-{}?token={}
+{}
 
                  The link works once and expires in {} minutes. If you did not ask for this,                  ignore this message; your password stays as it is.
 ",
-                row.display_name, self.inner.config.reset_link_base, token, minutes
+                row.display_name,
+                self.inner.config.reset_link(&token),
+                minutes
             ),
         };
         if let Err(e) = self.inner.mailer.send(mail).await {

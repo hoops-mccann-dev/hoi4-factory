@@ -13,7 +13,7 @@ use super::cookies::{
     GITHUB_STATE_COOKIE, SESSION_COOKIE, clear_github_state_cookie, clear_session_cookie,
     github_state_cookie, read_cookie, session_cookie,
 };
-use super::extract::{ApiJson, ClientIp, session_token};
+use super::extract::{ApiJson, ClientIp, session_tokens};
 use crate::error::{ApiError, RetryClass};
 use crate::ids::AccountId;
 use crate::service::{AccountsState, ClientInfo, GitHubOutcome, Principal, SessionGrant};
@@ -116,7 +116,7 @@ pub async fn sign_out(
     State(state): State<AccountsState>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
-    if let Some(token) = session_token(&headers) {
+    for token in session_tokens(&headers) {
         state.sign_out(&token).await?;
     }
     let mut response = StatusCode::NO_CONTENT.into_response();

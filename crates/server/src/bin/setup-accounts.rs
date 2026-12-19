@@ -1,6 +1,8 @@
 //! `setup-accounts`: the accounts and sync server for HOI4 Agentic Setup. It serves only the
 //! accounts router and a health route (see `factory_server::accounts_only`). Configuration
-//! comes from the environment. `setup-accounts healthcheck` probes `/readyz` on the local
+//! comes from the environment. `setup-accounts migrate` applies the migrations with
+//! `DATABASE_MIGRATION_URL` and exits (the service then runs with `FACTORY_SKIP_MIGRATIONS=true`).
+//! `setup-accounts healthcheck` probes `/readyz` on the local
 //! listen port and exits 0 when it answers 200.
 
 use std::process::ExitCode;
@@ -18,6 +20,15 @@ async fn main() -> ExitCode {
         };
     }
     logging::init();
+    if std::env::args().nth(1).as_deref() == Some("migrate") {
+        return match factory_server::accounts_only::migrate_from_env().await {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(err) => {
+                tracing::error!(error = %err, "migration failed");
+                ExitCode::FAILURE
+            }
+        };
+    }
     match run().await {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
