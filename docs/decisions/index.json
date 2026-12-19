@@ -7725,6 +7725,25 @@
       "amended_by": []
     },
     {
+      "id": "D-399",
+      "ids": [
+        "D-399"
+      ],
+      "label": "D-399",
+      "file": "setup.md",
+      "group": "",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "machines",
+        "setup"
+      ],
+      "rule": "Setup 1.0.0 is intuitive and friendly for complete beginners, reliable and accessible, and its scope does not grow: it perfects its existing purpose as the foundation HOI4 Factory later builds on. Paid Windows code signing is a later option the maintainer is willing to fund.",
+      "entry": "setup.md#d-399",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-15",
       "ids": [
         "D-15"

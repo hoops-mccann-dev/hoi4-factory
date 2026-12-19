@@ -72,6 +72,7 @@ Windows, Mac and WSL rules. These are the rules in force on this topic across ev
 | [D-373](../operations.md#d-373) | 2026-12-17 | The Windows game runs for the Live Tools 1.5.0 proof on 20, 22 and 23 December from 00:00 to 06:00 without asking again. |
 | [D-382](../operations.md#d-382) | 2026-12-18 | HOI4 Engine Accelerator is a new standalone project: one acceleration solution for Windows, macOS and Linux that Live Tools, Agent Tools, the kit and Setup use. It builds on existing implementations wherever their licence allows. |
 | [D-385](../operations.md#d-385) | 2026-12-18 | On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands. |
+| [D-399](../setup.md#d-399) | 2026-12-19 | Setup 1.0.0 is intuitive and friendly for complete beginners, reliable and accessible, and its scope does not grow: it perfects its existing purpose as the foundation HOI4 Factory later builds on. Paid Windows code signing is a later option the maintainer is willing to fund. |
 
 ## Replaced or expired on this topic
 
