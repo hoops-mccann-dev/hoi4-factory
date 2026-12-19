@@ -36,10 +36,14 @@ set -eu
 
 ACCOUNTS_DOMAIN="${ACCOUNTS_DOMAIN:-api.hoi4factory.app}"
 ACCOUNTS_EDGE="${ACCOUNTS_EDGE:-tunnel}"
-# Mail links open Setup's web edition, which reads the token from the address. Set the
-# variables to the link up to the token; the token goes at the end.
-ACCOUNTS_RESET_LINK="${ACCOUNTS_RESET_LINK:-https://hoi4factory.app/setup/?reset_token=}{token}"
-ACCOUNTS_VERIFY_LINK="${ACCOUNTS_VERIFY_LINK:-https://hoi4factory.app/setup/?verify_token=}{token}"
+# Mail links open the site's sign-in page, which reads the token from the address, whichever
+# client the person registered with. Set a variable to the link up to the token: the token goes
+# at the end. Unset, a rerun keeps the link already saved on this machine.
+saved_link() { [ -f /etc/hoi4-accounts/env ] || return 0; sed -n "s/^$1=\(.*\){token}\$/\1/p" /etc/hoi4-accounts/env; }
+[ -n "${ACCOUNTS_RESET_LINK+x}" ] || ACCOUNTS_RESET_LINK="$(saved_link FACTORY_RESET_LINK)"
+[ -n "${ACCOUNTS_VERIFY_LINK+x}" ] || ACCOUNTS_VERIFY_LINK="$(saved_link FACTORY_VERIFY_LINK)"
+ACCOUNTS_RESET_LINK="${ACCOUNTS_RESET_LINK:-https://hoi4factory.app/signin?reset_token=}{token}"
+ACCOUNTS_VERIFY_LINK="${ACCOUNTS_VERIFY_LINK:-https://hoi4factory.app/signin?verify_token=}{token}"
 # The public site. GitHub sign-in stays off until its client id and secret are set.
 ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://hoi4factory.app}"
 # The list is checked against the address typed, so register an invited address right after the
