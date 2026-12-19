@@ -10860,6 +10860,26 @@
       "amended_by": []
     },
     {
+      "id": "D-393",
+      "ids": [
+        "D-393"
+      ],
+      "label": "D-393",
+      "file": "3d.md",
+      "group": "Surfaces, budget and review",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "money-keys-privacy",
+        "tripo",
+        "3d-route"
+      ],
+      "rule": "Every accepted Tripo model is made public on the maintainer's Tripo profile. The profile is kept clean: old duplicates and failed tests are deleted at once, after the finished model is safe in the library.",
+      "entry": "3d.md#d-393",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-45",
       "ids": [
         "D-45"

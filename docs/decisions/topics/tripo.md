@@ -62,6 +62,7 @@ The Tripo 3D generation route and its referral link. These are the rules in forc
 | [D-315](../3d.md#d-315) | 2026-12-09 | Tripo credits for the maintainer own models may be spent without asking him first when a press is truly needed. Free steps still come first, and every press is logged with its amount. |
 | [D-348](../operations.md#d-348) | 2026-12-17 | The 3D workflow is active again before the tutorial, with side-by-side trials of the current Tripo stages for up to 800 Tripo credits in total. Meshy is researched on paper only. |
 | [D-361](../operations.md#d-361) | 2026-12-17 | Every place that sends a person to Tripo or RunPod to open an account uses the maintainer's referral link: apps, READMEs, guides, release notes, videos and posts. It is named as a referral link. A check in each repository refuses a plain sign-up or home page link to these services. |
+| [D-393](../3d.md#d-393) | 2026-12-19 | Every accepted Tripo model is made public on the maintainer's Tripo profile. The profile is kept clean: old duplicates and failed tests are deleted at once, after the finished model is safe in the library. |
 
 ## Replaced or expired on this topic
 

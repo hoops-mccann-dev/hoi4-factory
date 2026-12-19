@@ -105,6 +105,7 @@ Spending, API keys, accounts and what stays private. These are the rules in forc
 | [D-328](../3d.md#d-328) | 2026-12-10 | A variant of a finished unit is made without regenerating the model: a newly made texture on the same mesh, or separate parts swapped on the same rig. A tint or filter stays forbidden. This amends D-86 for variants. |
 | [D-329](../3d.md#d-329) | 2026-12-10 | One bounded trial binds a new infantry mesh to a vanilla infantry skeleton and plays vanilla clips on it, judged beside the armed route. It is a freeze exception for this one trial. |
 | [D-359](../operations.md#d-359) | 2026-12-17 | The RunPod route is tested end to end on the real service with the credit the maintainer has bought, on the cheapest hardware that runs the workflow, with few runs and a spending stop in code. hoi4-imagegen 1.0.0 is released after that test. |
+| [D-393](../3d.md#d-393) | 2026-12-19 | Every accepted Tripo model is made public on the maintainer's Tripo profile. The profile is kept clean: old duplicates and failed tests are deleted at once, after the finished model is safe in the library. |
 
 ## Replaced or expired on this topic
 

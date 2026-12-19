@@ -110,6 +110,7 @@ The kit's 3D route, models, animation and review rules. These are the rules in f
 | [D-327](../3d.md#d-327) | 2026-12-10 | Reliable production of military units is the first priority of the 3D workflow: infantry, tanks, aircraft, ships, artillery, cavalry and mechanised vehicles, in batches, by the cheapest route that gives an equally good result. The 3D lane resumes on 10 December and works on the military path first. The mounted lancer and the first canvas follow. |
 | [D-328](../3d.md#d-328) | 2026-12-10 | A variant of a finished unit is made without regenerating the model: a newly made texture on the same mesh, or separate parts swapped on the same rig. A tint or filter stays forbidden. This amends D-86 for variants. |
 | [D-329](../3d.md#d-329) | 2026-12-10 | One bounded trial binds a new infantry mesh to a vanilla infantry skeleton and plays vanilla clips on it, judged beside the armed route. It is a freeze exception for this one trial. |
+| [D-393](../3d.md#d-393) | 2026-12-19 | Every accepted Tripo model is made public on the maintainer's Tripo profile. The profile is kept clean: old duplicates and failed tests are deleted at once, after the finished model is safe in the library. |
 
 ## Replaced or expired on this topic
 
