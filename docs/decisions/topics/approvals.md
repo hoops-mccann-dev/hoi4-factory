@@ -18,7 +18,6 @@ What agents may do without asking, and what waits for the maintainer. These are 
 | [D-142](../operations.md#d-142) | 2026-11-23 | The maintainer's Anthropic API key is not used for 3D work for now. Agents may use it without asking for cheap tasks a task needs, each under about $2, with every use logged. |
 | [D-315](../3d.md#d-315) | 2026-12-09 | Tripo credits for the maintainer own models may be spent without asking him first when a press is truly needed. Free steps still come first, and every press is logged with its amount. |
 | [D-373](../operations.md#d-373) | 2026-12-17 | The Windows game runs for the Live Tools 1.5.0 proof on 20, 22 and 23 December from 00:00 to 06:00 without asking again. |
-| [D-394](../kit.md#d-394) | 2026-12-19 | The public workflow reports tool faults upstream: when a tool fails something that should work, the user's agent drafts an issue for the right repository, searches for a duplicate, and files it on the user's yes. Filing without asking is an opt-in setting. |
 
 ## Replaced or expired on this topic
 
