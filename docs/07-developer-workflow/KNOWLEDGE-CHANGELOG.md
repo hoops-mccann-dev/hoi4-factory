@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.131, 2026-12-19, No real sign-in command on the maintainer's machines
+
+- CLAUDE.md, On Windows only: no OAuth or device login of an outside service runs on his machines, WSL included. A sign-in probe runs on a CI runner or in a container with no route to his browser.
+- Reason and evidence: a login run in WSL to read its output completed on his open browser session, see the engineering lesson of 19 December.
+
 ## 0.2.130, 2026-12-18, A ready claim carries its renders
 
 - CLAUDE.md, Verification and handoff: a claim that visual work is ready carries its renders, old beside new, the relayer opens them first, and a list of known faults is no reason to show the work anyway.
