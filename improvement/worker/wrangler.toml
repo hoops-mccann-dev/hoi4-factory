@@ -1,0 +1,34 @@
+# The improvement loop ingest Worker. Deploy with: wrangler d1 create hoi4-improvement-loop,
+# put the printed id below, wrangler d1 execute hoi4-improvement-loop --remote --file schema.sql,
+# wrangler secret put READ_SECRET, wrangler deploy. The read secret is never written here.
+name = "hoi4-improvement-loop"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+DAILY_CAP = "20000"
+INSTALL_DAILY_CAP = "200"
+RETENTION_DAYS = "180"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hoi4-improvement-loop"
+database_id = "REPLACE_AT_DEPLOY"
+
+# A few requests a minute from each address.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "4042"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Once a day, delete records older than RETENTION_DAYS.
+[triggers]
+crons = ["17 3 * * *"]
+
+# Workers Logs and Logpush stay off: the contract keeps no address and no request log.
+[observability]
+enabled = false
