@@ -1,5 +1,5 @@
-# app.hoi4factory.app: HOI4 Agentic Setup's web edition, forwarded unchanged from Setup's own
-# published build. Deployed by .github/workflows/web-deploy.yml.
+# app.hoi4factory.app: redirects to HOI4 Agentic Setup's web edition at hoi4factory.app/setup/.
+# Deployed by .github/workflows/web-deploy.yml.
 name = "hoi4-factory-app"
 main = "worker.js"
 compatibility_date = "2026-12-01"
@@ -7,5 +7,4 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-SETUP_WEB_ORIGIN = "https://klimpaskov.github.io"
-SETUP_WEB_BASE = "HOI4-Mod-Setup"
+SETUP_WEB_URL = "https://hoi4factory.app/setup/"

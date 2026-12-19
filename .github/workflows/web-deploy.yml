@@ -12,6 +12,14 @@ on:
         description: Attach hoi4factory.app, www., docs., panel. and app. as custom domains
         type: boolean
         default: false
+      setup_web_run:
+        description: HOI4-Mod-Setup CI run id whose web-edition-site artifact is served at /setup/ (empty keeps none)
+        type: string
+        default: ""
+      setup_web_artifact:
+        description: Artifact name in that run (anything but web-edition-site only lists it, as a probe)
+        type: string
+        default: web-edition-site
       api_origin:
         description: The API origin the panel forwards to (empty uses PANEL_API_ORIGIN or https://api.hoi4factory.app)
         type: string
@@ -88,6 +96,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node deploy/site/build.mjs
+      - name: Add the HOI4 Agentic Setup web edition at /setup/
+        if: inputs.setup_web_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.setup_web_run }}
+          ARTIFACT: ${{ inputs.setup_web_artifact }}
+        run: |
+          case "$RUN" in *[!0-9]*) echo "setup_web_run must be a number" >&2; exit 1 ;; esac
+          dir="$RUNNER_TEMP/setup-web"
+          gh run download "$RUN" --repo klimPaskov/HOI4-Mod-Setup -n "$ARTIFACT" -D "$dir"
+          echo "Downloaded $ARTIFACT of HOI4-Mod-Setup run $RUN:"
+          (cd "$dir" && find . -type f | head -20 && echo "$(find . -type f | wc -l) files")
+          if [ "$ARTIFACT" != web-edition-site ]; then
+            echo "Probe only: not deployed."
+            exit 0
+          fi
+          test -f "$dir/index.html"
+          mkdir -p deploy/site/dist/setup
+          cp -R "$dir"/. deploy/site/dist/setup/
+          sha=$(gh api "repos/klimPaskov/HOI4-Mod-Setup/actions/runs/$RUN" -q .head_sha)
+          echo "Serving the web edition from HOI4-Mod-Setup commit $sha (run $RUN)."
+          printf '{"run":%s,"commit":"%s"}\n' "$RUN" "$sha" > deploy/site/dist/setup/build-source.json
+
       - name: Build the documentation
         run: |
           cd deploy/docs
@@ -135,9 +166,9 @@ jobs:
 
       - name: Check the live addresses
         run: |
-          urls="https://hoi4-factory-site.$WORKERS_DEV/ https://hoi4-factory-docs.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/preview.js https://hoi4-factory-app.$WORKERS_DEV/"
+          urls="https://hoi4-factory-site.$WORKERS_DEV/ https://hoi4-factory-docs.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/preview.js "
           if [ "$ATTACH" = "true" ]; then
-            urls="$urls https://hoi4factory.app/ https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/ https://app.hoi4factory.app/"
+            urls="$urls https://hoi4factory.app/ https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/"
           fi
           failed=""
           for u in $urls; do

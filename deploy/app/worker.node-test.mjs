@@ -1,22 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { upstreamUrl, handle } from './worker.js';
+import worker, { redirectTarget } from './worker.js';
 
-const env = { SETUP_WEB_ORIGIN: 'https://pages.example', SETUP_WEB_BASE: 'Setup' };
+const env = { SETUP_WEB_URL: 'https://site.example/setup/' };
 
-test('maps the root and the base path to the published build', () => {
-  assert.equal(upstreamUrl('https://app.example/', env).target, 'https://pages.example/Setup/');
-  assert.equal(upstreamUrl('https://app.example/assets/a.js?v=1', env).target, 'https://pages.example/Setup/assets/a.js?v=1');
-  assert.equal(upstreamUrl('https://app.example/Setup/assets/a.js', env).target, 'https://pages.example/Setup/assets/a.js');
+test('every path lands under /setup/', () => {
+  assert.equal(redirectTarget('https://app.example/', env), 'https://site.example/setup/');
+  assert.equal(redirectTarget('https://app.example/a/b?x=1', env), 'https://site.example/setup/a/b?x=1');
 });
 
-test('rewrites a redirect back to the app host', async () => {
-  const r = await handle(new Request('https://app.example/docs'), env, async () =>
-    new Response(null, { status: 301, headers: { location: 'https://pages.example/Setup/docs/' } }));
-  assert.equal(r.headers.get('location'), 'https://app.example/docs/');
-});
-
-test('refuses writes and answers 503 when the build is unreachable', async () => {
-  assert.equal((await handle(new Request('https://app.example/', { method: 'POST' }), env)).status, 405);
-  assert.equal((await handle(new Request('https://app.example/'), env, async () => { throw new Error('x'); })).status, 503);
+test('answers a temporary redirect', async () => {
+  const r = await worker.fetch(new Request('https://app.example/x'), env);
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), 'https://site.example/setup/x');
 });
