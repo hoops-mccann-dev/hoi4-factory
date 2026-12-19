@@ -278,6 +278,7 @@
     });
   }
 
+  window.addEventListener('resize', function () { Array.prototype.forEach.call(document.querySelectorAll('.mselsum'), function (x) { if (x._fit) x._fit(); }); });
   function closeAllMsel(except) {
     Array.prototype.forEach.call(document.querySelectorAll('.msel.open'), function (d) { if (d !== except && d._close) d._close(false); });
   }
@@ -342,7 +343,10 @@
           var names = listOpts.filter(function (o) { return chosen.indexOf(o.value) >= 0; }).map(function (o) { return o.label; });
           sum.textContent = names.length ? names.join(', ') : stored ? 'None' : 'Not chosen yet';
           btn.setAttribute('aria-label', p.label + ': ' + sum.textContent);
+          // The names while they fit the box, else a count, as in HOI4 Agentic Setup.
+          if (names.length > 1 && sum.isConnected && sum.scrollWidth > sum.clientWidth) sum.textContent = names.length + ' chosen';
         };
+        sum._fit = summarise;
         var open = function (focusIdx) {
           closeAllMsel(dd);
           lb.hidden = false; btn.setAttribute('aria-expanded', 'true'); dd.classList.add('open');
@@ -388,6 +392,7 @@
         summarise();
         dd.appendChild(btn); dd.appendChild(lb);
         ctl.appendChild(dd);
+        requestAnimationFrame(summarise);
       } else {
         var sel = document.createElement('select');
         sel.id = id; sel.setAttribute('aria-describedby', help.id);
