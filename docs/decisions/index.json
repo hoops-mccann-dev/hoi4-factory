@@ -3059,6 +3059,25 @@
       "amended_by": []
     },
     {
+      "id": "D-396",
+      "ids": [
+        "D-396"
+      ],
+      "label": "D-396",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "usage-and-pacing"
+      ],
+      "rule": "The public ecosystem gets a continuous improvement system: users share minimized usage and diagnostic data (a setting in Setup, ticked by default, disclosed, confirmed before collection, switchable off), and agents turn the feedback into issues, fixes and validated improvements without the maintainer. ChaosX takes part.",
+      "entry": "operations.md#d-396",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"

@@ -61,6 +61,7 @@ Weekly usage, session limits, model and effort choices. These are the rules in f
 | [D-352](../operations.md#d-352) | 2026-12-17 | If usage runs short before the tutorial, the Rust port and the Live Tools platform parity work pause first. |
 | [D-354](../operations.md#d-354) | 2026-12-17 | Agent Tools, Setup and the image tool each have a CLAUDE.md that loads their AGENTS.md. HOI4 Factory runs short project hooks that fail open, worker definitions that carry the model, the effort and the standing rules, and one definition of done in the `validate-stage` skill. |
 | [D-372](../operations.md#d-372) | 2026-12-17 | If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island, the pictures of the smaller repositories and 3D ships. |
+| [D-396](../operations.md#d-396) | 2026-12-19 | The public ecosystem gets a continuous improvement system: users share minimized usage and diagnostic data (a setting in Setup, ticked by default, disclosed, confirmed before collection, switchable off), and agents turn the feedback into issues, fixes and validated improvements without the maintainer. ChaosX takes part. |
 
 ## Replaced or expired on this topic
 
