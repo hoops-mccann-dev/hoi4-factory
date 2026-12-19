@@ -332,7 +332,7 @@ fn github_app_settings(
 }
 
 /// CORS must never be allow-all: every entry is a plain `scheme://host[:port]` origin.
-fn validate_origins(origins: &[String]) -> Result<(), ConfigError> {
+pub(crate) fn validate_origins(origins: &[String]) -> Result<(), ConfigError> {
     for origin in origins {
         let invalid = |why: &str| {
             ConfigError::Invalid("FACTORY_ALLOWED_ORIGINS", format!("`{origin}`: {why}"))
@@ -341,6 +341,19 @@ fn validate_origins(origins: &[String]) -> Result<(), ConfigError> {
             return Err(invalid("wildcards are not allowed"));
         }
         let url = url::Url::parse(origin).map_err(|_| invalid("not a URL"))?;
+        // The Setup desktop app (Tauri) sends exactly this origin on Linux and macOS.
+        if url.scheme() == "tauri" {
+            if url.host_str() != Some("localhost")
+                || url.port().is_some()
+                || !matches!(url.path(), "" | "/")
+                || url.query().is_some()
+                || url.fragment().is_some()
+                || !url.username().is_empty()
+            {
+                return Err(invalid("the only allowed tauri origin is tauri://localhost"));
+            }
+            continue;
+        }
         if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
             return Err(invalid("expected http(s)://host[:port]"));
         }
@@ -355,8 +368,8 @@ fn validate_origins(origins: &[String]) -> Result<(), ConfigError> {
 pub(crate) fn cors_origins(origins: &[String]) -> Vec<String> {
     origins
         .iter()
-        .filter_map(|o| url::Url::parse(o).ok())
-        .map(|u| u.origin().ascii_serialization())
+        .filter(|o| url::Url::parse(o).is_ok())
+        .map(|o| factory_accounts::config::origin_of(o))
         .collect()
 }
 
@@ -411,6 +424,38 @@ mod tests {
             Some(PathBuf::from("/usr/bin/node"))
         );
         assert_eq!(cfg.setup.node_prefix, PathBuf::from("/npm"));
+    }
+
+    #[test]
+    fn tauri_origins_load_and_null_is_refused() {
+        let list = "https://hoi4factory.app,https://panel.hoi4factory.app,tauri://localhost,http://tauri.localhost,https://tauri.localhost";
+        let cfg = ServerConfig::from_lookup(lookup(&[
+            ("DATABASE_URL", "postgres://x@y/z"),
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_ALLOWED_ORIGINS", list),
+        ]))
+        .unwrap();
+        assert_eq!(cfg.accounts.allowed_origins.len(), 5);
+        assert_eq!(
+            cors_origins(&cfg.accounts.allowed_origins),
+            [
+                "https://hoi4factory.app",
+                "https://panel.hoi4factory.app",
+                "tauri://localhost",
+                "http://tauri.localhost",
+                "https://tauri.localhost"
+            ]
+        );
+        // The guard compares the browser's Origin header with the same normalisation.
+        assert_eq!(factory_accounts::config::origin_of("tauri://localhost"), "tauri://localhost");
+        for bad in ["null", "tauri://evil.example", "tauri://localhost:1420", "tauri://localhost/x", "file://", "tauri://*"] {
+            let r = ServerConfig::from_lookup(lookup(&[
+                ("DATABASE_URL", "postgres://x@y/z"),
+                ("FACTORY_ENV", "development"),
+                ("FACTORY_ALLOWED_ORIGINS", bad),
+            ]));
+            assert!(r.is_err(), "{bad} must be refused");
+        }
     }
 
     #[test]

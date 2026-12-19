@@ -15,6 +15,10 @@ path = "src/lib.rs"
 name = "factory-server"
 path = "src/main.rs"
 
+[[bin]]
+name = "setup-accounts"
+path = "src/bin/setup-accounts.rs"
+
 [dependencies]
 factory-accounts = { path = "../accounts" }
 factory-workspace = { path = "../workspace" }

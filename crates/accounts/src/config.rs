@@ -7,7 +7,10 @@
 //! | `FACTORY_ENV` | `development` or `production` | `production` |
 //! | `FACTORY_PUBLIC_URL` | Public origin of the service, used for links, redirect URI and origin checks | `http://localhost:8080` in development, required in production (https) |
 //! | `FACTORY_ALLOWED_ORIGINS` | Extra comma separated origins accepted on unsafe requests (for example a Vite dev server) | none |
-//! | `FACTORY_SMTP_URL` | SMTP transport URL | `smtp://mailpit:1025` |
+//! | `FACTORY_SMTP_URL` | SMTP transport URL. Unset in production means no mail | `smtp://mailpit:1025` in development |
+//! | `FACTORY_SIGNUP_ALLOWLIST` | Comma separated emails allowed to create an account (password or GitHub). Existing accounts still sign in | unset: open |
+//! | `FACTORY_RESET_LINK`, `FACTORY_VERIFY_LINK` | URL templates with `{token}` (URL-encoded) for the links in the reset and verification mails | `{public_url}/reset-password?token={token}`, `{public_url}/verify-email?token={token}` |
+//! | `FACTORY_MAIL_DISABLED` | `true` switches mail off: password reset answers 503 `mail_unavailable`, no verification mail | `false` |
 //! | `FACTORY_MAIL_FROM` | From address | `HOI4 Factory <noreply@localhost>` |
 //! | `FACTORY_TRUST_FORWARDED_FOR` | `true` when a trusted reverse proxy sets `X-Forwarded-For` | `false` |
 //! | `FACTORY_GITHUB_CLIENT_ID`, `FACTORY_GITHUB_CLIENT_SECRET` | GitHub App user authorization credentials. GitHub sign-in is disabled when absent | none |
@@ -104,8 +107,15 @@ pub struct AccountsConfig {
     pub allowed_origins: Vec<String>,
     /// Link target in verification mails. The token is appended as `?token=`.
     pub verify_link_base: String,
+    /// `FACTORY_VERIFY_LINK`: a URL template holding `{token}`. Replaces `verify_link_base`.
+    pub verify_link_template: Option<String>,
     pub post_login_redirect: String,
     pub smtp_url: String,
+    /// False when no mail transport is configured. Password reset then answers 503 and no
+    /// verification mail is sent.
+    pub mail_enabled: bool,
+    /// Lowercased addresses allowed to create an account. Empty means sign-up is open.
+    pub signup_allowlist: Vec<String>,
     pub mail_from: String,
     pub trust_forwarded_for: bool,
     /// Absolute lifetime of a session.
@@ -119,6 +129,8 @@ pub struct AccountsConfig {
     pub reset_ttl: Duration,
     /// Link target in password reset mails. The token is appended as `?token=`.
     pub reset_link_base: String,
+    /// `FACTORY_RESET_LINK`: a URL template holding `{token}`. Replaces `reset_link_base`.
+    pub reset_link_template: Option<String>,
     pub argon2: Argon2Params,
     pub rate_limits: RateLimitConfig,
     pub github: Option<GitHubOAuthConfig>,
@@ -134,10 +146,14 @@ impl AccountsConfig {
             environment: Environment::Development,
             verify_link_base: format!("{public_url}/verify-email"),
             reset_link_base: format!("{public_url}/reset-password"),
+            verify_link_template: None,
+            reset_link_template: None,
             public_url,
             allowed_origins: Vec::new(),
             post_login_redirect: "/".to_owned(),
             smtp_url: "smtp://mailpit:1025".to_owned(),
+            mail_enabled: true,
+            signup_allowlist: Vec::new(),
             mail_from: "HOI4 Factory <noreply@localhost>".to_owned(),
             trust_forwarded_for: false,
             session_ttl: 30 * DAY,
@@ -184,6 +200,20 @@ impl AccountsConfig {
         }
         cfg.verify_link_base = format!("{}/verify-email", cfg.public_url);
         cfg.reset_link_base = format!("{}/reset-password", cfg.public_url);
+        for (key, slot) in [
+            ("FACTORY_VERIFY_LINK", &mut cfg.verify_link_template),
+            ("FACTORY_RESET_LINK", &mut cfg.reset_link_template),
+        ] {
+            if let Some(v) = get(key).filter(|v| !v.trim().is_empty()) {
+                if !v.contains("{token}") {
+                    return Err(ConfigError::Invalid(
+                        key,
+                        "the template must contain {token}".to_owned(),
+                    ));
+                }
+                *slot = Some(v.trim().to_owned());
+            }
+        }
         if let Some(list) = get("FACTORY_ALLOWED_ORIGINS") {
             cfg.allowed_origins = list
                 .split(',')
@@ -191,7 +221,20 @@ impl AccountsConfig {
                 .filter(|s| !s.is_empty())
                 .collect();
         }
-        if let Some(v) = get("FACTORY_SMTP_URL") {
+        if let Some(list) = get("FACTORY_SIGNUP_ALLOWLIST") {
+            cfg.signup_allowlist = list
+                .split(',')
+                .map(crate::text::email_key)
+                .filter(|s| !s.is_empty())
+                .collect();
+        }
+        let smtp = get("FACTORY_SMTP_URL").filter(|v| !v.trim().is_empty());
+        let mail_off = matches!(
+            get("FACTORY_MAIL_DISABLED").as_deref(),
+            Some("true" | "1")
+        );
+        cfg.mail_enabled = !mail_off && (smtp.is_some() || environment == Environment::Development);
+        if let Some(v) = smtp {
             cfg.smtp_url = v;
         }
         if let Some(v) = get("FACTORY_MAIL_FROM") {
@@ -245,6 +288,24 @@ impl AccountsConfig {
         Ok(cfg)
     }
 
+    /// The link in a verification mail for `token`.
+    pub fn verify_link(&self, token: &str) -> String {
+        link_for(self.verify_link_template.as_deref(), &self.verify_link_base, token)
+    }
+
+    /// The link in a password reset mail for `token`.
+    pub fn reset_link(&self, token: &str) -> String {
+        link_for(self.reset_link_template.as_deref(), &self.reset_link_base, token)
+    }
+
+    /// Whether `email` may create an account: always when no allowlist is set.
+    pub fn signup_allowed(&self, email: &str) -> bool {
+        self.signup_allowlist.is_empty()
+            || self
+                .signup_allowlist
+                .contains(&crate::text::email_key(email))
+    }
+
     /// Origins accepted on state-changing requests.
     pub(crate) fn accepted_origins(&self) -> Vec<String> {
         let mut origins = vec![origin_of(&self.public_url)];
@@ -253,10 +314,24 @@ impl AccountsConfig {
     }
 }
 
-/// `scheme://host[:port]` of a URL, lowercased, without a trailing slash.
-pub(crate) fn origin_of(url: &str) -> String {
+fn link_for(template: Option<&str>, base: &str, token: &str) -> String {
+    let encoded: String = url::form_urlencoded::byte_serialize(token.as_bytes()).collect();
+    match template {
+        Some(t) => t.replace("{token}", &encoded),
+        None => format!("{base}?token={encoded}"),
+    }
+}
+
+/// `scheme://host[:port]` of a URL, lowercased, without a trailing slash. The Setup desktop
+/// origin `tauri://localhost` has an opaque origin to the URL parser, so it is written out as
+/// `scheme://host`. `null` is never produced from a parsed URL.
+pub fn origin_of(url: &str) -> String {
     match url::Url::parse(url) {
-        Ok(u) => u.origin().ascii_serialization(),
+        Ok(u) if u.origin().is_tuple() => u.origin().ascii_serialization(),
+        Ok(u) if u.scheme() == "tauri" && u.host_str() == Some("localhost") => {
+            "tauri://localhost".to_owned()
+        }
+        Ok(_) => "null".to_owned(),
         Err(_) => url.trim_end_matches('/').to_ascii_lowercase(),
     }
 }
@@ -353,6 +428,50 @@ mod tests {
         ]))
         .unwrap();
         assert_eq!(cfg.session_idle_ttl, cfg.session_ttl);
+    }
+
+    #[test]
+    fn mail_is_off_in_production_without_smtp_or_when_disabled() {
+        let prod = [("FACTORY_PUBLIC_URL", "https://example.org")];
+        assert!(!AccountsConfig::from_lookup(lookup(&prod)).unwrap().mail_enabled);
+        let smtp = [prod[0], ("FACTORY_SMTP_URL", "smtps://u:p@mail.example:465")];
+        assert!(AccountsConfig::from_lookup(lookup(&smtp)).unwrap().mail_enabled);
+        let off = [smtp[0], smtp[1], ("FACTORY_MAIL_DISABLED", "true")];
+        assert!(!AccountsConfig::from_lookup(lookup(&off)).unwrap().mail_enabled);
+        // Development keeps Mailpit unless switched off.
+        let dev = [("FACTORY_ENV", "development")];
+        assert!(AccountsConfig::from_lookup(lookup(&dev)).unwrap().mail_enabled);
+        let dev_off = [dev[0], ("FACTORY_MAIL_DISABLED", "1")];
+        assert!(!AccountsConfig::from_lookup(lookup(&dev_off)).unwrap().mail_enabled);
+    }
+
+    #[test]
+    fn the_signup_allowlist_is_normalised_and_empty_means_open() {
+        let open = AccountsConfig::from_lookup(lookup(&[("FACTORY_ENV", "development")])).unwrap();
+        assert!(open.signup_allowed("anyone@example.org"));
+        let closed = AccountsConfig::from_lookup(lookup(&[
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_SIGNUP_ALLOWLIST", " A@Example.org, ,b@example.org "),
+        ]))
+        .unwrap();
+        assert_eq!(closed.signup_allowlist, ["a@example.org", "b@example.org"]);
+        assert!(closed.signup_allowed("A@EXAMPLE.org") && !closed.signup_allowed("c@example.org"));
+    }
+
+    #[test]
+    fn link_templates_need_a_token_placeholder() {
+        let bad = AccountsConfig::from_lookup(lookup(&[
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_RESET_LINK", "https://x.example/reset"),
+        ]));
+        assert!(bad.is_err());
+        let cfg = AccountsConfig::from_lookup(lookup(&[
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_VERIFY_LINK", "https://x.example/s/?verify_token={token}"),
+        ]))
+        .unwrap();
+        assert_eq!(cfg.verify_link("a b/c"), "https://x.example/s/?verify_token=a+b%2Fc");
+        assert_eq!(cfg.reset_link("t1"), "http://localhost:8080/reset-password?token=t1");
     }
 
     #[test]

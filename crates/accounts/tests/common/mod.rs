@@ -17,9 +17,9 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, header};
 use factory_accounts::{
-    AccountsConfig, AccountsDeps, AccountsState, Database, Environment, GitHubClient,
-    GitHubOAuthConfig, HttpGitHubClient, InMemoryRateLimiter, ManualClock, MemoryMailer,
-    OutgoingMail, Rule,
+    AccountsConfig, AccountsDeps, AccountsState, Database, DisabledMailer, Environment,
+    GitHubClient, GitHubOAuthConfig, HttpGitHubClient, InMemoryRateLimiter, ManualClock,
+    MemoryMailer, OutgoingMail, Rule,
 };
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -307,12 +307,19 @@ type ConfigTweak = Box<dyn FnOnce(&mut AccountsConfig)>;
 pub struct Builder {
     production: bool,
     github: bool,
+    no_mail: bool,
     tweak: Option<ConfigTweak>,
 }
 
 impl Builder {
     pub fn production(mut self) -> Self {
         self.production = true;
+        self
+    }
+
+    /// No mail transport: the server runs with `DisabledMailer`.
+    pub fn no_mail(mut self) -> Self {
+        self.no_mail = true;
         self
     }
 
@@ -372,7 +379,11 @@ impl Builder {
             None => None,
         };
         let deps = AccountsDeps {
-            mailer: mailer.clone(),
+            mailer: if self.no_mail {
+                Arc::new(DisabledMailer)
+            } else {
+                mailer.clone()
+            },
             github,
             limiter: Arc::new(InMemoryRateLimiter::new(clock.clone(), &config.rate_limits)),
         };
@@ -614,5 +625,23 @@ impl Client {
 
     pub async fn delete(&self, path: &str) -> Resp {
         self.send("DELETE", path, None, &[]).await
+    }
+
+    pub async fn put(&self, path: &str, body: Value) -> Resp {
+        self.send("PUT", path, Some(body), &[]).await
+    }
+
+    /// A request that authenticates with `Authorization: Bearer` only (the jar is ignored when
+    /// it is empty, which is the case for a client made with [`TestApp::client`] that never
+    /// signed in with cookies).
+    pub async fn bearer(&self, method: &str, path: &str, token: &str, body: Option<Value>) -> Resp {
+        let value = format!("Bearer {token}");
+        self.send(method, path, body, &[("authorization", value.as_str())])
+            .await
+    }
+
+    /// A DELETE with a JSON body (account erasure).
+    pub async fn delete_with(&self, path: &str, body: Value) -> Resp {
+        self.send("DELETE", path, Some(body), &[]).await
     }
 }

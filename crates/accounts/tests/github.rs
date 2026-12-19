@@ -536,3 +536,40 @@ async fn github_routes_report_when_the_server_has_no_github_app() {
         .await;
     assert_signin_error(&cb, "github_state_mismatch"); // state is checked first
 }
+
+#[tokio::test]
+async fn an_allowlist_closes_github_sign_up_but_not_existing_accounts() {
+    let app = TestApp::builder()
+        .github()
+        .config(|c| c.signup_allowlist = vec!["invited@example.org".to_owned()])
+        .build()
+        .await;
+    let fake = app.github.as_ref().unwrap();
+    // A new GitHub identity with an address off the list creates nothing.
+    let denied = complete(
+        &app.client(),
+        &fake.grant_code(FakeUser::verified(31, "stranger", "stranger@example.org")),
+    )
+    .await;
+    assert_signin_error(&denied, "github_signup_closed");
+    assert_eq!(app.count("SELECT count(*) FROM accounts").await, 0);
+    // The invited address (compared ignoring case) may create one, and signs in again later.
+    let ok = complete(
+        &app.client(),
+        &fake.grant_code(FakeUser::verified(32, "invitee", "Invited@Example.org")),
+    )
+    .await;
+    assert_eq!(ok.status, 302);
+    assert!(ok.set_cookie("hf_session").is_some());
+    assert_eq!(app.count("SELECT count(*) FROM accounts").await, 1);
+    sqlx::query("UPDATE accounts SET email = 'moved@example.org'")
+        .execute(&app.db.admin)
+        .await
+        .unwrap();
+    let again = complete(
+        &app.client(),
+        &fake.grant_code(FakeUser::verified(32, "invitee", "invited@example.org")),
+    )
+    .await;
+    assert!(again.set_cookie("hf_session").is_some(), "existing accounts still sign in");
+}

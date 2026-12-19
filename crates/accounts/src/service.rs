@@ -12,7 +12,7 @@ use crate::db::Database;
 use crate::error::{ApiError, RetryClass};
 use crate::github::{GitHubClient, GitHubError, HttpGitHubClient};
 use crate::ids::{AccountId, SessionId};
-use crate::mail::{Mailer, OutgoingMail, SmtpMailer};
+use crate::mail::{DisabledMailer, Mailer, OutgoingMail, SmtpMailer};
 use crate::model::Account;
 use crate::password::PasswordHasher;
 use crate::ratelimit::{self, InMemoryRateLimiter, RateLimiter};
@@ -53,7 +53,11 @@ impl AccountsDeps {
             None => None,
         };
         Ok(Self {
-            mailer: Arc::new(SmtpMailer::from_url(&config.smtp_url, &config.mail_from)?),
+            mailer: if config.mail_enabled {
+                Arc::new(SmtpMailer::from_url(&config.smtp_url, &config.mail_from)?)
+            } else {
+                Arc::new(DisabledMailer)
+            },
             github,
             limiter: Arc::new(InMemoryRateLimiter::new(
                 db.clock().clone(),
@@ -63,20 +67,20 @@ impl AccountsDeps {
     }
 }
 
-struct Inner {
-    db: Database,
-    store: Store,
-    config: AccountsConfig,
-    mailer: Arc<dyn Mailer>,
-    github: Option<Arc<dyn GitHubClient>>,
-    limiter: Arc<dyn RateLimiter>,
-    hasher: PasswordHasher,
+pub(crate) struct Inner {
+    pub(crate) db: Database,
+    pub(crate) store: Store,
+    pub(crate) config: AccountsConfig,
+    pub(crate) mailer: Arc<dyn Mailer>,
+    pub(crate) github: Option<Arc<dyn GitHubClient>>,
+    pub(crate) limiter: Arc<dyn RateLimiter>,
+    pub(crate) hasher: PasswordHasher,
 }
 
 /// Shared state of the accounts router. Cheap to clone.
 #[derive(Clone)]
 pub struct AccountsState {
-    inner: Arc<Inner>,
+    pub(crate) inner: Arc<Inner>,
 }
 
 /// The request's origin as far as rate limiting and the session record are concerned.
@@ -170,7 +174,7 @@ impl AccountsState {
         &self.inner.db
     }
 
-    fn now(&self) -> DateTime<Utc> {
+    pub(crate) fn now(&self) -> DateTime<Utc> {
         self.inner.db.clock().now()
     }
 
@@ -182,7 +186,7 @@ impl AccountsState {
             .with_deletion_grace(self.inner.config.deletion_grace)
     }
 
-    fn limit(&self, rule: &str, key: &str) -> Result<(), ApiError> {
+    pub(crate) fn limit(&self, rule: &str, key: &str) -> Result<(), ApiError> {
         self.inner
             .limiter
             .check(rule, key)
@@ -269,6 +273,9 @@ impl AccountsState {
         self.limit(ratelimit::SIGNUP_IP, client.ip)?;
         self.limit(ratelimit::SIGNUP_EMAIL, &email_key(email))?;
         let email = normalize_email(email)?;
+        if !self.inner.config.signup_allowed(&email) {
+            return Err(ApiError::signup_closed());
+        }
         PasswordHasher::check_policy(&password)?;
         let display_name = normalize_display_name(display_name, &email)?;
         let hash = self.inner.hasher.hash(password).await?;
@@ -318,6 +325,9 @@ impl AccountsState {
     /// Sends a verification mail with a fresh single-use token. Returns whether the mail was
     /// handed to the transport. Failures are logged without the address or the token.
     async fn send_verification(&self, account: &AccountRow) -> bool {
+        if !self.inner.mailer.available() {
+            return false;
+        }
         let token = random_token();
         let now = self.now();
         let expires_at = now + Self::chrono_duration(self.inner.config.verification_ttl);
@@ -336,7 +346,7 @@ impl AccountsState {
             tracing::error!(account_id = %account.id, "could not store verification token");
             return false;
         }
-        let link = format!("{}?token={}", self.inner.config.verify_link_base, token);
+        let link = self.inner.config.verify_link(&token);
         let hours = self.inner.config.verification_ttl.as_secs() / 3600;
         let mail = OutgoingMail {
             to: account.email.clone(),
@@ -359,6 +369,9 @@ impl AccountsState {
 
     /// Re-sends the verification mail to the signed-in, unverified account.
     pub async fn resend_verification(&self, principal: &Principal) -> Result<bool, ApiError> {
+        if !self.inner.mailer.available() {
+            return Ok(false);
+        }
         if principal.account.email_verified {
             return Ok(false);
         }
@@ -416,6 +429,9 @@ impl AccountsState {
         email: &str,
         client: &ClientInfo<'_>,
     ) -> Result<tokio::task::JoinHandle<()>, ApiError> {
+        if !self.inner.mailer.available() {
+            return Err(ApiError::mail_unavailable());
+        }
         self.limit(ratelimit::RESET_IP, client.ip)?;
         self.limit(ratelimit::RESET_EMAIL, &email_key(email))?;
         let this = self.clone();
@@ -457,11 +473,13 @@ impl AccountsState {
 
 Someone asked to reset the password of this HOI4 Factory account.                  To choose a new password, open this link:
 
-{}?token={}
+{}
 
                  The link works once and expires in {} minutes. If you did not ask for this,                  ignore this message; your password stays as it is.
 ",
-                row.display_name, self.inner.config.reset_link_base, token, minutes
+                row.display_name,
+                self.inner.config.reset_link(&token),
+                minutes
             ),
         };
         if let Err(e) = self.inner.mailer.send(mail).await {
@@ -596,6 +614,9 @@ Someone asked to reset the password of this HOI4 Factory account.               
                         .ok_or_else(ApiError::unauthenticated)?
                 }
                 None => {
+                    if !self.inner.config.signup_allowed(&email) {
+                        return Err(ApiError::signup_closed());
+                    }
                     let name = user
                         .name
                         .as_deref()

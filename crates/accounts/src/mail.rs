@@ -24,6 +24,27 @@ pub enum MailError {
 #[async_trait]
 pub trait Mailer: Send + Sync + 'static {
     async fn send(&self, mail: OutgoingMail) -> Result<(), MailError>;
+
+    /// False when the deployment has no mail transport. Flows that depend on a mail (password
+    /// reset) then refuse up front, and the verification mail is skipped.
+    fn available(&self) -> bool {
+        true
+    }
+}
+
+/// Stands in when mail is switched off (`FACTORY_MAIL_DISABLED=true`, or production without
+/// `FACTORY_SMTP_URL`).
+pub struct DisabledMailer;
+
+#[async_trait]
+impl Mailer for DisabledMailer {
+    async fn send(&self, _mail: OutgoingMail) -> Result<(), MailError> {
+        Err(MailError::Transport("mail is disabled".to_owned()))
+    }
+
+    fn available(&self) -> bool {
+        false
+    }
 }
 
 /// SMTP delivery through lettre.

@@ -13,6 +13,7 @@
 //!   request ids and redacted JSON logs.
 
 pub mod access;
+pub mod accounts_only;
 pub mod agent;
 pub mod agent_api;
 pub mod api_error;

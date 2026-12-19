@@ -7,6 +7,12 @@ use argon2::{Algorithm, Argon2, Params, Version};
 use crate::config::Argon2Params;
 use crate::error::ApiError;
 
+/// At most this many Argon2 computations run at once in the process (19 MiB each), so a burst
+/// of sign-ins cannot exhaust a small host. Others wait for a permit.
+const MAX_CONCURRENT_HASHES: usize = 2;
+static HASH_PERMITS: tokio::sync::Semaphore =
+    tokio::sync::Semaphore::const_new(MAX_CONCURRENT_HASHES);
+
 pub const MIN_PASSWORD_CHARS: usize = 10;
 pub const MAX_PASSWORD_CHARS: usize = 256;
 
@@ -74,6 +80,7 @@ impl PasswordHasher {
 
     pub async fn hash(&self, password: String) -> Result<String, ApiError> {
         let params = self.params;
+        let _permit = HASH_PERMITS.acquire().await.map_err(|_| ApiError::internal())?;
         tokio::task::spawn_blocking(move || hash_blocking(params, &password))
             .await
             .map_err(|_| ApiError::internal())?
@@ -86,6 +93,7 @@ impl PasswordHasher {
             Some(h) => (h, true),
             None => (self.dummy_hash.clone(), false),
         };
+        let _permit = HASH_PERMITS.acquire().await;
         let result = tokio::task::spawn_blocking(move || {
             let Ok(parsed) = PasswordHash::new(&hash) else {
                 return false;
