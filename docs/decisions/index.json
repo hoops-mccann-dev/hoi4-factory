@@ -7763,6 +7763,24 @@
       "amended_by": []
     },
     {
+      "id": "D-401",
+      "ids": [
+        "D-401"
+      ],
+      "label": "D-401",
+      "file": "setup.md",
+      "group": "",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "setup"
+      ],
+      "rule": "The web version of HOI4 Agentic Setup gets every relevant 1.0.0 improvement: feature parity where technically possible, the same branding and interface quality, from shared components and logic. Neither version is an afterthought.",
+      "entry": "setup.md#d-401",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-15",
       "ids": [
         "D-15"

@@ -23,6 +23,7 @@ The installer app. These are the rules in force on this topic across every decis
 | [D-338](../operations.md#d-338) | 2026-12-10 | HOI4 Agentic Setup 1.0.0 is released only when the tools it installs have a clean release of their own. hoi4-imagegen 1.0.0 comes first and Setup 1.0.0 pins it. HOI4 Agent Tools on the Rust server is required as well, with no exception (D-341). |
 | [D-398](../setup.md#d-398) | 2026-12-19 | Setup 1.0.0 is released only as a polished, professional application: icons and branding, a professional home screen with a tutorial video section, consistent design on every screen, clear states, and a completion screen with the community links. A follow-up release after the tutorial adds the video and his findings. |
 | [D-399](../setup.md#d-399) | 2026-12-19 | Setup 1.0.0 is intuitive and friendly for complete beginners, reliable and accessible, and its scope does not grow: it perfects its existing purpose as the foundation HOI4 Factory later builds on. Paid Windows code signing is a later option the maintainer is willing to fund. |
+| [D-401](../setup.md#d-401) | 2026-12-19 | The web version of HOI4 Agentic Setup gets every relevant 1.0.0 improvement: feature parity where technically possible, the same branding and interface quality, from shared components and logic. Neither version is an afterthought. |
 
 ## Replaced or expired on this topic
 
