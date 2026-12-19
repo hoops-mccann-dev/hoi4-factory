@@ -3096,6 +3096,25 @@
       "amended_by": []
     },
     {
+      "id": "D-400",
+      "ids": [
+        "D-400"
+      ],
+      "label": "D-400",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "meshy"
+      ],
+      "rule": "Meshy joins the referral rule of D-361: every place that sends a person to Meshy uses the maintainer's Meshy referral link and names it as a referral link.",
+      "entry": "operations.md#d-400",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-21",
       "ids": [
         "D-21"
