@@ -1010,3 +1010,14 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
   .acnav { justify-content: center; gap: var(--space-2); }
   .acnav a { padding: var(--space-2) var(--space-3); border: var(--border-w) solid var(--color-line); border-radius: 999px; min-height: 40px; display: inline-flex; align-items: center; }
 }
+
+/* the companion: the brick factory mascot of the HOI4 Factory app, only where the screen leaves room beside the content */
+.mascot-side { display: none; }
+@media (min-width: 1280px) {
+  .herocenter { position: relative; }
+  .mascot-side { display: block; position: absolute; top: 50%; left: calc(50% + 22rem + var(--space-6)); width: 220px; height: auto; aspect-ratio: 360 / 332; transform: translateY(-50%); pointer-events: none; user-select: none; }
+}
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .mascot-side { animation: mascot-in .6s ease-out both .2s; }
+  @keyframes mascot-in { from { opacity: 0; transform: translate(16px, -50%); } to { opacity: 1; transform: translateY(-50%); } }
+}
