@@ -132,12 +132,14 @@ impl AccountsState {
         let sync_projects = self.sync_list_projects(account).await?;
         let preferences = self.sync_get_preferences(account).await?;
         let factory_projects = self.scoped(account).list_projects(true).await?;
+        let picture = self.picture_export(account).await?;
         Ok(json!({
             "exported_at": self.now(),
             "account": principal.account,
             "sessions": sessions,
             "sync_projects": sync_projects,
             "preferences": preferences,
+            "picture": picture,
             "factory_projects": factory_projects,
         }))
     }
