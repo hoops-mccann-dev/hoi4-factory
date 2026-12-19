@@ -183,9 +183,13 @@ class ConsentTests(unittest.TestCase):
 
 	def test_other_settings_are_kept(self):
 		path = self.home / "settings.json"
-		path.write_text(json.dumps({"report_tool_faults_automatically": True}), encoding="utf-8")
+		path.write_text(json.dumps({"report_tool_faults_automatically": True, "chaosx_member_salt": "s"}), encoding="utf-8")
 		ur.set_consent(True, self.home)
-		self.assertTrue(json.loads(path.read_text(encoding="utf-8"))["report_tool_faults_automatically"])
+		ur.set_consent(False, self.home)
+		ur.reset(self.home, endpoint="http://store/v1/records", http=FakeStore())
+		kept = json.loads(path.read_text(encoding="utf-8"))  # other clients keep their own keys here (ChaosX's salt)
+		self.assertTrue(kept["report_tool_faults_automatically"])
+		self.assertEqual(kept["chaosx_member_salt"], "s")
 
 	def test_off_empties_the_outbox(self):
 		ur.set_consent(True, self.home)

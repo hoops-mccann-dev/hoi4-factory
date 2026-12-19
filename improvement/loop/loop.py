@@ -38,7 +38,8 @@ MIN_EXPECTED_HITS = 5     # decide only once the baseline predicts this many hit
 USE_KEEP = 0.5            # the tool's use on the fixed versions must be at least half of before
 LOW_TRAFFIC_DAYS = 90
 RECENT_DAYS = 28         # the fixed versions are judged on the last four weeks, so a fault that returns shows
-LABELS = ("loop", "loop-unverified", "loop-feature", "loop-validated", "loop-partial", "loop-regressed", "loop-low-traffic")
+LABELS = ("loop", "loop-unverified", "loop-feature", "loop-validated", "loop-partial", "loop-regressed", "loop-low-traffic",
+	"loop-in-progress", "loop-needs-info", "loop-needs-maintainer")  # the last three are set by the fixer (improvement/fixer/PROMPT.md)
 
 SIGNATURE_MARK = re.compile(r"loop-signature: (\S+)")
 FIXED_MARK = re.compile(r"^\s*(?:\S.*\s)?loop-fixed-in: ([a-z_]+)@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\s*$", re.MULTILINE)
