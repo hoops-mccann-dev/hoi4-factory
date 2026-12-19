@@ -1,6 +1,6 @@
 // Builds the static site: copies src to dist and fills release data from GitHub.
 // Plain Node 22, no dependencies. Set GITHUB_TOKEN to raise the API rate limit.
-import { readFile, writeFile, readdir, mkdir, rm, access, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -130,7 +130,7 @@ function verHtml(key) {
   const t = tagText(key);
   if (!t) return '';
   const live = key === 'setup';
-  const d = dateText(key);
+  const d = key === 'kit' ? '' : dateText(key); // the kit's tag already is its date
   return `<span class="ver${live ? ' js-ver' : ''}">${esc(t)}</span>${d ? `<span class="date${live ? ' js-date' : ''}">${esc(d)}</span>` : ''}`;
 }
 
@@ -177,33 +177,12 @@ function dlAttrs(key) {
   return Object.entries(out).filter(([, v]) => v).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
 }
 
-const FIGS = {
-  setup: 'HOI4 Agentic Setup',
-  kit: 'Agentic HOI4 Modding',
-  'agent-tools': 'HOI4 Agent Tools',
-  imagegen: 'HOI4 Imagegen',
-  'live-tools': 'HOI4 Live Tools',
-};
-const figFiles = {};
-async function findFigs() {
-  for (const slug of Object.keys(FIGS)) {
-    for (const ext of ['png', 'jpg', 'webp']) {
-      const f = `${slug}.${ext}`;
-      try { await access(path.join(srcDir, 'img', f)); figFiles[slug] = f; break; } catch { /* absent */ }
-    }
-  }
-}
-function figHtml(slug) {
-  if (!(slug in FIGS)) throw new Error(`unknown figure ${slug}`);
-  const f = figFiles[slug];
-  return f ? `<figure class="shot"><img src="img/${f}" alt="${esc(FIGS[slug])} in use" loading="lazy"></figure>` : '';
-}
 function videoHtml() {
   const m = TUTORIAL_VIDEO_URL.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);
   if (m) {
-    return `<div class="video"><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Zero-to-Hero video tutorial" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>`;
+    return `<div class="vembed"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Zero-to-Hero tutorial" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
   }
-  return `<div class="video soon"><span class="vplay"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><h3>Zero-to-Hero video tutorial</h3><p>Coming soon on YouTube.</p><a class="btn" href="${esc(CHANNEL_URL)}">Visit the YouTube channel</a></div>`;
+  return `<div class="vbig"><img src="img/video-setup.webp" width="1280" height="720" alt="" loading="lazy"><span class="vplay"><svg class="icon" aria-hidden="true"><use href="#i-play-solid"/></svg></span><div class="vtext"><h3>Zero-to-Hero tutorial</h3><p>Coming soon</p></div></div>`;
 }
 
 const builtNote = `Updated ${new Date().toISOString().slice(0, 10)}`;
@@ -221,7 +200,6 @@ function render(html, root, partials, page) {
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
     .replace(/\{\{weburl\}\}/g, esc(SETUP_WEB_URL))
     .replace(/\{\{video\}\}/g, () => videoHtml())
-    .replace(/\{\{fig:([\w-]+)\}\}/g, (_, slug) => figHtml(slug))
     .replace(/\{\{(tag|date):(\w+)\}\}/g, (_, kind, key) => {
       if (!(key in REPOS)) throw new Error(`unknown release key ${key}`);
       return esc(kind === 'tag' ? tagText(key) : dateText(key));
@@ -246,10 +224,12 @@ console.log(`web edition links: ${SETUP_WEB_ENABLED ? 'on' : 'off'}`);
 const partials = {};
 for (const n of ['icons', 'header', 'footer']) partials[n] = await partial(n);
 
-await findFigs();
-if (Object.keys(figFiles).length) {
+// pictures: copy every file of src/img
+let imgNames = [];
+try { imgNames = await readdir(path.join(srcDir, 'img')); } catch { /* none */ }
+if (imgNames.length) {
   await mkdir(path.join(distDir, 'img'), { recursive: true });
-  for (const f of Object.values(figFiles)) await copyFile(path.join(srcDir, 'img', f), path.join(distDir, 'img', f));
+  for (const f of imgNames) await copyFile(path.join(srcDir, 'img', f), path.join(distDir, 'img', f));
 }
 
 for (const file of await readdir(srcDir)) {

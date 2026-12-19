@@ -56,6 +56,12 @@
     }
   }
   pick();
+  var fr = document.getElementById('firstrun');
+  if (fr && (os === 'Windows' || os === 'macOS' || os === 'Linux')) {
+    Array.prototype.forEach.call(fr.querySelectorAll('a[data-os]'), function (a) {
+      if (a.getAttribute('data-os') === os) { fr.textContent = ''; a.textContent = 'First run on ' + os; fr.appendChild(a); }
+    });
+  }
   if (os === 'macOS' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
     navigator.userAgentData.getHighEntropyValues(['architecture']).then(function (v) {
       arch = v.architecture === 'x86' ? 'x86' : (v.architecture === 'arm' ? 'arm' : '');
@@ -101,10 +107,18 @@
     }).catch(function () {});
   }
 
+  // Phone menu: close on a link click, on Escape and on a click outside.
+  var menu = document.querySelector('details.menu');
+  if (menu) {
+    menu.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) menu.removeAttribute('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.removeAttribute('open'); });
+    document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.removeAttribute('open'); });
+  }
+
   // Highlight the nav link of the section in view on the home page.
   var links = document.querySelectorAll('nav.main a[href^="/#"]');
   if (links.length && 'IntersectionObserver' in window && document.getElementById('get-started')) {
-    var targets = { 'get-started': 'get-started', tools: 'tools', setup: 'tools', kit: 'tools', 'agent-tools': 'tools', imagegen: 'tools', 'live-tools': 'tools', community: 'community' };
+    var targets = { 'get-started': 'get-started', tools: 'tools', community: 'community' };
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
