@@ -5814,6 +5814,25 @@
       "amended_by": []
     },
     {
+      "id": "D-405",
+      "ids": [
+        "D-405"
+      ],
+      "label": "D-405",
+      "file": "factory.md",
+      "group": "Quality bar and workflow proposals",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "factory-product",
+        "quality"
+      ],
+      "rule": "hoi4factory.app is the official, polished entry point to the ecosystem by 21:00 on 19 December, used in the Zero-to-Hero tutorial: tool introductions, platform-detecting downloads of HOI4 Agentic Setup, getting started, tutorials, docs, community links, Setup's own web edition inside the site, and accounts with projects and sync from the shared account service. It reuses what exists and is not the whole Factory platform. panel. stays a preview. Replaces D-404's deployed-as-it-is scope.",
+      "entry": "factory.md#d-405",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-07",
       "ids": [
         "D-07"
