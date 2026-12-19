@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "usage-record/1",
+  "title": "Usage record, version 1",
+  "description": "One anonymous record a client sends under the improvement loop contract (docs/02-architecture/improvement-loop-contract.md). Every field is a fixed list or a fixed shape. Unknown fields are refused. A record is at most 4096 bytes as UTF-8 JSON.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "record_id", "install_id", "client", "client_version", "os", "agent_client", "model_family", "task_category", "request_shape", "autonomy", "outcome"],
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9_:.-]{1,64}$"},
+    "uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "count": {"type": "integer", "minimum": 0, "maximum": 1000000}
+  },
+  "properties": {
+    "schema": {"const": "usage-record/1"},
+    "record_id": {"$ref": "#/$defs/uuid"},
+    "install_id": {"$ref": "#/$defs/uuid"},
+    "client": {"enum": ["setup", "kit", "agent_tools", "imagegen", "live_tools", "chaosx"]},
+    "client_version": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(-[0-9A-Za-z.-]{1,32})?$"},
+    "os": {"enum": ["windows", "macos", "linux"]},
+    "agent_client": {"enum": ["claude_code", "codex", "other", "none"]},
+    "model_family": {"enum": ["haiku", "sonnet", "opus", "fable", "gpt", "other", "none"]},
+    "task_category": {"enum": ["country_setup", "focus_tree", "events", "decisions", "ideas", "technology", "characters", "map", "localisation", "interface", "graphics", "portraits", "units_3d", "ai", "balance", "compatibility", "crash_debug", "live_testing", "install_setup", "release", "explain", "other"]},
+    "request_shape": {"enum": ["broad_idea", "detailed_spec", "fix", "question", "continue", "review"]},
+    "autonomy": {"enum": ["interactive", "balanced", "autonomous"]},
+    "outcome": {"enum": ["worked", "worked_after_retry", "refused", "failed", "abandoned"]},
+    "tools_used": {"type": "array", "maxItems": 30, "items": {"$ref": "#/$defs/name"}},
+    "faults": {
+      "type": "array", "maxItems": 10,
+      "items": {"type": "object", "additionalProperties": false, "required": ["tool", "code"],
+        "properties": {"tool": {"$ref": "#/$defs/name"}, "code": {"$ref": "#/$defs/name"}}}
+    },
+    "failed_checks": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/name"}},
+    "corrections": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "ignored_instruction": {"$ref": "#/$defs/count"}, "wrong_target": {"$ref": "#/$defs/count"},
+        "too_many_questions": {"$ref": "#/$defs/count"}, "stopped_early": {"$ref": "#/$defs/count"},
+        "broke_mod": {"$ref": "#/$defs/count"}, "other": {"$ref": "#/$defs/count"}
+      }
+    },
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "tool_calls": {"$ref": "#/$defs/count"}, "retries": {"$ref": "#/$defs/count"},
+        "turns": {"$ref": "#/$defs/count"}, "duration_s": {"$ref": "#/$defs/count"}
+      }
+    },
+    "missing_capability": {"type": "boolean"},
+    "note": {"type": "string", "minLength": 1, "maxLength": 160}
+  }
+}
