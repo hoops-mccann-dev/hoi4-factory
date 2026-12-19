@@ -63,7 +63,13 @@ export function auditLayout(config: LayoutConfig): LayoutFinding[] {
       const range = document.createRange();
       range.selectNodeContents(node);
       const rect = range.getClientRects()[0];
-      if (rect && rect.width > 0) return rect.left - element.getBoundingClientRect().left;
+      if (rect && rect.width > 0) {
+        // Centred text compares the centre of its glyph box with the card's centre, other text its left edge.
+        const box = element.getBoundingClientRect();
+        const holder = node.parentElement;
+        const centred = holder ? getComputedStyle(holder).textAlign === "center" : false;
+        return centred ? rect.left + rect.width / 2 - box.left - box.width / 2 : rect.left - box.left;
+      }
     }
     return undefined;
   };
