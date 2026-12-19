@@ -8,7 +8,7 @@
 // Use only real pictures (renders, captures, thumbnails), never generated or painted art.
 // The page names are the file names without .html (index is home).
 const BACKDROPS = {
-  home: '',
+  home: 'home-kit.webp',
   tools: '',
   downloads: '',
   'get-started': '',
@@ -208,10 +208,10 @@ function dlCardsHtml() {
     if (!bits.length) return '';
     return `<p class="sys" data-pre="${esc(pre)}" data-parts="${parts.map(([, k, l]) => `${k}:${l}`).join(',')}">${esc(pre + bits.join(', '))}</p>`;
   };
-  const card = (os, icon, name, text, buttons, sysLine, rec) => `<article class="dlcard${rec ? ' rec' : ''}" data-os="${os}"><span class="badge">Recommended</span><svg class="icon dlicon" aria-hidden="true"><use href="#${icon}"/></svg><h3>${name}</h3><p>${text}</p><div class="dlbtns">${buttons}</div>${sysLine}</article>`;
+  const card = (os, icon, name, text, buttons, sysLine, rec) => `<article class="dlcard${rec ? ' rec' : ''}" data-os="${os}"><span class="badge">Recommended</span><svg class="icon dlicon solid" aria-hidden="true"><use href="#${icon}"/></svg><h3>${name}</h3><p>${text}</p><div class="dlbtns">${buttons}</div>${sysLine}</article>`;
   return card('win', 'i-windows', 'Windows', 'The desktop app. It installs the other tools for you.', btn(0, 'win', 'Download', 'Download for Windows'), sys('Installer, ', [[0, 'win', '']]), true)
-    + card('mac', 'i-laptop', 'macOS', 'Desktop app for macOS.', btn(1, 'mac-arm', 'Apple silicon') + btn(2, 'mac-x64', 'Intel'), sys('Disk image, ', [[1, 'mac-arm', 'Apple silicon'], [2, 'mac-x64', 'Intel']]))
-    + card('linux', 'i-terminal', 'Linux', 'Desktop app for Linux.', btn(3, 'linux', 'AppImage') + btn(4, 'linux-deb', '.deb'), sys('', [[3, 'linux', 'AppImage'], [4, 'linux-deb', '.deb']]));
+    + card('mac', 'i-apple', 'macOS', 'Desktop app for macOS.', btn(1, 'mac-arm', 'Apple silicon') + btn(2, 'mac-x64', 'Intel'), sys('Disk image, ', [[1, 'mac-arm', 'Apple silicon'], [2, 'mac-x64', 'Intel']]))
+    + card('linux', 'i-linux', 'Linux', 'Desktop app for Linux.', btn(3, 'linux', 'AppImage') + btn(4, 'linux-deb', '.deb'), sys('', [[3, 'linux', 'AppImage'], [4, 'linux-deb', '.deb']]));
 }
 
 const VIDEOS = [
@@ -326,6 +326,7 @@ function render(html, root, partials, page) {
   let out = html.replace(/\{\{>(\w+)\}\}/g, (_, n) => partials[n] ?? (() => { throw new Error(`missing partial ${n}`); })());
   out = out
     .replace(/\{\{web\}\}([\s\S]*?)\{\{\/web\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? inner : ''))
+    .replace(/\{\{noweb\}\}([\s\S]*?)\{\{\/noweb\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? '' : inner))
     .replace(/\{\{cur:([\w-]+)\}\}/g, (_, p) => (p === page ? ' aria-current="page"' : ''))
     .replace(/\{\{backdrop\}\}/g, () => {
       const name = BACKDROPS[page === 'index' ? 'home' : page] || '';

@@ -50,7 +50,7 @@
   --glow-w: 1100px;
   --glow-h: 520px;
   /* page title blocks: center or left, one switch for every page */
-  --title-align: left;
+  --title-align: center;
   /* optional painting under a page title, set per page by the build (BACKDROPS), none by default */
   --backdrop: none;
   /* type */
@@ -501,3 +501,71 @@ body[data-accounts="down"] .authcard form .btn.primary { background: var(--color
 .rows, .soonbig, .tutbig, .gridcards, .narrow, .authstatus { max-width: none; }
 .phead + section.first:has(+ section.tight) { padding-bottom: 0; }
 section.tight { padding-top: var(--space-6); }
+
+/* part 3: centred titles, the Home hero with its picture tiles, Get started steps and the Downloads column */
+.homehero { position: relative; isolation: isolate; padding: var(--head-pad) 0 var(--section-pad-sm); }
+.homehero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--color-canvas) 0%, transparent 100%); }
+[data-backdrop] .homehero::before { background: linear-gradient(180deg, var(--color-canvas) 0%, color-mix(in srgb, var(--color-canvas) 80%, transparent) 34%, color-mix(in srgb, var(--color-canvas) 30%, transparent) 62%, color-mix(in srgb, var(--color-canvas) 94%, transparent) 100%), linear-gradient(90deg, var(--color-dim), transparent 30%, transparent 70%, var(--color-dim)), var(--backdrop) center bottom / cover no-repeat; }
+.herocenter { display: grid; justify-items: center; text-align: center; }
+.homehero h1 .hl { white-space: normal; }
+.homehero h1 .hi { background-clip: text; -webkit-background-clip: text; color: transparent; background-image: var(--gradient-text); }
+.homehero .lead { max-width: 37rem; margin: var(--space-4) auto var(--space-5); }
+.homehero .actions { justify-content: center; flex-wrap: nowrap; width: min(100%, 38rem); gap: var(--space-3); }
+.homehero .actions .btn { flex: 1 1 0; white-space: nowrap; }
+.homehero .actions .btn:first-child { flex-grow: 1.35; }
+.homehero .altline { font-size: var(--fs-sm); margin-top: var(--space-3); }
+.build { margin-top: 11rem; }
+.build h2 { text-align: left; margin-bottom: var(--space-4); }
+.tiles { display: grid; gap: var(--space-4); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shot.tile { position: relative; aspect-ratio: 1 / 1.05; border-radius: var(--radius-lg); background: var(--color-surface); }
+.shot.tile img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center; }
+.shot.tile .cap { position: absolute; left: 0; right: 0; bottom: 0; justify-content: center; align-items: flex-end; text-align: center; padding: 64px var(--space-3) var(--space-4); background: linear-gradient(180deg, transparent, var(--color-dim-strong)); color: var(--color-text-strong); font-weight: var(--fw-bold); font-size: var(--fs-lg); line-height: 1.25; }
+.shot.tile .cap .icon { display: none; }
+
+.step { position: relative; grid-template-columns: 56px minmax(0, 1fr); padding-left: 64px; }
+.step .num { position: absolute; left: -18px; top: 50%; margin-top: -22px; width: 44px; height: 44px; font-size: var(--fs-lg); box-shadow: 0 0 0 4px var(--color-canvas); }
+.steps { max-width: 44rem; }
+.stepdown { line-height: 0; }
+.gsend .btn.big { min-width: min(100%, 24rem); }
+
+.dlgrid { max-width: 46rem; }
+.dlcard { align-items: center; text-align: center; }
+.dlcard .dlicon { width: 44px; height: 44px; }
+.dlcard .dlicon.solid, .dlicon.solid { fill: currentColor; stroke: none; }
+.dlcard .dlbtns { justify-content: center; width: 100%; }
+.dlcard .dlbtns .btn { flex: 1 1 0; background: var(--color-card-accent); }
+.dlcard.rec .dlicon { width: 72px; height: 72px; }
+.dlcard.rec .dlbtns { width: min(100%, 24rem); }
+.dlcard.rec .btn { flex-basis: 0; }
+.dlweb { text-align: center; margin: var(--space-5) 0 0; font-weight: var(--fw-semibold); }
+.dlweb a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-violet); }
+.dlcenter { max-width: 46rem; }
+#manual { padding-top: var(--section-pad-sm); }
+
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .build { margin-top: 5rem; }
+}
+@media (max-width: 600px) {
+  .homehero .actions { flex-wrap: wrap; }
+  .homehero .actions .btn { flex: 1 1 100%; }
+  .build { margin-top: 3.5rem; }
+  .tiles { gap: var(--space-3); }
+  .shot.tile .cap { font-size: var(--fs-md); padding: 48px var(--space-2) var(--space-3); }
+  .step { padding-left: 52px; grid-template-columns: minmax(0, 1fr); }
+  .step .num { left: -10px; }
+  .dlcard.rec .dlbtns { width: 100%; }
+}
+.dlcard:not(.rec) .dlbtns .btn { background: var(--color-card-accent); padding-inline: var(--space-3); gap: var(--space-1); white-space: nowrap; }
+.dlcard.rec .dlbtns .btn { background: var(--gradient-accent); }
+.dlcard.rec .dlbtns .btn + .btn { background: transparent; }
+.dlcard:not(.rec) .sys { min-height: 2.6em; }
+.steps { max-width: 46rem; }
+.homehero .lead { text-wrap: balance; }
+.shot.tile .cap { top: auto; height: 7rem; align-items: flex-start; padding: 2.75rem var(--space-3) 0; }
+.shot.tile:last-child img { object-position: 100% 100%; }
+@media (max-width: 600px) { .shot.tile .cap { height: 6rem; padding: 2.25rem var(--space-2) 0; } }
+/* the layout check wants the first text line of cards in one row to start at the same left edge, so captions and small cards read left-aligned */
+.shot.tile .cap { justify-content: flex-start; text-align: left; padding-inline: var(--space-4); }
+.dlcard:not(.rec) { align-items: flex-start; text-align: left; }
+@media (max-width: 600px) { .shot.tile .cap { padding-inline: var(--space-3); } }
