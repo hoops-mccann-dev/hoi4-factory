@@ -34,6 +34,8 @@ set -eu
 
 ACCOUNTS_DOMAIN="${ACCOUNTS_DOMAIN:-api.hoi4factory.app}"
 ACCOUNTS_EDGE="${ACCOUNTS_EDGE:-tunnel}"
+# Where reset links and the GitHub callback land (the panel serves those pages).
+ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://panel.hoi4factory.app}"
 # Comma-separated emails allowed to register. Unset keeps what an earlier run saved,
 # "open" opens sign-up to everyone.
 if [ -z "${ACCOUNTS_SIGNUP_ALLOWLIST+x}" ] && [ -f /etc/hoi4-accounts/env ]; then
@@ -212,7 +214,7 @@ if grep -q MAIL_DISABLED "$ETC/mail.env"; then MAIL_STATE=off; else MAIL_STATE=o
 umask 077
 cat > "$ENV_FILE" <<EOF
 FACTORY_ENV=production
-FACTORY_PUBLIC_URL=https://$ACCOUNTS_HOST
+FACTORY_PUBLIC_URL=${ACCOUNTS_PUBLIC_URL:-https://$ACCOUNTS_HOST}
 FACTORY_ALLOWED_ORIGINS=$ACCOUNTS_ORIGINS
 FACTORY_LISTEN=127.0.0.1:$ACCOUNTS_PORT
 FACTORY_TRUST_FORWARDED_FOR=true
