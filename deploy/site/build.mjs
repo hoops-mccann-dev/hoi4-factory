@@ -244,6 +244,78 @@ function videoHtml() {
   return `<div class="videos">${big}<div class="vlist">${list}</div></div>`;
 }
 
+// Tutorials page: the large card, then the published videos as rows.
+function tutorialHtml() {
+  const m = TUTORIAL_VIDEO_URL.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);
+  if (m) {
+    return `<div class="vbig tutbig"><div class="vstage"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${TUTORIAL}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="vtext"><h2>${TUTORIAL}</h2><p>HOI4 Agentic Setup</p></div></div>`;
+  }
+  return `<div class="soonbig"><span class="pill">Coming soon</span><h2>${TUTORIAL}</h2><p>The full tutorial will appear here as soon as it is published. Until then, the videos below show the tools.</p></div>`;
+}
+const ARROW = '<svg class="icon rarrow" aria-hidden="true"><use href="#i-arrow"/></svg>';
+function videoRowsHtml() {
+  return VIDEOS.map((v) => `<a class="row vid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="">${PLAY}</span><div class="rtext"><strong>${esc(v.title)}</strong><span>${esc(v.sub)}</span></div>${ARROW}</a>`).join('');
+}
+
+// Releases page: the last 6 stable HOI4 Agentic Setup releases, read from GitHub at build time.
+function stripMd(s) {
+  return s
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/(\*\*|__|\*|_|`)/g, '')
+    .replace(/\s+[\u2014\u2013]\s+/g, ', ')
+    .replace(/[\u2014\u2013]/g, '-')
+    .replace(/;/g, ',')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function mainPoints(body) {
+  const out = [];
+  for (const line of String(body || '').split(/\r?\n/)) {
+    if (!/^[-*+]\s+/.test(line)) continue; // top-level bullets only
+    let t = stripMd(line.replace(/^[-*+]\s+(\[[ xX]\]\s+)?/, ''));
+    if (!t || /^full changelog/i.test(t) || /\.(exe|dmg|deb|appimage|msi|zip|tgz|gz|sig|json)\b/i.test(t)) continue; // skip file lists
+    // Long points keep only their first full sentence, never a cut mid-sentence.
+    if (t.length > 170) { const m = t.match(/^.+?[.!?](?=\s|$)/); if (m) t = m[0]; }
+    out.push(t);
+    if (out.length === 5) break;
+  }
+  return out;
+}
+async function fetchReleaseList(repo) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'hoi4factory-site-build', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${repo}/releases?per_page=30`, { headers, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const j = await res.json();
+    return j
+      .filter((r) => !r.prerelease && !r.draft && !/web-edition/i.test(String(r.tag_name)) && typeof r.html_url === 'string' && r.html_url.startsWith('https://github.com/'))
+      .slice(0, 6)
+      .map((r) => ({ tag: String(r.tag_name), date: String(r.published_at || '').slice(0, 10), url: r.html_url, points: mainPoints(r.body) }));
+  } catch (err) {
+    console.warn(`warn: release list: ${err.message}, the releases page shows only the latest-release link`);
+    return [];
+  }
+}
+const releaseList = await fetchReleaseList(REPOS.setup);
+console.log(`release list ${releaseList.length}: ${releaseList.map((r) => r.tag).join(', ')}`);
+
+function releasesHtml() {
+  const first = releaseList[0];
+  const url = first ? first.url : latestUrl('setup');
+  const tag = first ? first.tag : tagText('setup');
+  const date = first ? first.date : (releases.setup && releases.setup.date) || '';
+  const points = first && first.points.length ? `<ul class="points">${first.points.map((p) => `<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>${esc(p)}</span></li>`).join('')}</ul>` : '';
+  const head = `<div class="relhead"><span class="pill">Latest</span>${tag ? `<h2>${esc(tag)}</h2>` : '<h2>HOI4 Agentic Setup</h2>'}${date ? `<span class="reldate">Released ${esc(date)}</span>` : ''}</div>`;
+  const latest = `<article class="relcard">${head}${points}<div class="actions"><a class="btn primary" id="dl-primary" href="/downloads" ${dlAttrs('setup')}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download HOI4 Agentic Setup</span></a><a class="btn" href="${esc(url)}">Full notes on GitHub</a></div></article>`;
+  const prev = releaseList.slice(1);
+  const rows = prev.length
+    ? `<h2 class="subhead">Previous releases</h2><div class="rows">${prev.map((r) => `<a class="row slim" href="${esc(r.url)}"><strong>${esc(r.tag)}</strong><span class="rdate">${esc(r.date)}</span>${ARROW}</a>`).join('')}</div>`
+    : '';
+  return latest + rows;
+}
+
 const builtNote = `Updated ${new Date().toISOString().slice(0, 10)}`;
 
 async function partial(name) {
@@ -264,6 +336,10 @@ function render(html, root, partials, page) {
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
     .replace(/\{\{weburl\}\}/g, esc(SETUP_WEB_URL))
     .replace(/\{\{video\}\}/g, () => videoHtml())
+    .replace(/\{\{tutorial\}\}/g, () => tutorialHtml())
+    .replace(/\{\{videorows\}\}/g, () => videoRowsHtml())
+    .replace(/\{\{releasepage\}\}/g, () => releasesHtml())
+    .replace(/\{\{channel\}\}/g, esc(CHANNEL_URL))
     .replace(/\{\{(tag|date):(\w+)\}\}/g, (_, kind, key) => {
       if (!(key in REPOS)) throw new Error(`unknown release key ${key}`);
       return esc(kind === 'tag' ? tagText(key) : dateText(key));

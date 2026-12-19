@@ -156,7 +156,7 @@
         opener = b;
         big.src = src.currentSrc || src.src;
         big.alt = src.alt;
-        cap.textContent = b.querySelector('.cap').textContent;
+        cap.textContent = b.getAttribute('data-title') || b.querySelector('.cap').textContent;
         dlg.showModal();
         closeBtn.focus();
       });

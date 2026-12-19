@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | HOI4 Factory</title>
+<meta name="description" content="Sign in to your HOI4 Factory account to keep your HOI4 Agentic Setup projects and settings in sync.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HOI4 Factory">
+<meta property="og:title" content="Sign in | HOI4 Factory">
+<meta property="og:description" content="Sign in to your HOI4 Factory account to keep your HOI4 Agentic Setup projects and settings in sync.">
+<meta property="og:url" content="https://hoi4factory.app/signin">
+<meta property="og:image" content="https://hoi4factory.app/brand-mark.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sign in | HOI4 Factory">
+<meta name="twitter:description" content="Sign in to your HOI4 Factory account to keep your HOI4 Agentic Setup projects and settings in sync.">
+<meta name="twitter:image" content="https://hoi4factory.app/brand-mark.png">
+<meta name="theme-color" content="#070a16">
+<link rel="icon" href="brand-mark.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body{{backdrop}} data-api="https://api.hoi4factory.app">
+{{>icons}}
+{{>header}}
+<main id="main">
+<div class="phead">
+  <div class="wrap pagehead">
+    <p class="eyebrow">Sign in</p>
+    <h1>Sign in to <span class="hi">HOI4 Factory</span></h1>
+    <p class="lead">An account is optional. You can use every tool without one.</p>
+  </div>
+</div>
+<section class="first" aria-label="Account"><div class="wrap">
+<p id="signin-status" class="authstatus" role="status" aria-live="polite"></p>
+<div class="authgrid">
+<div class="authcard">
+
+  <form id="signin-form" novalidate>
+    <h2>Sign in</h2>
+    <p id="signin-error" class="autherr" role="alert" hidden></p>
+    <div class="field"><label for="signin-email">Email address</label><input id="signin-email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="field"><label for="signin-password">Password</label><div class="pw"><input id="signin-password" name="password" type="password" autocomplete="current-password" required><button id="signin-show" class="showpw" type="button" aria-controls="signin-password" aria-pressed="false">Show</button></div></div>
+    <button id="signin-submit" class="btn primary block" type="submit">Sign in</button>
+    <p class="authlinks"><a href="#create-account" data-view="signup">Create an account</a><a href="#forgot" data-view="forgot">Forgot your password?</a></p>
+  </form>
+
+  <form id="signup-form" novalidate hidden>
+    <h2>Create an account</h2>
+    <p id="signup-error" class="autherr" role="alert" hidden></p>
+    <div class="field"><label for="signup-email">Email address</label><input id="signup-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div>
+    <div class="field"><label for="signup-password">Password (at least 10 characters)</label><input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10"></div>
+    <button id="signup-submit" class="btn primary block" type="submit">Create account</button>
+    <p class="authlinks"><span>Already have one? <a href="#signin" data-view="signin">Sign in</a></span></p>
+  </form>
+
+  <form id="forgot-form" novalidate hidden>
+    <h2>Reset your password</h2>
+    <div class="field"><label for="forgot-email">Email address</label><input id="forgot-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div>
+    <button id="forgot-submit" class="btn primary block" type="submit">Send reset link</button>
+    <p id="forgot-done" class="authok" role="status" hidden>If an account exists for that address, a reset link is on its way. The link opens the reset page of HOI4 Agentic Setup.</p>
+    <p class="authlinks"><a href="#signin" data-view="signin">Back to sign in</a></p>
+  </form>
+
+  <section id="signed-in" hidden>
+    <h2>You are signed in</h2>
+    <p>Signed in as <strong id="signed-in-email"></strong>.</p>
+    <p id="signed-in-verify" hidden>Your email address is not verified yet. <button id="resend-verification" class="linkbtn" type="button">Send the link again</button></p>
+    <button id="signout" class="btn" type="button">Sign out</button>
+  </section>
+</div>
+<div class="benefits">
+  <h2>What an account gives you</h2>
+  <ul>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg><span>Your projects and settings stay in sync between HOI4 Agentic Setup on your computers.</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>The same projects and settings are there in the browser edition.</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Every tool works without an account.</span></li>
+  </ul>
+</div>
+</div>
+</div></section>
+</main>
+{{>footer}}
+<script src="site.js"></script>
+<script src="signin.js" defer></script>
+</body>
+</html>

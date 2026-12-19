@@ -1,13 +1,42 @@
 {
-  "pages": ["http://127.0.0.1:8791/", "http://127.0.0.1:8791/downloads", "http://127.0.0.1:8791/get-started", "http://127.0.0.1:8791/404.html"],
+  "pages": [
+    "http://127.0.0.1:8791/",
+    "http://127.0.0.1:8791/tools",
+    "http://127.0.0.1:8791/downloads",
+    "http://127.0.0.1:8791/get-started",
+    "http://127.0.0.1:8791/tutorials",
+    "http://127.0.0.1:8791/showcase",
+    "http://127.0.0.1:8791/community",
+    "http://127.0.0.1:8791/releases",
+    "http://127.0.0.1:8791/signin",
+    "http://127.0.0.1:8791/404.html"
+  ],
   "audit": {
     "scroller": "html",
-    "card": ".tcard, .vcard, .shot, ol.gs > li, .flow, .dlcard, .step, .dltool, .cmd",
+    "card": ".tcard, .vcard, .shot, ol.gs > li, .flow, .dlcard, .step, .dltool, .cmd, .row, .gcard, .soonbig, .relcard",
     "heading": ".eyebrow, h2, h3",
     "loose": "p",
     "looseExempt": ".section-head, .hero, .pagehead, footer, header, .gsnote, .note, .vline, .altline, .lbbox, .gsend, .dlcenter",
-    "sizes": [12, 14, 16, 18, 20, 25, 28, 30, 34, 44, 56],
-    "weights": [400, 600, 700],
-    "colors": ["transparent"]
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      25,
+      28,
+      30,
+      34,
+      44,
+      56
+    ],
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "colors": [
+      "transparent"
+    ]
   }
 }
