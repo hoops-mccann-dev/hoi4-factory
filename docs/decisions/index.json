@@ -7365,6 +7365,25 @@
       "amended_by": []
     },
     {
+      "id": "D-394",
+      "ids": [
+        "D-394"
+      ],
+      "label": "D-394",
+      "file": "kit.md",
+      "group": "Agents, art and other projects",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "approvals",
+        "kit"
+      ],
+      "rule": "The public workflow reports tool faults upstream: when a tool fails something that should work, the user's agent drafts an issue for the right repository, searches for a duplicate, and files it on the user's yes. Filing without asking is an opt-in setting.",
+      "entry": "kit.md#d-394",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "R-2",
       "ids": [
         "R-2"
