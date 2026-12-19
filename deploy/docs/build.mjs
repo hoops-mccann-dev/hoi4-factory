@@ -90,11 +90,6 @@ function prepare(repo, md) {
     s = s.replace(/<p align="center">[\s\S]*?<\/p>/g, (b) => (/<img\b/.test(b) ? b.replace(' align="center"', "") : blank(b)));
     s = s.replace(/^> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/gim, (_, k) => `> **${k[0] + k.slice(1).toLowerCase()}**\n>`);
     s = s.replace(/ \(not verified, to be removed in [^)]*\)/g, "");
-    // RunPod has no referral link: a plain link to RunPod instead.
-    s = s.replace(/Open one through \[a referral link\]\(https:\/\/runpod\.io\/[^)]*\)/g, "Open one at [RunPod](https://runpod.io/)");
-    // The RunPod sign-up note is dropped, and the template link keeps no referral parameter.
-    s = s.replace(/^> \*\*Starting on RunPod\?[^\n]*\n(?:>\s*\n)?/gm, blank);
-    s = s.replace(/(https:\/\/console\.runpod\.io\/deploy\?template=[\w-]+)&ref=\w+/g, "$1");
     s = s.replace(/\b(src)="([^"]*)"/g, (m, a, u) => (isRel(u) ? `src="${abs(u, "img")}"` : m));
     s = s.replace(/\b(href)="([^"]*)"/g, (m, a, u) => (isRel(u) ? `href="${abs(u, "link")}"` : m));
     // The Setup page's picture shows the app itself, not the old video poster.
