@@ -83,6 +83,7 @@ Trailers and promotion videos, their standards and order. These are the rules in
 | [D-368](../operations.md#d-368) | 2026-12-17 | The Live Tools videos are cut from the footage of the stream of 19 December 2026 whatever its outcome. They stay a condition for filming Zero-to-Hero. |
 | [D-390](../operations.md#d-390) | 2026-12-19 | The Zero-to-Hero tutorial is filmed on Monday 21 December 2026. Everything it needs is ready on 19 December, the Live Tools videos and the trailer of the total conversion mod included. |
 | [D-391](../operations.md#d-391) | 2026-12-19 | The full Chaos Redux trailer is built on 30 December 2026. It is the final trailer, with a story, and the most impressive one so far. |
+| [D-398](../setup.md#d-398) | 2026-12-19 | Setup 1.0.0 is released only as a polished, professional application: icons and branding, a professional home screen with a tutorial video section, consistent design on every screen, clear states, and a completion screen with the community links. A follow-up release after the tutorial adds the video and his findings. |
 
 ## Replaced or expired on this topic
 

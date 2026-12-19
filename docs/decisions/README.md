@@ -38,8 +38,8 @@ Generated. A decision may appear under several topics.
 | [Sessions and coordination](topics/sessions.md) | A3, D-31, D-32, D-34, D-35, D-42, D-48, D-53, D-54, D-82, D-88, D-90, D-92, D-95 and 129 more |
 | [Usage and pacing](topics/usage-and-pacing.md) | D-11, D-12b, D-12c, D-36, D-40, D-46, D-53, D-78, D-82, D-91, D-95, D-125, D-131, D-139 and 38 more |
 | [Heavy jobs and machine load](topics/heavy-jobs.md) | D-34, D-53, D-75, D-96, D-113, D-145, D-148, D-150, D-153, D-156, D-175, D-223 |
-| [Releases and promotion](topics/releases-and-promotion.md) | D-30, D-31, D-36, D-40, D-41, D-43, D-49, D-54, D-55, D-56, D-62, D-68, D-71, D-79 and 56 more |
-| [Trailers and video](topics/trailers-and-video.md) | 3D-1, 3D-14, 3D-15, D-46, D-49, D-53, D-55, D-56, D-57, D-62, D-74, D-92, D-116, D-121 and 58 more |
+| [Releases and promotion](topics/releases-and-promotion.md) | D-30, D-31, D-36, D-40, D-41, D-43, D-49, D-54, D-55, D-56, D-62, D-68, D-71, D-79 and 57 more |
+| [Trailers and video](topics/trailers-and-video.md) | 3D-1, 3D-14, 3D-15, D-46, D-49, D-53, D-55, D-56, D-57, D-62, D-74, D-92, D-116, D-121 and 59 more |
 | [Money, keys and private material](topics/money-keys-privacy.md) | 3D-10, 3D-11, 3D-13, 3D-14, D-01, D-11, D-21, D-29, D-44, D-58, D-93, D-94, D-99, D-100 and 84 more |
 | [Issues, pull requests and GitHub](topics/issues-and-github.md) | A2, ADR-014, ADR-018, B2, D-08, D-14, D-18, D-23, D-31, D-45, D-46, D-73, D-79, D-129 and 8 more |
 | [Machines and platforms](topics/machines.md) | ADR-013, ADR-026, D-13a, D-29, D-30, D-33, D-36, D-47, D-60, D-68, D-73, D-96, D-113, D-151 and 40 more |
@@ -51,7 +51,7 @@ Generated. A decision may appear under several topics.
 | [HOI4 Factory product](topics/factory-product.md) | A1, A2, A3, A4, A1-2, ADR-001, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010 and 67 more |
 | [HOI4 Agent Tools](topics/agent-tools.md) | C1, C2, D-07, D-10, D-36, D-40, D-41, D-68, D-71, D-79, D-80, D-98, D-102, D-131 and 36 more |
 | [The kit](topics/kit.md) | D3, D-08, D-23, D-36, D-40, D-43, D-118, D-152, D-154, D-162, D-170, D-171, D-198, D-201 and 25 more |
-| [HOI4 Agentic Setup](topics/setup.md) | D-23, D-36, D-40, D-43, D-73, D-97, D-180, D-284, D-321, D-338, P4, R-2, W5-2, W5-3 and 1 more |
+| [HOI4 Agentic Setup](topics/setup.md) | D-23, D-36, D-40, D-43, D-73, D-97, D-180, D-284, D-321, D-338, D-398, P4, R-2, W5-2 and 2 more |
 | [HOI4 Live Tools](topics/live-tools.md) | C4 (see factory), D-15, D-17, D-30, D-33, D-36, D-40, D-117, D-154, D-157, D-159, D-165, D-167, D-168 and 18 more |
 | [hoi4-imagegen](topics/imagegen.md) | D3, D4a, D-09, D-11, D-12, D-12b, D-12c, D-36, D-40, D-78, D-91, D-141, D-143, D-229 and 13 more |
 | [Quality, tests and benchmarks](topics/quality.md) | 3D-3, ADR-023, D-30, D-72, D-79, D-113, D-152, D-162, D-166, D-206, D-215, D-234, D-240, D-264 and 20 more |

@@ -7705,6 +7705,26 @@
       "amended_by": []
     },
     {
+      "id": "D-398",
+      "ids": [
+        "D-398"
+      ],
+      "label": "D-398",
+      "file": "setup.md",
+      "group": "",
+      "since": "2026-12-19",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "trailers-and-video",
+        "setup"
+      ],
+      "rule": "Setup 1.0.0 is released only as a polished, professional application: icons and branding, a professional home screen with a tutorial video section, consistent design on every screen, clear states, and a completion screen with the community links. A follow-up release after the tutorial adds the video and his findings.",
+      "entry": "setup.md#d-398",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-15",
       "ids": [
         "D-15"
