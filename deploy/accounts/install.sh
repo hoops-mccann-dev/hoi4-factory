@@ -18,6 +18,8 @@
 # Mail: SMTP submission of the sending mailbox. ACCOUNTS_SMTP_HOST is required for mail,
 # ACCOUNTS_SMTP_PORT is 465 (TLS) or 587 (STARTTLS), default 465, ACCOUNTS_SMTP_USER and
 # ACCOUNTS_MAIL_FROM default to the support mailbox. The login is tested before it is saved.
+# The secret asked for is the SMTP secret: many providers (Polpo included) refuse the webmail
+# password over SMTP and want an access token or app password made in the mailbox settings.
 # Without ACCOUNTS_SMTP_HOST the service runs with reset mail off, and the clients say so.
 #
 # What it does, idempotently:
@@ -233,7 +235,7 @@ echo "== mail"
 # Percent-encodes stdin for a URL user or password part.
 urlencode() { python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.stdin.read().rstrip("\n"), safe=""))'; }
 if [ -n "${ACCOUNTS_SMTP_HOST:-}" ] && { [ ! -f "$ETC/mail.env" ] || grep -q MAIL_DISABLED "$ETC/mail.env" || [ "${ACCOUNTS_RESET_MAIL:-0}" = 1 ]; }; then
-  printf 'Password of %s at %s (hidden, not saved anywhere else): ' "$ACCOUNTS_SMTP_USER" "$ACCOUNTS_SMTP_HOST"
+  printf 'SMTP access token or mailbox password of %s at %s (hidden, not saved anywhere else). Many providers want an access token or app password from the mailbox settings, not the webmail password: ' "$ACCOUNTS_SMTP_USER" "$ACCOUNTS_SMTP_HOST"
   stty -echo 2>/dev/null || true
   read -r SMTP_PW || SMTP_PW=""
   stty echo 2>/dev/null || true
@@ -260,7 +262,7 @@ if [ -n "${ACCOUNTS_SMTP_HOST:-}" ] && { [ ! -f "$ETC/mail.env" ] || grep -q MAI
       unset U P
     else
       echo "SMTP login failed: $(sed 's/password[^ ]*/***/g' "$NETRC.err" | head -2)" >&2
-      echo "Nothing saved. Check host, port and password, then rerun with ACCOUNTS_RESET_MAIL=1." >&2
+      echo "Nothing saved. Check host, port and secret (an SMTP access token or app password, not the webmail password, at most providers), then rerun with ACCOUNTS_RESET_MAIL=1." >&2
     fi
     rm -f "$NETRC" "$NETRC.err"
   fi
