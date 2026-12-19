@@ -1,6 +1,6 @@
 // Builds the static site: copies src to dist and fills release data from GitHub.
 // Plain Node 22, no dependencies. Set GITHUB_TOKEN to raise the API rate limit.
-import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, rm, access, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -9,6 +9,15 @@ const srcDir = path.join(here, 'src');
 const distDir = path.join(here, 'dist');
 const OWNER = 'klimPaskov';
 
+// Config. The web edition of HOI4 Agentic Setup will move to https://app.hoi4factory.app later.
+// The web edition is built from Setup's own repository and copied into dist/setup/ by the deploy.
+// Web links are rendered only when the deploy sets SETUP_WEB_ENABLED=1.
+const SETUP_WEB_URL = '/setup/';
+const SETUP_WEB_ENABLED = process.env.SETUP_WEB_ENABLED === '1';
+// A YouTube link (watch, youtu.be or embed). Empty shows the "coming soon" card.
+const TUTORIAL_VIDEO_URL = (process.env.TUTORIAL_VIDEO_URL || '').trim() || '';
+const CHANNEL_URL = 'https://www.youtube.com/@ChaosRedux';
+
 // key -> repository name
 const REPOS = {
   setup: 'HOI4-Mod-Setup',
@@ -16,7 +25,6 @@ const REPOS = {
   kit: 'agentic-hoi4-modding',
   live: 'hoi4-live-tools',
   imagegen: 'hoi4-imagegen-mcp',
-  accel: 'hoi4-engine-accelerator',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -61,28 +69,66 @@ for (const key of Object.keys(REPOS)) {
 }
 
 const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const hidden = (name) => /^latest\.json$/i.test(name) || /\.sig$/i.test(name) || /\.app\.tar\.gz$/i.test(name);
+const hidden = (name) =>
+  /^latest\.json$/i.test(name) || /\.sig$/i.test(name) || /\.app\.tar\.gz$/i.test(name) ||
+  /^(container-image|npm-pack|release-identity)\.json$/i.test(name) || /^sha256sums/i.test(name) || /checksums?/i.test(name);
 const visibleAssets = (r) => (r && !r.none ? r.assets.filter((a) => !hidden(a.name)) : []);
 
+// Same order everywhere: Windows, macOS Apple silicon, macOS Intel, Linux AppImage, Linux .deb
 const PLATFORMS = [
   { label: 'Windows', note: 'installer', test: (n) => /windows|win64|\.exe$|\.msi$/i.test(n) },
-  { label: 'macOS, Apple silicon', note: 'disk image', test: (n) => /\.dmg$/i.test(n) && /arm64|aarch64|apple/i.test(n) },
-  { label: 'macOS, Intel', note: 'disk image', test: (n) => /\.dmg$/i.test(n) && /x64|x86_64|intel|amd64/i.test(n) },
-  { label: 'Linux, AppImage', note: 'portable', test: (n) => /appimage$/i.test(n) },
-  { label: 'Linux, .deb', note: 'Debian and Ubuntu', test: (n) => /\.deb$/i.test(n) },
+  { label: 'macOS Apple silicon', note: 'disk image', test: (n) => /\.dmg$/i.test(n) && /arm64|aarch64|apple/i.test(n) },
+  { label: 'macOS Intel', note: 'disk image', test: (n) => /\.dmg$/i.test(n) && /x64|x86_64|intel|amd64/i.test(n) },
+  { label: 'Linux AppImage', note: 'portable', test: (n) => /appimage$/i.test(n) },
+  { label: 'Linux .deb', note: 'Debian and Ubuntu', test: (n) => /\.deb$/i.test(n) },
 ];
 
-function labelFor(name) {
-  for (const p of PLATFORMS) if (p.test(name)) return `${p.label} (${p.note})`;
-  if (/sha256|checksum/i.test(name)) return 'Checksums';
+// Friendly platform names for Rust target names and the other file names
+function platformName(n) {
+  if (/aarch64-apple-darwin|macos-arm64/i.test(n)) return 'macOS Apple silicon';
+  if (/x86_64-apple-darwin|macos-x64/i.test(n)) return 'macOS Intel';
+  if (/aarch64-unknown-linux/i.test(n)) return 'Linux ARM64';
+  if (/x86_64-unknown-linux|linux-x64|linux-x86_64/i.test(n)) return 'Linux x64';
+  if (/x86_64-pc-windows|windows-x64|win64/i.test(n)) return 'Windows x64';
+  return '';
+}
+function formatName(n) {
+  if (/\.tar\.gz$/i.test(n)) return 'tar.gz';
+  if (/\.tgz$/i.test(n)) return 'tgz';
+  if (/\.zip$/i.test(n)) return 'zip';
+  if (/\.dmg$/i.test(n)) return 'disk image';
+  if (/\.exe$/i.test(n)) return 'installer';
+  if (/\.deb$/i.test(n)) return '.deb';
+  if (/appimage$/i.test(n)) return 'AppImage';
+  return '';
+}
+
+function labelFor(name, key) {
+  if (key === 'setup') for (const p of PLATFORMS) if (p.test(name)) return `${p.label} (${p.note})`;
+  const plat = platformName(name);
+  const fmt = formatName(name);
+  if (key === 'live' && plat) return `${plat}, native runtime${/Linux/.test(plat) ? ' for developers' : ''} (${fmt})`;
+  if (key === 'live' && /\.zip$/i.test(name)) return 'Live Tools package (zip)';
+  if (key === 'tools' && /\.tgz$/i.test(name)) return 'npm package (tgz)';
+  if (key === 'kit' && /\.zip$/i.test(name)) return 'Kit with skills, agents and wiki (zip)';
+  if (plat) return fmt ? `${plat} (${fmt})` : plat;
   return name;
 }
 
-function verHtml(key) {
+function tagText(key) {
   const r = releases[key];
-  if (!r || r.none || !r.tag) return '';
-  const date = r.date ? `<span class="date">Released ${esc(r.date)}</span>` : '';
-  return `<span class="ver">${esc(r.tag)}</span>${date}`;
+  return r && !r.none && r.tag ? r.tag : '';
+}
+function dateText(key) {
+  const r = releases[key];
+  return r && !r.none && r.date ? `Released ${r.date}` : '';
+}
+function verHtml(key) {
+  const t = tagText(key);
+  if (!t) return '';
+  const live = key === 'setup';
+  const d = dateText(key);
+  return `<span class="ver${live ? ' js-ver' : ''}">${esc(t)}</span>${d ? `<span class="date${live ? ' js-date' : ''}">${esc(d)}</span>` : ''}`;
 }
 
 function latestHref(key) {
@@ -93,11 +139,12 @@ function latestHref(key) {
 function platformsHtml(key) {
   const r = releases[key];
   const assets = visibleAssets(r);
-  const items = PLATFORMS.map((p) => {
+  const keys = ['win', 'mac-arm', 'mac-x64', 'linux', 'linux-deb'];
+  const items = PLATFORMS.map((p, i) => {
     const a = assets.find((x) => p.test(x.name));
     const href = a ? a.url : latestHref(key);
     const small = a ? `${p.note}, ${size(a.size)}` : p.note;
-    return `<a class="btn" href="${esc(href)}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>${esc(p.label)}<br><small>${esc(small)}</small></span></a>`;
+    return `<a class="btn" data-p="${keys[i]}" data-note="${esc(p.note)}" href="${esc(href)}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>${esc(p.label)}<br><small>${esc(small)}</small></span></a>`;
   });
   return `<div class="platforms" role="group" aria-label="Downloads by platform">${items.join('')}</div>`;
 }
@@ -106,17 +153,56 @@ function filesHtml(key) {
   const r = releases[key];
   if (r && r.none) return '';
   const assets = visibleAssets(r);
+  const all = `<p class="note allfiles"><a href="${esc(latestHref(key))}">All release files on GitHub</a>, with checksums and signatures.</p>`;
   if (!assets.length) {
     return `<p><a href="${esc(latestHref(key))}">Open the latest release on GitHub</a></p>`;
   }
-  const rows = assets.map((a) => `<tr><td>${esc(labelFor(a.name))}</td><td>${size(a.size)}</td><td><a href="${esc(a.url)}" aria-label="Download ${esc(labelFor(a.name))}">Download</a></td></tr>`).join('');
-  return `<div class="tablewrap"><table class="files" aria-label="Files of the latest ${esc(key)} release"><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col"><span>Link</span></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rank = (n) => { const i = ['Windows', 'macOS Apple', 'macOS Intel', 'Linux x64', 'Linux ARM'].findIndex((p) => platformName(n).startsWith(p)); return i < 0 ? 9 : i; };
+  const rows = [...assets].sort((a, b) => rank(a.name) - rank(b.name)).map((a) => {
+    const label = labelFor(a.name, key);
+    return `<tr><td class="f-name">${esc(label)}</td><td class="f-size">${size(a.size)}</td><td class="f-link"><a href="${esc(a.url)}" aria-label="Download ${esc(label)}">Download</a></td></tr>`;
+  }).join('');
+  return `<div class="tablewrap"><table class="files" aria-label="Files of the latest ${esc(key)} release"><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col"><span>Link</span></th></tr></thead><tbody>${rows}</tbody></table></div>${all}`;
 }
 
-const anyOk = Object.values(releases).some((r) => r && !r.none);
-const builtNote = anyOk
-  ? `Release versions were read from GitHub on ${new Date().toISOString().slice(0, 10)}.`
-  : 'Release buttons open each project\'s latest release page on GitHub.';
+// data attributes for the hero download button: the script picks one by platform
+function dlAttrs(key) {
+  const assets = visibleAssets(releases[key]);
+  const get = (i) => { const a = assets.find((x) => PLATFORMS[i].test(x.name)); return a ? a.url : ''; };
+  const out = { win: get(0), 'mac-arm': get(1), 'mac-x64': get(2), linux: get(3) };
+  return Object.entries(out).filter(([, v]) => v).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
+}
+
+const FIGS = {
+  setup: 'HOI4 Agentic Setup',
+  kit: 'Agentic HOI4 Modding',
+  'agent-tools': 'HOI4 Agent Tools',
+  imagegen: 'HOI4 Imagegen',
+  'live-tools': 'HOI4 Live Tools',
+};
+const figFiles = {};
+async function findFigs() {
+  for (const slug of Object.keys(FIGS)) {
+    for (const ext of ['png', 'jpg', 'webp']) {
+      const f = `${slug}.${ext}`;
+      try { await access(path.join(srcDir, 'img', f)); figFiles[slug] = f; break; } catch { /* absent */ }
+    }
+  }
+}
+function figHtml(slug) {
+  if (!(slug in FIGS)) throw new Error(`unknown figure ${slug}`);
+  const f = figFiles[slug];
+  return f ? `<figure class="shot"><img src="img/${f}" alt="${esc(FIGS[slug])} in use" loading="lazy"></figure>` : '';
+}
+function videoHtml() {
+  const m = TUTORIAL_VIDEO_URL.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);
+  if (m) {
+    return `<div class="video"><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Zero-to-Hero video tutorial" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>`;
+  }
+  return `<div class="video soon"><span class="vplay"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><h3>Zero-to-Hero video tutorial</h3><p>Coming soon on YouTube.</p><a class="btn" href="${esc(CHANNEL_URL)}">Visit the YouTube channel</a></div>`;
+}
+
+const builtNote = `Updated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
 
 async function partial(name) {
   return (await readFile(path.join(srcDir, `_${name}.html`), 'utf8')).trimEnd();
@@ -125,11 +211,19 @@ async function partial(name) {
 function render(html, root, partials) {
   let out = html.replace(/\{\{>(\w+)\}\}/g, (_, n) => partials[n] ?? (() => { throw new Error(`missing partial ${n}`); })());
   out = out
+    .replace(/\{\{web\}\}([\s\S]*?)\{\{\/web\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? inner : ''))
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
-    .replace(/\{\{(ver|latest|platforms|files):(\w+)\}\}/g, (_, kind, key) => {
+    .replace(/\{\{weburl\}\}/g, esc(SETUP_WEB_URL))
+    .replace(/\{\{video\}\}/g, () => videoHtml())
+    .replace(/\{\{fig:([\w-]+)\}\}/g, (_, slug) => figHtml(slug))
+    .replace(/\{\{(tag|date):(\w+)\}\}/g, (_, kind, key) => {
       if (!(key in REPOS)) throw new Error(`unknown release key ${key}`);
-      return { ver: verHtml, latest: (k) => esc(latestHref(k)), platforms: platformsHtml, files: filesHtml }[kind](key);
+      return esc(kind === 'tag' ? tagText(key) : dateText(key));
+    })
+    .replace(/\{\{(ver|latest|platforms|files|dl):(\w+)\}\}/g, (_, kind, key) => {
+      if (!(key in REPOS)) throw new Error(`unknown release key ${key}`);
+      return { ver: verHtml, latest: (k) => esc(latestHref(k)), platforms: platformsHtml, files: filesHtml, dl: dlAttrs }[kind](key);
     });
   out = out.replace(/<p>\s*<\/p>\n?/g, '');
   const left = out.match(/\{\{[^}]*\}\}/);
@@ -139,14 +233,22 @@ function render(html, root, partials) {
 
 // dist lies inside this folder: refuse to delete anything else
 if (path.dirname(distDir) !== here || path.basename(distDir) !== 'dist') throw new Error('unsafe dist path');
-await rm(distDir, { recursive: true, force: true });
+// keep dist/setup/ (the web edition, copied in by the deploy), clear everything else
 await mkdir(distDir, { recursive: true });
+for (const e of await readdir(distDir)) if (e !== 'setup') await rm(path.join(distDir, e), { recursive: true, force: true });
+console.log(`web edition links: ${SETUP_WEB_ENABLED ? 'on' : 'off'}`);
 
 const partials = {};
 for (const n of ['icons', 'header', 'footer']) partials[n] = await partial(n);
 
+await findFigs();
+if (Object.keys(figFiles).length) {
+  await mkdir(path.join(distDir, 'img'), { recursive: true });
+  for (const f of Object.values(figFiles)) await copyFile(path.join(srcDir, 'img', f), path.join(distDir, 'img', f));
+}
+
 for (const file of await readdir(srcDir)) {
-  if (file.startsWith('_')) continue;
+  if (file.startsWith('_') || file === 'img') continue;
   const bytes = await readFile(path.join(srcDir, file));
   if (file.endsWith('.html')) {
     // 404.html is served at any path, so its links are absolute

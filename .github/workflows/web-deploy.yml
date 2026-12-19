@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       setup_web_run:
-        description: HOI4-Mod-Setup CI run id whose web-edition-site artifact is served at /setup/ (empty keeps none)
+        description: HOI4-Mod-Setup CI run id whose web-edition-site artifact is served at /setup/ (empty uses SETUP_WEB_RUN, then the web-edition release zip)
         type: string
         default: ""
       setup_web_artifact:
@@ -92,32 +92,52 @@ jobs:
           npm run build
           cd ..
           node deploy/panel/build.mjs
-      - name: Build the main website
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node deploy/site/build.mjs
-      - name: Add the HOI4 Agentic Setup web edition at /setup/
-        if: inputs.setup_web_run != ''
+      - name: Fetch the HOI4 Agentic Setup web edition for /setup/
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.setup_web_run }}
+          RUN: ${{ inputs.setup_web_run || vars.SETUP_WEB_RUN }}
           ARTIFACT: ${{ inputs.setup_web_artifact }}
+          ZIP_URL: https://github.com/klimPaskov/HOI4-Mod-Setup/releases/download/web-edition/web-edition-site.zip
         run: |
-          case "$RUN" in *[!0-9]*) echo "setup_web_run must be a number" >&2; exit 1 ;; esac
+          # Setup's own CI builds the web edition. A run id takes its artifact, otherwise the zip on
+          # Setup's rolling web-edition prerelease. With neither, the site links no web app.
           dir="$RUNNER_TEMP/setup-web"
-          gh run download "$RUN" --repo klimPaskov/HOI4-Mod-Setup -n "$ARTIFACT" -D "$dir"
-          echo "Downloaded $ARTIFACT of HOI4-Mod-Setup run $RUN:"
-          (cd "$dir" && find . -type f | head -20 && echo "$(find . -type f | wc -l) files")
-          if [ "$ARTIFACT" != web-edition-site ]; then
-            echo "Probe only: not deployed."
+          mkdir -p "$dir"
+          if [ -n "$RUN" ]; then
+            case "$RUN" in *[!0-9]*) echo "setup_web_run must be a number" >&2; exit 1 ;; esac
+            gh run download "$RUN" --repo klimPaskov/HOI4-Mod-Setup -n "$ARTIFACT" -D "$dir"
+            if [ "$ARTIFACT" != web-edition-site ]; then
+              echo "Probe only, not deployed: $(find "$dir" -type f | wc -l) files in $ARTIFACT."
+              exit 0
+            fi
+            source="run $RUN, commit $(gh api "repos/klimPaskov/HOI4-Mod-Setup/actions/runs/$RUN" -q .head_sha)"
+          elif curl -fsSL --max-time 120 -o "$RUNNER_TEMP/web.zip" "$ZIP_URL"; then
+            unzip -q "$RUNNER_TEMP/web.zip" -d "$dir"
+            # A zip that wraps one folder is unwrapped.
+            if [ ! -f "$dir/index.html" ] && [ "$(ls -A "$dir" | wc -l)" = 1 ] && [ -d "$dir/$(ls -A "$dir")" ]; then
+              inner="$dir/$(ls -A "$dir")"; mv "$inner" "$RUNNER_TEMP/setup-web-inner"; rmdir "$dir"; mv "$RUNNER_TEMP/setup-web-inner" "$dir"
+            fi
+            source="release web-edition: $(gh release view web-edition --repo klimPaskov/HOI4-Mod-Setup --json body -q .body | head -3 | tr '\n' ' ')"
+          else
+            echo "No web edition published yet: the site links no web app."
             exit 0
           fi
           test -f "$dir/index.html"
-          mkdir -p deploy/site/dist/setup
-          cp -R "$dir"/. deploy/site/dist/setup/
-          sha=$(gh api "repos/klimPaskov/HOI4-Mod-Setup/actions/runs/$RUN" -q .head_sha)
-          echo "Serving the web edition from HOI4-Mod-Setup commit $sha (run $RUN)."
-          printf '{"run":%s,"commit":"%s"}\n' "$RUN" "$sha" > deploy/site/dist/setup/build-source.json
+          echo "Web edition: $(find "$dir" -type f | wc -l) files, from $source"
+          printf '%s\n' "$source" > "$dir/build-source.txt"
+          echo "SETUP_WEB_DIR=$dir" >> "$GITHUB_ENV"
+          echo "SETUP_WEB_ENABLED=1" >> "$GITHUB_ENV"
+      - name: Build the main website
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TUTORIAL_VIDEO_URL: ${{ vars.TUTORIAL_VIDEO_URL }}
+        run: |
+          node deploy/site/build.mjs
+          if [ -n "${SETUP_WEB_DIR:-}" ]; then
+            mkdir -p deploy/site/dist/setup
+            cp -R "$SETUP_WEB_DIR"/. deploy/site/dist/setup/
+            echo "The web edition is at /setup/."
+          fi
 
       - name: Build the documentation
         run: |
@@ -168,7 +188,8 @@ jobs:
         run: |
           urls="https://hoi4-factory-site.$WORKERS_DEV/ https://hoi4-factory-docs.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/ https://hoi4-factory-panel.$WORKERS_DEV/preview.js "
           if [ "$ATTACH" = "true" ]; then
-            urls="$urls https://hoi4factory.app/ https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/"
+            urls="$urls https://hoi4factory.app/ https://hoi4factory.app/downloads.html https://www.hoi4factory.app/ https://docs.hoi4factory.app/ https://panel.hoi4factory.app/"
+            if [ -n "${SETUP_WEB_ENABLED:-}" ]; then urls="$urls https://hoi4factory.app/setup/"; fi
           fi
           failed=""
           for u in $urls; do

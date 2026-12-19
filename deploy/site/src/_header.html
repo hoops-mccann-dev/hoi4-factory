@@ -3,14 +3,29 @@
   <div class="wrap">
     <a class="brand" href="{{root}}index.html"><img src="{{root}}brand-mark.png" width="34" height="34" alt="">HOI4 Factory</a>
     <nav class="main" aria-label="Main">
-      <ul>
-        <li><a href="{{root}}index.html#setup">Agentic Setup</a></li>
+      <ul class="desk">
+        <li><a href="{{root}}index.html#get-started">Get started</a></li>
         <li><a href="{{root}}index.html#tools">Tools</a></li>
-        <li><a href="{{root}}index.html#factory">HOI4 Factory</a></li>
+        {{web}}<li><a href="{{weburl}}">Web app</a></li>{{/web}}
         <li><a href="{{root}}downloads.html">Downloads</a></li>
         <li><a href="{{root}}index.html#community">Community</a></li>
         <li><a href="https://docs.hoi4factory.app">Docs</a></li>
       </ul>
     </nav>
+    <div class="hactions">
+      <a class="iconbtn" href="https://github.com/klimPaskov" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github-mark"/></svg></a>
+      <a class="btn primary small" href="{{root}}downloads.html"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></summary>
+        <ul>
+          <li><a href="{{root}}index.html#get-started">Get started</a></li>
+        <li><a href="{{root}}index.html#tools">Tools</a></li>
+        {{web}}<li><a href="{{weburl}}">Web app</a></li>{{/web}}
+        <li><a href="{{root}}downloads.html">Downloads</a></li>
+        <li><a href="{{root}}index.html#community">Community</a></li>
+        <li><a href="https://docs.hoi4factory.app">Docs</a></li>
+        </ul>
+      </details>
+    </div>
   </div>
 </header>

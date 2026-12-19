@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HOI4 Factory: free tools for Hearts of Iron IV modders</title>
-<meta name="description" content="Free and open-source tools that prepare Hearts of Iron IV mods for AI-assisted development, plus an experimental hosted workspace in preview.">
+<meta name="description" content="Free tools that prepare Hearts of Iron IV mods for AI-assisted development, starting with HOI4 Agentic Setup.">
 <meta name="theme-color" content="#080c14">
 <link rel="icon" href="brand-mark.png" type="image/png">
 <link rel="stylesheet" href="style.css">
@@ -15,105 +15,153 @@
 <main id="main">
 
 <div class="hero">
-  <div class="wrap">
-    <p class="eyebrow">Free and open source</p>
-    <h1>Tools for building <span>Hearts of Iron IV</span> mods with AI agents</h1>
-    <p class="lead">One developer, a set of public tools on GitHub. Start with HOI4 Agentic Setup. It prepares your mod so a coding agent can work on it.</p>
-    <div class="actions">
-      <a class="btn primary" href="#setup"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Get HOI4 Agentic Setup</a>
-      <a class="btn" href="#tools">See all tools</a>
-      <a class="btn" href="#factory">HOI4 Factory preview</a>
+  <div class="wrap herogrid">
+    <div class="herotext">
+      <p class="eyebrow">Free tools, most of them open source</p>
+      <h1>Build <span>Hearts of Iron IV</span> mods with AI agents</h1>
+      <p class="lead">Install one free app and your coding agent gets what it needs to build, check and fix your mod: project instructions, HOI4 tools and an offline wiki.</p>
+      <div class="actions">
+        <a class="btn primary big" id="dl-primary" href="downloads.html" {{dl:setup}}><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-label">Download HOI4 Agentic Setup</span></a>
+        {{web}}<a class="btn big" href="{{weburl}}"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Use it in your browser</a>{{/web}}
+      </div>
+      <p class="note herover">Latest version <span class="ver js-ver">{{tag:setup}}</span> Available for Windows, macOS and Linux. <span id="dl-alt" hidden></span></p>
+      <p class="note heronote">The desktop app does the full setup.{{web}} The browser edition prepares a mod and exports a ZIP.{{/web}} <a href="downloads.html">Other platforms and all tools</a></p>
     </div>
+    <aside class="flow" aria-label="What HOI4 Agentic Setup does">
+      <p class="flowhead">What HOI4 Agentic Setup does</p>
+      <ol>
+        <li><span class="n"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Pick your mod folder</strong>A new mod or one you already have.</div></li>
+        <li><span class="n"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Choose your coding agent</strong>Claude Code, Codex, Cursor and others.</div></li>
+        <li><span class="n"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Review and install the tools</strong>Every change is shown before it is written.</div></li>
+        <li><span class="n done"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Ready to build</strong>Open the folder in your agent and start.</div></li>
+      </ol>
+      <p class="flowcap">An outline of the steps, not a screenshot.</p>
+    </aside>
   </div>
 </div>
 
-<section id="setup" class="first">
-  <div class="wrap">
-    <div class="card feature">
-      <p class="eyebrow">Start here</p>
-      <h2>HOI4 Agentic Setup</h2>
-      <p>{{ver:setup}}</p>
-      <p>Prepares a new or existing Hearts of Iron IV mod for AI-assisted development. It adds project instructions, skills, subagents, HOI4 tools and an offline wiki for coding clients such as Claude Code, Codex and Cursor.</p>
-      <p>The desktop app shows every change before it writes it and can undo a setup that stops part way. A browser edition needs no install and exports a ZIP.</p>
-      {{platforms:setup}}
-      <div class="actions" style="margin-top:6px">
-        <a class="btn" href="https://github.com/klimPaskov/HOI4-Mod-Setup"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and user guide</a>
-        <a class="btn" href="downloads.html">All downloads</a>
-      </div>
-      <p class="note">Each button opens the file from the latest GitHub release. Checksums and older versions are on the release page.</p>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="how">
+<section id="get-started" class="first" aria-labelledby="gs-h">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="how">How the pieces fit</h2>
-      <p>You can use any tool on its own. Together they cover a mod from first setup to testing in the game.</p>
+      <h2 id="gs-h">Get started</h2>
+      <p>Four steps from download to your first mod. You do not need to know GitHub.</p>
     </div>
-    <ol class="steps">
-      <li><strong>Set up</strong>Agentic Setup prepares your mod folder and your coding client.</li>
-      <li><strong>Build</strong>Agent Tools and the Agentic HOI4 Modding kit give the agent HOI4 knowledge and tools.</li>
-      <li><strong>Make art</strong>hoi4-imagegen makes game art at the size and format the game expects.</li>
-      <li><strong>Test</strong>HOI4 Live Tools lets the agent run the game and check your mod.</li>
-    </ol>
+    <div class="gsgrid">
+      <ol class="gs">
+        <li><strong>Download</strong>Press the download button at the top of this page, or pick your system under <a href="#setup">HOI4 Agentic Setup</a>. The file comes from the project's GitHub release.</li>
+        <li><strong>Install and open it</strong>Before the first run, install Git and a coding client such as Claude Code or Codex. On Linux you also need Node.js 22.19 or newer at <code>/usr/bin/node</code>.
+          <ul>
+            <li><b>Windows:</b> if it says "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>.</li>
+            <li><b>macOS:</b> open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, and click <b>Open Anyway</b>.</li>
+            <li><b>Linux:</b> for the AppImage, mark it executable with <code>chmod +x</code> and open it. For the .deb, install it with <code>sudo apt install</code>.</li>
+          </ul>
+          The warnings are expected because the free builds are not signed with a paid certificate.</li>
+        <li><strong>Pick your mod and your agent</strong>Open HOI4 Agentic Setup and choose <b>Create new mod</b> or <b>Import existing mod</b>. Then choose your coding client and follow the steps. The setup assistant needs no account.</li>
+        <li><strong>Start your first mod</strong>Review the changes Setup shows, let it write them, then open the mod folder in your coding agent and describe what you want to build.</li>
+      </ol>
+      {{video}}
+    </div>
   </div>
 </section>
 
-<section id="tools" aria-labelledby="tools-h">
+<section id="tools" class="toolsintro" aria-labelledby="tools-h">
   <div class="wrap">
     <div class="section-head">
       <h2 id="tools-h">The tools</h2>
-      <p>Every tool is public on GitHub. Versions below come from each project's latest release.</p>
-    </div>
-    <div class="grid">
-      <article class="card">
-        <h3><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>HOI4 Agent Tools</h3>
-        <p>An MCP server that helps coding agents build and edit HOI4 mods. It works on focus trees, events, decisions and maps. It previews focus trees, technology folders, windows and maps, finds rules in the game's documentation, fixes broken script and tunes AI choices.</p>
-        <div class="meta">{{ver:tools}}<a href="{{latest:tools}}">Latest release</a><a href="https://github.com/klimPaskov/hoi4-agent-tools">GitHub</a><a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a></div>
-        <span class="tag">Apache License 2.0</span>
-      </article>
-      <article class="card">
-        <h3><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Agentic HOI4 Modding</h3>
-        <p>A kit of skills, specialist agents, an offline wiki and HOI4 tools that let your coding agent build mods. It works with Claude Code, Codex, Cursor, GitHub Copilot and many more coding clients.</p>
-        <div class="meta">{{ver:kit}}<a href="{{latest:kit}}">Latest release</a><a href="https://github.com/klimPaskov/agentic-hoi4-modding">GitHub</a><a href="https://klimpaskov.github.io/Agentic-HOI4-Modding/">Guide</a></div>
-        <span class="tag">Apache License 2.0</span>
-      </article>
-      <article class="card">
-        <h3><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>HOI4 Live Tools</h3>
-        <p>An MCP server that lets your agent test your mod in the running game. It launches the game, loads a save, fires events, answers pop-ups, runs time forward and reads the error log. It can also play campaigns through the game's own interface. It has a native runtime for macOS and Linux and a screen-reading server for Windows.</p>
-        <div class="meta">{{ver:live}}<a href="{{latest:live}}">Latest release</a><a href="https://github.com/klimPaskov/hoi4-live-tools">GitHub</a></div>
-      </article>
-      <article class="card">
-        <h3><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>hoi4-imagegen</h3>
-        <p>An MCP server and command-line tool that make HOI4 art at the exact size, name and format the game expects. It covers focus icons, portraits, flags and event pictures, 44 asset families in all, and installs a ready DDS file with its sprite entry.</p>
-        <div class="meta">{{ver:imagegen}}<a href="{{latest:imagegen}}">Latest release</a><a href="https://github.com/klimPaskov/hoi4-imagegen-mcp">GitHub</a></div>
-        <span class="tag">MIT License</span>
-      </article>
-      <article class="card">
-        <h3><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg>HOI4 Engine Accelerator</h3>
-        <p>A project to make Hearts of Iron IV simulate faster for testing: autonomous play, mod testing, balancing and long campaign simulation. It builds on two existing upstream projects.</p>
-        <p><strong>No release yet.</strong> The repository has no code of its own so far. It documents the plan, the upstream sources and the correctness criteria.</p>
-        <div class="meta">{{ver:accel}}<a href="https://github.com/klimPaskov/hoi4-engine-accelerator">GitHub</a></div>
-        <span class="tag">MIT License</span>
-      </article>
+      <p>You can use any tool on its own. HOI4 Agentic Setup installs the others for you. Versions come from each project's latest release.</p>
     </div>
   </div>
 </section>
 
-<section id="factory" aria-labelledby="factory-h">
-  <div class="wrap">
-    <div class="preview">
-      <span class="badge">Preview</span>
-      <h2 id="factory-h">HOI4 Factory</h2>
-      <p>HOI4 Factory is an experimental hosted workspace for HOI4 mods. It is free and open source under the AGPL-3.0 license. It is meant to keep native mod files and Git as the source of truth and to run an agent on a mod inside the browser.</p>
-      <p>The panel is a preview of the latest build. It is not fully connected to a server yet, and the parts that need one say so on the page. Projects and agent tasks come later.</p>
-      <div class="actions">
-        <a class="btn primary" href="https://panel.hoi4factory.app">Open the panel<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn" href="https://docs.hoi4factory.app">Read the docs</a>
-        <a class="btn" href="https://github.com/klimPaskov/hoi4-factory"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source</a>
+<section id="setup" class="toolsec" aria-labelledby="setup-h">
+  <div class="wrap toolbody">
+    <div class="tooltext">
+      <h2 id="setup-h">HOI4 Agentic Setup</h2>
+      <p><span class="ver js-ver">{{tag:setup}}</span><span class="date js-date">{{date:setup}}</span></p>
+      <p>Prepares a new or existing mod so your coding agent can work on it. It adds project instructions, skills, specialist agents, HOI4 tools and an offline wiki for clients such as Claude Code, Codex and Cursor.</p>
+      <ul class="points">
+        <li>The desktop app shows every change before it writes it and can undo a setup that stops part way.</li>
+        {{web}}<li>The browser edition needs no install. It prepares a mod and exports a ZIP to unpack over a copy of your mod. It has no Git setup, HOI4 Live Tools, 3D workflow or Claude and Codex sign-in.</li>{{/web}}
+      </ul>
+      <p class="platline"><b>Platforms:</b> Windows, macOS and Linux for the desktop app.{{web}} Any modern browser for the browser edition.{{/web}}</p>
+      {{platforms:setup}}
+      <p class="note">On Intel Macs, HOI4 Agent Tools and the 3D workflow are not available.</p>
+      <div class="actions two">
+        {{web}}<a class="btn" href="{{weburl}}"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Use it in your browser</a>{{/web}}
+        <a class="btn" href="https://github.com/klimPaskov/HOI4-Mod-Setup"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and user guide</a>
+        <a class="btn" href="downloads.html">All downloads</a>
       </div>
     </div>
+    {{fig:setup}}
+  </div>
+</section>
+
+<section id="kit" class="toolsec" aria-labelledby="kit-h">
+  <div class="wrap toolbody">
+    <div class="tooltext">
+      <h2 id="kit-h">Agentic HOI4 Modding</h2>
+      <p><span class="ver">{{tag:kit}}</span><span class="date">{{date:kit}}</span></p>
+      <p>A kit of skills, specialist agents, an offline wiki and HOI4 tools that teach your coding agent how Hearts of Iron IV modding works.</p>
+      <ul class="points">
+        <li>Works with Claude Code, Codex, Cursor, GitHub Copilot and many more coding clients.</li>
+        <li>HOI4 Agentic Setup installs it into your mod for you.</li>
+      </ul>
+      <p class="platline"><b>Platforms:</b> it is a set of files in your mod folder, so it works wherever your coding client runs.</p>
+      <div class="meta"><a href="{{latest:kit}}">Release</a><a href="https://github.com/klimPaskov/agentic-hoi4-modding">GitHub</a><a href="https://klimpaskov.github.io/Agentic-HOI4-Modding/">Guide</a><span class="tag">Apache License 2.0</span></div>
+    </div>
+    {{fig:kit}}
+  </div>
+</section>
+
+<section id="agent-tools" class="toolsec" aria-labelledby="at-h">
+  <div class="wrap toolbody">
+    <div class="tooltext">
+      <h2 id="at-h">HOI4 Agent Tools</h2>
+      <p><span class="ver">{{tag:tools}}</span><span class="date">{{date:tools}}</span></p>
+      <p>An MCP server that lets your coding agent build and edit HOI4 mods in the game's own script.</p>
+      <ul class="points">
+        <li>Works on focus trees, events, decisions and maps.</li>
+        <li>Shows previews of focus trees, technology folders, windows and maps.</li>
+        <li>Finds rules in the game's documentation, fixes broken script and tunes AI choices.</li>
+      </ul>
+      <p class="platline"><b>Platforms:</b> Windows, Linux x64 and macOS with Apple silicon. It needs Node.js 22 or 24.</p>
+      <div class="meta"><a href="{{latest:tools}}">Release</a><a href="https://github.com/klimPaskov/hoi4-agent-tools">GitHub</a><a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a><span class="tag">Apache License 2.0</span></div>
+    </div>
+    {{fig:agent-tools}}
+  </div>
+</section>
+
+<section id="imagegen" class="toolsec" aria-labelledby="ig-h">
+  <div class="wrap toolbody">
+    <div class="tooltext">
+      <h2 id="ig-h">HOI4 Imagegen</h2>
+      <p><span class="ver">{{tag:imagegen}}</span><span class="date">{{date:imagegen}}</span></p>
+      <p>Makes game art at the exact size, name and format Hearts of Iron IV expects. Ask your agent for a focus icon, an event picture, a portrait or a flag and it installs a ready DDS file with its sprite entry.</p>
+      <ul class="points">
+        <li>56 asset families, 4 of them animated.</li>
+        <li>Checks each picture against the game's own art before it installs it.</li>
+      </ul>
+      <p class="platline"><b>Platforms:</b> Windows x64, macOS (Apple silicon and Intel) and Linux (x64 and ARM64).</p>
+      <div class="meta"><a href="{{latest:imagegen}}">Release</a><a href="https://github.com/klimPaskov/hoi4-imagegen-mcp">GitHub</a><span class="tag">MIT License</span></div>
+    </div>
+    {{fig:imagegen}}
+  </div>
+</section>
+
+<section id="live-tools" class="toolsec" aria-labelledby="lt-h">
+  <div class="wrap toolbody">
+    <div class="tooltext">
+      <h2 id="lt-h">HOI4 Live Tools <span class="exp">Experimental</span></h2>
+      <p><span class="ver">{{tag:live}}</span><span class="date">{{date:live}}</span></p>
+      <p>An MCP server that lets your agent test your mod in the running game. It launches the game, loads a save, fires events, answers pop-ups, runs time forward and reads the error log.</p>
+      <ul class="points">
+        <li>It can also play campaigns through the game's own interface.</li>
+        <li>Free for non-commercial use.</li>
+      </ul>
+      <p class="platline"><b>Platforms:</b> runs on Windows with a screen-reading server, and on Macs with Apple silicon with a native runtime. A Linux runtime exists for developers only.</p>
+      <div class="meta"><a href="{{latest:live}}">Release</a><a href="https://github.com/klimPaskov/hoi4-live-tools">GitHub</a><span class="tag">PolyForm Noncommercial 1.0.0</span></div>
+    </div>
+    {{fig:live-tools}}
   </div>
 </section>
 
@@ -125,16 +173,18 @@
     </div>
     <div class="actions">
       <a class="btn" href="https://discord.gg/rAXesGcT2t"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Discord</a>
-      <a class="btn" href="https://www.youtube.com/@ChaosRedux"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>YouTube</a>
-      <a class="btn" href="https://github.com/klimPaskov"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a class="btn" href="https://www.youtube.com/@ChaosRedux"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>YouTube @ChaosRedux</a>
       <a class="btn" href="https://ko-fi.com/klimpaskov"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Ko-fi</a>
+      <a class="btn" href="https://github.com/klimPaskov"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a class="btn" href="https://docs.hoi4factory.app"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Documentation</a>
       <a class="btn" href="mailto:support@hoi4factory.app"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>support@hoi4factory.app</a>
     </div>
-    <p class="note" style="margin-top:14px">Bug reports and ideas go to the Issues page of each project on GitHub.</p>
+    <p class="note" style="margin-top:14px">Video tutorials and updates are on YouTube. Bug reports and ideas go to the Issues page of each project on GitHub.</p>
   </div>
 </section>
 
 </main>
 {{>footer}}
+<script src="site.js"></script>
 </body>
 </html>
