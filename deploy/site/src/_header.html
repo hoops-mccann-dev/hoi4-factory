@@ -1,28 +1,29 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="/"><img src="{{root}}brand-mark.png" width="34" height="34" alt="">HOI4 Factory</a>
+    <a class="brand" href="/"><img src="/brand-mark.png" width="32" height="32" alt="">HOI4 Factory</a>
     <nav class="main" aria-label="Main">
       <ul class="desk">
-        <li><a href="/#get-started">Get started</a></li>
-        <li><a href="/#tools">Tools</a></li>
-        {{web}}<li><a href="{{weburl}}">Open in your browser</a></li>{{/web}}
-        <li><a href="/#community">Community</a></li>
-        <li><a href="https://docs.hoi4factory.app">Docs</a></li>
+        <li><a href="/tools"{{cur:tools}}>Tools</a></li>
+        <li><a href="/get-started"{{cur:get-started}}>Get started</a></li>
+        <li><a href="https://docs.hoi4factory.app/">Docs</a></li>
+        <li><a href="/tutorials"{{cur:tutorials}}>Tutorials</a></li>
+        <li><a href="/community"{{cur:community}}>Community</a></li>
       </ul>
     </nav>
     <div class="hactions">
-      {{web}}<a class="signin" href="{{weburl}}?signin=1">Sign in</a>{{/web}}
-      <a class="iconbtn" href="https://github.com/klimPaskov" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github-mark"/></svg></a>
+      <a class="signin" href="/signin"{{cur:signin}}>Sign in</a>
       <a class="btn primary small" href="/downloads"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
       <details class="menu">
         <summary aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></summary>
         <ul>
-          <li><a href="/#get-started">Get started</a></li>
-          <li><a href="/#tools">Tools</a></li>
-          {{web}}<li><a href="{{weburl}}">Open in your browser</a></li>{{/web}}
-            <li><a href="/#community">Community</a></li>
-          <li><a href="https://docs.hoi4factory.app">Docs</a></li>
+          <li><a href="/tools">Tools</a></li>
+          <li><a href="/get-started">Get started</a></li>
+          <li><a href="https://docs.hoi4factory.app/">Docs</a></li>
+          <li><a href="/tutorials">Tutorials</a></li>
+          <li><a href="/community">Community</a></li>
+          <li><a href="/signin">Sign in</a></li>
+          <li><a href="/downloads">Download</a></li>
         </ul>
       </details>
     </div>

@@ -1,6 +1,25 @@
 // Builds the static site: copies src to dist and fills release data from GitHub.
 // Plain Node 22, no dependencies. Set GITHUB_TOKEN to raise the API rate limit.
-import { readFile, writeFile, readdir, mkdir, rm, copyFile } from 'node:fs/promises';
+//
+// PAGE BACKDROPS. Every page title area has an optional picture slot over the gradient and glow.
+// To use one: drop an image file in src/img/backdrops/ and put its file name in the map below,
+// for example downloads: 'my-picture.webp'. An empty string means no picture, and every page
+// must look complete without one. A picture is laid under a darkening gradient so the text stays readable.
+// Use only real pictures (renders, captures, thumbnails), never generated or painted art.
+// The page names are the file names without .html (index is home).
+const BACKDROPS = {
+  home: '',
+  tools: '',
+  downloads: '',
+  'get-started': '',
+  tutorials: '',
+  showcase: '',
+  community: '',
+  releases: '',
+  signin: '',
+  '404': '',
+};
+import { readFile, writeFile, readdir, mkdir, rm, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -177,6 +196,24 @@ function dlAttrs(key) {
   return Object.entries(out).filter(([, v]) => v).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
 }
 
+// The three platform cards of the downloads page. The detected platform's card becomes the large one in site.js.
+function dlCardsHtml() {
+  const assets = visibleAssets(releases.setup);
+  const find = (i) => assets.find((x) => PLATFORMS[i].test(x.name));
+  const href = (i) => (find(i) ? find(i).url : latestHref('setup'));
+  const btn = (i, key, short, long) => `<a class="btn" data-p="${key}" href="${esc(href(i))}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>${long ? `<span class="long">${long}</span><span class="short">${short}</span>` : short}</a>`;
+  // parts: [platform index, data-p key, label]
+  const sys = (pre, parts) => {
+    const bits = parts.filter(([i]) => find(i)).map(([i, , label]) => `${label}${label ? ' ' : ''}${size(find(i).size)}`);
+    if (!bits.length) return '';
+    return `<p class="sys" data-pre="${esc(pre)}" data-parts="${parts.map(([, k, l]) => `${k}:${l}`).join(',')}">${esc(pre + bits.join(', '))}</p>`;
+  };
+  const card = (os, icon, name, text, buttons, sysLine, rec) => `<article class="dlcard${rec ? ' rec' : ''}" data-os="${os}"><span class="badge">Recommended</span><svg class="icon dlicon" aria-hidden="true"><use href="#${icon}"/></svg><h3>${name}</h3><p>${text}</p><div class="dlbtns">${buttons}</div>${sysLine}</article>`;
+  return card('win', 'i-windows', 'Windows', 'The desktop app. It installs the other tools for you.', btn(0, 'win', 'Download', 'Download for Windows'), sys('Installer, ', [[0, 'win', '']]), true)
+    + card('mac', 'i-laptop', 'macOS', 'Desktop app for macOS.', btn(1, 'mac-arm', 'Apple silicon') + btn(2, 'mac-x64', 'Intel'), sys('Disk image, ', [[1, 'mac-arm', 'Apple silicon'], [2, 'mac-x64', 'Intel']]))
+    + card('linux', 'i-terminal', 'Linux', 'Desktop app for Linux.', btn(3, 'linux', 'AppImage') + btn(4, 'linux-deb', '.deb'), sys('', [[3, 'linux', 'AppImage'], [4, 'linux-deb', '.deb']]));
+}
+
 const VIDEOS = [
   { id: 'qdFbLO92dQI', title: 'One App, All HOI4 Tools', sub: 'HOI4 Agentic Setup', img: 'img/video-setup.webp' },
   { id: 'Dd36E_NK4rQ', title: 'HOI4 Agent Tools demo', sub: 'HOI4 Agent Tools', img: 'img/video-agent-tools.webp' },
@@ -217,7 +254,12 @@ function render(html, root, partials, page) {
   let out = html.replace(/\{\{>(\w+)\}\}/g, (_, n) => partials[n] ?? (() => { throw new Error(`missing partial ${n}`); })());
   out = out
     .replace(/\{\{web\}\}([\s\S]*?)\{\{\/web\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? inner : ''))
-    .replace(/\{\{cur:(\w+)\}\}/g, (_, p) => (p === page ? ' aria-current="page"' : ''))
+    .replace(/\{\{cur:([\w-]+)\}\}/g, (_, p) => (p === page ? ' aria-current="page"' : ''))
+    .replace(/\{\{backdrop\}\}/g, () => {
+      const name = BACKDROPS[page === 'index' ? 'home' : page] || '';
+      return name ? ` data-backdrop style="--backdrop: url('/img/backdrops/${esc(name)}')"` : '';
+    })
+    .replace(/\{\{dlcards\}\}/g, () => dlCardsHtml())
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{builtnote\}\}/g, esc(builtNote))
     .replace(/\{\{weburl\}\}/g, esc(SETUP_WEB_URL))
@@ -250,8 +292,7 @@ for (const n of ['icons', 'header', 'footer']) partials[n] = await partial(n);
 let imgNames = [];
 try { imgNames = await readdir(path.join(srcDir, 'img')); } catch { /* none */ }
 if (imgNames.length) {
-  await mkdir(path.join(distDir, 'img'), { recursive: true });
-  for (const f of imgNames) await copyFile(path.join(srcDir, 'img', f), path.join(distDir, 'img', f));
+  await cp(path.join(srcDir, 'img'), path.join(distDir, 'img'), { recursive: true });
 }
 
 for (const file of await readdir(srcDir)) {

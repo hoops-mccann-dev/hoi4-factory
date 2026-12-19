@@ -1,4 +1,4 @@
-// Download button, platform detection, a client-side refresh of the HOI4 Agentic Setup release and a nav highlight.
+// Download button, platform detection, a client-side refresh of the HOI4 Agentic Setup release.
 (function () {
   var API = 'https://api.github.com/repos/klimPaskov/HOI4-Mod-Setup/releases/latest';
   var btn = document.getElementById('dl-primary');
@@ -15,40 +15,56 @@
   else if (/mac/i.test(plat) || /macintosh|mac os x/i.test(ua)) os = 'macOS';
   else if (/linux|cros|x11/i.test(plat + ua)) os = 'Linux';
 
-  function setAlt(text, href, linkText) {
+  var ALL = ['Windows', 'macOS', 'Linux'];
+  // "Also for macOS and Linux": the other two platforms link to the downloads page. An extra link may follow.
+  function setAlt(extraText, extraHref, extraLink) {
     if (!alt) return;
     alt.textContent = '';
-    if (!text && !linkText) return;
-    if (text) alt.appendChild(document.createTextNode(text + ' '));
-    if (href) {
+    var rest = ALL.filter(function (n) { return n !== os; });
+    var main = document.createElement('a');
+    main.href = '/downloads';
+    main.textContent = os === 'mobile' ? 'Windows, macOS and Linux' : 'Also for ' + rest.join(' and ');
+    if (os === 'mobile') alt.appendChild(document.createTextNode('HOI4 Agentic Setup runs on '));
+    alt.appendChild(main);
+    if (os === 'mobile') alt.appendChild(document.createTextNode(' computers.'));
+    if (extraHref) {
+      alt.appendChild(document.createTextNode(' ' + extraText + ' '));
       var a = document.createElement('a');
-      a.href = href;
-      a.textContent = linkText;
+      a.href = extraHref;
+      a.textContent = extraLink;
       alt.appendChild(a);
     }
   }
-
   function pick() {
     if (!btn) return;
     var d = btn.dataset;
     if (os === 'mobile') {
-      btn.href = '#setup';
+      btn.href = '/downloads';
       label.textContent = 'Get the desktop app';
-      setAlt('HOI4 Agentic Setup runs on Windows, macOS and Linux computers.', '', '');
+      setAlt();
       return;
     }
     if (os === 'Windows' && d.win) {
       btn.href = d.win;
       label.textContent = 'Download for Windows';
+      setAlt();
     } else if (os === 'Linux' && d.linux) {
       btn.href = d.linux;
       label.textContent = 'Download for Linux (AppImage)';
-      if (d.linuxDeb) setAlt('Debian or Ubuntu?', d.linuxDeb, 'Get the .deb package.');
+      setAlt(d.linuxDeb ? 'Debian or Ubuntu?' : '', d.linuxDeb || '', 'Get the .deb package.');
     } else if (os === 'macOS' && (d.macArm || d.macX64)) {
       // Apple silicon is the default, because browsers cannot reliably tell the chip. Intel is the secondary link.
       btn.href = d.macArm || d.macX64;
       label.textContent = 'Download for Mac (Apple silicon)';
-      if (d.macArm && d.macX64) setAlt('Intel Mac?', d.macX64, 'Get the Intel build (without HOI4 Agent Tools and 3D).');
+      setAlt(d.macArm && d.macX64 ? 'Intel Mac?' : '', d.macArm && d.macX64 ? d.macX64 : '', 'Get the Intel build.');
+    }
+  }
+  // Downloads page: the detected platform's card becomes the large recommended one.
+  var recMap = { Windows: 'win', macOS: 'mac', Linux: 'linux' };
+  if (recMap[os]) {
+    var cards = document.querySelectorAll('.dlcard');
+    if (cards.length) {
+      Array.prototype.forEach.call(cards, function (c) { c.classList.toggle('rec', c.getAttribute('data-os') === recMap[os]); });
     }
   }
   function syncStep() {
@@ -74,7 +90,7 @@
   }
   function mb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 
-  if (window.fetch && (btn || document.querySelector('.platforms'))) {
+  if (window.fetch && (btn || document.querySelector('.dlcard'))) {
     fetch(API, { headers: { Accept: 'application/vnd.github+json' } }).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (rel) {
@@ -88,12 +104,17 @@
         var map = { win: 'win', 'mac-arm': 'macArm', 'mac-x64': 'macX64', linux: 'linux', 'linux-deb': 'linuxDeb' };
         Object.keys(map).forEach(function (k) { if (found[k]) btn.dataset[map[k]] = found[k].browser_download_url; });
       }
-      Array.prototype.forEach.call(document.querySelectorAll('.platforms a[data-p]'), function (el) {
+      Array.prototype.forEach.call(document.querySelectorAll('.dlcard a[data-p]'), function (el) {
         var a = found[el.getAttribute('data-p')];
-        if (!a) return;
-        el.href = a.browser_download_url;
-        var s = el.querySelector('small');
-        if (s) s.textContent = el.getAttribute('data-note') + ', ' + mb(a.size);
+        if (a) el.href = a.browser_download_url;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.dlcard .sys[data-parts]'), function (el) {
+        var out = [];
+        el.getAttribute('data-parts').split(',').forEach(function (p) {
+          var kv = p.split(':');
+          if (found[kv[0]]) out.push(kv[1] + (kv[1] ? ' ' : '') + mb(found[kv[0]].size));
+        });
+        if (out.length) el.textContent = el.getAttribute('data-pre') + out.join(', ');
       });
       Array.prototype.forEach.call(document.querySelectorAll('.js-ver'), function (el) { el.textContent = rel.tag_name; });
       var date = String(rel.published_at || '').slice(0, 10);
@@ -156,19 +177,4 @@
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.removeAttribute('open'); });
   }
 
-  // Highlight the nav link of the section in view on the home page.
-  var links = document.querySelectorAll('nav.main a[href^="/#"]');
-  if (links.length && 'IntersectionObserver' in window && document.getElementById('get-started')) {
-    var targets = { 'get-started': 'get-started', tools: 'tools', community: 'community' };
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var want = '/#' + targets[e.target.id];
-        Array.prototype.forEach.call(links, function (l) {
-          if (l.getAttribute('href') === want) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    Object.keys(targets).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
-  }
 })();

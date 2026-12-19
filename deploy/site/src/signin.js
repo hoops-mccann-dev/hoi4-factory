@@ -1,0 +1,399 @@
+/* HOI4 Factory sign-in page logic.
+ *
+ * A plain deferred script: <script src="/src/signin.js" defer></script>. No framework, no build
+ * step, no third-party request. It talks only to the accounts API (see signin-notes.md).
+ * Passwords are read from the field at submit time, sent once and never logged or stored.
+ */
+(function () {
+  'use strict';
+
+  var DEFAULT_API = 'https://api.hoi4factory.app';
+  var PREFIX = '/api/v1';
+  var TIMEOUT_MS = 12000;
+  var DOWN_TEXT = 'Accounts open soon. You can use every tool without one.';
+
+  var body = document.body;
+  var apiBase = (body.getAttribute('data-api') || DEFAULT_API).replace(/\/+$/, '');
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  var el = {
+    signin: $('signin-form'),
+    signinEmail: $('signin-email'),
+    signinPassword: $('signin-password'),
+    signinShow: $('signin-show'),
+    signinSubmit: $('signin-submit'),
+    signinError: $('signin-error'),
+    status: $('signin-status'),
+    signup: $('signup-form'),
+    signupEmail: $('signup-email'),
+    signupPassword: $('signup-password'),
+    signupSubmit: $('signup-submit'),
+    signupError: $('signup-error'),
+    forgot: $('forgot-form'),
+    forgotEmail: $('forgot-email'),
+    forgotSubmit: $('forgot-submit'),
+    forgotDone: $('forgot-done'),
+    signedIn: $('signed-in'),
+    signedInEmail: $('signed-in-email'),
+    signout: $('signout'),
+    verifyNote: $('signed-in-verify'), // optional
+    resend: $('resend-verification') // optional
+  };
+
+  var down = false;
+  var account = null;
+  var view = 'signin';
+
+  // ---------- messages ---------------------------------------------------------------------
+
+  var MESSAGES = {
+    invalid_credentials: 'That email address or password is not correct.',
+    account_disabled: 'This account is disabled. Contact the maintainer if you think that is a mistake.',
+    email_not_verified: 'Verify your email address first. Check your inbox for the link.',
+    signup_closed: 'Sign-up is invite-only for now, and this address is not on the list yet.',
+    rate_limited: 'Too many attempts. Wait a minute and try again.',
+    origin_not_allowed: 'This page is not allowed to use the accounts service. Reload the page and try again.',
+    mail_unavailable: 'Password reset is not available yet.',
+    conflict: 'An account with this email address already exists. Try signing in instead.',
+    email_taken: 'An account with this email address already exists. Try signing in instead.',
+    email_exists: 'An account with this email address already exists. Try signing in instead.',
+    invalid_token: 'This link is invalid or has expired. Request a new one.',
+    unauthenticated: 'Sign in to continue.',
+    internal: 'Something went wrong on our side. Try again in a moment.',
+    github_denied: 'GitHub sign-in was cancelled.',
+    github_state_mismatch: 'The GitHub sign-in could not be matched to this browser. Start again.',
+    github_not_configured: 'GitHub sign-in is not available yet.'
+  };
+
+  var NETWORK_TEXT = 'Could not reach the accounts service. Check your connection and try again.';
+  var SERVER_TEXT = 'Something went wrong on our side. Try again in a moment.';
+
+  function messageFor(result) {
+    if (!result || result.network) return NETWORK_TEXT;
+    var err = result.error || {};
+    var code = err.code || '';
+    // The server writes plain messages for field problems (short password, bad address).
+    if (code === 'invalid_request' && typeof err.message === 'string' && err.message) {
+      return err.message;
+    }
+    if (MESSAGES[code]) return MESSAGES[code];
+    if (result.status === 429) return MESSAGES.rate_limited;
+    if (result.status >= 500) return SERVER_TEXT;
+    if (typeof err.message === 'string' && err.message) return err.message;
+    return 'Something went wrong. Try again.';
+  }
+
+  // ---------- fetch ------------------------------------------------------------------------
+
+  // Resolves to {ok, status, data, error} for any HTTP answer, or {network:true} when the
+  // request fails, times out or is blocked (a Cloudflare 530 has no CORS headers, so it
+  // arrives here too).
+  function api(method, path, payload) {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, TIMEOUT_MS) : null;
+    var init = { method: method, credentials: 'include', headers: { Accept: 'application/json' } };
+    if (controller) init.signal = controller.signal;
+    if (payload !== undefined) {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(payload);
+    }
+    return fetch(apiBase + PREFIX + path, init).then(function (response) {
+      if (timer) clearTimeout(timer);
+      var type = response.headers && response.headers.get ? response.headers.get('content-type') || '' : '';
+      var parse = type.indexOf('json') >= 0 ? response.json().catch(function () { return null; }) : Promise.resolve(null);
+      return parse.then(function (data) {
+        return {
+          ok: response.ok,
+          status: response.status,
+          data: data,
+          error: data && data.error ? data.error : null
+        };
+      });
+    }, function () {
+      if (timer) clearTimeout(timer);
+      return { network: true, ok: false, status: 0, data: null, error: null };
+    });
+  }
+
+  // ---------- small DOM helpers ------------------------------------------------------------
+
+  function setText(node, text) {
+    if (node) node.textContent = text || '';
+  }
+
+  function show(node, visible) {
+    if (!node) return;
+    if (visible) node.removeAttribute('hidden');
+    else node.setAttribute('hidden', '');
+  }
+
+  function showError(node, text) {
+    if (!node) return;
+    node.textContent = text || '';
+    show(node, !!text);
+  }
+
+  function clearErrors() {
+    showError(el.signinError, '');
+    showError(el.signupError, '');
+    if (el.forgotDone) show(el.forgotDone, false);
+  }
+
+  function busy(form, button, on, label) {
+    if (form) form.setAttribute('aria-busy', on ? 'true' : 'false');
+    if (button) {
+      button.disabled = on || down;
+      if (on) {
+        button.setAttribute('data-label', button.textContent);
+        if (label) button.textContent = label;
+      } else if (button.hasAttribute('data-label')) {
+        button.textContent = button.getAttribute('data-label');
+        button.removeAttribute('data-label');
+      }
+    }
+  }
+
+  function setStatus(text) {
+    setText(el.status, text);
+  }
+
+  // ---------- views ------------------------------------------------------------------------
+
+  function viewFromHash() {
+    var hash = (location.hash || '').replace(/^#/, '');
+    if (hash === 'create-account' || hash === 'signup') return 'signup';
+    if (hash === 'forgot' || hash === 'forgot-password') return 'forgot';
+    return 'signin';
+  }
+
+  function render() {
+    var signedIn = !!account;
+    show(el.signedIn, signedIn);
+    show(el.signin, !signedIn && view === 'signin');
+    show(el.signup, !signedIn && view === 'signup');
+    show(el.forgot, !signedIn && view === 'forgot');
+    body.dataset.view = signedIn ? 'signed-in' : view;
+    if (signedIn) {
+      setText(el.signedInEmail, account.email);
+      show(el.verifyNote, account.email_verified === false);
+    }
+    var links = document.querySelectorAll('[data-view]');
+    for (var i = 0; i < links.length; i++) {
+      var target = links[i].getAttribute('data-view');
+      if (target === view && !signedIn) links[i].setAttribute('aria-current', 'page');
+      else links[i].removeAttribute('aria-current');
+    }
+  }
+
+  function goto(next) {
+    view = next;
+    clearErrors();
+    render();
+    var hash = next === 'signup' ? '#create-account' : next === 'forgot' ? '#forgot' : '';
+    if (history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search + hash);
+    } else {
+      location.hash = hash;
+    }
+    var field = next === 'signup' ? el.signupEmail : next === 'forgot' ? el.forgotEmail : el.signinEmail;
+    if (field && !down && field.focus) field.focus();
+  }
+
+  function setSignedIn(acct) {
+    account = acct;
+    if (el.signinPassword) el.signinPassword.value = '';
+    if (el.signupPassword) el.signupPassword.value = '';
+    render();
+  }
+
+  function setDown() {
+    down = true;
+    body.dataset.accounts = 'down';
+    var forms = [el.signin, el.signup, el.forgot];
+    for (var i = 0; i < forms.length; i++) {
+      if (!forms[i]) continue;
+      forms[i].setAttribute('aria-disabled', 'true');
+      var controls = forms[i].querySelectorAll('input, button, select, textarea');
+      for (var j = 0; j < controls.length; j++) controls[j].disabled = true;
+    }
+    setStatus(DOWN_TEXT);
+    render();
+  }
+
+  // ---------- handlers ---------------------------------------------------------------------
+
+  function onSignin(event) {
+    event.preventDefault();
+    if (down) return;
+    clearErrors();
+    var email = el.signinEmail.value.trim();
+    var password = el.signinPassword.value;
+    if (!email || !password) {
+      showError(el.signinError, 'Enter your email address and password.');
+      return;
+    }
+    busy(el.signin, el.signinSubmit, true, 'Signing in...');
+    setStatus('Signing in...');
+    api('POST', '/auth/signin', { email: email, password: password }).then(function (r) {
+      busy(el.signin, el.signinSubmit, false);
+      setStatus('');
+      if (r.ok && r.data && r.data.account) {
+        setSignedIn(r.data.account);
+      } else {
+        showError(el.signinError, messageFor(r));
+        if (el.signinPassword) el.signinPassword.value = '';
+      }
+    });
+  }
+
+  function onSignup(event) {
+    event.preventDefault();
+    if (down) return;
+    clearErrors();
+    var email = el.signupEmail.value.trim();
+    var password = el.signupPassword.value;
+    if (!email) {
+      showError(el.signupError, 'Enter your email address.');
+      return;
+    }
+    if (password.length < 10) {
+      showError(el.signupError, 'Use a password of at least 10 characters.');
+      return;
+    }
+    busy(el.signup, el.signupSubmit, true, 'Creating account...');
+    api('POST', '/auth/signup', { email: email, password: password }).then(function (r) {
+      busy(el.signup, el.signupSubmit, false);
+      if (r.ok && r.data && r.data.account) {
+        setSignedIn(r.data.account);
+        if (r.data.verification_email_sent === false) {
+          setStatus('Your account is ready. The verification email could not be sent yet.');
+        } else {
+          setStatus('Your account is ready. Check your inbox for the verification link.');
+        }
+      } else {
+        showError(el.signupError, messageFor(r));
+        if (el.signupPassword) el.signupPassword.value = '';
+      }
+    });
+  }
+
+  function onForgot(event) {
+    event.preventDefault();
+    if (down) return;
+    clearErrors();
+    var email = el.forgotEmail.value.trim();
+    if (!email) {
+      showError(el.signinError, '');
+      setStatus('Enter your email address.');
+      return;
+    }
+    busy(el.forgot, el.forgotSubmit, true, 'Sending...');
+    setStatus('');
+    api('POST', '/auth/password-reset/request', { email: email }).then(function (r) {
+      busy(el.forgot, el.forgotSubmit, false);
+      if (r.ok) {
+        // The service answers the same way whether or not the address has an account.
+        show(el.forgotDone, true);
+      } else if (r.network || r.status >= 500 && !(r.error && r.error.code === 'mail_unavailable')) {
+        setStatus(r.network ? NETWORK_TEXT : SERVER_TEXT);
+      } else {
+        setStatus(messageFor(r));
+      }
+    });
+  }
+
+  function onSignout() {
+    if (down) return;
+    busy(null, el.signout, true, 'Signing out...');
+    api('POST', '/auth/signout').then(function (r) {
+      busy(null, el.signout, false);
+      if (r.network || r.status >= 500) {
+        setStatus('Could not sign out. Check your connection and try again.');
+        return;
+      }
+      account = null;
+      view = 'signin';
+      setStatus('You are signed out.');
+      render();
+    });
+  }
+
+  function onResend() {
+    busy(null, el.resend, true, 'Sending...');
+    api('POST', '/auth/resend-verification').then(function (r) {
+      busy(null, el.resend, false);
+      if (r.ok) {
+        setStatus(r.data && r.data.already_verified ? 'Your email address is already verified.' : 'Verification email sent. Check your inbox.');
+      } else {
+        setStatus(messageFor(r));
+      }
+    });
+  }
+
+  function onShow() {
+    var field = el.signinPassword;
+    var hidden = field.type === 'password';
+    field.type = hidden ? 'text' : 'password';
+    el.signinShow.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+    el.signinShow.textContent = hidden ? 'Hide' : 'Show';
+  }
+
+  function onNavClick(event) {
+    var node = event.target;
+    while (node && node !== document && !(node.getAttribute && node.getAttribute('data-view'))) {
+      node = node.parentNode;
+    }
+    if (!node || node === document) return;
+    event.preventDefault();
+    goto(node.getAttribute('data-view'));
+  }
+
+  // ---------- start ------------------------------------------------------------------------
+
+  function errorFromQuery() {
+    var match = /[?&]error=([a-z_]+)/.exec(location.search || '');
+    if (!match) return;
+    var code = match[1];
+    var key = code.replace(/^github_/, '');
+    var text = MESSAGES[code] || MESSAGES['github_' + key] || MESSAGES[key] || 'GitHub sign-in did not finish. Try again.';
+    showError(el.signinError, text);
+  }
+
+  function start() {
+    if (el.signin) el.signin.addEventListener('submit', onSignin);
+    if (el.signup) el.signup.addEventListener('submit', onSignup);
+    if (el.forgot) el.forgot.addEventListener('submit', onForgot);
+    if (el.signout) el.signout.addEventListener('click', onSignout);
+    if (el.resend) el.resend.addEventListener('click', onResend);
+    if (el.signinShow && el.signinPassword) el.signinShow.addEventListener('click', onShow);
+    document.addEventListener('click', onNavClick);
+    window.addEventListener('hashchange', function () {
+      view = viewFromHash();
+      clearErrors();
+      render();
+    });
+
+    view = viewFromHash();
+    body.dataset.accounts = 'checking';
+    render();
+    errorFromQuery();
+
+    api('GET', '/auth/me').then(function (r) {
+      if (r.network || r.status >= 500) {
+        setDown();
+        return;
+      }
+      body.dataset.accounts = 'up';
+      if (r.ok && r.data && r.data.account) {
+        setSignedIn(r.data.account);
+      } else {
+        render();
+      }
+    });
+  }
+
+  start();
+})();

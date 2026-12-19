@@ -15,11 +15,11 @@
 <meta name="twitter:title" content="HOI4 Factory: free tools for Hearts of Iron IV modders">
 <meta name="twitter:description" content="Free tools that prepare Hearts of Iron IV mods for AI-assisted development, starting with HOI4 Agentic Setup.">
 <meta name="twitter:image" content="https://hoi4factory.app/brand-mark.png">
-<meta name="theme-color" content="#080c14">
+<meta name="theme-color" content="#070a16">
 <link rel="icon" href="brand-mark.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body{{backdrop}}>
 {{>icons}}
 {{>header}}
 <main id="main">
@@ -35,7 +35,7 @@
         <a class="btn big ghost" href="/downloads">All platforms</a>
         {{web}}<a class="btn big ghost hide-phone" href="{{weburl}}"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Open in your browser</a>{{/web}}
       </div>
-      <p class="altline" id="dl-alt"></p>
+      <p class="altline" id="dl-alt"><a href="/downloads">Windows, macOS and Linux downloads</a></p>
       <p class="note herometa">Latest version: <span class="ver js-ver">{{tag:setup}}</span><span class="hide-phone"> &middot; Windows, macOS and Linux.</span></p>
       <p class="note heronote">You need Hearts of Iron IV (started once), Git, Python and a coding client. <a href="https://docs.hoi4factory.app/getting-started/#before-you-start">See what you need</a>.</p>
     </div>
@@ -79,7 +79,7 @@
       <li>Let it install the tools</li>
       <li>Ask your agent to build</li>
     </ol>
-    <p class="gsnote"><a href="https://docs.hoi4factory.app/getting-started/#before-you-start">What you need</a> &middot; <span id="firstrun">First run on <a data-os="Windows" href="https://docs.hoi4factory.app/getting-started/#first-run-windows">Windows</a><a data-os="macOS" href="https://docs.hoi4factory.app/getting-started/#first-run-macos">macOS</a><a data-os="Linux" href="https://docs.hoi4factory.app/getting-started/#first-run-linux">Linux</a></span></p>
+    <p class="gsnote"><a href="/get-started">See the steps</a> &middot; <a href="https://docs.hoi4factory.app/getting-started/#before-you-start">What you need</a> &middot; <span id="firstrun">First run on <a data-os="Windows" href="https://docs.hoi4factory.app/getting-started/#first-run-windows">Windows</a><a data-os="macOS" href="https://docs.hoi4factory.app/getting-started/#first-run-macos">macOS</a><a data-os="Linux" href="https://docs.hoi4factory.app/getting-started/#first-run-linux">Linux</a></span></p>
   </div>
 </section>
 
