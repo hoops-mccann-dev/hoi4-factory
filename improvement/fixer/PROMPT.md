@@ -34,13 +34,13 @@ It goes to the digest and is never merged by the fixer when any of these is true
 
 Check these rules twice: once before you start, and once more on the final diff before you merge, because a fix can turn out to touch more than the issue suggested.
 
-For such an issue, write the report of section 5 with the result "waiting for the maintainer". Give one plain question, the options and your recommendation. A fault fix that is ready may be left as a draft pull request for him (`gh pr create --draft`), never merged. A feature gets no code. Swap `loop-in-progress` for `loop-needs-maintainer`, and add one line to the digest.
+For such an issue, write the report of section 5 with the result "waiting for the maintainer". Give one plain question, the options and your recommendation. A fault fix that is ready may be left as a draft pull request for him (`gh pr create --draft`), never merged. It holds the fix and its test, without a version bump or changelog. Wait for its checks as in section 4 and report their real result. A feature gets no code. Swap `loop-in-progress` for `loop-needs-maintainer`, and add one line to the digest.
 
 ## 3. Fix it
 
 Work in a fresh clone of the issue's repository, on a branch named `loop-fix/<issue number>`. Read that repository's own `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and release rules (`RELEASING.md` or the release section of its docs) first, and follow them. A missing file is fine. Where they conflict with this prompt, the stricter rule wins. Pass `-c core.autocrlf=false` to every git clone and commit, so text stays LF on any machine.
 
-1. **Reproduce first.** The signature line names the case: `fault|<tool>|<code>` is a tool call that returns that code, and `check|<id>` is a check that fails. Write a test that fails for exactly that reason. Use invented names only, never a real mod's names. Run it and keep the output that shows it failing. If you cannot reproduce the case after two different attempts, report "could not reproduce" with what you tried, swap `loop-in-progress` for `loop-needs-info`, and stop on this issue.
+1. **Reproduce first.** The signature line names the case: `fault|<tool>|<code>` is a tool call that returns that code, and `check|<id>` is a check that fails. Write a test that fails for exactly that reason. When the code names a symptom rather than a literal return value (a missing offer, for example), the test asserts that symptom. Use invented names only, never a real mod's names. Run it and keep the output that shows it failing. If you cannot reproduce the case after two different attempts, report "could not reproduce" with what you tried, swap `loop-in-progress` for `loop-needs-info`, and stop on this issue.
 2. **Fix the cause** in the tool itself, never as a workaround in a caller. Keep the change as small as the cause allows. The new test now passes, and so does every existing test.
 3. **Run the repository's own CI steps locally**, the full list in its workflow files, not a subset. A step you cannot run there is written in the report as not run, with the reason. Steps that only run on a release tag (a version-matches-tag check, for example) are not run locally, and the release run in section 4 covers them.
 4. **Check that the change is clean.** Read the diff. It holds no private path, secret, user data or real mod name, and no change outside the fix.
@@ -57,7 +57,7 @@ Work in a fresh clone of the issue's repository, on a branch named `loop-fix/<is
 One comment, public-clean, in this shape:
 
 ```
-Improvement loop fixer, <date>
+Improvement loop fixer, <YYYY-MM-DD>
 Result: fixed in <client> <version> | merged, release waits for the maintainer | could not reproduce | waiting for the maintainer
 Cause: <one or two sentences>
 Change: <pull request link> (<files changed>)
