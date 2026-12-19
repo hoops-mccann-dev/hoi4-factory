@@ -22,6 +22,7 @@ pub(crate) struct AccountRow {
     pub github_user_id: Option<i64>,
     pub display_name: String,
     pub avatar_color: Option<String>,
+    pub picture_version: Option<i64>,
     pub created_at: DateTime<Utc>,
     pub disabled_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
@@ -35,6 +36,7 @@ impl AccountRow {
             email_verified: self.email_verified_at.is_some(),
             display_name: self.display_name.clone(),
             avatar_color: self.avatar_color.clone(),
+            picture_version: self.picture_version,
             github_linked: self.github_user_id.is_some(),
             has_password: self.password_hash.is_some(),
             created_at: self.created_at,
@@ -49,7 +51,7 @@ impl AccountRow {
 
 /// Column list for queries over `accounts a`.
 const ACCOUNT_COLUMNS: &str = "a.id, a.email, a.email_verified_at, a.password_hash, a.github_user_id, \
-     a.display_name, a.avatar_color, a.created_at, a.disabled_at, a.deleted_at";
+     a.display_name, a.avatar_color, a.picture_version, a.created_at, a.disabled_at, a.deleted_at";
 
 fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
     Ok(AccountRow {
@@ -60,6 +62,7 @@ fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
         github_user_id: row.try_get("github_user_id")?,
         display_name: row.try_get("display_name")?,
         avatar_color: row.try_get("avatar_color")?,
+        picture_version: row.try_get("picture_version")?,
         created_at: row.try_get("created_at")?,
         disabled_at: row.try_get("disabled_at")?,
         deleted_at: row.try_get("deleted_at")?,

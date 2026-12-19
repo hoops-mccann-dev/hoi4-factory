@@ -1,6 +1,7 @@
 //! The axum router. Mount it at `/api/v1`.
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::extract::{Request, State};
 use axum::http::{Method, StatusCode, header};
 use axum::middleware::{self, Next};
@@ -15,6 +16,7 @@ mod account;
 mod auth;
 pub mod cookies;
 mod extract;
+mod picture;
 mod projects;
 mod sync;
 
@@ -35,6 +37,8 @@ pub use extract::{ApiJson, ClientIp};
 /// | `POST /auth/resend-verification` | Send a new verification mail |
 /// | `GET /auth/github/start` | Begin GitHub sign-in (`?link=1` links the signed-in account) |
 /// | `GET /auth/github/callback` | Finish GitHub sign-in |
+/// | `GET`, `PUT`, `DELETE /account/picture` | The profile picture (still PNG, JPEG or WebP, at most 64 KiB) |
+/// | `PATCH /sync/preferences` | Set or remove single preference keys, merged per key |
 /// | `PATCH /account/profile` | Change the display name or the avatar colour (a palette name or null) |
 /// | `POST /account/password` | Change the password, end every other session |
 /// | `GET /account/sessions`, `DELETE /account/sessions/{id}` | List, end one session |
@@ -69,6 +73,13 @@ pub fn router(state: AccountsState) -> Router {
         .route("/auth/github/start", get(auth::github_start))
         .route("/auth/github/callback", get(auth::github_callback))
         .route("/account/profile", patch(account::update_profile))
+        .route(
+            "/account/picture",
+            get(picture::get_picture)
+                .put(picture::put_picture)
+                .delete(picture::delete_picture)
+                .layer(DefaultBodyLimit::max(256 * 1024)),
+        )
         .route("/account/password", post(account::change_password))
         .route("/account/sessions", get(account::list_sessions))
         .route("/account/sessions/{id}", delete(account::revoke_session))
@@ -81,7 +92,9 @@ pub fn router(state: AccountsState) -> Router {
         )
         .route(
             "/sync/preferences",
-            get(sync::get_preferences).put(sync::put_preferences),
+            get(sync::get_preferences)
+                .put(sync::put_preferences)
+                .patch(sync::patch_preferences),
         )
         .route("/projects", post(projects::create).get(projects::list))
         .route(
