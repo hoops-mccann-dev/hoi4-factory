@@ -21,8 +21,11 @@ pub(crate) struct AccountRow {
     pub password_hash: Option<String>,
     pub github_user_id: Option<i64>,
     pub display_name: String,
-    pub avatar_color: Option<String>,
     pub picture_version: Option<i64>,
+    pub discord_user_id: Option<String>,
+    pub discord_username: Option<String>,
+    pub discord_linked_at: Option<DateTime<Utc>>,
+    pub support_sharing: bool,
     pub created_at: DateTime<Utc>,
     pub disabled_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
@@ -35,8 +38,16 @@ impl AccountRow {
             email: self.email.clone(),
             email_verified: self.email_verified_at.is_some(),
             display_name: self.display_name.clone(),
-            avatar_color: self.avatar_color.clone(),
             picture_version: self.picture_version,
+            discord: match (&self.discord_user_id, self.discord_linked_at) {
+                (Some(user_id), Some(linked_at)) => Some(crate::model::DiscordLink {
+                    user_id: user_id.clone(),
+                    username: self.discord_username.clone().unwrap_or_default(),
+                    linked_at,
+                }),
+                _ => None,
+            },
+            support_sharing: self.support_sharing,
             github_linked: self.github_user_id.is_some(),
             has_password: self.password_hash.is_some(),
             created_at: self.created_at,
@@ -51,7 +62,8 @@ impl AccountRow {
 
 /// Column list for queries over `accounts a`.
 const ACCOUNT_COLUMNS: &str = "a.id, a.email, a.email_verified_at, a.password_hash, a.github_user_id, \
-     a.display_name, a.avatar_color, a.picture_version, a.created_at, a.disabled_at, a.deleted_at";
+     a.display_name, a.picture_version, a.discord_user_id, a.discord_username, a.discord_linked_at, \
+     a.support_sharing, a.created_at, a.disabled_at, a.deleted_at";
 
 fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
     Ok(AccountRow {
@@ -61,8 +73,11 @@ fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
         password_hash: row.try_get("password_hash")?,
         github_user_id: row.try_get("github_user_id")?,
         display_name: row.try_get("display_name")?,
-        avatar_color: row.try_get("avatar_color")?,
         picture_version: row.try_get("picture_version")?,
+        discord_user_id: row.try_get("discord_user_id")?,
+        discord_username: row.try_get("discord_username")?,
+        discord_linked_at: row.try_get("discord_linked_at")?,
+        support_sharing: row.try_get("support_sharing")?,
         created_at: row.try_get("created_at")?,
         disabled_at: row.try_get("disabled_at")?,
         deleted_at: row.try_get("deleted_at")?,
@@ -539,24 +554,19 @@ impl Store {
         Ok(done.rows_affected() > 0)
     }
 
-    /// Sets the profile fields that are `Some`. `avatar_color: Some(None)` clears the colour.
+    /// Sets the display name when it is `Some`.
     pub async fn update_profile(
         &self,
         account: AccountId,
         display_name: Option<&str>,
-        avatar_color: Option<Option<&str>>,
     ) -> Result<Option<AccountRow>, ApiError> {
         let row = sqlx::query(&format!(
-            "UPDATE accounts AS a SET
-                 display_name = COALESCE($2, a.display_name),
-                 avatar_color = CASE WHEN $3 THEN $4 ELSE a.avatar_color END
+            "UPDATE accounts AS a SET display_name = COALESCE($2, a.display_name)
              WHERE a.id = $1 AND a.deleted_at IS NULL AND a.disabled_at IS NULL
              RETURNING {ACCOUNT_COLUMNS}"
         ))
         .bind(account.0)
         .bind(display_name)
-        .bind(avatar_color.is_some())
-        .bind(avatar_color.flatten())
         .fetch_optional(&self.pool)
         .await?;
         Ok(row.as_ref().map(map_account).transpose()?)

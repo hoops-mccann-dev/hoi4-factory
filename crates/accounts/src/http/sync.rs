@@ -16,7 +16,7 @@ use crate::service::{AccountsState, Principal};
 use crate::sync::ProjectInput;
 
 /// An id that does not parse is indistinguishable from one that does not exist.
-fn parse_id(raw: &str) -> Result<Uuid, ApiError> {
+pub(crate) fn parse_id(raw: &str) -> Result<Uuid, ApiError> {
     Uuid::from_str(raw).map_err(|_| ApiError::not_found())
 }
 

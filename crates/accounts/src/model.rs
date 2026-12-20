@@ -102,14 +102,25 @@ pub struct Account {
     /// Agent tasks are gated on this flag by later stages (see `Principal::require_verified`).
     pub email_verified: bool,
     pub display_name: String,
-    /// One name from [`crate::text::AVATAR_COLORS`], or `None` when the person has not chosen.
-    pub avatar_color: Option<String>,
     /// Set when the account has a profile picture. It changes with every upload, so a client
     /// asks for `GET /account/picture?v={picture_version}` and may cache the answer forever.
     pub picture_version: Option<i64>,
+    /// The linked Discord user, for help from the community bot. `None` until linked.
+    pub discord: Option<DiscordLink>,
+    /// The one consent switch: the support bot may read this account's setup state. Only on
+    /// while a Discord user is linked.
+    pub support_sharing: bool,
     pub github_linked: bool,
     pub has_password: bool,
     pub created_at: DateTime<Utc>,
+}
+
+/// A Discord user linked to an account.
+#[derive(Debug, Clone, Serialize)]
+pub struct DiscordLink {
+    pub user_id: String,
+    pub username: String,
+    pub linked_at: DateTime<Utc>,
 }
 
 /// A project as seen by one account.

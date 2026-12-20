@@ -50,6 +50,8 @@ pub struct SyncProject {
     pub version: i32,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    /// Setup's support state for this project, written apart from the project itself.
+    pub support_state: Option<Value>,
 }
 
 /// The fields a client writes.
@@ -63,7 +65,7 @@ pub struct ProjectInput {
 }
 
 const PROJECT_COLUMNS: &str =
-    "id, name, mod_folder, git_remote, config, preferences, version, created_at, updated_at";
+    "id, name, mod_folder, git_remote, config, preferences, version, created_at, updated_at, support_state";
 
 fn map_project(row: &PgRow) -> Result<SyncProject, sqlx::Error> {
     Ok(SyncProject {
@@ -76,6 +78,7 @@ fn map_project(row: &PgRow) -> Result<SyncProject, sqlx::Error> {
         version: row.try_get("version")?,
         created_at: row.try_get("created_at")?,
         updated_at: row.try_get("updated_at")?,
+        support_state: row.try_get("support_state")?,
     })
 }
 

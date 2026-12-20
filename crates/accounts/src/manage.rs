@@ -6,7 +6,7 @@ use crate::error::ApiError;
 use crate::ids::{AccountId, SessionId};
 use crate::model::Account;
 use crate::password::PasswordHasher;
-use crate::text::{normalize_avatar_color, normalize_display_name};
+use crate::text::normalize_display_name;
 use crate::ratelimit;
 use crate::service::{AccountsState, Principal};
 use crate::store::SessionMeta;
@@ -46,30 +46,20 @@ impl AccountsState {
         }
     }
 
-    /// Changes the display name and the avatar colour. A field left out stays as it is. An empty
-    /// display name goes back to the address's local part, and `avatar_color: null` clears it.
+    /// Changes the display name. Left out, it stays as it is. An empty display name goes back to
+    /// the address's local part.
     pub async fn update_profile(
         &self,
         principal: &Principal,
         display_name: Option<String>,
-        avatar_color: Option<Option<String>>,
     ) -> Result<Account, ApiError> {
         let display_name = display_name
             .map(|name| normalize_display_name(Some(&name), &principal.account.email))
             .transpose()?;
-        let avatar_color = match avatar_color {
-            None => None,
-            Some(None) => Some(None),
-            Some(Some(raw)) => Some(Some(normalize_avatar_color(&raw)?)),
-        };
         let row = self
             .inner
             .store
-            .update_profile(
-                principal.account_id(),
-                display_name.as_deref(),
-                avatar_color.as_ref().map(|c| c.as_deref()),
-            )
+            .update_profile(principal.account_id(), display_name.as_deref())
             .await?
             .ok_or_else(ApiError::unauthenticated)?;
         Ok(row.view())
@@ -133,6 +123,7 @@ impl AccountsState {
         let preferences = self.sync_get_preferences(account).await?;
         let factory_projects = self.scoped(account).list_projects(true).await?;
         let picture = self.picture_export(account).await?;
+        let support_reads = self.support_reads(account).await?;
         Ok(json!({
             "exported_at": self.now(),
             "account": principal.account,
@@ -140,6 +131,7 @@ impl AccountsState {
             "sync_projects": sync_projects,
             "preferences": preferences,
             "picture": picture,
+            "support_reads": support_reads,
             "factory_projects": factory_projects,
         }))
     }
@@ -194,6 +186,7 @@ impl AccountsState {
         match result {
             Ok(()) => {
                 tx.commit().await?;
+                self.assistant_forget(principal).await;
                 Ok(())
             }
             Err(e) if is_foreign_key_violation(&e) => {
