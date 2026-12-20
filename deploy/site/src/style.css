@@ -676,6 +676,9 @@ section.tight { padding-top: var(--space-6); }
 .gcard h3 .rarrow { width: 22px; height: 22px; }
 .gcard .rtext span { display: block; width: 100%; max-width: 15rem; }
 .mailline { text-align: center; margin: var(--space-5) 0 0; }
+/* The Stuck? line under the community cards needs air above it, and the mail line follows it closely. */
+.gridcards + .stuckline { margin-top: var(--space-5); }
+.stuckline + .mailline { margin-top: var(--space-2); }
 
 /* Releases */
 .relcard { gap: var(--space-4); }
