@@ -12,6 +12,8 @@
   --color-footer: #070a16;
   --color-code: #0a0e1f;
   --color-line: #242c52;
+  --color-discord: #5865f2;
+  --color-discord-hover: #4752c4;
   --color-line-strong: #3d4880;
   --color-line-accent: #4d4aa8;
   --color-text-strong: #f4f6ff;
@@ -482,6 +484,17 @@ section.tight { padding-top: var(--space-6); }
 .linkbtn { padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 .btn.block { width: 100%; margin-top: var(--space-2); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+/* Sign-in providers: Discord is the filled, larger button (it also links ChaosX Bot), Google and GitHub are outlined. */
+.providers { margin: 0 0 var(--space-2); }
+.providers > .btn:first-child { margin-top: 0; }
+.pbtn { gap: var(--space-3); white-space: nowrap; padding-left: var(--space-3); padding-right: var(--space-3); }
+.pbtn .plogo { width: 20px; height: 20px; flex: none; }
+.pbtn.big .plogo { width: 24px; height: 24px; }
+.btn.pdiscord { background: var(--color-discord); border-color: transparent; color: var(--color-accent-text); box-shadow: 0 8px 20px -10px var(--color-discord); }
+.btn.pdiscord:hover { background: var(--color-discord-hover); border-color: transparent; color: var(--color-accent-text); }
+.authcard p.pnote { margin: var(--space-2) 0 var(--space-3); color: var(--color-muted); text-align: center; }
+.authcard p.pdivider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0 0; color: var(--color-muted); }
+.pdivider::before, .pdivider::after { content: ""; flex: 1; border-top: var(--border-w) solid var(--color-line-strong); }
 .authgrid { display: grid; gap: var(--space-6) var(--space-7); grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); align-items: start; }
 .authcard { padding: var(--card-pad); border: var(--border-w) solid var(--color-line-accent); border-radius: var(--radius-lg); background: var(--card-bg-accent); box-shadow: var(--shadow-card); }
 .authcard h2 { font-size: var(--fs-h3); margin-bottom: var(--space-4); }
