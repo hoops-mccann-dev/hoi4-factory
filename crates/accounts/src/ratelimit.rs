@@ -20,6 +20,7 @@ pub const RESET_IP: &str = "reset_ip";
 pub const RESET_EMAIL: &str = "reset_email";
 pub const PICTURE_ACCOUNT: &str = "picture_account";
 pub const DISCORD_ACCOUNT: &str = "discord_account";
+pub const ASSISTANT_ACCOUNT: &str = "assistant_account";
 
 /// Admission control keyed by a rule name and a subject (an IP address, an email address).
 pub trait RateLimiter: Send + Sync + 'static {
@@ -59,6 +60,8 @@ impl Default for RateLimitConfig {
             (PICTURE_ACCOUNT, rule(10, 6)),
             // Discord link starts per account: a burst of 10, then one every 30 seconds.
             (DISCORD_ACCOUNT, rule(10, 30)),
+            // A flood guard on assistant calls per account. The bot keeps the real message caps.
+            (ASSISTANT_ACCOUNT, rule(20, 10)),
         ]
         .into_iter()
         .map(|(k, v)| (k.to_owned(), v))

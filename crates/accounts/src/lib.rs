@@ -22,6 +22,7 @@ pub mod ids;
 pub mod mail;
 pub mod model;
 pub mod password;
+pub mod assistant;
 pub mod discord;
 pub mod picture;
 pub mod ratelimit;

@@ -27,7 +27,8 @@
 # and tested against Discord before they are saved. ACCOUNTS_RESET_DISCORD=1 asks again.
 # Support bot: a service token is generated once into /etc/hoi4-accounts-bot/token, readable by
 # root and ACCOUNTS_BOT_GROUP (default ubuntu), the user the community bot runs as. The service
-# keeps only its SHA-256.
+# keeps only its SHA-256. The assistant routes forward to the bot's API at
+# ACCOUNTS_ASSISTANT_URL (default http://127.0.0.1:8789/v1/assistant) with the same token.
 #
 # What it does, idempotently:
 # - installs PostgreSQL from the distribution, tuned small for a 1 GB machine, listening on
@@ -65,7 +66,7 @@ ACCOUNTS_SIGNUP_ALLOWLIST="${ACCOUNTS_SIGNUP_ALLOWLIST:-}"
 ACCOUNTS_SMTP_PORT="${ACCOUNTS_SMTP_PORT:-465}"
 ACCOUNTS_SMTP_USER="${ACCOUNTS_SMTP_USER:-support@hoi4factory.app}"
 ACCOUNTS_MAIL_FROM="${ACCOUNTS_MAIL_FROM:-HOI4 Factory <support@hoi4factory.app>}"
-ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.4.0}"
+ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.5.0}"
 ACCOUNTS_PORT="${ACCOUNTS_PORT:-8788}"
 ACCOUNTS_BACKUP_DAYS="${ACCOUNTS_BACKUP_DAYS:-7}"
 ACCOUNTS_ORIGINS="${ACCOUNTS_ORIGINS:-https://hoi4factory.app,https://app.hoi4factory.app,https://panel.hoi4factory.app,https://docs.hoi4factory.app,https://hoi4-factory-panel.klimpaskov1-3892.workers.dev,tauri://localhost,http://tauri.localhost,https://tauri.localhost}"
@@ -352,6 +353,8 @@ EOF
 cat "$ETC/mail.env" >> "$ENV_FILE"
 [ -s "$ETC/discord.env" ] && cat "$ETC/discord.env" >> "$ENV_FILE"
 printf 'FACTORY_SUPPORT_TOKEN_SHA256=%s\n' "$BOT_SHA" >> "$ENV_FILE"
+# The assistant routes forward to the bot's API on this machine with the same token.
+printf 'FACTORY_ASSISTANT_URL=%s\nFACTORY_ASSISTANT_TOKEN=%s\n' "${ACCOUNTS_ASSISTANT_URL:-http://127.0.0.1:8789/v1/assistant}" "$(tr -d '\n' < "$BOT_DIR/token")" >> "$ENV_FILE"
 umask 022
 chgrp hoi4-accounts "$ENV_FILE" "$ETC/mail.env"
 chmod 0640 "$ENV_FILE"

@@ -1,0 +1,284 @@
+//! The assistant routes forward a signed-in caller's messages to the bot, add who is asking
+//! from the session (never from the body), add the support state only while sharing is on,
+//! pass the bot's answers through, answer 503 while the bot is away, and ask the bot to forget
+//! a deleted account.
+
+mod common;
+
+use std::net::SocketAddr;
+use std::sync::{Arc, Mutex};
+
+use axum::Json;
+use axum::Router;
+use axum::extract::{Query, State};
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::routing::{get, post};
+use common::*;
+use serde_json::{Value, json};
+
+const TOKEN: &str = "assistant-service-token";
+
+#[derive(Default)]
+struct Seen {
+    posts: Vec<Value>,
+    gets: Vec<std::collections::HashMap<String, String>>,
+    deletes: Vec<std::collections::HashMap<String, String>>,
+}
+
+type Shared = Arc<Mutex<Seen>>;
+
+fn authorised(h: &HeaderMap) -> bool {
+    h.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()) == Some(&format!("Bearer {TOKEN}"))
+}
+
+async fn fake_bot() -> (String, Shared) {
+    async fn post_message(
+        State(seen): State<Shared>,
+        headers: HeaderMap,
+        Json(body): Json<Value>,
+    ) -> (StatusCode, Json<Value>) {
+        if !authorised(&headers) {
+            return (
+                StatusCode::UNAUTHORIZED,
+                Json(json!({"error": {"code": "unauthorized"}})),
+            );
+        }
+        let over = body["message"] == "over the cap";
+        seen.lock().unwrap().posts.push(body);
+        if over {
+            return (
+                StatusCode::TOO_MANY_REQUESTS,
+                Json(json!({"error": {"code": "daily_cap", "retry_after_seconds": 60}})),
+            );
+        }
+        (
+            StatusCode::OK,
+            Json(json!({"reply": "hello", "message_id": 1})),
+        )
+    }
+    async fn get_conv(
+        State(seen): State<Shared>,
+        Query(q): Query<std::collections::HashMap<String, String>>,
+    ) -> Json<Value> {
+        seen.lock().unwrap().gets.push(q);
+        Json(json!({"messages": [{"id": 1, "role": "assistant", "text": "hello"}]}))
+    }
+    async fn delete_conv(
+        State(seen): State<Shared>,
+        Query(q): Query<std::collections::HashMap<String, String>>,
+    ) -> StatusCode {
+        seen.lock().unwrap().deletes.push(q);
+        StatusCode::NO_CONTENT
+    }
+    let seen: Shared = Arc::default();
+    let app = Router::new()
+        .route("/v1/assistant/messages", post(post_message))
+        .route(
+            "/v1/assistant/conversation",
+            get(get_conv).delete(delete_conv),
+        )
+        .with_state(seen.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr: SocketAddr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.ok();
+    });
+    (format!("http://{addr}/v1/assistant"), seen)
+}
+
+async fn signup_token(app: &TestApp, email: &str) -> (Client, String, String) {
+    let client = app.client();
+    let resp = client
+        .post(
+            "/api/v1/auth/signup",
+            json!({"email": email, "password": GOOD_PASSWORD, "session_token": true}),
+        )
+        .await;
+    assert_eq!(resp.status, 201, "{}", resp.text);
+    let token = resp.body["session_token"].as_str().unwrap().to_owned();
+    let id = resp.body["account"]["id"].as_str().unwrap().to_owned();
+    (client, token, id)
+}
+
+#[tokio::test]
+async fn messages_are_forwarded_with_the_session_identity_and_answers_pass_through() {
+    let (url, seen) = fake_bot().await;
+    let app = TestApp::builder()
+        .config(move |cfg| {
+            cfg.assistant_url = url;
+            cfg.assistant_token = Some(factory_accounts::Redacted(TOKEN.to_owned()));
+        })
+        .build()
+        .await;
+    let (client, token, id) = signup_token(&app, "chatter@example.org").await;
+
+    // Signed out: nothing reaches the bot.
+    let resp = app
+        .client()
+        .send(
+            "POST",
+            "/api/v1/assistant/messages",
+            Some(json!({"message": "hi"})),
+            &[],
+        )
+        .await;
+    assert_eq!(resp.status, 401);
+
+    // The account comes from the session. A body's account_id is ignored.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(
+                json!({"message": "how do I start?", "account_id": "someone-else",
+                        "context": {"surface": "web", "page": "step:components"}}),
+            ),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(resp.body["reply"], "hello");
+    {
+        let seen = seen.lock().unwrap();
+        let sent = &seen.posts[0];
+        assert_eq!(sent["account_id"], id.as_str());
+        assert_eq!(sent["sharing"], false);
+        assert!(
+            sent["support"].is_null(),
+            "no support state without sharing"
+        );
+        assert!(sent["discord_user_id"].is_null());
+        assert_eq!(sent["context"]["page"], "step:components");
+    }
+
+    // With Discord linked and sharing on, the support state goes along and the read is logged.
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '8080', discord_username = 'u',
+             discord_linked_at = now(), support_sharing = true WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "again", "context": {"surface": "desktop"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    {
+        let seen = seen.lock().unwrap();
+        let sent = &seen.posts[1];
+        assert_eq!(sent["sharing"], true);
+        assert_eq!(sent["discord_user_id"], "8080");
+        assert_eq!(sent["support"]["display_name"], "chatter");
+        assert!(!sent.to_string().contains("chatter@example.org"));
+    }
+    let reads = client
+        .bearer("GET", "/api/v1/account/support-reads", &token, None)
+        .await;
+    assert_eq!(
+        reads.body["reads"][0]["context"], "assistant:desktop",
+        "{}",
+        reads.text
+    );
+
+    // The bot's refusals pass through unchanged.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "over the cap"})),
+        )
+        .await;
+    assert_eq!(resp.status, 429, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "daily_cap");
+
+    // Our own checks: an empty or overlong message never reaches the bot.
+    let before = seen.lock().unwrap().posts.len();
+    for bad in [
+        json!({"message": " "}),
+        json!({"message": "x".repeat(2001)}),
+    ] {
+        let resp = client
+            .bearer("POST", "/api/v1/assistant/messages", &token, Some(bad))
+            .await;
+        assert_eq!(resp.status, 400, "{}", resp.text);
+    }
+    assert_eq!(seen.lock().unwrap().posts.len(), before);
+
+    // The thread, and Clear chat, for this account and its linked Discord user.
+    let resp = client
+        .bearer("GET", "/api/v1/assistant/conversation", &token, None)
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(resp.body["messages"][0]["text"], "hello");
+    let resp = client
+        .bearer("DELETE", "/api/v1/assistant/conversation", &token, None)
+        .await;
+    assert_eq!(resp.status, 204, "{}", resp.text);
+    {
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.gets[0]["account_id"], id);
+        assert_eq!(seen.gets[0]["discord_user_id"], "8080");
+        assert_eq!(seen.deletes[0]["account_id"], id);
+    }
+
+    // Deleting the account asks the bot to forget the conversation.
+    let resp = client
+        .bearer(
+            "DELETE",
+            "/api/v1/account",
+            &token,
+            Some(json!({"password": GOOD_PASSWORD})),
+        )
+        .await;
+    assert!(resp.status < 300, "{}", resp.text);
+    assert_eq!(seen.lock().unwrap().deletes.len(), 2);
+}
+
+#[tokio::test]
+async fn without_the_bot_the_routes_answer_503() {
+    // No token configured.
+    let app = TestApp::new().await;
+    let (client, token, _) = signup_token(&app, "early@example.org").await;
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "hi"})),
+        )
+        .await;
+    assert_eq!(resp.status, 503, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "assistant_unavailable");
+
+    // A token, but nothing listens at the address.
+    let app = TestApp::builder()
+        .config(|cfg| {
+            cfg.assistant_url = "http://127.0.0.1:9/v1/assistant".to_owned();
+            cfg.assistant_token = Some(factory_accounts::Redacted(TOKEN.to_owned()));
+        })
+        .build()
+        .await;
+    let (client, token, _) = signup_token(&app, "away@example.org").await;
+    let resp = client
+        .bearer("GET", "/api/v1/assistant/conversation", &token, None)
+        .await;
+    assert_eq!(resp.status, 503, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "assistant_unavailable");
+    // Account deletion still works while the bot is away.
+    let resp = client
+        .bearer(
+            "DELETE",
+            "/api/v1/account",
+            &token,
+            Some(json!({"password": GOOD_PASSWORD})),
+        )
+        .await;
+    assert!(resp.status < 300, "{}", resp.text);
+}

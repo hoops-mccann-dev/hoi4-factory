@@ -74,6 +74,7 @@ pub(crate) struct Inner {
     pub(crate) mailer: Arc<dyn Mailer>,
     pub(crate) github: Option<Arc<dyn GitHubClient>>,
     pub(crate) discord: Option<crate::discord::DiscordClient>,
+    pub(crate) assistant: crate::assistant::AssistantClient,
     pub(crate) limiter: Arc<dyn RateLimiter>,
     pub(crate) hasher: PasswordHasher,
 }
@@ -147,6 +148,8 @@ impl AccountsState {
     ) -> Result<Self, SetupError> {
         let hasher =
             PasswordHasher::new(config.argon2).map_err(|e| SetupError::Hashing(e.to_string()))?;
+        let assistant = crate::assistant::AssistantClient::new(&config)
+            .map_err(|e| SetupError::GitHub(e.to_string()))?;
         let discord = match &config.discord {
             Some(dc) => Some(
                 crate::discord::DiscordClient::new(dc.clone())
@@ -162,6 +165,7 @@ impl AccountsState {
                 mailer: deps.mailer,
                 github: deps.github,
                 discord,
+                assistant,
                 limiter: deps.limiter,
                 hasher,
             }),

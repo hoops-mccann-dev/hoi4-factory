@@ -186,6 +186,7 @@ impl AccountsState {
         match result {
             Ok(()) => {
                 tx.commit().await?;
+                self.assistant_forget(principal).await;
                 Ok(())
             }
             Err(e) if is_foreign_key_violation(&e) => {
