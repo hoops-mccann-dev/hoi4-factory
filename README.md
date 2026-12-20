@@ -2,6 +2,8 @@
 
 A free, open-source, hosted HOI4 modding workspace with optional visual editing, bounded agent work, GitHub integration and collaboration over real mod source files.
 
+Website: [hoi4factory.app](https://hoi4factory.app) · Docs: [docs.hoi4factory.app](https://docs.hoi4factory.app) · HOI4 Agentic Setup web edition: [hoi4factory.app/setup](https://hoi4factory.app/setup/)
+
 **Status, 2026-10-25:** stages S01 to S03 are implemented. They cover bootstrap and architecture probes, then accounts, server workspaces, Agentic Setup and GitHub import, then the native agent loop with durable attempts and scoped tools. A user can sign up, bring in a mod, run HOI4 Agentic Setup on it, then give the agent a bounded task. The agent reads the mod, uses read-only HOI4 tools and writes only on the task's own branch. The task can be paused, interrupted or revoked, and survives a restart. Usage is paid by the free monthly allowance or the user's own API key. The next session is the UI design track, then S04. See [package status](docs/PACKAGE_STATUS.md) and the [S03 handoff](evidence/S03/handoff.md). The planning baseline and the [maintainer decisions](docs/02-architecture/maintainer-decisions-2026-10-24.md) still define the full product.
 
 ## Planned product
