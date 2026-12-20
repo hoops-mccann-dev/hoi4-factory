@@ -1,11 +1,16 @@
 name: Deploy the websites
 
-# Manual only (D-404). Builds and deploys the three static parts to Cloudflare Workers with static
+# Manual, plus a plain redeploy twice a day so new tool versions on Downloads and Releases
+# appear without anyone running it (the build reads them from GitHub). Builds and deploys the three static parts to Cloudflare Workers with static
 # assets: the main website (hoi4factory.app), the documentation (docs.) and the panel (panel.),
 # whose small Worker forwards the server paths to the API. Each is live on its workers.dev
 # address. With attach_domains the same deploy also attaches the custom domains, which needs the
 # zone permissions on the token (Zone Read, Workers Routes Edit, DNS Edit on hoi4factory.app).
 on:
+  schedule:
+    # 15:30 and 17:00 UTC (17:30 and 19:00 in Finland in winter)
+    - cron: "30 15 * * *"
+    - cron: "0 17 * * *"
   workflow_dispatch:
     inputs:
       attach_domains:
@@ -42,7 +47,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       WRANGLER: npx --yes wrangler@4.146.0
       WORKERS_DEV: klimpaskov1-3892.workers.dev
-      ATTACH: ${{ inputs.attach_domains }}
+      ATTACH: ${{ github.event_name == 'schedule' || inputs.attach_domains }}
       API_ORIGIN: ${{ inputs.api_origin || vars.PANEL_API_ORIGIN || 'https://api.hoi4factory.app' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +64,7 @@ jobs:
           fi
 
       - name: Check the zone permission
-        if: inputs.attach_domains
+        if: github.event_name == 'schedule' || inputs.attach_domains
         run: |
           # Prints found or the API's own error, never the token. Lists only the type of records
           # on the four names the Workers take, so a conflicting CNAME shows before the deploy.

@@ -253,7 +253,9 @@
     window.addEventListener('resize', lift);
     if (window.ResizeObserver) new ResizeObserver(lift).observe(document.body);
     show('loading');
-    if (stored()) open(true, false); else lift();
+    // ?chat=open or #chat opens it, so the apps can link straight to the chat.
+    var ask = /[?&]chat=open\b/.test(location.search) || location.hash === '#chat';
+    if (ask || stored()) open(true, false); else lift();
   }
 
   function init(o) {
