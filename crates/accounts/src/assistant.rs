@@ -2,8 +2,9 @@
 //!
 //! The accounts service adds who is asking (the account from the session, the linked Discord
 //! user, the sharing switch) and, only while sharing is on, the same support state the bot's
-//! own read returns. It stores no conversation: the bot owns the thread. The bot's answers and
-//! status codes pass through unchanged. While the bot is not reachable the routes answer 503
+//! own read returns. It stores no conversation: the bot owns the chats and their messages. A
+//! `chat_id` from the client is checked for shape only (the bot answers 404 for a chat that is
+//! not the caller's). The bot's answers and status codes pass through unchanged. While the bot is not reachable the routes answer 503
 //! `assistant_unavailable`.
 
 use std::time::Duration;
@@ -20,6 +21,7 @@ use crate::service::{AccountsState, Principal};
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(90);
 const MAX_MESSAGE_CHARS: usize = 2000;
 const MAX_CONTEXT_FIELD_CHARS: usize = 100;
+const MAX_CHAT_ID_CHARS: usize = 64;
 const CONTEXT_FIELDS: [&str; 6] = [
     "surface",
     "page",
@@ -122,9 +124,48 @@ impl AssistantClient {
     }
 }
 
-/// Keeps the message and the known context fields, each bounded. Anything else the client sent
-/// (an `account_id` above all) is dropped.
-fn clean_request(input: &Value) -> Result<(String, Value), ApiError> {
+fn bad_chat_id() -> ApiError {
+    ApiError::invalid_request("The chat id is not valid.").with_id("field", "chat_id")
+}
+
+/// A chat id as the bot knows it: a short opaque token of letters, digits, `_` and `-`.
+pub(crate) fn parse_chat_id(given: &str) -> Result<String, ApiError> {
+    let ok = !given.is_empty()
+        && given.len() <= MAX_CHAT_ID_CHARS
+        && given
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    if ok {
+        Ok(given.to_owned())
+    } else {
+        Err(bad_chat_id())
+    }
+}
+
+/// The optional `chat_id` of a body: absent or null is none, a token or a non-negative integer
+/// is kept, anything else is refused.
+fn body_chat_id(input: &Value) -> Result<Option<String>, ApiError> {
+    match input.get("chat_id") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(s)) => parse_chat_id(s).map(Some),
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .map(|n| Some(n.to_string()))
+            .ok_or_else(bad_chat_id),
+        Some(_) => Err(bad_chat_id()),
+    }
+}
+
+/// What a send forwards from the client's body.
+struct CleanRequest {
+    message: String,
+    context: Value,
+    chat_id: Option<String>,
+}
+
+/// Keeps the message, the known context fields, each bounded, and a well-formed `chat_id`.
+/// Anything else the client sent (an `account_id` above all) is dropped.
+fn clean_request(input: &Value) -> Result<CleanRequest, ApiError> {
     let message = input
         .get("message")
         .and_then(Value::as_str)
@@ -150,7 +191,11 @@ fn clean_request(input: &Value) -> Result<(String, Value), ApiError> {
             }
         }
     }
-    Ok((message.to_owned(), Value::Object(context)))
+    Ok(CleanRequest {
+        message: message.to_owned(),
+        context: Value::Object(context),
+        chat_id: body_chat_id(input)?,
+    })
 }
 
 impl AccountsState {
@@ -173,7 +218,11 @@ impl AccountsState {
             ratelimit::ASSISTANT_ACCOUNT,
             &principal.account_id().to_string(),
         )?;
-        let (message, context) = clean_request(input)?;
+        let CleanRequest {
+            message,
+            context,
+            chat_id,
+        } = clean_request(input)?;
         let (account_id, discord_user_id, sharing) = self.who(principal);
         let support = if sharing {
             let surface = context
@@ -190,7 +239,7 @@ impl AccountsState {
         } else {
             Value::Null
         };
-        let body = json!({
+        let mut body = json!({
             "account_id": account_id,
             "display_name": principal.account.display_name,
             "discord_user_id": discord_user_id,
@@ -199,6 +248,9 @@ impl AccountsState {
             "message": message,
             "context": context,
         });
+        if let Some(chat_id) = chat_id {
+            body["chat_id"] = Value::String(chat_id);
+        }
         self.inner
             .assistant
             .call(reqwest::Method::POST, "/messages", &[], Some(&body))
@@ -214,11 +266,12 @@ impl AccountsState {
         q
     }
 
-    /// `GET /assistant/conversation`.
+    /// `GET /assistant/conversation`: one chat with `chat_id`, else the whole thread.
     pub async fn assistant_conversation(
         &self,
         principal: &Principal,
         limit: Option<u32>,
+        chat_id: Option<String>,
     ) -> Result<Forwarded, ApiError> {
         self.limit(
             ratelimit::ASSISTANT_ACCOUNT,
@@ -226,18 +279,55 @@ impl AccountsState {
         )?;
         let mut q = self.conversation_query(principal);
         q.push(("limit", limit.unwrap_or(50).clamp(1, 200).to_string()));
+        if let Some(chat_id) = chat_id {
+            q.push(("chat_id", chat_id));
+        }
         self.inner
             .assistant
             .call(reqwest::Method::GET, "/conversation", &q, None)
             .await
     }
 
-    /// `DELETE /assistant/conversation`.
-    pub async fn assistant_clear(&self, principal: &Principal) -> Result<Forwarded, ApiError> {
-        let q = self.conversation_query(principal);
+    /// `DELETE /assistant/conversation`: one chat with `chat_id`, else everything.
+    pub async fn assistant_clear(
+        &self,
+        principal: &Principal,
+        chat_id: Option<String>,
+    ) -> Result<Forwarded, ApiError> {
+        let mut q = self.conversation_query(principal);
+        if let Some(chat_id) = chat_id {
+            q.push(("chat_id", chat_id));
+        }
         self.inner
             .assistant
             .call(reqwest::Method::DELETE, "/conversation", &q, None)
+            .await
+    }
+
+    /// `GET /assistant/chats`: the caller's chats, newest first.
+    pub async fn assistant_chats(&self, principal: &Principal) -> Result<Forwarded, ApiError> {
+        self.limit(
+            ratelimit::ASSISTANT_ACCOUNT,
+            &principal.account_id().to_string(),
+        )?;
+        let q = self.conversation_query(principal);
+        self.inner
+            .assistant
+            .call(reqwest::Method::GET, "/chats", &q, None)
+            .await
+    }
+
+    /// `POST /assistant/chats`: a new empty chat.
+    pub async fn assistant_new_chat(&self, principal: &Principal) -> Result<Forwarded, ApiError> {
+        self.limit(
+            ratelimit::ASSISTANT_ACCOUNT,
+            &principal.account_id().to_string(),
+        )?;
+        let (account_id, discord_user_id, _) = self.who(principal);
+        let body = json!({"account_id": account_id, "discord_user_id": discord_user_id});
+        self.inner
+            .assistant
+            .call(reqwest::Method::POST, "/chats", &[], Some(&body))
             .await
     }
 
@@ -247,7 +337,7 @@ impl AccountsState {
         if self.inner.assistant.token.is_none() {
             return;
         }
-        match self.assistant_clear(principal).await {
+        match self.assistant_clear(principal, None).await {
             Ok(f) if f.status.is_success() => {}
             Ok(f) => {
                 tracing::warn!(status = %f.status, "the assistant did not clear a deleted account")
@@ -265,17 +355,45 @@ mod tests {
 
     #[test]
     fn only_the_message_and_known_context_fields_are_forwarded() {
-        let (m, c) = clean_request(&json!({
+        let CleanRequest {
+            message: m,
+            context: c,
+            chat_id,
+        } = clean_request(&json!({
             "message": "  help  ",
             "account_id": "someone-else",
             "context": {"surface": "web", "page": "x".repeat(300), "evil": "y", "os": 3}
         }))
         .unwrap();
         assert_eq!(m, "help");
+        assert_eq!(chat_id, None);
         assert_eq!(c["surface"], "web");
         assert_eq!(c["page"].as_str().unwrap().len(), MAX_CONTEXT_FIELD_CHARS);
         assert!(c.get("evil").is_none() && c.get("os").is_none());
         assert!(clean_request(&json!({"message": "  "})).is_err());
         assert!(clean_request(&json!({"message": "x".repeat(2001)})).is_err());
+    }
+
+    #[test]
+    fn a_chat_id_is_a_short_token_or_a_number() {
+        let id =
+            |v: Value| clean_request(&json!({"message": "hi", "chat_id": v})).map(|r| r.chat_id);
+        assert_eq!(id(json!("a1_B-9")).unwrap().as_deref(), Some("a1_B-9"));
+        assert_eq!(id(json!(42)).unwrap().as_deref(), Some("42"));
+        assert_eq!(id(Value::Null).unwrap(), None);
+        for bad in [
+            json!(""),
+            json!("../x"),
+            json!("a b"),
+            json!("x".repeat(65)),
+            json!(-1),
+            json!(1.5),
+            json!(true),
+            json!({"id": 1}),
+            json!(["a"]),
+        ] {
+            assert!(id(bad).is_err());
+        }
+        assert!(parse_chat_id("ok-1").is_ok() && parse_chat_id("é").is_err());
     }
 }
