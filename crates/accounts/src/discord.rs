@@ -38,8 +38,8 @@ const SUPPORT_READS_KEPT: i64 = 50;
 const MAX_CONTEXT_CHARS: usize = 200;
 /// The HTTP client for Discord's token and user endpoints.
 pub(crate) struct DiscordClient {
-    config: DiscordOAuthConfig,
-    http: reqwest::Client,
+    pub(crate) config: DiscordOAuthConfig,
+    pub(crate) http: reqwest::Client,
 }
 
 #[derive(Deserialize)]
@@ -316,9 +316,14 @@ impl AccountsState {
             return Ok(LinkResult::Failed);
         };
         // A different Discord user than before means the old consent does not carry over.
+        // This route is not bound to the browser that started it (the desktop app opens the
+        // system browser), so a Discord user linked here never becomes a way to sign in: a
+        // link started by someone else and approved by a victim must not let the victim's
+        // Discord sign in to that account. Only a browser-bound flow sets discord_signin.
         let written = sqlx::query(
             "UPDATE accounts SET
                  support_sharing = CASE WHEN discord_user_id = $2 THEN support_sharing ELSE false END,
+                 discord_signin = CASE WHEN discord_user_id = $2 THEN discord_signin ELSE false END,
                  discord_user_id = $2, discord_username = $3, discord_linked_at = $4
              WHERE id = $1",
         )
@@ -339,7 +344,7 @@ impl AccountsState {
     pub async fn discord_unlink(&self, principal: &Principal) -> Result<(), ApiError> {
         sqlx::query(
             "UPDATE accounts SET support_sharing = false, discord_user_id = NULL,
-                 discord_username = NULL, discord_linked_at = NULL
+                 discord_username = NULL, discord_linked_at = NULL, discord_signin = false
              WHERE id = $1",
         )
         .bind(principal.account_id().0)

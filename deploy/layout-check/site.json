@@ -29,6 +29,11 @@
       "toggle": "#signin-show"
     }
   ],
+  "providerPages": [
+    {
+      "url": "http://127.0.0.1:8791/signin"
+    }
+  ],
   "mockAccount": true,
   "audit": {
     "scroller": "html",

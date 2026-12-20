@@ -46,6 +46,7 @@
   var down = false;
   var account = null;
   var view = 'signin';
+  var providers = [];
 
   // ---------- messages ---------------------------------------------------------------------
 
@@ -62,10 +63,25 @@
     email_exists: 'An account with this email address already exists. Try signing in instead.',
     invalid_token: 'This link is invalid or has expired. Request a new one.',
     unauthenticated: 'Sign in to continue.',
-    internal: 'Something went wrong on our side. Try again in a moment.',
-    github_denied: 'GitHub sign-in was cancelled.',
-    github_state_mismatch: 'The GitHub sign-in could not be matched to this browser. Start again.',
-    github_not_configured: 'GitHub sign-in is not available yet.'
+    internal: 'Something went wrong on our side. Try again in a moment.'
+  };
+
+  // Sign-in providers, in button order. The page shows only those GET /auth/providers lists.
+  var PROVIDERS = ['discord', 'google', 'github'];
+  var PROVIDER_NAMES = { discord: 'Discord', google: 'Google', github: 'GitHub' };
+  // Where a finished provider sign-in lands, as a path on this site.
+  var PROVIDER_RETURN = '/account';
+  // The reasons a provider sign-in comes back with, as ?error=<provider>_<reason>.
+  var PROVIDER_REASONS = {
+    denied: function (n) { return n + ' sign-in was cancelled.'; },
+    state_mismatch: function (n) { return 'The ' + n + ' sign-in could not be matched to this browser. Start again.'; },
+    not_configured: function (n) { return n + ' sign-in is not available yet.'; },
+    email_unavailable: function (n) { return n + ' did not share a verified email address. Verify your address at ' + n + ' and try again, or sign in with your email address.'; },
+    email_conflict: function (n) { return 'This email address belongs to an account linked to a different ' + n + ' account. Sign in another way.'; },
+    already_linked: function (n) { return 'This ' + n + ' account is already linked to another account.'; },
+    code_rejected: function (n) { return n + ' did not accept the sign-in. Start again.'; },
+    unreachable: function (n) { return n + ' could not be reached. Try again.'; },
+    bad_response: function (n) { return n + ' sent an unexpected answer. Try again later.'; }
   };
 
   var NETWORK_TEXT = 'Could not reach the accounts service. Check your connection and try again.';
@@ -186,6 +202,7 @@
     show(el.signin, !signedIn && view === 'signin');
     show(el.signup, !signedIn && view === 'signup');
     show(el.forgot, !signedIn && view === 'forgot');
+    renderProviders(!signedIn && !down && (view === 'signin' || view === 'signup'));
     body.dataset.view = resetting ? 'reset' : signedIn ? 'signed-in' : view;
     if (signedIn) {
       setText(el.signedInEmail, account.email);
@@ -197,6 +214,35 @@
       if (target === view && !signedIn) links[i].setAttribute('aria-current', 'page');
       else links[i].removeAttribute('aria-current');
     }
+  }
+
+  // Shows the provider buttons the service listed, each linking to its start route.
+  function renderProviders(visible) {
+    var block = $('providers');
+    if (!block) return;
+    show(block, visible && providers.length > 0);
+    for (var i = 0; i < PROVIDERS.length; i++) {
+      var name = PROVIDERS[i];
+      var link = $('provider-' + name);
+      if (!link) continue;
+      var on = providers.indexOf(name) >= 0;
+      show(link, on);
+      if (name === 'discord') show($('provider-discord-note'), on);
+      link.setAttribute('href', apiBase + PREFIX + '/auth/' + name + '/start?return_to=' + encodeURIComponent(PROVIDER_RETURN));
+    }
+  }
+
+  function loadProviders() {
+    return api('GET', '/auth/providers').then(function (r) {
+      var list = r.ok && r.data && r.data.providers;
+      providers = [];
+      if (list && list.length) {
+        for (var i = 0; i < PROVIDERS.length; i++) {
+          if (list.indexOf(PROVIDERS[i]) >= 0) providers.push(PROVIDERS[i]);
+        }
+      }
+      render();
+    });
   }
 
   function goto(next) {
@@ -373,13 +419,27 @@
 
   // ---------- start ------------------------------------------------------------------------
 
+  // A provider sign-in that did not finish comes back as ?error=<provider>_<reason>.
   function errorFromQuery() {
     var match = /[?&]error=([a-z_]+)/.exec(location.search || '');
     if (!match) return;
     var code = match[1];
-    var key = code.replace(/^github_/, '');
-    var text = MESSAGES[code] || MESSAGES['github_' + key] || MESSAGES[key] || 'GitHub sign-in did not finish. Try again.';
+    var provider = code.split('_')[0];
+    var name = PROVIDER_NAMES[provider];
+    var text;
+    if (name) {
+      var reason = code.slice(provider.length + 1);
+      text = PROVIDER_REASONS[reason] ? PROVIDER_REASONS[reason](name) : MESSAGES[reason] || name + ' sign-in did not finish. Try again.';
+    } else {
+      text = MESSAGES[code] || 'Sign-in did not finish. Try again.';
+    }
     showError(el.signinError, text);
+    if (history.replaceState && typeof URLSearchParams === 'function') {
+      var params = new URLSearchParams(location.search);
+      params.delete('error');
+      var rest = params.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    }
   }
 
   // ---------- mail links ---------------------------------------------------------------
@@ -492,6 +552,7 @@
       } else {
         if (window.HFAccount) window.HFAccount.clear();
         render();
+        return loadProviders();
       }
     });
   }

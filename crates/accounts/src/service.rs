@@ -1,4 +1,5 @@
-//! Account services: sign-up, sign-in, sessions, email verification and GitHub sign-in.
+//! Account services: sign-up, sign-in, sessions and email verification. Provider sign-in
+//! (Discord, Google, GitHub) is in `crate::social`.
 //!
 //! [`AccountsState`] is the shared state of the router and the entry point for other crates
 //! (`authenticate`, `scoped`).
@@ -10,7 +11,7 @@ use chrono::{DateTime, Duration, Utc};
 use crate::config::AccountsConfig;
 use crate::db::Database;
 use crate::error::{ApiError, RetryClass};
-use crate::github::{GitHubClient, GitHubError, HttpGitHubClient};
+use crate::github::{GitHubClient, HttpGitHubClient};
 use crate::ids::{AccountId, SessionId};
 use crate::mail::{DisabledMailer, Mailer, OutgoingMail, SmtpMailer};
 use crate::model::Account;
@@ -74,6 +75,7 @@ pub(crate) struct Inner {
     pub(crate) mailer: Arc<dyn Mailer>,
     pub(crate) github: Option<Arc<dyn GitHubClient>>,
     pub(crate) discord: Option<crate::discord::DiscordClient>,
+    pub(crate) oauth: crate::social::OAuthHttp,
     pub(crate) assistant: crate::assistant::AssistantClient,
     pub(crate) limiter: Arc<dyn RateLimiter>,
     pub(crate) hasher: PasswordHasher,
@@ -132,14 +134,6 @@ pub struct SignedIn {
     pub verification_email_sent: bool,
 }
 
-/// Result of the GitHub callback.
-#[derive(Debug, Clone)]
-pub enum GitHubOutcome {
-    /// A GitHub identity was attached to the signed-in account.
-    Linked(Account),
-    SignedIn(SignedIn),
-}
-
 impl AccountsState {
     pub fn new(
         db: Database,
@@ -157,6 +151,8 @@ impl AccountsState {
             ),
             None => None,
         };
+        let oauth = crate::social::OAuthHttp::new()
+            .map_err(|e| SetupError::GitHub(e.to_string()))?;
         Ok(Self {
             inner: Arc::new(Inner {
                 store: Store::new(db.pool().clone()),
@@ -165,6 +161,7 @@ impl AccountsState {
                 mailer: deps.mailer,
                 github: deps.github,
                 discord,
+                oauth,
                 assistant,
                 limiter: deps.limiter,
                 hasher,
@@ -212,7 +209,7 @@ impl AccountsState {
 
     // ----- sessions -------------------------------------------------------------------------
 
-    async fn issue_session(
+    pub(crate) async fn issue_session(
         &self,
         account: AccountId,
         client: &ClientInfo<'_>,
@@ -521,138 +518,6 @@ Someone asked to reset the password of this HOI4 Factory account.               
             .ok_or_else(invalid_token)?;
         Ok(())
     }
-
-    // ----- GitHub ---------------------------------------------------------------------------
-
-    fn github(&self) -> Result<&Arc<dyn GitHubClient>, ApiError> {
-        self.inner.github.as_ref().ok_or_else(|| {
-            ApiError::new(
-                axum::http::StatusCode::NOT_FOUND,
-                "github_not_configured",
-                "GitHub sign-in is not available on this server.",
-                RetryClass::Terminal,
-            )
-        })
-    }
-
-    /// A fresh anti-forgery state and the GitHub URL to send the browser to.
-    pub fn github_authorize(&self) -> Result<(String, String), ApiError> {
-        let gh = self.github()?;
-        let state = random_token();
-        let url = gh.authorize_url(&state);
-        Ok((state, url))
-    }
-
-    /// Completes the OAuth web flow. `link_to` is set when the flow started from a signed-in
-    /// session that asked to link GitHub; otherwise the result is a sign-in or sign-up.
-    ///
-    /// The GitHub user token is used for two reads and dropped. It is neither stored nor logged.
-    pub async fn github_complete(
-        &self,
-        code: &str,
-        link_to: Option<AccountId>,
-        client: &ClientInfo<'_>,
-    ) -> Result<GitHubOutcome, ApiError> {
-        let gh = self.github()?.clone();
-        self.limit(ratelimit::SIGNIN_IP, client.ip)?;
-        if code.is_empty() || code.len() > 512 {
-            return Err(ApiError::invalid_request(
-                "The GitHub authorization code is missing.",
-            ));
-        }
-        let token = gh.exchange_code(code).await.map_err(github_failure)?;
-        let user = gh.fetch_user(&token).await.map_err(github_failure)?;
-        let email = gh
-            .fetch_verified_primary_email(&token)
-            .await
-            .map_err(github_failure)?;
-        drop(token);
-        let now = self.now();
-        let store = &self.inner.store;
-
-        if let Some(account_id) = link_to {
-            let row = store
-                .find_by_id(account_id)
-                .await?
-                .ok_or_else(ApiError::unauthenticated)?;
-            match row.github_user_id {
-                Some(existing) if existing == user.id => {
-                    return Ok(GitHubOutcome::Linked(row.view()));
-                }
-                Some(_) => {
-                    return Err(ApiError::conflict(
-                        "github_already_linked",
-                        "This account is already linked to a different GitHub account.",
-                    ));
-                }
-                None => {}
-            }
-            store.link_github(account_id, user.id, now, false).await?;
-            let row = store
-                .find_by_id(account_id)
-                .await?
-                .ok_or_else(ApiError::unauthenticated)?;
-            return Ok(GitHubOutcome::Linked(row.view()));
-        }
-
-        let row = if let Some(row) = store.find_by_github_id(user.id).await? {
-            row
-        } else {
-            let email = email.as_deref().ok_or_else(|| {
-                ApiError::new(
-                    axum::http::StatusCode::UNPROCESSABLE_ENTITY,
-                    "github_email_unavailable",
-                    "GitHub did not share a verified primary email address. Verify one on GitHub and try again.",
-                    RetryClass::RefreshPreconditions,
-                )
-            })?;
-            let email = normalize_email(email)?;
-            match store.find_by_email(&email).await? {
-                Some(existing) if existing.github_user_id.is_some() => {
-                    return Err(ApiError::conflict(
-                        "github_email_conflict",
-                        "This email address belongs to an account linked to a different GitHub account.",
-                    ));
-                }
-                Some(existing) => {
-                    // GitHub verified the address, so its holder owns it. When the local account
-                    // never proved ownership, whoever registered it first must not keep access.
-                    let unverified = existing.email_verified_at.is_none();
-                    store
-                        .link_github(existing.id, user.id, now, unverified)
-                        .await?;
-                    store
-                        .find_by_id(existing.id)
-                        .await?
-                        .ok_or_else(ApiError::unauthenticated)?
-                }
-                None => {
-                    if !self.inner.config.signup_allowed(&email) {
-                        return Err(ApiError::signup_closed());
-                    }
-                    let name = user
-                        .name
-                        .as_deref()
-                        .map(str::trim)
-                        .filter(|n| !n.is_empty())
-                        .unwrap_or(&user.login);
-                    let display_name = normalize_display_name(Some(name), &email)?;
-                    store
-                        .insert_github_account(user.id, &email, &display_name, now)
-                        .await?
-                }
-            }
-        };
-        if !row.is_active() {
-            return Err(ApiError::account_disabled());
-        }
-        let session = self.issue_session(row.id, client).await?;
-        Ok(GitHubOutcome::SignedIn(SignedIn {
-            account: row.view(),
-            session,
-            verification_email_sent: false,
-        }))
-    }
 }
 
 fn invalid_token() -> ApiError {
@@ -664,27 +529,3 @@ fn invalid_token() -> ApiError {
     )
 }
 
-fn github_failure(err: GitHubError) -> ApiError {
-    let (code, message) = match &err {
-        GitHubError::Transport(_) => (
-            "github_unreachable",
-            "GitHub could not be reached. Try signing in again.",
-        ),
-        GitHubError::Rejected(_) => (
-            "github_code_rejected",
-            "GitHub did not accept the sign-in. Start again.",
-        ),
-        GitHubError::BadResponse(_) => (
-            "github_bad_response",
-            "GitHub returned an unexpected answer. Try again later.",
-        ),
-    };
-    // The error text may describe the remote answer. Log it without any token material.
-    tracing::warn!(error = %err, "GitHub OAuth step failed");
-    ApiError::new(
-        axum::http::StatusCode::BAD_GATEWAY,
-        code,
-        message,
-        RetryClass::RefreshPreconditions,
-    )
-}

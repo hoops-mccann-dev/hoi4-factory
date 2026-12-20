@@ -20,9 +20,21 @@ async fn complete(client: &Client, code: &str) -> Resp {
 /// A failed callback is a browser navigation: it redirects to the sign-in page naming the code.
 fn assert_signin_error(resp: &Resp, code: &str) {
     assert_eq!(resp.status, 302, "{}", resp.text);
-    assert_eq!(resp.location().unwrap(), format!("/signin?error={code}"));
+    assert_eq!(
+        resp.location().unwrap(),
+        format!("http://localhost:8080/signin?error={code}")
+    );
 }
 
+
+/// A failed link returns to the page the link started from (here the default landing page).
+fn assert_link_error(resp: &Resp, code: &str) {
+    assert_eq!(resp.status, 302, "{}", resp.text);
+    assert_eq!(
+        resp.location().unwrap(),
+        format!("http://localhost:8080/?error={code}")
+    );
+}
 fn authorize_state(start: &Resp) -> String {
     let location = start.location().expect("redirect to GitHub");
     url_param(&location, "state")
@@ -78,18 +90,21 @@ async fn start_redirects_to_github_with_state_cookie_and_without_secrets() {
         "the client secret never leaves the server"
     );
 
-    let cookie = start.set_cookie("hf_gh_state").expect("state cookie");
+    assert_eq!(url_param(&location, "code_challenge").len(), 43);
+    assert_eq!(url_param(&location, "code_challenge_method"), "S256");
+    let cookie = start.set_cookie("hf_oauth").expect("browser nonce cookie");
     for attr in [
         "HttpOnly",
         "SameSite=Lax",
-        "Path=/api/v1/auth/github",
+        "Path=/api/v1/auth",
         "Max-Age=600",
     ] {
         assert!(cookie.contains(attr), "{cookie}");
     }
     assert!(!cookie.contains("Secure"), "development");
-    assert_eq!(
-        client.cookie("hf_gh_state").unwrap(),
+    // The nonce binds the flow to this browser. It is not the state, which the provider sees.
+    assert_ne!(
+        client.cookie("hf_oauth").unwrap(),
         url_param(&location, "state")
     );
     // Each start gets a fresh state.
@@ -101,7 +116,7 @@ async fn start_redirects_to_github_with_state_cookie_and_without_secrets() {
 
     let prod = TestApp::builder().production().github().build().await;
     let start = prod.client().get("/api/v1/auth/github/start").await;
-    assert!(start.set_cookie("hf_gh_state").unwrap().contains("Secure"));
+    assert!(start.set_cookie("hf_oauth").unwrap().contains("Secure"));
 }
 
 #[tokio::test]
@@ -112,16 +127,12 @@ async fn callback_creates_a_verified_account_and_never_stores_the_github_token()
     let client = app.client();
     let resp = complete(&client, &code).await;
     assert_eq!(resp.status, 302, "{}", resp.text);
-    assert_eq!(resp.location().as_deref(), Some("/"));
+    assert_eq!(resp.location().as_deref(), Some("http://localhost:8080/"));
     let session = resp.set_cookie("hf_session").expect("session cookie");
     assert!(session.contains("HttpOnly") && session.contains("SameSite=Lax"));
-    // The one-time state cookie is cleared.
-    assert!(
-        resp.set_cookie("hf_gh_state")
-            .unwrap()
-            .contains("Max-Age=0")
-    );
-    assert!(client.cookie("hf_gh_state").is_none());
+    // The one-time nonce cookie is cleared.
+    assert!(resp.set_cookie("hf_oauth").unwrap().contains("Max-Age=0"));
+    assert!(client.cookie("hf_oauth").is_none());
 
     let me = client.get("/api/v1/auth/me").await;
     assert_eq!(me.status, 200);
@@ -348,34 +359,58 @@ async fn a_forged_missing_or_replayed_state_is_refused_before_any_github_call() 
         .await;
     assert_signin_error(&resp, "github_state_mismatch");
 
-    // A cookie that does not match the returned state.
+    // A state that is not the one this browser started.
     let client = app.client();
     let start = client.get("/api/v1/auth/github/start").await;
     let real = authorize_state(&start);
+    let nonce = client.cookie("hf_oauth").unwrap();
     let wrong = client
         .get(&format!("{CALLBACK}?code={code}&state=forged"))
         .await;
     assert_signin_error(&wrong, "github_state_mismatch");
     assert!(
-        client.cookie("hf_gh_state").is_none(),
-        "state is single use even on failure"
+        client.cookie("hf_oauth").is_none(),
+        "the nonce is single use even on failure"
     );
     let missing = client.get(&format!("{CALLBACK}?code={code}")).await;
     assert_signin_error(&missing, "github_state_mismatch");
+    // The real state from a browser without the nonce (a link someone else started) fails,
+    // and the state is spent by it.
+    let elsewhere = app
+        .client()
+        .get(&format!("{CALLBACK}?code={code}&state={real}"))
+        .await;
+    assert_signin_error(&elsewhere, "github_state_mismatch");
+    client.set_cookie("hf_oauth", &nonce);
+    let spent = client
+        .get(&format!("{CALLBACK}?code={code}&state={real}"))
+        .await;
+    assert_signin_error(&spent, "github_state_mismatch");
 
     assert_eq!(fake.token_requests(), 0, "no code was exchanged");
     assert_eq!(app.count("SELECT count(*) FROM accounts").await, 0);
 
-    // The matching state works once; replaying the same callback does not.
+    // A matching state works once. Replaying the same callback fails on the spent state.
     let client = app.client();
-    client.set_cookie("hf_gh_state", &real);
+    let start = client.get("/api/v1/auth/github/start").await;
+    let state = authorize_state(&start);
+    let nonce = client.cookie("hf_oauth").unwrap();
     let ok = client
-        .get(&format!("{CALLBACK}?code={code}&state={real}"))
+        .get(&format!("{CALLBACK}?code={code}&state={state}"))
         .await;
     assert_eq!(ok.status, 302);
-    client.set_cookie("hf_gh_state", &real);
+    assert!(ok.set_cookie("hf_session").is_some());
+    client.set_cookie("hf_oauth", &nonce);
     let replay = client
-        .get(&format!("{CALLBACK}?code={code}&state={real}"))
+        .get(&format!("{CALLBACK}?code={code}&state={state}"))
+        .await;
+    assert_signin_error(&replay, "github_state_mismatch");
+    // A used code under a fresh state is refused by GitHub.
+    let fresh = app.client();
+    let start = fresh.get("/api/v1/auth/github/start").await;
+    let state = authorize_state(&start);
+    let replay = fresh
+        .get(&format!("{CALLBACK}?code={code}&state={state}"))
         .await;
     assert_signin_error(&replay, "github_code_rejected");
     assert_eq!(app.count("SELECT count(*) FROM accounts").await, 1);
@@ -441,7 +476,7 @@ async fn linking_attaches_github_to_the_signed_in_account_only() {
         .client
         .get(&format!("{CALLBACK}?code={code}&state={state}"))
         .await;
-    assert_signin_error(&clash, "github_already_linked");
+    assert_link_error(&clash, "github_already_linked");
     assert_eq!(
         bob.client.get("/api/v1/auth/me").await.body["account"]["github_linked"],
         false
@@ -451,13 +486,13 @@ async fn linking_attaches_github_to_the_signed_in_account_only() {
     let start = alice.client.get("/api/v1/auth/github/start?link=1").await;
     let state = authorize_state(&start);
     let hijack = app.client();
-    hijack.set_cookie("hf_gh_state", &alice.client.cookie("hf_gh_state").unwrap());
+    hijack.set_cookie("hf_oauth", &alice.client.cookie("hf_oauth").unwrap());
     hijack.set_cookie("hf_session", &bob.client.cookie("hf_session").unwrap());
     let code = fake.grant_code(FakeUser::verified(1002, "someone", "x@example.org"));
     let resp = hijack
         .get(&format!("{CALLBACK}?code={code}&state={state}"))
         .await;
-    assert_signin_error(&resp, "github_state_mismatch");
+    assert_link_error(&resp, "github_state_mismatch");
 }
 
 #[tokio::test]

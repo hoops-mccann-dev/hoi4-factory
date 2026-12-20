@@ -15,7 +15,14 @@
 //! | `FACTORY_TRUST_FORWARDED_FOR` | `true` when a trusted reverse proxy sets `X-Forwarded-For` | `false` |
 //! | `FACTORY_GITHUB_CLIENT_ID`, `FACTORY_GITHUB_CLIENT_SECRET` | GitHub App user authorization credentials. GitHub sign-in is disabled when absent | none |
 //! | `FACTORY_GITHUB_API_BASE`, `FACTORY_GITHUB_AUTHORIZE_URL`, `FACTORY_GITHUB_TOKEN_URL` | Overrides for the GitHub endpoints (tests, GitHub Enterprise) | public GitHub |
-//! | `FACTORY_POST_LOGIN_REDIRECT` | Where the GitHub callback sends the browser | `/` |
+//! | `FACTORY_GITHUB_REDIRECT_URI` | The GitHub callback registered on the App | `{api_url}/api/v1/auth/github/callback` |
+//! | `FACTORY_GOOGLE_CLIENT_ID`, `FACTORY_GOOGLE_CLIENT_SECRET` | Google OAuth client. Google sign-in is disabled when absent | none |
+//! | `FACTORY_GOOGLE_REDIRECT_URI`, `FACTORY_GOOGLE_AUTHORIZE_URL`, `FACTORY_GOOGLE_TOKEN_URL`, `FACTORY_GOOGLE_USERINFO_URL` | Overrides for the Google callback and endpoints (tests) | public Google, `{api_url}/api/v1/auth/google/callback` |
+//! | `FACTORY_DISCORD_CLIENT_ID`, `FACTORY_DISCORD_CLIENT_SECRET` | Discord application. Discord linking and Discord sign-in are disabled when absent | none |
+//! | `FACTORY_DISCORD_SIGNIN_REDIRECT_URI` | The Discord sign-in callback registered on the application | `{api_url}/api/v1/auth/discord/callback` |
+//! | `FACTORY_API_URL` | Public origin of this API, for the provider callbacks | `FACTORY_PUBLIC_URL` |
+//! | `FACTORY_SIGNIN_URL` | The site's sign-in page, where a failed provider sign-in lands with `?error=` | `{public_url}/signin` |
+//! | `FACTORY_POST_LOGIN_REDIRECT` | Where a provider sign-in sends the browser when its start named no `return_to` | `/` |
 //! | `FACTORY_SESSION_TTL_DAYS` | Absolute session lifetime | `30` |
 //! | `FACTORY_SESSION_IDLE_DAYS` | A session unused for this long expires | `7` |
 //! | `DATABASE_URL`, `FACTORY_DB_MAX_CONNECTIONS`, `FACTORY_DB_MIN_CONNECTIONS`, `FACTORY_DB_ACQUIRE_TIMEOUT_SECS`, `FACTORY_DB_IDLE_TIMEOUT_SECS`, `FACTORY_DB_MAX_LIFETIME_SECS` | Connection and pool (read by `Database::from_env`) | required, `10`, `0`, `5`, `600`, `1800` |
@@ -81,6 +88,9 @@ pub struct DiscordOAuthConfig {
     /// Where the browser lands after the callback, with `?discord=linked` or
     /// `?discord=error&reason=...` appended.
     pub return_url: String,
+    /// The sign-in callback, a second redirect registered on the same application. Sign-in
+    /// asks for the scopes `identify` and `email`.
+    pub signin_redirect_uri: String,
 }
 
 impl DiscordOAuthConfig {
@@ -101,6 +111,44 @@ impl DiscordOAuthConfig {
             token_url: "https://discord.com/api/oauth2/token".to_owned(),
             api_base: "https://discord.com/api".to_owned(),
             return_url: "https://hoi4factory.app/account".to_owned(),
+            signin_redirect_uri: format!(
+                "{}{}/auth/discord/callback",
+                public_url.trim_end_matches('/'),
+                crate::API_PREFIX
+            ),
+        }
+    }
+}
+
+/// Google OAuth client settings for sign-in. The scopes are `openid email profile`.
+#[derive(Debug, Clone)]
+pub struct GoogleOAuthConfig {
+    pub client_id: String,
+    pub client_secret: Redacted<String>,
+    /// Must equal an authorised redirect URI of the Google client.
+    pub redirect_uri: String,
+    pub authorize_url: String,
+    pub token_url: String,
+    pub userinfo_url: String,
+}
+
+impl GoogleOAuthConfig {
+    pub fn new(
+        client_id: impl Into<String>,
+        client_secret: impl Into<String>,
+        public_url: &str,
+    ) -> Self {
+        Self {
+            client_id: client_id.into(),
+            client_secret: Redacted(client_secret.into()),
+            redirect_uri: format!(
+                "{}{}/auth/google/callback",
+                public_url.trim_end_matches('/'),
+                crate::API_PREFIX
+            ),
+            authorize_url: "https://accounts.google.com/o/oauth2/v2/auth".to_owned(),
+            token_url: "https://oauth2.googleapis.com/token".to_owned(),
+            userinfo_url: "https://openidconnect.googleapis.com/v1/userinfo".to_owned(),
         }
     }
 }
@@ -148,6 +196,9 @@ pub struct AccountsConfig {
     /// `FACTORY_VERIFY_LINK`: a URL template holding `{token}`. Replaces `verify_link_base`.
     pub verify_link_template: Option<String>,
     pub post_login_redirect: String,
+    /// The site's sign-in page. A failed provider sign-in in a browser lands here with
+    /// `?error=<code>`.
+    pub signin_url: String,
     pub smtp_url: String,
     /// False when no mail transport is configured. Password reset then answers 503 and no
     /// verification mail is sent.
@@ -173,6 +224,7 @@ pub struct AccountsConfig {
     pub rate_limits: RateLimitConfig,
     pub github: Option<GitHubOAuthConfig>,
     pub discord: Option<DiscordOAuthConfig>,
+    pub google: Option<GoogleOAuthConfig>,
     /// SHA-256 of the support bot's service token (`FACTORY_SUPPORT_TOKEN_SHA256`, hex). The
     /// bot's route answers only when it is set.
     pub support_token_sha256: Option<Vec<u8>>,
@@ -193,11 +245,13 @@ impl AccountsConfig {
             environment: Environment::Development,
             verify_link_base: format!("{public_url}/verify-email"),
             reset_link_base: format!("{public_url}/reset-password"),
+            signin_url: format!("{public_url}/signin"),
             verify_link_template: None,
             reset_link_template: None,
             public_url,
             allowed_origins: Vec::new(),
             post_login_redirect: "/".to_owned(),
+
             smtp_url: "smtp://mailpit:1025".to_owned(),
             mail_enabled: true,
             signup_allowlist: Vec::new(),
@@ -212,6 +266,7 @@ impl AccountsConfig {
             rate_limits: RateLimitConfig::default(),
             github: None,
             discord: None,
+            google: None,
             support_token_sha256: None,
             assistant_url: "http://127.0.0.1:8789/v1/assistant".to_owned(),
             assistant_token: None,
@@ -250,6 +305,15 @@ impl AccountsConfig {
             ));
         }
         cfg.verify_link_base = format!("{}/verify-email", cfg.public_url);
+        cfg.signin_url = get("FACTORY_SIGNIN_URL")
+            .map(|v| v.trim().to_owned())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| format!("{}/signin", cfg.public_url));
+        // The provider callbacks are served by this API, which may sit on its own host.
+        let api_url = get("FACTORY_API_URL")
+            .map(|v| v.trim().trim_end_matches('/').to_owned())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| cfg.public_url.clone());
         cfg.reset_link_base = format!("{}/reset-password", cfg.public_url);
         for (key, slot) in [
             ("FACTORY_VERIFY_LINK", &mut cfg.verify_link_template),
@@ -316,7 +380,10 @@ impl AccountsConfig {
         let secret = get("FACTORY_GITHUB_CLIENT_SECRET").filter(|s| !s.is_empty());
         match (id, secret) {
             (Some(id), Some(secret)) => {
-                let mut gh = GitHubOAuthConfig::new(id, secret, &cfg.public_url);
+                let mut gh = GitHubOAuthConfig::new(id, secret, &api_url);
+                if let Some(v) = get("FACTORY_GITHUB_REDIRECT_URI").filter(|v| !v.is_empty()) {
+                    gh.redirect_uri = v;
+                }
                 if let Some(v) = get("FACTORY_GITHUB_API_BASE") {
                     gh.api_base = v;
                 }
@@ -341,7 +408,13 @@ impl AccountsConfig {
         match (id, secret) {
             (Some(id), Some(secret)) => {
                 let mut dc = DiscordOAuthConfig::new(id, secret, &cfg.public_url);
+                dc.signin_redirect_uri =
+                    format!("{api_url}{}/auth/discord/callback", crate::API_PREFIX);
                 for (key, target) in [
+                    (
+                        "FACTORY_DISCORD_SIGNIN_REDIRECT_URI",
+                        &mut dc.signin_redirect_uri,
+                    ),
                     ("FACTORY_DISCORD_REDIRECT_URI", &mut dc.redirect_uri),
                     ("FACTORY_DISCORD_RETURN_URL", &mut dc.return_url),
                     ("FACTORY_DISCORD_AUTHORIZE_URL", &mut dc.authorize_url),
@@ -358,6 +431,31 @@ impl AccountsConfig {
             _ => {
                 return Err(ConfigError::Invalid(
                     "FACTORY_DISCORD_CLIENT_ID",
+                    "client id and client secret must be set together".to_owned(),
+                ));
+            }
+        }
+        let id = get("FACTORY_GOOGLE_CLIENT_ID").filter(|s| !s.is_empty());
+        let secret = get("FACTORY_GOOGLE_CLIENT_SECRET").filter(|s| !s.is_empty());
+        match (id, secret) {
+            (Some(id), Some(secret)) => {
+                let mut google = GoogleOAuthConfig::new(id, secret, &api_url);
+                for (key, target) in [
+                    ("FACTORY_GOOGLE_REDIRECT_URI", &mut google.redirect_uri),
+                    ("FACTORY_GOOGLE_AUTHORIZE_URL", &mut google.authorize_url),
+                    ("FACTORY_GOOGLE_TOKEN_URL", &mut google.token_url),
+                    ("FACTORY_GOOGLE_USERINFO_URL", &mut google.userinfo_url),
+                ] {
+                    if let Some(v) = get(key).filter(|v| !v.is_empty()) {
+                        *target = v;
+                    }
+                }
+                cfg.google = Some(google);
+            }
+            (None, None) => {}
+            _ => {
+                return Err(ConfigError::Invalid(
+                    "FACTORY_GOOGLE_CLIENT_ID",
                     "client id and client secret must be set together".to_owned(),
                 ));
             }
@@ -541,6 +639,47 @@ mod tests {
             ("FACTORY_GITHUB_CLIENT_ID", "Iv1.abc"),
         ]);
         assert!(AccountsConfig::from_lookup(half).is_err());
+    }
+
+    #[test]
+    fn google_and_the_provider_callbacks_follow_the_api_url() {
+        let secret = ["goo", "gle-", "secret-", "value"].concat();
+        let cfg = AccountsConfig::from_lookup(lookup(&[
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_PUBLIC_URL", "https://site.example"),
+            ("FACTORY_API_URL", "https://api.site.example/"),
+            ("FACTORY_GOOGLE_CLIENT_ID", "1-abc.apps.example"),
+            ("FACTORY_GOOGLE_CLIENT_SECRET", &secret),
+            ("FACTORY_GITHUB_CLIENT_ID", "Iv1.abc"),
+            ("FACTORY_GITHUB_CLIENT_SECRET", "gh-value"),
+            ("FACTORY_DISCORD_CLIENT_ID", "1234"),
+            ("FACTORY_DISCORD_CLIENT_SECRET", "dc-value"),
+        ]))
+        .unwrap();
+        let google = cfg.google.as_ref().unwrap();
+        assert_eq!(
+            google.redirect_uri,
+            "https://api.site.example/api/v1/auth/google/callback"
+        );
+        assert_eq!(
+            cfg.github.as_ref().unwrap().redirect_uri,
+            "https://api.site.example/api/v1/auth/github/callback"
+        );
+        let dc = cfg.discord.as_ref().unwrap();
+        assert_eq!(
+            dc.signin_redirect_uri,
+            "https://api.site.example/api/v1/auth/discord/callback"
+        );
+        assert_eq!(cfg.signin_url, "https://site.example/signin");
+        assert!(!format!("{cfg:?}").contains(&secret));
+        let half = lookup(&[
+            ("FACTORY_ENV", "development"),
+            ("FACTORY_GOOGLE_CLIENT_ID", "1-abc.apps.example"),
+        ]);
+        assert!(matches!(
+            AccountsConfig::from_lookup(half),
+            Err(ConfigError::Invalid("FACTORY_GOOGLE_CLIENT_ID", _))
+        ));
     }
 
     #[test]

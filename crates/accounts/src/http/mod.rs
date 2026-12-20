@@ -20,6 +20,7 @@ mod discord;
 mod extract;
 mod picture;
 mod projects;
+mod social;
 mod sync;
 
 pub use extract::{ApiJson, ClientIp};
@@ -37,8 +38,11 @@ pub use extract::{ApiJson, ClientIp};
 /// | `GET /auth/me` | The signed-in account |
 /// | `POST /auth/verify-email` | Redeem a verification token |
 /// | `POST /auth/resend-verification` | Send a new verification mail |
-/// | `GET /auth/github/start` | Begin GitHub sign-in (`?link=1` links the signed-in account) |
-/// | `GET /auth/github/callback` | Finish GitHub sign-in |
+/// | `GET /auth/providers` | The configured sign-in providers, in button order (public) |
+/// | `GET /auth/{discord,google,github}/start` | Website sign-in: redirect to the provider (`?return_to=`, `?link=1` links the signed-in account) |
+/// | `POST /auth/{discord,google,github}/start` | App sign-in: `{redirect_uri, code_challenge}` gives the provider URL for the system browser |
+/// | `GET /auth/{discord,google,github}/callback` | The provider callback: a session cookie, or a hand-over code for the app |
+/// | `POST /auth/handoff` | The app redeems its hand-over code with its verifier, answered like sign-in |
 /// | `GET`, `PUT`, `DELETE /account/picture` | The profile picture (still PNG, JPEG or WebP, at most 64 KiB) |
 /// | `PATCH /sync/preferences` | Set or remove single preference keys, merged per key |
 /// | `PATCH /account/profile` | Change the display name |
@@ -63,6 +67,13 @@ pub use extract::{ApiJson, ClientIp};
 /// `into_make_service_with_connect_info::<SocketAddr>()` or set `FACTORY_TRUST_FORWARDED_FOR`
 /// behind a trusted proxy.
 pub fn router(state: AccountsState) -> Router {
+    social::routes(base_routes())
+        .fallback(|| async { ApiError::not_found().into_response() })
+        .layer(middleware::from_fn_with_state(state.clone(), origin_guard))
+        .with_state(state)
+}
+
+fn base_routes() -> Router<AccountsState> {
     Router::new()
         .route("/auth/signup", post(auth::sign_up))
         .route("/auth/signin", post(auth::sign_in))
@@ -79,8 +90,6 @@ pub fn router(state: AccountsState) -> Router {
         .route("/auth/me", get(auth::me))
         .route("/auth/verify-email", post(auth::verify_email))
         .route("/auth/resend-verification", post(auth::resend_verification))
-        .route("/auth/github/start", get(auth::github_start))
-        .route("/auth/github/callback", get(auth::github_callback))
         .route("/account/profile", patch(account::update_profile))
         .route(
             "/account/picture",
@@ -134,9 +143,6 @@ pub fn router(state: AccountsState) -> Router {
                 .delete(projects::mark_for_deletion),
         )
         .route("/projects/{id}/restore", post(projects::restore))
-        .fallback(|| async { ApiError::not_found().into_response() })
-        .layer(middleware::from_fn_with_state(state.clone(), origin_guard))
-        .with_state(state)
 }
 
 /// Cross-site request protection for state-changing requests, on top of SameSite=Lax. Every route also accepts `Authorization: Bearer`. A request

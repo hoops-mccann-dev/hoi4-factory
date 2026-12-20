@@ -25,6 +25,11 @@
 # Discord: linking a Discord user to an account (scope identify) needs a Discord application.
 # Its Client ID and Client Secret are asked once (Enter skips), the secret at a hidden prompt,
 # and tested against Discord before they are saved. ACCOUNTS_RESET_DISCORD=1 asks again.
+# Sign-in with Discord, Google and GitHub: Discord sign-in reuses the saved Discord application.
+# Google and GitHub each ask once for a Client ID (visible) and a Client Secret (hidden), Enter
+# skips, and are tested against the provider before they are saved. A rerun asks only for what
+# is not saved yet. ACCOUNTS_RESET_GOOGLE=1 or ACCOUNTS_RESET_GITHUB=1 asks again. Register the
+# callbacks the RESULT block prints at each provider.
 # Support bot: a service token is generated once into /etc/hoi4-accounts-bot/token, readable by
 # root and ACCOUNTS_BOT_GROUP (default ubuntu), the user the community bot runs as. The service
 # keeps only its SHA-256. The assistant routes forward to the bot's API at
@@ -52,7 +57,7 @@ saved_link() { [ -f /etc/hoi4-accounts/env ] || return 0; sed -n "s/^$1=\(.*\){t
 [ -n "${ACCOUNTS_VERIFY_LINK+x}" ] || ACCOUNTS_VERIFY_LINK="$(saved_link FACTORY_VERIFY_LINK)"
 ACCOUNTS_RESET_LINK="${ACCOUNTS_RESET_LINK:-https://hoi4factory.app/signin?reset_token=}{token}"
 ACCOUNTS_VERIFY_LINK="${ACCOUNTS_VERIFY_LINK:-https://hoi4factory.app/signin?verify_token=}{token}"
-# The public site. GitHub sign-in stays off until its client id and secret are set.
+# The public site. A sign-in provider stays off until its client id and secret are saved.
 ACCOUNTS_PUBLIC_URL="${ACCOUNTS_PUBLIC_URL:-https://hoi4factory.app}"
 # The list is checked against the address typed, so register an invited address right after the
 # install, before anyone else can guess it.
@@ -66,7 +71,7 @@ ACCOUNTS_SIGNUP_ALLOWLIST="${ACCOUNTS_SIGNUP_ALLOWLIST:-}"
 ACCOUNTS_SMTP_PORT="${ACCOUNTS_SMTP_PORT:-465}"
 ACCOUNTS_SMTP_USER="${ACCOUNTS_SMTP_USER:-support@hoi4factory.app}"
 ACCOUNTS_MAIL_FROM="${ACCOUNTS_MAIL_FROM:-HOI4 Factory <support@hoi4factory.app>}"
-ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.5.1}"
+ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.6.0}"
 ACCOUNTS_PORT="${ACCOUNTS_PORT:-8788}"
 ACCOUNTS_BACKUP_DAYS="${ACCOUNTS_BACKUP_DAYS:-7}"
 ACCOUNTS_ORIGINS="${ACCOUNTS_ORIGINS:-https://hoi4factory.app,https://app.hoi4factory.app,https://panel.hoi4factory.app,https://docs.hoi4factory.app,https://hoi4-factory-panel.klimpaskov1-3892.workers.dev,tauri://localhost,http://tauri.localhost,https://tauri.localhost}"
@@ -318,6 +323,75 @@ if [ ! -s "$ETC/discord.env" ] || [ "${ACCOUNTS_RESET_DISCORD:-0}" = 1 ]; then
 fi
 if [ -s "$ETC/discord.env" ]; then DISCORD_STATE=on; else DISCORD_STATE=off; fi
 
+# Asks for the OAuth client of a sign-in provider and saves it once the provider accepted it.
+# Enter skips. $1 label, $2 setting prefix, $3 file, $4 check. The secret reaches curl through a
+# private file, never the command line.
+ask_client() {
+  printf '%s sign-in Client ID (Enter to skip): ' "$1"
+  read -r CL_ID || CL_ID=""
+  case "$CL_ID" in *[!A-Za-z0-9._-]*) echo "That is not a $1 Client ID. $1 sign-in stays off." >&2; CL_ID="" ;; esac
+  [ -n "$CL_ID" ] || return 0
+  printf '%s sign-in Client Secret (hidden, not saved anywhere else): ' "$1"
+  # Echo comes back even when the prompt is interrupted.
+  trap 'stty echo 2>/dev/null || true' EXIT INT TERM
+  stty -echo 2>/dev/null || true
+  read -r CL_SECRET || CL_SECRET=""
+  stty echo 2>/dev/null || true
+  trap - EXIT INT TERM
+  echo
+  if [ -z "$CL_SECRET" ]; then echo "No secret given. $1 sign-in stays off." >&2; return 0; fi
+  # The secret goes into a systemd EnvironmentFile: anything but these characters would be misread.
+  case "$CL_SECRET" in *[!A-Za-z0-9._~-]*) echo "That is not a $1 Client Secret. Nothing saved: rerun to try again." >&2; unset CL_SECRET; return 0 ;; esac
+  SECFILE="$(mktemp)"
+  chmod 600 "$SECFILE"
+  printf '%s' "$CL_SECRET" > "$SECFILE"
+  CHECK="$("$4" "$CL_ID" "$SECFILE")"
+  case "$CHECK" in
+    ok)
+      echo "$1 accepted the client id and secret."
+      umask 077
+      printf '%s_CLIENT_ID=%s\n%s_CLIENT_SECRET=%s\n' "$2" "$CL_ID" "$2" "$CL_SECRET" > "$3"
+      umask 022 ;;
+    refused) echo "$1 refused the client id or secret. Nothing saved: rerun to try again." >&2 ;;
+    *) echo "$1 could not be reached to check them. Nothing saved: rerun to try again." >&2 ;;
+  esac
+  rm -f "$SECFILE"
+  unset CL_SECRET
+}
+# A made-up code with valid credentials is refused as a bad code, with wrong ones as a bad
+# client. No user is involved.
+check_google() {
+  out="$(curl -sS --max-time 20 -d grant_type=authorization_code -d code=install-check \
+    -d "redirect_uri=https://$ACCOUNTS_HOST/api/v1/auth/google/callback" -d "client_id=$1" \
+    --data-urlencode "client_secret@$2" https://oauth2.googleapis.com/token 2>/dev/null || true)"
+  case "$out" in
+    *invalid_client*|*unauthorized_client*) echo refused ;;
+    *'"error"'*) echo ok ;;
+    *) echo unreachable ;;
+  esac
+}
+check_github() {
+  out="$(curl -sS --max-time 20 -H 'Accept: application/json' -d code=install-check -d "client_id=$1" \
+    --data-urlencode "client_secret@$2" https://github.com/login/oauth/access_token 2>/dev/null || true)"
+  case "$out" in
+    *bad_verification_code*) echo ok ;;
+    *'"error"'*) echo refused ;;
+    *) echo unreachable ;;
+  esac
+}
+
+echo "== sign-in providers"
+if [ ! -s "$ETC/google.env" ] || [ "${ACCOUNTS_RESET_GOOGLE:-0}" = 1 ]; then
+  ask_client Google FACTORY_GOOGLE "$ETC/google.env" check_google
+fi
+if [ ! -s "$ETC/github.env" ] || [ "${ACCOUNTS_RESET_GITHUB:-0}" = 1 ]; then
+  ask_client GitHub FACTORY_GITHUB "$ETC/github.env" check_github
+fi
+SIGNIN_ON=""
+[ "$DISCORD_STATE" = on ] && SIGNIN_ON="discord"
+[ -s "$ETC/google.env" ] && SIGNIN_ON="${SIGNIN_ON:+$SIGNIN_ON }google"
+[ -s "$ETC/github.env" ] && SIGNIN_ON="${SIGNIN_ON:+$SIGNIN_ON }github"
+
 echo "== support bot token"
 BOT_DIR=/etc/hoi4-accounts-bot
 ACCOUNTS_BOT_GROUP="${ACCOUNTS_BOT_GROUP:-ubuntu}"
@@ -352,6 +426,12 @@ DATABASE_URL=postgres://accounts_app:$APP_PW@localhost:$PGPORT/hoi4_accounts
 EOF
 cat "$ETC/mail.env" >> "$ENV_FILE"
 [ -s "$ETC/discord.env" ] && cat "$ETC/discord.env" >> "$ENV_FILE"
+[ -s "$ETC/google.env" ] && cat "$ETC/google.env" >> "$ENV_FILE"
+[ -s "$ETC/github.env" ] && cat "$ETC/github.env" >> "$ENV_FILE"
+# The provider callbacks are on this API's host. A finished sign-in lands on the site's account
+# page and a failed one on its sign-in page, which names the reason.
+printf 'FACTORY_API_URL=https://%s\nFACTORY_SIGNIN_URL=%s/signin\nFACTORY_POST_LOGIN_REDIRECT=%s/account\n' \
+  "$ACCOUNTS_HOST" "$ACCOUNTS_PUBLIC_URL" "$ACCOUNTS_PUBLIC_URL" >> "$ENV_FILE"
 printf 'FACTORY_SUPPORT_TOKEN_SHA256=%s\n' "$BOT_SHA" >> "$ENV_FILE"
 # The assistant routes forward to the bot's API on this machine with the same token.
 printf 'FACTORY_ASSISTANT_URL=%s\nFACTORY_ASSISTANT_TOKEN=%s\n' "${ACCOUNTS_ASSISTANT_URL:-http://127.0.0.1:8789/v1/assistant}" "$(tr -d '\n' < "$BOT_DIR/token")" >> "$ENV_FILE"
@@ -584,6 +664,10 @@ echo "  service local:  $LOCAL (127.0.0.1:$ACCOUNTS_PORT)"
 echo "  public https:   $PUBLIC (https://$ACCOUNTS_HOST)"
 echo "  reset mail:     $MAIL_STATE"
 echo "  discord link:   $DISCORD_STATE"
+echo "  sign-in:        ${SIGNIN_ON:-none} (email and password always)"
+for p in $SIGNIN_ON; do
+  echo "    $p callback: https://$ACCOUNTS_HOST/api/v1/auth/$p/callback (register it at $p)"
+done
 echo "  bot token:      $BOT_DIR/token (group $ACCOUNTS_BOT_GROUP)"
 if [ -n "$ACCOUNTS_SIGNUP_ALLOWLIST" ]; then echo "  sign-up:        invite-only ($(echo "$ACCOUNTS_SIGNUP_ALLOWLIST" | tr , "\n" | grep -c .) addresses)"; else echo "  sign-up:        open"; fi
 echo "  memory at rest: service $(mem hoi4-accounts), postgresql $(mem "$PGUNIT"), $EDGE_MEM $(mem "$EDGE_MEM")"

@@ -50,9 +50,11 @@ pub enum GitHubError {
 
 #[async_trait]
 pub trait GitHubClient: Send + Sync + 'static {
-    /// The URL to send the browser to. `state` is the anti-forgery value.
-    fn authorize_url(&self, state: &str) -> String;
-    async fn exchange_code(&self, code: &str) -> Result<UserToken, GitHubError>;
+    /// The URL to send the browser to. `state` is the anti-forgery value and `code_challenge`
+    /// the PKCE S256 challenge.
+    fn authorize_url(&self, state: &str, code_challenge: &str) -> String;
+    async fn exchange_code(&self, code: &str, code_verifier: &str)
+        -> Result<UserToken, GitHubError>;
     async fn fetch_user(&self, token: &UserToken) -> Result<GitHubUser, GitHubError>;
     /// The primary email address if GitHub has verified it. `None` when there is none, or when the
     /// App lacks the "Email addresses" permission.
@@ -113,13 +115,15 @@ fn transport(e: reqwest::Error) -> GitHubError {
 
 #[async_trait]
 impl GitHubClient for HttpGitHubClient {
-    fn authorize_url(&self, state: &str) -> String {
+    fn authorize_url(&self, state: &str, code_challenge: &str) -> String {
         match url::Url::parse_with_params(
             &self.config.authorize_url,
             &[
                 ("client_id", self.config.client_id.as_str()),
                 ("redirect_uri", self.config.redirect_uri.as_str()),
                 ("state", state),
+                ("code_challenge", code_challenge),
+                ("code_challenge_method", "S256"),
             ],
         ) {
             Ok(u) => u.to_string(),
@@ -127,7 +131,11 @@ impl GitHubClient for HttpGitHubClient {
         }
     }
 
-    async fn exchange_code(&self, code: &str) -> Result<UserToken, GitHubError> {
+    async fn exchange_code(
+        &self,
+        code: &str,
+        code_verifier: &str,
+    ) -> Result<UserToken, GitHubError> {
         let response = self
             .http
             .post(&self.config.token_url)
@@ -136,6 +144,7 @@ impl GitHubClient for HttpGitHubClient {
                 ("client_id", self.config.client_id.as_str()),
                 ("client_secret", self.config.client_secret.0.as_str()),
                 ("code", code),
+                ("code_verifier", code_verifier),
                 ("redirect_uri", self.config.redirect_uri.as_str()),
             ])
             .send()
@@ -222,12 +231,14 @@ mod tests {
         let cfg =
             GitHubOAuthConfig::new("Iv1.client", "the-client-secret", "https://factory.example");
         let client = HttpGitHubClient::new(cfg).unwrap();
-        let url = client.authorize_url("st4te");
+        let url = client.authorize_url("st4te", "ch4llenge");
         let parsed = url::Url::parse(&url).unwrap();
         assert_eq!(parsed.host_str(), Some("github.com"));
         let q: std::collections::HashMap<_, _> = parsed.query_pairs().into_owned().collect();
         assert_eq!(q["client_id"], "Iv1.client");
         assert_eq!(q["state"], "st4te");
+        assert_eq!(q["code_challenge"], "ch4llenge");
+        assert_eq!(q["code_challenge_method"], "S256");
         assert_eq!(
             q["redirect_uri"],
             "https://factory.example/api/v1/auth/github/callback"
