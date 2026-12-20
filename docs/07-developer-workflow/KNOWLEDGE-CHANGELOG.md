@@ -2,6 +2,12 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.132, 2026-12-20, Enhancement issues in the improvement loop
+
+- Improvement loop contract, new section 4a, and `improvement/fixer/PROMPT.md`: a missed feature is an enhancement, grouped by the tool it names and what it asks for, filed as one issue labelled `enhancement` (never `bug`) in that tool's repository with how many asked. The fixer skips every enhancement, which waits for the maintainer, and lists the open ones in its digest (D-408).
+- Learning ecosystem page: the missing-capability row names the kit and Setup changes that complete the user-written channel.
+- Reason and evidence: the maintainer's order of 20 December. Tests in `improvement/tests` and `improvement/worker/worker.node-test.mjs` cover a new issue, a joining request, faults as before, an older client's payload and the privacy filter.
+
 ## 0.2.131, 2026-12-19, No real sign-in command on the maintainer's machines
 
 - CLAUDE.md, On Windows only: no OAuth or device login of an outside service runs on his machines, WSL included. A sign-in probe runs on a CI runner or in a container with no route to his browser.

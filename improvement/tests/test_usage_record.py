@@ -42,6 +42,10 @@ class SchemaTests(unittest.TestCase):
 		self.assertEqual(ur.NAME.pattern, SCHEMA["$defs"]["name"]["pattern"])
 		self.assertEqual(ur.UUID4.pattern, SCHEMA["$defs"]["uuid"]["pattern"])
 		self.assertEqual(ur.SEMVER.pattern, props["client_version"]["pattern"])
+		self.assertEqual(list(ur.CLIENTS), props["enhancement"]["properties"]["client"]["enum"])
+		self.assertEqual(ur.ASK.pattern.replace("(?:", "("), props["enhancement"]["properties"]["ask"]["pattern"])
+		self.assertEqual(ur.ASK_MAX, props["enhancement"]["properties"]["ask"]["maxLength"])
+		self.assertEqual(sorted(ur.REPOSITORIES), sorted(ur.CLIENTS))
 
 	def test_oversized_record_is_refused(self):
 		record = copy.deepcopy(FIXTURES["valid"][0])
@@ -105,6 +109,60 @@ class NoteFilterTests(unittest.TestCase):
 		self.assertNotIn("note", record)
 		self.assertTrue(record["missing_capability"])
 		self.assertEqual(ur.validate(record), [])
+
+	def test_ask_key_groups_wordings_of_one_wish(self):
+		self.assertEqual(ur.ask_key("The user wanted rivers drawn from a reference picture."), "drawn_picture_reference_river")
+		self.assertEqual(ur.ask_key("Rivers should be drawn from reference pictures, please."), "drawn_picture_reference_river")
+		self.assertIsNone(ur.ask_key("The user wanted it to be able to."))
+		long = ur.ask_key("rivers lakes mountains forests deserts swamps plains hills")
+		self.assertEqual(len(long.split("_")), 6)
+		self.assertTrue(ur.ASK.match(long))
+		self.assertEqual(ur.ask_key("Draw C:/maps/x 1234567 rivers"), "draw_map_river")  # letters only, always
+
+	def test_enhancement_record_names_the_tool_and_its_ask(self):
+		record = ur.make_record("kit", "2.5.0", task_category="map", enhancement_for="agent_tools",
+			note="The user wanted rivers drawn from a reference picture.", workspace=self.root)
+		self.assertEqual(record["enhancement"], {"client": "agent_tools", "ask": "drawn_picture_reference_river"})
+		self.assertTrue(record["missing_capability"])
+		self.assertEqual(ur.validate(record), [])
+		with self.assertRaises(ValueError):
+			ur.make_record("kit", "2.5.0", enhancement_for="my_own_server", ask="rivers")
+
+	def test_enhancement_ask_with_a_workspace_name_is_dropped(self):
+		for ask in ("Velmora rivers from a picture", "A velmora court tool for rivers", "Rivers for VLM"):
+			record = ur.make_record("kit", "2.5.0", enhancement_for="kit", ask=ask, workspace=self.root)
+			self.assertNotIn("enhancement", record, ask)
+			self.assertTrue(record["missing_capability"], ask)
+			self.assertEqual(ur.validate(record), [])
+
+	def test_old_clients_payload_stays_valid(self):
+		record = ur.make_record("kit", "2.4.0", note="The user wanted rivers drawn from a reference picture.",
+			missing_capability=True)
+		self.assertNotIn("enhancement", record)
+		self.assertEqual(ur.validate(record), [])
+
+	def test_user_written_request_is_an_enhancement_issue_draft(self):
+		draft, problems = ur.enhancement_request("agent_tools", "Draw rivers from a reference picture.",
+			detail="The map tool takes provinces/definition.csv but has no way to read a river picture.", workspace=self.root)
+		self.assertEqual(problems, [])
+		self.assertEqual(draft["repo"], "klimPaskov/hoi4-agent-tools")
+		self.assertEqual(draft["labels"], ["enhancement"])
+		self.assertEqual(draft["signature"], "enhancement|agent_tools|draw_picture_reference_river")
+		self.assertIn("loop-signature: enhancement|agent_tools|draw_picture_reference_river\n", draft["body"])
+		self.assertIn("loop-request: user", draft["body"])
+		self.assertIn("never", draft["body"])
+		self.assertEqual(ur.also_asked_comment(draft["signature"]).splitlines()[-1],
+			"loop-also-asked: enhancement|agent_tools|draw_picture_reference_river")
+
+	def test_user_written_request_refuses_private_text(self):
+		cases = [("kit", "Velmora needs a river tool.", ""), ("kit", "Rivers from C:\\Users\\someone\\map", ""),
+			("kit", "Rivers from a picture.", "See https://example.com/thread."),
+			("kit", "Rivers from a picture.", "The VLM tag needs it."), ("vscode", "Rivers from a picture.", ""),
+			("kit", "Please, it would be able to.", "")]
+		for client, ask, detail in cases:
+			draft, problems = ur.enhancement_request(client, ask, detail=detail, workspace=self.root)
+			self.assertIsNone(draft, (ask, detail))
+			self.assertTrue(problems, (ask, detail))
 
 	def test_report_allows_relative_paths_and_length(self):
 		report = ("Reproduction: create common/ideas/abc_ideas.txt with one idea `abc_example_idea` and a modifier "

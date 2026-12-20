@@ -59,15 +59,15 @@ test("POST then GET with and without the secret", async () => {
   const env = makeEnv();
   const res = await call(env, "POST", "/v1/records", { body: fixtures.valid });
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { accepted: 2, refused: [] });
+  assert.deepEqual(await res.json(), { accepted: fixtures.valid.length, refused: [] });
   assert.equal((await call(env, "GET", "/v1/records")).status, 401);
   assert.equal((await call(env, "GET", "/v1/records", { headers: { authorization: "Bearer wrong" } })).status, 401);
   const ok = await call(env, "GET", "/v1/records", { headers: auth });
   const data = await ok.json();
-  assert.equal(data.records.length, 2);
+  assert.equal(data.records.length, fixtures.valid.length);
   assert.deepEqual(data.records[0].record, fixtures.valid[0]);
   assert.match(data.records[0].received_day, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal(data.next, data.records[1].seq);
+  assert.equal(data.next, data.records[data.records.length - 1].seq);
   assert.equal((await call({ ...env, READ_SECRET: undefined }, "GET", "/v1/records", { headers: auth })).status, 503);
 });
 
@@ -175,4 +175,21 @@ test("no response body or stored row holds the client address", async () => {
   for (const b of bodies) assert.ok(!b.includes(IP));
   const rows = JSON.stringify((await env.DB.prepare("SELECT * FROM records").all()).results);
   assert.ok(!rows.includes(IP));
+});
+
+test("an older client's record with only the missed-feature note and a newer one with an enhancement are both stored", async () => {
+  const env = makeEnv();
+  const old = { ...structuredClone(fixtures.valid[0]), record_id: "00000000-0000-4000-8000-0000000e0001" };
+  const wish = { ...structuredClone(fixtures.valid[2]), record_id: "00000000-0000-4000-8000-0000000e0002" };
+  assert.equal("enhancement" in old, false);
+  const res = await call(env, "POST", "/v1/records", { body: [old, wish] });
+  assert.deepEqual(await res.json(), { accepted: 2, refused: [] });
+  const page = await (await call(env, "GET", "/v1/records?after=0", { headers: auth })).json();
+  assert.deepEqual(page.records.map((r) => r.record.enhancement ?? null), [null, { client: "agent_tools", ask: "drawn_picture_reference_river" }]);
+});
+
+test("an enhancement ask that could carry text is refused", () => {
+  for (const ask of ["Velmora", "river_tool_2", "maps/river", "river tool", "a_b", "aa_bb_cc_dd_ee_ff_gg", "x".repeat(65)]) {
+    assert.notDeepEqual(validateRecord({ ...fixtures.valid[2], enhancement: { client: "kit", ask } }), [], ask);
+  }
 });

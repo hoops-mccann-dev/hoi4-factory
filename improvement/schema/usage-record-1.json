@@ -47,6 +47,14 @@
       }
     },
     "missing_capability": {"type": "boolean"},
-    "note": {"type": "string", "minLength": 1, "maxLength": 160}
+    "note": {"type": "string", "minLength": 1, "maxLength": 160},
+    "enhancement": {
+      "type": "object", "additionalProperties": false, "required": ["client", "ask"],
+      "description": "A missed feature as an enhancement request: the tool it is for and its ask key, one to six lower-case words joined by underscores, made by usage_record.ask_key. Optional, added on 20 December 2026. Records without it stay valid.",
+      "properties": {
+        "client": {"enum": ["setup", "kit", "agent_tools", "imagegen", "live_tools", "chaosx"]},
+        "ask": {"type": "string", "maxLength": 64, "pattern": "^[a-z]{2,24}(_[a-z]{2,24}){0,5}$"}
+      }
+    }
   }
 }
