@@ -142,6 +142,7 @@ async fn messages_are_forwarded_with_the_session_identity_and_answers_pass_throu
         let seen = seen.lock().unwrap();
         let sent = &seen.posts[0];
         assert_eq!(sent["account_id"], id.as_str());
+        assert_eq!(sent["display_name"], "chatter");
         assert_eq!(sent["sharing"], false);
         assert!(
             sent["support"].is_null(),
