@@ -8,31 +8,12 @@
   var PICTURE_SIZE = 256;
   var PICTURE_LIMIT = 64 * 1024;
 
-  // Setup defaults: the synced preferences, with the keys, labels and help lines of the shared
-  // field list (ACCOUNT-FIELDS.md in HOI4 Agentic Setup). Each change is one PATCH of one key, so the
-  // desktop app, the web edition and the site never overwrite each other. Unknown keys are kept.
+  // Setup defaults: the synced preferences, with the keys, labels, help lines and the app's own
+  // defaults in account-prefs.js. Each change is one PATCH of one key, so the desktop app, the web
+  // edition and the site never overwrite each other. Unknown keys are kept.
   // aiProvider is an older name of assistant: read as a fallback, never written.
-  function opts(list) { return list.map(function (o) { return { value: o[0], label: o[1] }; }); }
-  var CLIENTS = [['claude_code', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['qoder', 'Qoder'], ['opencode', 'OpenCode'],
-    ['github_copilot', 'GitHub Copilot (VS Code)'], ['gemini_cli', 'Gemini CLI'], ['antigravity', 'Antigravity'], ['grok_build', 'Grok Build'],
-    ['kilo_code', 'Kilo Code'], ['kiro', 'Kiro'], ['qwen_code', 'Qwen Code'], ['cline', 'Cline'], ['devin_desktop', 'Devin Desktop'],
-    ['augment', 'Augment (Auggie CLI)'], ['continue', 'Continue'], ['aider', 'Aider']];
-  var PREFS = [
-    { key: 'assistant', fallback: 'aiProvider', label: 'Setup assistant', help: 'The AI that reads your mod and suggests the setup.',
-      options: opts([['free', 'Free model (no sign-up needed)'], ['claude_account', 'Claude'], ['codex', 'Codex'], ['gemini_account', 'Gemini (account, experimental)'],
-        ['grok_account', 'Grok (account, experimental)'], ['claude', 'Claude API key'], ['gemini', 'Gemini API key'], ['grok', 'Grok API key'],
-        ['kimi', 'Kimi'], ['glm', 'GLM'], ['deepseek', 'DeepSeek'], ['openrouter', 'OpenRouter'], ['local', 'Local model'], ['custom', 'Other provider']]) },
-    { key: 'coding_client', label: 'Main coding client', help: 'The client your agent runs in.', options: opts(CLIENTS) },
-    // An empty list is a real value here: no other clients.
-    { key: 'extra_clients', label: 'Other coding clients', help: 'Setup also writes their files, so you can switch later.', type: 'list', options: opts(CLIENTS), without: 'coding_client', keepEmpty: true },
-    { key: 'agent_permissions', label: 'Command permissions', help: 'Whether the agent asks before it runs commands in a mod.', options: opts([['ask_each_time', 'Ask each time'], ['run_without_asking', 'Run without asking']]) },
-    { key: 'components', label: 'Components', help: 'The parts ticked when you start a new mod.', type: 'list', options: opts([['docs.source', 'Source workflow documentation']]) },
-    { key: 'workflows', label: 'Workflows', help: 'The workflows ticked when you start a new mod.', type: 'list', options: opts([['workflow.3d', '3D models'], ['workflow.live_tools', 'HOI4 Live Tools'], ['workflow.super_events', 'Super Events']]) },
-    { key: 'git_mode', label: 'Git', help: 'How Setup prepares Git in a new mod.', options: opts([['initialize', 'Initialize a Git repository'], ['skip', 'Skip Git setup']]) },
-    { key: 'imagegen_route', label: 'Image generation', help: 'Where hoi4-imagegen makes pictures.', options: opts([['chatgpt_login', 'ChatGPT sign-in'], ['openai', 'OpenAI'], ['gemini', 'Gemini'], ['fal', 'fal'], ['comfyui', 'ComfyUI']]) },
-    { key: 'portraits_route', label: 'Portraits', help: 'Off, ComfyUI on this computer, or RunPod.', options: opts([['disabled', 'Off'], ['local', 'ComfyUI on this computer'], ['runpod', 'RunPod']]) },
-    { key: 'models_3d_route', label: '3D models', help: 'Tripo\'s MCP server, the Tripo website, or Meshy.', options: opts([['mcp', 'Tripo MCP'], ['website', 'Tripo website']]) }
-  ];
+  var P = window.HFPrefs;
+  var PREFS = P.PREFS;
 
   var body = document.body;
   var account = null;
@@ -301,6 +282,11 @@
       lab.textContent = p.label;
       info.appendChild(lab);
       var help = document.createElement('span'); help.className = 'prefhelp'; help.id = id + '-help'; help.textContent = p.help; info.appendChild(help);
+      // Where detection picks the value before the default applies, say so while nothing is saved.
+      if (p.defaultNote && P.isDefault(p, v)) {
+        var note = document.createElement('span'); note.className = 'prefhelp prefdefault'; note.textContent = p.defaultNote;
+        info.appendChild(note);
+      }
       row.appendChild(info);
       var ctl = document.createElement('div'); ctl.className = 'prefctl';
       var state = document.createElement('span'); state.className = 'prefstate'; state.setAttribute('role', 'status'); state.setAttribute('aria-live', 'polite');
@@ -314,7 +300,10 @@
         // open it lists every option with a tick. Arrows move, Space or Enter ticks, Escape closes.
         var main = valueOf(PREFS.filter(function (x) { return x.key === p.without; })[0] || {});
         var stored = Array.isArray(v) ? v.slice() : undefined;
+        // With nothing saved, no tick is shown; the summary reads "None (default)" and the first
+        // tick saves the list. An empty list is shown as None only where it is a real saved value.
         var chosen = stored ? stored.slice() : [];
+        var emptyShown = P.summary(p, stored).text;
         var listOpts = p.options.slice();
         chosen.forEach(function (cid) { if (!listOpts.some(function (o) { return o.value === cid; })) listOpts.push({ value: cid, label: cid + ' (not offered here)' }); });
         listOpts = listOpts.filter(function (o) { return o.value !== main; });
@@ -340,8 +329,9 @@
           return li;
         });
         var summarise = function () {
-          var names = listOpts.filter(function (o) { return chosen.indexOf(o.value) >= 0; }).map(function (o) { return o.label; });
-          sum.textContent = names.length ? names.join(', ') : stored ? 'None' : 'Not chosen yet';
+          // Names from the full option list, so the main client, filtered out of listOpts, still shows.
+          var names = chosen.map(function (cid) { var o = p.options.filter(function (x) { return x.value === cid; })[0]; return o ? o.label : cid; });
+          sum.textContent = names.length ? names.join(', ') : Array.isArray(stored) ? (stored.length || p.keepEmpty ? 'None' : emptyShown) : emptyShown;
           btn.setAttribute('aria-label', p.label + ': ' + sum.textContent);
           // The names while they fit the box, else a count, as in HOI4 Agentic Setup.
           if (names.length > 1 && sum.isConnected && sum.scrollWidth > sum.clientWidth) sum.textContent = names.length + ' chosen';
@@ -366,11 +356,11 @@
           li.setAttribute('aria-selected', at >= 0 ? 'false' : 'true');
           // Keep the order of the list, so every device writes the same array.
           chosen = listOpts.map(function (o) { return o.value; }).filter(function (x) { return chosen.indexOf(x) >= 0; });
-          var next = chosen.length || p.keepEmpty ? chosen.slice() : undefined;
-          stored = next;
+          var pick = P.pick(p, chosen);
+          stored = pick ? pick.value : undefined;
           summarise();
           state.classList.remove('bad'); state.textContent = 'Saving...';
-          savePref(p.key, next).then(report);
+          savePref(p.key, pick ? pick.value : undefined).then(report);
         };
         btn.addEventListener('click', function () { if (lb.hidden) open(); else close(false); });
         btn.addEventListener('keydown', function (e) {
@@ -392,22 +382,34 @@
         summarise();
         dd.appendChild(btn); dd.appendChild(lb);
         ctl.appendChild(dd);
+        // Keep the control column the same width as a select row's, so the boxes line up.
+        var keep = document.createElement('span'); keep.className = 'prefdefaultmark fill'; keep.setAttribute('aria-hidden', 'true'); keep.textContent = '(default)';
+        ctl.appendChild(keep);
         requestAnimationFrame(summarise);
       } else {
         var sel = document.createElement('select');
-        sel.id = id; sel.setAttribute('aria-describedby', help.id);
-        var list2 = [{ value: '', label: 'Not chosen yet' }].concat(p.options);
+        sel.id = id;
+        // No empty entry: the first option is the app's own default, selected when nothing is saved.
+        // Picking the default again after another choice removes the saved key. The "(default)" mark
+        // sits beside the select so the long labels never clip at any width.
+        var list2 = p.options.slice();
         if (typeof v === 'string' && !p.options.some(function (o) { return o.value === v; })) list2.push({ value: v, label: v + ' (not offered here)' });
-        list2.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === (v || '')) op.selected = true; sel.appendChild(op); });
+        var shown = P.shown(p, v);
+        list2.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === (shown || '')) op.selected = true; sel.appendChild(op); });
+        var mark = document.createElement('span'); mark.className = 'prefdefaultmark'; mark.id = id + '-default'; mark.textContent = '(default)';
+        if (!P.atDefault(p, v)) mark.classList.add('off');
+        sel.setAttribute('aria-describedby', help.id + ' ' + mark.id);
         sel.addEventListener('change', function () {
+          var pick = P.pick(p, sel.value);
           state.classList.remove('bad'); state.textContent = 'Saving...';
-          savePref(p.key, sel.value || undefined).then(function (r) {
+          savePref(p.key, pick ? pick.value : undefined).then(function (r) {
             report(r);
+            if (r.ok) mark.classList.toggle('off', sel.value !== p.default);
             // The other coding clients never include the main one.
             if (r.ok && p.key === 'coding_client') renderPrefs();
           });
         });
-        ctl.appendChild(sel);
+        ctl.appendChild(sel); ctl.appendChild(mark);
       }
       ctl.appendChild(state);
       row.appendChild(ctl);

@@ -90,6 +90,7 @@ jobs:
         run: |
           node --test deploy/panel/worker.node-test.mjs
           node --test deploy/app/worker.node-test.mjs
+          node --test deploy/site/site.node-test.mjs
       - name: Build the panel
         run: |
           cd web

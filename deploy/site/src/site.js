@@ -176,3 +176,15 @@ document.querySelectorAll('[data-carousel]').forEach(function (box) {
   box.classList.add('ready');
   update();
 });
+
+// The companion further down the page fades in when it scrolls into view. Without IntersectionObserver,
+// or with reduced motion, it is simply there.
+(function () {
+  var figures = document.querySelectorAll('.mascot-peek');
+  if (!figures.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('mascots-anim');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.3 });
+  Array.prototype.forEach.call(figures, function (f) { io.observe(f); });
+})();
