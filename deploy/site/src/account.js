@@ -576,6 +576,90 @@
   }
 
   // ---------- start ----------
+  // Discord link and support sharing (accounts 0.4.0). An older server sends no "discord" key:
+  // then the block says it is not available yet instead of offering a button that fails.
+  var DISCORD_REASONS = {
+    expired: 'The link took too long or was used already. Try Link Discord again.',
+    denied: 'Discord was not linked, because the request was cancelled in Discord.',
+    taken: 'That Discord account is already linked to another HOI4 Factory account. Unlink it there first.',
+    failed: 'Discord could not be linked. Try again in a moment.'
+  };
+  function discordSoon() {
+    show($('d-soon'), true); show($('d-on'), false); show($('d-off'), true);
+    $('d-link').disabled = true;
+  }
+  function renderDiscord() {
+    err($('d-error'), '');
+    if (!account || !Object.prototype.hasOwnProperty.call(account, 'discord')) { discordSoon(); return; }
+    show($('d-soon'), false);
+    $('d-link').disabled = false;
+    var d = account.discord;
+    show($('d-off'), !d); show($('d-on'), !!d);
+    if (!d) return;
+    text($('d-user'), d.username || d.user_id);
+    text($('d-since'), d.linked_at ? 'Linked ' + date(d.linked_at) : '');
+    $('d-share').checked = !!account.support_sharing;
+    loadReads();
+  }
+  function loadReads() {
+    api('GET', '/account/support-reads').then(function (r) {
+      var reads = r.ok && r.data && Array.isArray(r.data.reads) ? r.data.reads : [];
+      var list = $('d-readlist'); list.textContent = '';
+      reads.slice(0, 10).forEach(function (x) {
+        var li = document.createElement('li');
+        li.textContent = date(x.at) + ', ' + ago(x.at) + (x.context ? ' (' + x.context + ')' : '');
+        list.appendChild(li);
+      });
+      show($('d-noreads'), !reads.length);
+    });
+  }
+  function onDiscordLink() {
+    var btn = $('d-link');
+    busy(btn, true, 'Opening Discord...'); err($('d-error'), '');
+    api('POST', '/account/discord/start').then(function (r) {
+      if (r.ok && r.data && r.data.url && /^https:\/\/discord\.com\//.test(r.data.url)) { location.href = r.data.url; return; }
+      busy(btn, false);
+      if (r.status === 404 || r.status === 405) { discordSoon(); return; }
+      err($('d-error'), message(r, 'Discord could not be linked. Try again in a moment.'));
+    });
+  }
+  function onDiscordUnlink() {
+    var btn = $('d-unlink');
+    busy(btn, true, 'Unlinking...'); err($('d-error'), '');
+    api('DELETE', '/account/discord').then(function (r) {
+      busy(btn, false);
+      if (!r.ok) { err($('d-error'), message(r, 'Discord could not be unlinked. Try again.')); return; }
+      account.discord = null; account.support_sharing = false;
+      renderDiscord();
+      text($('ac-status'), 'Discord unlinked. ChaosX Bot can no longer read your setup state.');
+      $('d-link').focus();
+    });
+  }
+  function onShare() {
+    var box = $('d-share'), want = box.checked;
+    box.disabled = true; err($('d-error'), '');
+    api('PUT', '/account/support-sharing', { enabled: want }).then(function (r) {
+      box.disabled = false;
+      if (!r.ok) {
+        box.checked = !want;
+        err($('d-error'), r.error && r.error.code === 'discord_not_linked' ? 'Link Discord first, then turn this on.' : message(r, 'The change was not saved. Try again.'));
+        return;
+      }
+      if (r.data && r.data.account) account = r.data.account; else account.support_sharing = want;
+      text($('ac-status'), want ? 'ChaosX Bot can now read your setup state when you ask for help.' : 'ChaosX Bot can no longer read your setup state.');
+    });
+  }
+  // Discord sends the person back with ?discord=linked or ?discord=error&reason=...
+  function discordReturn() {
+    var q = new URLSearchParams(location.search), d = q.get('discord');
+    if (!d) return;
+    if (d === 'linked') text($('ac-status'), 'Discord linked. You can now let ChaosX Bot see your setup state below.');
+    else err($('d-error'), DISCORD_REASONS[q.get('reason')] || DISCORD_REASONS.failed);
+    q.delete('discord'); q.delete('reason');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#discord');
+    var t = $('discord'); if (t) t.scrollIntoView();
+  }
+
   function load() {
     setState('loading');
     api('GET', '/auth/me').then(function (r) {
@@ -588,15 +672,20 @@
       account = r.data.account;
       if (window.HFAccount) window.HFAccount.set(account);
       renderProfile();
+      renderDiscord();
       show($('pw-form'), account.has_password !== false);
       show($('pw-github'), account.has_password === false);
       setState('ready');
       loadPrefs(); loadSessions(); loadProjects();
-      if (location.hash) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+      if (location.search.indexOf('discord=') >= 0) discordReturn();
+      else if (location.hash) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
     });
   }
 
   $('profile-form').addEventListener('submit', onProfile);
+  $('d-link').addEventListener('click', onDiscordLink);
+  $('d-unlink').addEventListener('click', onDiscordUnlink);
+  $('d-share').addEventListener('change', onShare);
   $('p-resend').addEventListener('click', onResend);
   $('p-avatar').addEventListener('click', function () { menuOpen($('p-avmenu').hidden); });
   $('p-upload').addEventListener('click', function () { menuOpen(false); $('p-file').click(); });

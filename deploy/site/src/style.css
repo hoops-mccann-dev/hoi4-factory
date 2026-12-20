@@ -1099,3 +1099,23 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 /* the list ends on a whole row, and a fade with an arrow says there is more below */
 .msellist.more::after { content: "\2193"; position: sticky; bottom: -4px; display: flex; align-items: flex-end; justify-content: center; height: 32px; margin: -32px 0 -4px; padding-bottom: 2px; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--color-text-strong); background: linear-gradient(to bottom, transparent, var(--color-surface-strong) 70%); pointer-events: none; }
 @media (max-width: 600px) { .msel { flex: 1; min-width: 0; } .mselbtn { width: 100%; } .msellist { left: 0; right: auto; } }
+/* account: Discord link and support sharing */
+.dsc { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--border-w) solid var(--color-line); display: grid; gap: var(--space-2); }
+.dsc h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-lg); }
+.dsc h3 .icon { width: 22px; height: 22px; color: var(--color-violet); }
+.dsc p { margin: 0; }
+.dsoon { padding: var(--space-2) var(--space-3); border: var(--border-w) dashed var(--color-line-strong); border-radius: var(--radius-md); color: var(--color-text-soft); font-size: var(--fs-sm); }
+.dname { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); color: var(--color-text-strong); }
+.dswitch { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); color: var(--color-text-strong); font-weight: var(--fw-semibold); cursor: pointer; }
+.dswitch input { appearance: none; flex: none; width: 44px; height: 24px; margin: 0; border-radius: 999px; background: var(--color-line-strong); position: relative; cursor: pointer; transition: background .15s; }
+.dswitch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-text-strong); transition: transform .15s; }
+.dswitch input:checked { background: var(--color-accent); }
+.dswitch input:checked::after { transform: translateX(20px); }
+.dswitch input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.dswitch input:disabled { opacity: .6; }
+.dwhat summary { cursor: pointer; color: var(--color-violet); font-size: var(--fs-sm); }
+.dwhat p { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--color-text-soft); }
+.dreads ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); font-size: var(--fs-sm); color: var(--color-text-soft); }
+.dreads .preflabel { margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-strong); }
+.dname .linkbtn { font-size: var(--fs-sm); }
+.dwhat + .fieldhelp { margin-top: var(--space-1); }
