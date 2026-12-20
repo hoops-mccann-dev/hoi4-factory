@@ -98,6 +98,10 @@
     "footerMaxHeight": {
       "desktop": 210,
       "phone": 720
+    },
+    "appFooterMaxHeight": {
+      "desktop": 340,
+      "phone": 720
     }
   },
   "appPages": [
