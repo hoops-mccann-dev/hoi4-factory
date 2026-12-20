@@ -431,8 +431,16 @@ async fn deleting_the_account_removes_every_row_it_owns() {
             json!({"email": "gone@example.org"}),
         )
         .await;
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-    let before = row_counts(&app, &id).await;
+    // The reset request answers before its token row is written (the same time for every
+    // address), so wait for every row to exist instead of a fixed pause a busy runner outruns.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let before = loop {
+        let counts = row_counts(&app, &id).await;
+        if counts.iter().all(|(_, n)| *n >= 1) || std::time::Instant::now() > deadline {
+            break counts;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    };
     assert!(before.iter().all(|(_, n)| *n >= 1), "{before:?}");
 
     // Wrong password or no password deletes nothing.
