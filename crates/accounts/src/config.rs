@@ -176,6 +176,11 @@ pub struct AccountsConfig {
     /// SHA-256 of the support bot's service token (`FACTORY_SUPPORT_TOKEN_SHA256`, hex). The
     /// bot's route answers only when it is set.
     pub support_token_sha256: Option<Vec<u8>>,
+    /// The ChaosX bot's assistant API on this machine (`FACTORY_ASSISTANT_URL`).
+    pub assistant_url: String,
+    /// The bot's service token, sent to the assistant API (`FACTORY_ASSISTANT_TOKEN`). Without
+    /// it the assistant routes answer 503 `assistant_unavailable`.
+    pub assistant_token: Option<Redacted<String>>,
 }
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
@@ -208,6 +213,8 @@ impl AccountsConfig {
             github: None,
             discord: None,
             support_token_sha256: None,
+            assistant_url: "http://127.0.0.1:8789/v1/assistant".to_owned(),
+            assistant_token: None,
         }
     }
 
@@ -355,6 +362,13 @@ impl AccountsConfig {
                 ));
             }
         }
+        if let Some(v) = get("FACTORY_ASSISTANT_URL").filter(|v| !v.trim().is_empty()) {
+            cfg.assistant_url = v.trim().to_owned();
+        }
+        cfg.assistant_token = get("FACTORY_ASSISTANT_TOKEN")
+            .map(|v| v.trim().to_owned())
+            .filter(|v| !v.is_empty())
+            .map(Redacted);
         if let Some(v) = get("FACTORY_SUPPORT_TOKEN_SHA256").filter(|v| !v.trim().is_empty()) {
             cfg.support_token_sha256 = Some(parse_sha256_hex(v.trim()).ok_or_else(|| {
                 ConfigError::Invalid(

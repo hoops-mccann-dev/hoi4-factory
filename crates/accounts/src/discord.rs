@@ -456,6 +456,19 @@ impl AccountsState {
         let display_name: String = found.try_get("display_name")?;
         let linked_at: Option<DateTime<Utc>> = found.try_get("discord_linked_at")?;
 
+        self.support_snapshot(account, display_name, linked_at, context)
+            .await
+    }
+
+    /// The shared setup state of one account, as the bot sees it, logged as one read.
+    /// Callers check the token, the link and the consent first.
+    pub(crate) async fn support_snapshot(
+        &self,
+        account: AccountId,
+        display_name: String,
+        linked_at: Option<DateTime<Utc>>,
+        context: Option<String>,
+    ) -> Result<Value, ApiError> {
         let now = self.now();
         let mut tx = self.scoped(account).begin().await?;
         let preferences: Value =
