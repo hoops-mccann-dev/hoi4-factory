@@ -24,7 +24,7 @@
     daily_cap: 'You have used today\'s messages in the app and on the website. For unlimited questions, ask ChaosX Bot in our Discord server.',
     service_cap: 'The chat has reached its limit for today. Discord still works, and the chat is back at 00:00 UTC.'
   };
-  var cfg, root, launcher, panel, body, list, form, input, send, note, left, clearBtn, chatsBtn, newBtn, chatsView, chatsList,
+  var cfg, root, launcher, panel, body, list, form, input, send, note, left, clearBtn, chatsBtn, newBtn, chatsView, chatsList, deleteAllBtn,
     state = 'closed', loaded = false, busy = false;
   // chatsOn: null until the service answered, then whether it keeps several chats. chatId: the open chat.
   var chatsOn = null, chatId = null, chats = [], limits = null;
@@ -99,7 +99,8 @@
     var chat = s === 'ready', picking = chat && !chatsView.hidden;
     if (!chat) chatsView.hidden = true;
     form.hidden = !chat || picking; list.hidden = !chat || picking; clearBtn.hidden = !chat || chatsOn === true;
-    chatsBtn.hidden = newBtn.hidden = !chat || chatsOn !== true;
+    chatsBtn.hidden = !chat || chatsOn !== true;
+    newBtn.hidden = chatsBtn.hidden || picking;
     left.hidden = !chat || !left.textContent;
     var msg = root.querySelector('.cx-msg');
     if (msg) msg.remove();
@@ -187,7 +188,10 @@
       focusInput();
     });
   }
-  function focusInput() { if (root.classList.contains('open') && chatsView.hidden) input.focus(); }
+  // quiet: the chat reopened by itself on a new page; it takes the focus only once the user acts in it.
+  var quiet = false;
+  function focusInput() { if (quiet) return; if (root.classList.contains('open') && chatsView.hidden) input.focus({ preventScroll: true }); }
+  function wake() { quiet = false; }
 
   // The day's allowance is always in view. At zero the note says where questions stay unlimited.
   function setLimits(lim) {
@@ -317,7 +321,7 @@
       else if (r.code === 'message_invalid') setNote('A message needs some text, up to ' + MAX + ' characters.', true);
       else if (r.code === 'model_unavailable' || r.status >= 500) setNote('ChaosX Bot could not answer just now. Your message was not counted. Try again in a moment.', true);
       else setNote('The message was not sent. Try again.', true);
-      input.focus();
+      input.focus({ preventScroll: true });
     });
   }
 
@@ -340,16 +344,17 @@
     chatsView.hidden = !on;
     chatsBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
     show(state);
-    if (!on) { if (focusBack) chatsBtn.focus(); else focusInput(); return; }
+    if (!on) { if (focusBack) chatsBtn.focus({ preventScroll: true }); else focusInput(); return; }
     drawChats();
     call('GET', '/assistant/chats').then(function (r) {
       if (r.ok && r.data) { chats = r.data.chats || []; setLimits(r.data.limits); if (!chatsView.hidden) drawChats(); }
     });
     var first = chatsView.querySelector('[aria-current="true"]') || chatsView.querySelector('button');
-    if (first) first.focus();
+    if (first) first.focus({ preventScroll: true });
   }
   function drawChats() {
     chatsList.textContent = '';
+    if (deleteAllBtn) deleteAllBtn.hidden = !chats.length;
     if (!chats.length) { chatsList.appendChild(el('li', 'cx-chats-empty', 'No chats yet. Start one with New chat.')); return; }
     chats.forEach(function (c) {
       var id = String(c.id), li = el('li'), title = c.title || 'New chat';
@@ -359,12 +364,14 @@
       var when = el('time', 'cx-chat-w', ago(c.updated_at)); when.setAttribute('datetime', c.updated_at || '');
       pick.appendChild(when);
       pick.addEventListener('click', function () { pickChat(id); });
-      var del = el('button', 'cx-chat-del', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', 'Delete chat: ' + title);
+      // An x removes the chat; the first press turns it into a red Delete? so one slip deletes nothing.
+      var del = el('button', 'cx-chat-del'); del.type = 'button'; del.innerHTML = XICON;
+      del.setAttribute('aria-label', 'Delete chat: ' + title); del.title = 'Delete chat';
       var armed = null;
       del.addEventListener('click', function () {
         if (!armed) {
           del.textContent = 'Delete?'; del.classList.add('armed'); del.setAttribute('aria-label', 'Confirm: delete chat ' + title);
-          armed = setTimeout(function () { armed = null; del.textContent = 'Delete'; del.classList.remove('armed'); del.setAttribute('aria-label', 'Delete chat: ' + title); }, 4000);
+          armed = setTimeout(function () { armed = null; del.innerHTML = XICON; del.classList.remove('armed'); del.setAttribute('aria-label', 'Delete chat: ' + title); }, 4000);
           return;
         }
         clearTimeout(armed); armed = null;
@@ -401,17 +408,18 @@
       chats = chats.filter(function (c) { return String(c.id) !== id; });
       if (id === chatId) { setChat(chats.length ? chats[0].id : null); list.textContent = ''; loadChat(chatId); }
       drawChats();
-      var next = chatsView.querySelector('button'); if (next) next.focus();
+      var next = chatsView.querySelector('button'); if (next) next.focus({ preventScroll: true });
     });
   }
+  var XICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
   var allArmed = null;
   function onDeleteAll(btn) {
     if (!allArmed) {
-      btn.textContent = 'Delete every chat?';
-      allArmed = setTimeout(function () { allArmed = null; btn.textContent = 'Delete all chats'; }, 4000);
+      btn.textContent = 'Delete every chat?'; btn.classList.add('armed');
+      allArmed = setTimeout(function () { allArmed = null; btn.textContent = 'Delete all'; btn.classList.remove('armed'); }, 4000);
       return;
     }
-    clearTimeout(allArmed); allArmed = null; btn.textContent = 'Delete all chats';
+    clearTimeout(allArmed); allArmed = null; btn.textContent = 'Delete all'; btn.classList.remove('armed');
     call('DELETE', '/assistant/conversation').then(function (r) {
       if (!(r.ok || r.status === 204)) { setNote('The chats were not deleted. Try again.', true); return; }
       tab(PENDING, null); chats = []; setChat(null); render([]); drawChats();
@@ -420,16 +428,19 @@
 
   function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 140) + 'px'; }
 
-  function open(on, focusBack) {
+  // restoring: the chat was open on the last page. It opens again without taking the focus,
+  // so the new page keeps its own focus and scroll position.
+  function open(on, focusBack, restoring) {
     root.classList.toggle('open', on);
     panel.hidden = !on;
     launcher.setAttribute('aria-expanded', on ? 'true' : 'false');
     launcher.setAttribute('aria-label', on ? 'Close the chat' : 'Chat with ChaosX Bot');
     stored(on);
     if (on) {
+      quiet = !!restoring;
       if (!loaded) load(); else if (state === 'ready') focusInput();
-      if (state !== 'ready') { var f = panel.querySelector('.cx-msg a, .cx-msg button, .cx-close'); if (f) f.focus(); }
-    } else if (focusBack) launcher.focus();
+      if (state !== 'ready' && !restoring) { var f = panel.querySelector('.cx-msg a, .cx-msg button, .cx-close'); if (f) f.focus({ preventScroll: true }); }
+    } else if (focusBack) launcher.focus({ preventScroll: true });
     lift();
   }
 
@@ -489,14 +500,16 @@
     chatsView.setAttribute('role', 'region'); chatsView.setAttribute('aria-label', 'Your chats');
     var chatsHead = el('div', 'cx-chats-head');
     chatsHead.appendChild(el('p', 'cx-chats-title', 'Your chats'));
+    // Delete all sits with the list it clears, next to New chat, not in a footer over the message count.
+    var all = el('button', 'cx-clear cx-delete-all', 'Delete all'); all.type = 'button'; all.hidden = true;
+    all.setAttribute('aria-label', 'Delete all chats');
+    all.addEventListener('click', function () { onDeleteAll(all); });
+    deleteAllBtn = all;
+    chatsHead.appendChild(all);
     var newInList = el('button', 'cx-btn cx-small', 'New chat'); newInList.type = 'button'; newInList.addEventListener('click', newChat);
     chatsHead.appendChild(newInList);
     chatsList = el('ul', 'cx-chats-list');
-    var chatsFoot = el('div', 'cx-chats-foot');
-    var all = el('button', 'cx-clear', 'Delete all chats'); all.type = 'button';
-    all.addEventListener('click', function () { onDeleteAll(all); });
-    chatsFoot.appendChild(all);
-    chatsView.appendChild(chatsHead); chatsView.appendChild(chatsList); chatsView.appendChild(chatsFoot);
+    chatsView.appendChild(chatsHead); chatsView.appendChild(chatsList);
     list = el('ol', 'cx-list'); list.setAttribute('aria-live', 'polite'); list.setAttribute('aria-label', 'Conversation');
     form = el('form', 'cx-form');
     input = el('textarea'); input.rows = 1; input.maxLength = MAX; input.setAttribute('aria-label', 'Message to ChaosX Bot'); input.placeholder = 'Ask ChaosX Bot';
@@ -527,7 +540,8 @@
     show('loading');
     // ?chat=open or #chat opens it, so the apps can link straight to the chat.
     var ask = /[?&]chat=open\b/.test(location.search) || location.hash === '#chat';
-    if (ask || stored()) open(true, false); else lift();
+    if (ask) open(true, false); else if (stored()) open(true, false, true); else lift();
+    panel.addEventListener('pointerdown', wake); panel.addEventListener('keydown', wake);
   }
 
   function init(o) {

@@ -377,25 +377,30 @@ ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`
 // ---- pages
 const staticPages = {
   "chaosx-bot": {
-    lead: "The community bot in our Discord server. Ask it about Chaos Redux or any HOI4 Factory tool and it answers in the channel.",
-    body: `<p>ChaosX Bot is the community bot of our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>. You ask it with a slash command or by mentioning it, and it answers in the channel, so everyone can read the answer. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
-<h2 id="what-it-can-do">What it can do</h2>
+    lead: "The Chaos Redux community bot. Ask it about Chaos Redux or any HOI4 Factory tool in our Discord, or in the chat at the bottom of the website, the docs and HOI4 Agentic Setup.",
+    body: `<p>ChaosX Bot answers questions about Chaos Redux and the HOI4 Factory tools. It lives in our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>, and it also answers in the chat at the bottom right of this site, the website and HOI4 Agentic Setup. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
+<h2 id="reach-it">Where to ask</h2>
 <ul>
-<li><strong>Answer questions.</strong> Ask about Chaos Redux or any HOI4 Factory tool: HOI4 Agentic Setup, the kit, HOI4 Agent Tools, HOI4 Imagegen, HOI4 Live Tools and 3D models. Type <code>/ask</code>, or write <code>@ChaosX</code> and your question. <code>/help</code> lists every command.</li>
+<li><strong>In Discord, the full experience.</strong> <a href="https://discord.gg/rAXesGcT2t">Join the Discord</a>, then type <code>/ask</code> or write <code>@ChaosX</code> and your question. Questions are not limited there, every command below works, and the community reads along. <code>/help</code> lists every command.</li>
+<li><strong>In the chat at the bottom.</strong> Press the chat bubble at the bottom right of the website, these docs or HOI4 Agentic Setup and sign in with your HOI4 Factory account. It is a quick way to ask without leaving the page, and it is rate limited: 8 questions a day per account, up to 2,000 characters each. When you run out, ask in Discord.</li>
+</ul>
+<p>If you <a href="https://hoi4factory.app/account">link your Discord account</a> and allow it, ChaosX Bot can see your setup state, so you do not have to explain your setup from scratch.</p>
+<h2 id="what-it-can-do">What it can do in Discord</h2>
+<ul>
+<li><strong>Answer questions.</strong> Ask about Chaos Redux or any HOI4 Factory tool: HOI4 Agentic Setup, the kit, HOI4 Agent Tools, HOI4 Imagegen, HOI4 Live Tools and 3D models. Long pastes, such as an error log, are fine.</li>
 <li><strong>Show previews.</strong> <code>/preview</code> draws a focus tree, an event chain, a technology tree or an interface window with HOI4 Agent Tools.</li>
 <li><strong>Search the game documentation.</strong> <code>/docs</code> searches the game's own documentation and the Paradox wiki.</li>
 <li><strong>Report a bug.</strong> <code>/issue</code> opens a short form, looks for the same problem among the open and closed issues, and publishes the report when it is new and complete.</li>
 <li><strong>Collect ideas.</strong> <code>/suggestion</code> and <code>/event-idea</code> turn a rough idea into a tidy draft.</li>
 </ul>
+<p>The chat at the bottom answers questions only.</p>
 <h2 id="limits">Limits</h2>
 <ul>
-<li>It works only in our Discord server, not in direct messages.</li>
-<li>Each person can ask up to 10 questions an hour, of up to 600 characters each.</li>
+<li>In Discord it works in our server, not in direct messages. Questions are not limited.</li>
+<li>The chat at the bottom needs a HOI4 Factory account and allows 8 questions a day, up to 2,000 characters each.</li>
 <li>It answers questions about Chaos Redux, the HOI4 Factory tools and the server, and turns down questions that are off topic or unsafe.</li>
 <li>It does not act on the server for you. Admin commands only work for the server owner.</li>
-</ul>
-<h2 id="reach-it">How to reach it</h2>
-<p><a href="https://discord.gg/rAXesGcT2t">Join the Discord</a>, then type <code>/help</code> in any channel where the bot can post. If you are stuck with a tool, ask there. ChaosX Bot and the community both read the questions.</p>`,
+</ul>`,
   },
   "hoi4-factory": {
     lead: "The upcoming all-in-one app that brings every tool together in one place, where people and AI agents build Hearts of Iron IV mods.",
@@ -559,7 +564,7 @@ const CARDS = [
   ["comfyui-hoi4-portraits", "i-portrait", "Portrait workflows for ComfyUI."],
   ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
   ["hoi4-engine-accelerator", "i-gauge", "Faster test simulation. No release yet."],
-  ["chaosx-bot", "i-discord", "The community bot in our Discord."],
+  ["chaosx-bot", "i-discord", "The community bot, in Discord and in the chat at the bottom."],
   ["hoi4-factory", "i-sparkles", "Upcoming. Every tool together in one app."],
 ];
 const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><span class="txt"><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></span></a>`).join("");
