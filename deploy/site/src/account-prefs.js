@@ -48,7 +48,7 @@
     { key: 'git_mode', label: 'Git', help: 'How Setup prepares Git in a new mod.', default: 'initialize', options: opts([['initialize', 'Initialize a Git repository'], ['skip', 'Skip Git setup']]) },
     { key: 'imagegen_route', label: 'Image generation', help: 'Where hoi4-imagegen makes pictures.', default: 'chatgpt_login', options: opts([['chatgpt_login', 'ChatGPT sign-in'], ['openai', 'OpenAI'], ['gemini', 'Gemini'], ['fal', 'fal'], ['comfyui', 'ComfyUI']]) },
     { key: 'portraits_route', label: 'Portraits', help: 'Off, ComfyUI on this computer, or RunPod.', default: 'disabled', options: opts([['disabled', 'Off'], ['local', 'ComfyUI on this computer'], ['runpod', 'RunPod']]) },
-    { key: 'models_3d_route', label: '3D models', help: 'Tripo\'s MCP server, the Tripo website, or Meshy.', default: 'mcp', options: opts([['mcp', 'Tripo MCP'], ['website', 'Tripo website']]) }
+    { key: 'models_3d_route', label: '3D models', help: 'Tripo MCP or the Tripo website. The 3D workflow installs Blender and the HOI4 mesh tools either way; a Meshy key is optional.', default: 'mcp', options: opts([['mcp', 'Tripo MCP'], ['website', 'Tripo website']]) }
   ];
 
   // The value to show: the saved one when there is one, else the app's default.
