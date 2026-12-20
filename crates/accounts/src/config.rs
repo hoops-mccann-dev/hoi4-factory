@@ -67,6 +67,44 @@ impl Default for Argon2Params {
     }
 }
 
+/// Discord OAuth2 settings for linking a Discord user to an account. The scope is `identify`
+/// only: the server learns the Discord user id and name, nothing else.
+#[derive(Debug, Clone)]
+pub struct DiscordOAuthConfig {
+    pub client_id: String,
+    pub client_secret: Redacted<String>,
+    /// Must equal a redirect registered on the Discord application.
+    pub redirect_uri: String,
+    pub authorize_url: String,
+    pub token_url: String,
+    pub api_base: String,
+    /// Where the browser lands after the callback, with `?discord=linked` or
+    /// `?discord=error&reason=...` appended.
+    pub return_url: String,
+}
+
+impl DiscordOAuthConfig {
+    pub fn new(
+        client_id: impl Into<String>,
+        client_secret: impl Into<String>,
+        public_url: &str,
+    ) -> Self {
+        Self {
+            client_id: client_id.into(),
+            client_secret: Redacted(client_secret.into()),
+            redirect_uri: format!(
+                "{}{}/account/discord/callback",
+                public_url.trim_end_matches('/'),
+                crate::API_PREFIX
+            ),
+            authorize_url: "https://discord.com/oauth2/authorize".to_owned(),
+            token_url: "https://discord.com/api/oauth2/token".to_owned(),
+            api_base: "https://discord.com/api".to_owned(),
+            return_url: "https://hoi4factory.app/account".to_owned(),
+        }
+    }
+}
+
 /// GitHub App user-authorization (OAuth web flow) settings.
 #[derive(Debug, Clone)]
 pub struct GitHubOAuthConfig {
@@ -134,6 +172,10 @@ pub struct AccountsConfig {
     pub argon2: Argon2Params,
     pub rate_limits: RateLimitConfig,
     pub github: Option<GitHubOAuthConfig>,
+    pub discord: Option<DiscordOAuthConfig>,
+    /// SHA-256 of the support bot's service token (`FACTORY_SUPPORT_TOKEN_SHA256`, hex). The
+    /// bot's route answers only when it is set.
+    pub support_token_sha256: Option<Vec<u8>>,
 }
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
@@ -164,6 +206,8 @@ impl AccountsConfig {
             argon2: Argon2Params::default(),
             rate_limits: RateLimitConfig::default(),
             github: None,
+            discord: None,
+            support_token_sha256: None,
         }
     }
 
@@ -285,6 +329,40 @@ impl AccountsConfig {
                 ));
             }
         }
+        let id = get("FACTORY_DISCORD_CLIENT_ID").filter(|s| !s.is_empty());
+        let secret = get("FACTORY_DISCORD_CLIENT_SECRET").filter(|s| !s.is_empty());
+        match (id, secret) {
+            (Some(id), Some(secret)) => {
+                let mut dc = DiscordOAuthConfig::new(id, secret, &cfg.public_url);
+                for (key, target) in [
+                    ("FACTORY_DISCORD_REDIRECT_URI", &mut dc.redirect_uri),
+                    ("FACTORY_DISCORD_RETURN_URL", &mut dc.return_url),
+                    ("FACTORY_DISCORD_AUTHORIZE_URL", &mut dc.authorize_url),
+                    ("FACTORY_DISCORD_TOKEN_URL", &mut dc.token_url),
+                    ("FACTORY_DISCORD_API_BASE", &mut dc.api_base),
+                ] {
+                    if let Some(v) = get(key).filter(|v| !v.is_empty()) {
+                        *target = v;
+                    }
+                }
+                cfg.discord = Some(dc);
+            }
+            (None, None) => {}
+            _ => {
+                return Err(ConfigError::Invalid(
+                    "FACTORY_DISCORD_CLIENT_ID",
+                    "client id and client secret must be set together".to_owned(),
+                ));
+            }
+        }
+        if let Some(v) = get("FACTORY_SUPPORT_TOKEN_SHA256").filter(|v| !v.trim().is_empty()) {
+            cfg.support_token_sha256 = Some(parse_sha256_hex(v.trim()).ok_or_else(|| {
+                ConfigError::Invalid(
+                    "FACTORY_SUPPORT_TOKEN_SHA256",
+                    "expected 64 hexadecimal characters".to_owned(),
+                )
+            })?);
+        }
         Ok(cfg)
     }
 
@@ -344,6 +422,16 @@ pub enum ConfigError {
     Invalid(&'static str, String),
 }
 
+/// 64 hexadecimal characters as 32 bytes.
+fn parse_sha256_hex(v: &str) -> Option<Vec<u8>> {
+    if v.len() != 64 || !v.is_ascii() {
+        return None;
+    }
+    (0..32)
+        .map(|i| u8::from_str_radix(&v[2 * i..2 * i + 2], 16).ok())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -381,6 +469,31 @@ mod tests {
         assert!(!cfg.environment.secure_cookies());
         assert_eq!(cfg.smtp_url, "smtp://mailpit:1025");
         assert!(cfg.github.is_none());
+    }
+
+    #[test]
+    fn discord_and_the_support_token_are_read_from_the_environment() {
+        let env = |k: &str| match k {
+            "FACTORY_DISCORD_CLIENT_ID" => Some("1234".to_owned()),
+            "FACTORY_DISCORD_CLIENT_SECRET" => Some("discord-secret-value".to_owned()),
+            "FACTORY_DISCORD_REDIRECT_URI" => {
+                Some("https://api.example.test/api/v1/account/discord/callback".to_owned())
+            }
+            "FACTORY_SUPPORT_TOKEN_SHA256" => Some("ab".repeat(32)),
+            _ => None,
+        };
+        let cfg = AccountsConfig::from_lookup(env).unwrap();
+        let dc = cfg.discord.as_ref().unwrap();
+        assert_eq!(
+            dc.redirect_uri,
+            "https://api.example.test/api/v1/account/discord/callback"
+        );
+        assert!(!format!("{cfg:?}").contains("discord-secret-value"));
+        assert_eq!(cfg.support_token_sha256, Some(vec![0xab; 32]));
+        let half = |k: &str| (k == "FACTORY_DISCORD_CLIENT_ID").then(|| "1".to_owned());
+        assert!(AccountsConfig::from_lookup(half).is_err());
+        let bad = |k: &str| (k == "FACTORY_SUPPORT_TOKEN_SHA256").then(|| "xyz".to_owned());
+        assert!(AccountsConfig::from_lookup(bad).is_err());
     }
 
     #[test]

@@ -73,6 +73,7 @@ pub(crate) struct Inner {
     pub(crate) config: AccountsConfig,
     pub(crate) mailer: Arc<dyn Mailer>,
     pub(crate) github: Option<Arc<dyn GitHubClient>>,
+    pub(crate) discord: Option<crate::discord::DiscordClient>,
     pub(crate) limiter: Arc<dyn RateLimiter>,
     pub(crate) hasher: PasswordHasher,
 }
@@ -153,6 +154,13 @@ impl AccountsState {
                 config,
                 mailer: deps.mailer,
                 github: deps.github,
+                discord: match &config.discord {
+                    Some(dc) => Some(
+                        crate::discord::DiscordClient::new(dc.clone())
+                            .map_err(|e| SetupError::GitHub(e.to_string()))?,
+                    ),
+                    None => None,
+                },
                 limiter: deps.limiter,
                 hasher,
             }),
