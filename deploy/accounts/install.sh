@@ -332,11 +332,16 @@ ask_client() {
   case "$CL_ID" in *[!A-Za-z0-9._-]*) echo "That is not a $1 Client ID. $1 sign-in stays off." >&2; CL_ID="" ;; esac
   [ -n "$CL_ID" ] || return 0
   printf '%s sign-in Client Secret (hidden, not saved anywhere else): ' "$1"
+  # Echo comes back even when the prompt is interrupted.
+  trap 'stty echo 2>/dev/null || true' EXIT INT TERM
   stty -echo 2>/dev/null || true
   read -r CL_SECRET || CL_SECRET=""
   stty echo 2>/dev/null || true
+  trap - EXIT INT TERM
   echo
   if [ -z "$CL_SECRET" ]; then echo "No secret given. $1 sign-in stays off." >&2; return 0; fi
+  # The secret goes into a systemd EnvironmentFile: anything but these characters would be misread.
+  case "$CL_SECRET" in *[!A-Za-z0-9._~-]*) echo "That is not a $1 Client Secret. Nothing saved: rerun to try again." >&2; unset CL_SECRET; return 0 ;; esac
   SECFILE="$(mktemp)"
   chmod 600 "$SECFILE"
   printf '%s' "$CL_SECRET" > "$SECFILE"

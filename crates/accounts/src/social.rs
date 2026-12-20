@@ -422,7 +422,8 @@ impl AccountsState {
                     ("client_id", dc.client_id.as_str()),
                     ("redirect_uri", dc.signin_redirect_uri.as_str()),
                     ("scope", "identify email"),
-                    ("prompt", "none"),
+                    // Always the consent page: a sign-in never completes without a click.
+                    ("prompt", "consent"),
                 ];
                 pairs.extend(pkce);
                 with_query(&dc.authorize_url, &pairs)
@@ -899,7 +900,15 @@ impl AccountsState {
             .await?
             .ok_or_else(ApiError::unauthenticated)?;
         match Self::subject_of(&row, identity.provider) {
-            Some(existing) if existing == identity.subject => Ok(()),
+            Some(existing) if existing == identity.subject => {
+                // The same Discord user, now proved in a browser-bound flow: it may sign in.
+                if identity.provider == Provider::Discord && !row.discord_signin {
+                    store
+                        .allow_discord_signin(account, &identity.subject)
+                        .await?;
+                }
+                Ok(())
+            }
             Some(_) => Err(identity.provider.already_linked()),
             None => {
                 let attached = store
@@ -921,6 +930,22 @@ impl AccountsState {
         let store = &self.inner.store;
         let provider = identity.provider;
         let row = if let Some(row) = store.find_by_identity(provider, &identity.subject).await? {
+            if provider == Provider::Discord && !row.discord_signin {
+                // Linked through the older route, which is not bound to the browser that started
+                // it: only the account's own verified address lets this Discord user sign in.
+                let same_address = identity
+                    .verified_email
+                    .as_deref()
+                    .and_then(|email| normalize_email(email).ok())
+                    .is_some_and(|email| email.eq_ignore_ascii_case(&row.email))
+                    && row.email_verified_at.is_some();
+                if !same_address {
+                    return Err(provider.already_linked());
+                }
+                store
+                    .allow_discord_signin(row.id, &identity.subject)
+                    .await?;
+            }
             row
         } else {
             let unavailable = || {

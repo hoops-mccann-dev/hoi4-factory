@@ -12,6 +12,9 @@
 -- An account needs a way to sign in: a password or any provider identity.
 ALTER TABLE accounts
     ADD COLUMN google_sub text UNIQUE CHECK (char_length(google_sub) BETWEEN 1 AND 255),
+    -- Whether the linked Discord user may sign in: true only when it was attached through a
+    -- browser-bound flow. Links made by the older /account/discord route stay link-only.
+    ADD COLUMN discord_signin boolean NOT NULL DEFAULT false,
     DROP CONSTRAINT accounts_has_credential,
     ADD CONSTRAINT accounts_has_credential CHECK (password_hash IS NOT NULL
         OR github_user_id IS NOT NULL OR google_sub IS NOT NULL OR discord_user_id IS NOT NULL);

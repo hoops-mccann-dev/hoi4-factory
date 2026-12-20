@@ -679,7 +679,25 @@ async fn discord_sign_in_never_replaces_another_linked_discord_user() {
     let me = owner.client.get("/api/v1/auth/me").await;
     assert_eq!(me.body["account"]["discord"]["user_id"], "111");
     assert_eq!(me.body["account"]["support_sharing"], true);
-    // The linked Discord user itself signs in.
+    // A link made by the older /account/discord route is not bound to the browser that started
+    // it, so the linked Discord user does not sign in with an address of its own.
+    let resp = s
+        .web(
+            P::Discord,
+            &s.app.client(),
+            P::Discord.user("111", "other@example.org", false),
+        )
+        .await;
+    assert_error(&resp, SIGNIN_PAGE, "discord_already_linked");
+    // With the account's own verified address it does, and from then on it may sign in.
+    let resp = s
+        .web(
+            P::Discord,
+            &s.app.client(),
+            P::Discord.user("111", "linked@example.org", true),
+        )
+        .await;
+    assert_eq!(resp.location().as_deref(), Some(LANDING));
     let client = s.app.client();
     let resp = s
         .web(

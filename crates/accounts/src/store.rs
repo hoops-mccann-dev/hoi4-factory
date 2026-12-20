@@ -28,6 +28,9 @@ pub(crate) struct AccountRow {
     pub discord_username: Option<String>,
     pub discord_linked_at: Option<DateTime<Utc>>,
     pub support_sharing: bool,
+    /// The linked Discord user may sign in: it was attached through a browser-bound flow
+    /// (provider sign-in or `link=1`), not the older link route.
+    pub discord_signin: bool,
     pub created_at: DateTime<Utc>,
     pub disabled_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
@@ -66,7 +69,7 @@ impl AccountRow {
 /// Column list for queries over `accounts a`.
 const ACCOUNT_COLUMNS: &str = "a.id, a.email, a.email_verified_at, a.password_hash, a.github_user_id, \
      a.display_name, a.picture_version, a.discord_user_id, a.discord_username, a.discord_linked_at, \
-     a.support_sharing, a.google_sub, a.created_at, a.disabled_at, a.deleted_at";
+     a.support_sharing, a.discord_signin, a.google_sub, a.created_at, a.disabled_at, a.deleted_at";
 
 fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
     Ok(AccountRow {
@@ -82,6 +85,7 @@ fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
         discord_username: row.try_get("discord_username")?,
         discord_linked_at: row.try_get("discord_linked_at")?,
         support_sharing: row.try_get("support_sharing")?,
+        discord_signin: row.try_get("discord_signin")?,
         created_at: row.try_get("created_at")?,
         disabled_at: row.try_get("disabled_at")?,
         deleted_at: row.try_get("deleted_at")?,
@@ -169,8 +173,8 @@ impl Store {
             }
             Provider::Discord => {
                 "INSERT INTO accounts AS a (id, email, email_verified_at, display_name, created_at,
-                     discord_user_id, discord_username, discord_linked_at)
-                 VALUES ($1, $2, $3, $4, $3, $5, $6, $3)"
+                     discord_user_id, discord_username, discord_linked_at, discord_signin)
+                 VALUES ($1, $2, $3, $4, $3, $5, $6, $3, true)"
             }
         };
         let sql = format!("{insert} RETURNING {ACCOUNT_COLUMNS}");
@@ -273,7 +277,7 @@ impl Store {
             Provider::Google => ("google_sub = $2", "(google_sub IS NULL OR google_sub = $2)"),
             Provider::Discord => (
                 "support_sharing = CASE WHEN discord_user_id = $2 THEN support_sharing ELSE false END,
-                 discord_user_id = $2, discord_username = $4, discord_linked_at = $3",
+                 discord_user_id = $2, discord_username = $4, discord_linked_at = $3, discord_signin = true",
                 "(discord_user_id IS NULL OR discord_user_id = $2)",
             ),
         };
@@ -285,11 +289,11 @@ impl Store {
         let clear_others = match (attach, identity.provider) {
             (Attach::TakeOver, Provider::GitHub) => {
                 ", google_sub = NULL, discord_user_id = NULL, discord_username = NULL,
-                 discord_linked_at = NULL, support_sharing = false"
+                 discord_linked_at = NULL, support_sharing = false, discord_signin = false"
             }
             (Attach::TakeOver, Provider::Google) => {
                 ", github_user_id = NULL, discord_user_id = NULL, discord_username = NULL,
-                 discord_linked_at = NULL, support_sharing = false"
+                 discord_linked_at = NULL, support_sharing = false, discord_signin = false"
             }
             (Attach::TakeOver, Provider::Discord) => ", github_user_id = NULL, google_sub = NULL",
             _ => "",
@@ -330,6 +334,22 @@ impl Store {
         }
         tx.commit().await?;
         Ok(true)
+    }
+
+    /// Lets the linked Discord user sign in, once a browser-bound flow proved the link.
+    pub async fn allow_discord_signin(
+        &self,
+        id: AccountId,
+        discord_user_id: &str,
+    ) -> Result<(), ApiError> {
+        sqlx::query(
+            "UPDATE accounts SET discord_signin = true WHERE id = $1 AND discord_user_id = $2",
+        )
+        .bind(id.0)
+        .bind(discord_user_id)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
     }
 
     // ----- sessions -------------------------------------------------------------------------
@@ -566,6 +586,7 @@ impl Store {
                  discord_username = CASE WHEN email_verified_at IS NULL THEN NULL ELSE discord_username END,
                  discord_linked_at = CASE WHEN email_verified_at IS NULL THEN NULL ELSE discord_linked_at END,
                  support_sharing = CASE WHEN email_verified_at IS NULL THEN false ELSE support_sharing END,
+                 discord_signin = CASE WHEN email_verified_at IS NULL THEN false ELSE discord_signin END,
                  email_verified_at = COALESCE(email_verified_at, $3)
              WHERE id = $1 AND disabled_at IS NULL AND deleted_at IS NULL
              RETURNING email",
