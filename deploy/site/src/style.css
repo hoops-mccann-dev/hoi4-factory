@@ -1113,25 +1113,42 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 .msellist.more::after { content: "\2193"; position: sticky; bottom: -4px; display: flex; align-items: flex-end; justify-content: center; height: 32px; margin: -32px 0 -4px; padding-bottom: 2px; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--color-text-strong); background: linear-gradient(to bottom, transparent, var(--color-surface-strong) 70%); pointer-events: none; }
 @media (max-width: 600px) { .msel { flex: 1; min-width: 0; } .mselbtn { width: 100%; } .msellist { left: 0; right: auto; } }
 /* account: Discord link and support sharing */
-.dsc { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--border-w) solid var(--color-line); display: grid; gap: var(--space-2); }
+.dsc { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--border-w) solid var(--color-line); display: grid; gap: var(--space-3); }
 .dsc h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-lg); }
 .dsc h3 .icon { width: 22px; height: 22px; color: var(--color-violet); }
 .dsc p { margin: 0; }
 .dsoon { padding: var(--space-2) var(--space-3); border: var(--border-w) dashed var(--color-line-strong); border-radius: var(--radius-md); color: var(--color-text-soft); font-size: var(--fs-sm); }
-.dname { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); color: var(--color-text-strong); }
-.dswitch { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); color: var(--color-text-strong); font-weight: var(--fw-semibold); cursor: pointer; }
+.don { display: grid; gap: var(--space-4); margin-top: var(--space-1); }
+/* The linked account: one tidy row with the Discord mark, the name and when it was linked, and Unlink at the end. */
+.dcard { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--border-w) solid var(--color-line); border-radius: var(--radius-lg); background: rgba(255, 255, 255, .03); }
+.davatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #5865f2; color: #fff; }
+.davatar .icon { width: 22px; height: 22px; }
+.dwho { display: grid; gap: 2px; min-width: 0; margin-right: auto; }
+.dwho strong { color: var(--color-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dwho span { color: var(--color-text-soft); font-size: var(--fs-sm); }
+.btn.dunlink { flex: none; min-height: 0; height: auto; padding: 6px 14px; font-size: var(--fs-sm); }
+/* The sharing switch with its explanation, set apart so it reads as one decision. */
+.dpanel { display: grid; gap: var(--space-2); padding: var(--space-4); border: var(--border-w) solid var(--color-line); border-radius: var(--radius-lg); }
+.dpanel .fieldhelp { margin: 0; line-height: 1.55; }
+.dswitch { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-strong); font-weight: var(--fw-semibold); cursor: pointer; }
 .dswitch input { appearance: none; flex: none; width: 44px; height: 24px; margin: 0; border-radius: 999px; background: var(--color-line-strong); position: relative; cursor: pointer; transition: background .15s; }
 .dswitch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-text-strong); transition: transform .15s; }
 .dswitch input:checked { background: var(--color-accent); }
 .dswitch input:checked::after { transform: translateX(20px); }
 .dswitch input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .dswitch input:disabled { opacity: .6; }
-.dwhat summary { cursor: pointer; color: var(--color-violet); font-size: var(--fs-sm); }
-.dwhat p { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--color-text-soft); }
-.dreads ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); font-size: var(--fs-sm); color: var(--color-text-soft); }
-.dreads .preflabel { margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-strong); }
-.dname .linkbtn { font-size: var(--fs-sm); }
-.dwhat + .fieldhelp { margin-top: var(--space-1); }
+.dwhat summary { cursor: pointer; color: var(--color-violet); font-size: var(--fs-sm); width: fit-content; }
+.dwhat p { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--color-text-soft); line-height: 1.55; }
+/* Recent reads: what read it on the left, when on the right, one quiet row each. */
+.dreads { display: grid; gap: var(--space-2); }
+.dreads .preflabel { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-strong); }
+.dreadlist { margin: 0; padding: 0; list-style: none; border: var(--border-w) solid var(--color-line); border-radius: var(--radius-lg); overflow: hidden; }
+.dreadlist:empty { display: none; }
+.dreadlist li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px var(--space-4); font-size: var(--fs-sm); }
+.dreadlist li + li { border-top: var(--border-w) solid var(--color-line); }
+.dreadlist .what { color: var(--color-text-strong); }
+.dreadlist time { color: var(--color-text-soft); white-space: nowrap; }
+.dnote { color: var(--color-text-soft); font-size: var(--fs-sm); line-height: 1.55; }
 /* home: "What you can build" carousel. Without JavaScript the row scrolls sideways. */
 .carousel { position: relative; }
 .tiles.track { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 3 * var(--space-4)) / 4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0; padding-bottom: var(--space-2); }
@@ -1140,6 +1157,14 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 .carousel.ready .tiles.track { scrollbar-width: none; padding-bottom: 0; }
 .carousel.ready .tiles.track::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: no-preference) { .tiles.track { scroll-behavior: smooth; } }
+.vtrack { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--space-4)) / 3); gap: var(--space-4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: var(--space-2); }
+.vtrack > .hvid { scroll-snap-align: start; }
+.vtrack:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-lg); }
+.carousel.ready .vtrack { scrollbar-width: none; padding-bottom: 0; }
+.carousel.ready .vtrack::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) { .vtrack { scroll-behavior: smooth; } }
+@media (max-width: 900px) { .vtrack { grid-auto-columns: calc((100% - var(--space-4)) / 2); } }
+@media (max-width: 600px) { .vtrack { grid-auto-columns: 85%; } }
 .cbtn { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: var(--border-w) solid var(--color-line-strong); border-radius: 50%; background: var(--color-surface-strong); color: var(--color-text-strong); box-shadow: var(--shadow-pop); cursor: pointer; }
 .cbtn .icon { width: 20px; height: 20px; }
 .cprev { left: -22px; }

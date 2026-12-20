@@ -208,6 +208,8 @@ const VIDEOS = [
   { id: 'qdFbLO92dQI', title: 'One App, All HOI4 Tools', sub: 'HOI4 Agentic Setup', img: 'img/video-setup.webp', alt: 'Video thumbnail: One App, All HOI4 Tools, about HOI4 Agentic Setup' },
   { id: 'Dd36E_NK4rQ', title: 'HOI4 Agent Tools demo', sub: 'HOI4 Agent Tools', img: 'img/video-agent-tools.webp', alt: 'Video thumbnail: HOI4 Agent Tools demo' },
   { id: '4ko6f-icwDc', title: 'HOI4 Imagegen trailer', sub: 'HOI4 Imagegen', img: 'img/video-imagegen.webp', alt: 'Video thumbnail: HOI4 Imagegen trailer' },
+  { id: 't4cwY4u5UUU', title: 'Real photos into HOI4 portraits', sub: 'HOI4 Portraits for ComfyUI', img: 'img/video-comfy-portraits.webp', alt: 'Video thumbnail: turning real photos into HOI4 portraits with ComfyUI' },
+  { id: '9iUFX7QhcKs', title: 'Custom 3D units from one picture', sub: 'Agentic HOI4 Modding kit', img: 'img/video-3d-units.webp', alt: 'Video thumbnail: custom 3D units for a HOI4 mod from one picture' },
 ];
 const TUTORIAL = 'Zero-to-Hero tutorial';
 const PLAY = '<svg class="icon vplay" aria-hidden="true"><use href="#i-play-solid"/></svg>';
@@ -244,7 +246,7 @@ function tutorialHtml() {
 }
 const winHref = () => { const a = visibleAssets(releases.setup).find((x) => PLATFORMS[0].test(x.name)); return a ? a.url : '/downloads'; };
 function homeVideosHtml() {
-  return VIDEOS.map((v) => `<a class="hvid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720" alt="${esc(v.alt)}">${PLAY}</span><strong>${esc(v.title)}</strong><span class="hdesc">${esc(v.sub)}</span></a>`).join('');
+  return VIDEOS.map((v, i) => `<a class="hvid" href="${watch(v.id)}"><span class="vthumb"><img src="${v.img}" width="1280" height="720"${i >= 3 ? ' loading="lazy"' : ''} alt="${esc(v.alt)}">${PLAY}</span><strong>${esc(v.title)}</strong><span class="hdesc">${esc(v.sub)}</span></a>`).join('');
 }
 const ARROW = '<svg class="icon rarrow" aria-hidden="true"><use href="#i-arrow"/></svg>';
 function videoRowsHtml() {
