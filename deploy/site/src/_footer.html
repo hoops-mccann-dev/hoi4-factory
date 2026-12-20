@@ -1,16 +1,68 @@
 <footer class="site">
-  <div class="wrap">
-    <a class="brand" href="/"><img src="/brand-mark.png" width="32" height="32" alt="">HOI4 Factory</a>
-    <nav aria-label="Footer">
-      <ul>
-        <li><a href="https://docs.hoi4factory.app/">Docs</a></li>
-        <li><a href="/releases">Releases</a></li>
-        <li><a href="/showcase">Showcase</a></li>
-        <li><a href="/community">Community</a></li>
-        <li><a href="https://discord.gg/rAXesGcT2t" rel="noopener">Discord</a></li>
-        <li><a href="https://github.com/klimPaskov/HOI4-Mod-Setup/blob/main/LICENSE">License</a></li>
-      </ul>
+  <div class="wrap fwide">
+    <div class="fbrand">
+      <a class="brand" href="/"><img src="/brand-mark.png" width="32" height="32" alt="">HOI4 Factory</a>
+      <p>Free tools for building Hearts of Iron IV mods with AI agents.</p>
+      <p class="updated">{{builtnote}}</p>
+    </div>
+    <nav class="fgroups" aria-label="Footer">
+      <div class="fgroup">
+        <p class="fhead" id="f-product">Product</p>
+        <ul class="ftwo" aria-labelledby="f-product">
+          <li><a href="/tools">Tools</a></li>
+          <li><a href="/get-started">Get started</a></li>
+          <li><a href="/downloads">Downloads</a></li>
+          <li><a href="/tutorials">Tutorials</a></li>
+          <li><a href="/showcase">Showcase</a></li>
+          <li><a href="/releases">Releases</a></li>
+          <li><a href="/setup/">Browser edition</a></li>
+          <li><a href="https://docs.hoi4factory.app/hoi4-factory/">HOI4 Factory (upcoming)</a></li>
+        </ul>
+      </div>
+      <div class="fgroup">
+        <p class="fhead" id="f-docs"><a href="https://docs.hoi4factory.app/">Docs</a></p>
+        <ul class="ftwo" aria-labelledby="f-docs">
+          <li><a href="https://docs.hoi4factory.app/getting-started/">Getting started</a></li>
+          <li><a href="https://docs.hoi4factory.app/hoi4-agentic-setup/">HOI4 Agentic Setup</a></li>
+          <li><a href="https://docs.hoi4factory.app/agentic-hoi4-modding-kit/">Agentic HOI4 Modding kit</a></li>
+          <li><a href="https://docs.hoi4factory.app/hoi4-agent-tools/">HOI4 Agent Tools</a></li>
+          <li><a href="https://docs.hoi4factory.app/hoi4-imagegen/">HOI4 Imagegen</a></li>
+          <li><a href="https://docs.hoi4factory.app/comfyui-hoi4-portraits/">HOI4 Portraits for ComfyUI</a></li>
+          <li><a href="https://docs.hoi4factory.app/hoi4-live-tools/">HOI4 Live Tools</a></li>
+          <li><a href="https://docs.hoi4factory.app/hoi4-engine-accelerator/">HOI4 Engine Accelerator</a></li>
+        </ul>
+      </div>
+      <div class="fgroup">
+        <p class="fhead" id="f-community"><a href="/community">Community</a></p>
+        <ul aria-labelledby="f-community">
+          <li><a href="https://discord.gg/rAXesGcT2t" target="_blank" rel="noopener">Discord<span class="fnew"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.youtube.com/@ChaosRedux" target="_blank" rel="noopener">YouTube<span class="fnew"> (opens in a new tab)</span></a></li>
+          <li><a href="https://github.com/klimPaskov" target="_blank" rel="noopener">GitHub<span class="fnew"> (opens in a new tab)</span></a></li>
+          <li><a href="https://ko-fi.com/klimpaskov" target="_blank" rel="noopener">Support the project<span class="fnew"> on Ko-fi (opens in a new tab)</span></a></li>
+        </ul>
+      </div>
+      <div class="fgroup">
+        <p class="fhead" id="f-referral">Referral links</p>
+        <ul aria-labelledby="f-referral">
+          <li><a href="https://studio.tripo3d.ai/?utm_source=creator_invite&amp;utm_medium=linkcopy&amp;utm_campaign=referral_landing_page&amp;invite_code=WZ7AIS&amp;uid=2251799817726814" target="_blank" rel="noopener sponsored">Tripo<span class="fnew">, referral link (opens in a new tab)</span></a></li>
+          <li><a href="https://runpod.io/?ref=9t44ghaf" target="_blank" rel="noopener sponsored">RunPod<span class="fnew">, referral link (opens in a new tab)</span></a></li>
+          <li><a href="https://www.meshy.ai/?utm_source=meshy&amp;utm_medium=referral-program&amp;utm_content=PDYWQV&amp;share_type=invite-friends" target="_blank" rel="noopener sponsored">Meshy<span class="fnew">, referral link (opens in a new tab)</span></a></li>
+        </ul>
+      </div>
+      <div class="fgroup">
+        <p class="fhead" id="f-contact">Contact and account</p>
+        <ul aria-labelledby="f-contact">
+          <li><a href="mailto:support@hoi4factory.app">support@hoi4factory.app</a></li>
+          <li><a href="https://github.com/klimPaskov/HOI4-Mod-Setup/issues" target="_blank" rel="noopener">Report a problem<span class="fnew"> (opens in a new tab)</span></a></li>
+          <li class="facct"><a href="/signin" data-acct-out>Sign in</a><a href="/account" data-acct-in hidden>Your account</a></li>
+        </ul>
+      </div>
     </nav>
-    <p class="legal"><span>Free and open source</span> <span>Hearts of Iron IV is a trademark of Paradox Interactive. These tools are not affiliated with or endorsed by Paradox Interactive.</span> <span>Open source, except HOI4 Live Tools, which is free for non-commercial use.</span> <span class="updated">{{builtnote}}</span></p>
+    <p class="legal">
+      <span>Free and open source, except HOI4 Live Tools, which is free for non-commercial use.</span>
+      <span>Hearts of Iron IV is a trademark of Paradox Interactive. These tools are not affiliated with or endorsed by Paradox Interactive.</span>
+      <a href="https://github.com/klimPaskov/HOI4-Mod-Setup/blob/main/LICENSE" target="_blank" rel="noopener">License<span class="fnew"> (opens in a new tab)</span></a>
+      <a href="https://github.com/klimPaskov/HOI4-Mod-Setup/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Third-party licenses<span class="fnew"> (opens in a new tab)</span></a>
+    </p>
   </div>
 </footer>

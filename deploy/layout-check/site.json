@@ -64,13 +64,40 @@
   "chrome": {
     "header": "header.site a[aria-label=\"Join the Discord\"][href^=\"https://discord.gg/\"], header.hf-site a[aria-label=\"Join the Discord\"][href^=\"https://discord.gg/\"]",
     "footerLinks": [
-      "Docs",
-      "Releases",
+      "Tools",
+      "Get started",
+      "Downloads",
+      "Tutorials",
       "Showcase",
+      "Releases",
+      "Browser edition",
+      "HOI4 Factory (upcoming)",
+      "Docs",
+      "Getting started",
+      "HOI4 Agentic Setup",
+      "Agentic HOI4 Modding kit",
+      "HOI4 Agent Tools",
+      "HOI4 Imagegen",
+      "HOI4 Portraits for ComfyUI",
+      "HOI4 Live Tools",
+      "HOI4 Engine Accelerator",
       "Community",
       "Discord",
-      "License"
-    ]
+      "YouTube",
+      "GitHub",
+      "Support the project",
+      "Tripo",
+      "RunPod",
+      "Meshy",
+      "support@hoi4factory.app",
+      "Report a problem",
+      "License",
+      "Third-party licenses"
+    ],
+    "footerMaxHeight": {
+      "desktop": 210,
+      "phone": 720
+    }
   },
   "appPages": [
     "/setup/"

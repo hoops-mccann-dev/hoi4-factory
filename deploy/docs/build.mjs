@@ -220,12 +220,6 @@ nav.main a{color:var(--color-text-soft);text-decoration:none;padding:var(--space
 nav.main a:hover,nav.main a[aria-current]{color:var(--color-text-strong)}nav.main a[aria-current]{box-shadow:0 2px 0 var(--color-accent-2)}
 .hactions{display:flex;align-items:center;gap:var(--space-3);margin-left:auto}
 .signin{color:var(--color-text-soft);text-decoration:none;font-size:var(--fs-sm);font-weight:var(--fw-semibold);padding:0 var(--space-1)}.signin:hover{color:var(--color-text-strong)}
-footer.site{border-top:var(--border-w) solid var(--color-line);padding:var(--space-5) 0 var(--space-4);color:var(--color-muted);font-size:var(--fs-sm);background:var(--color-footer)}
-footer.site .wrap{display:grid;justify-items:start;text-align:left;gap:var(--space-3)}
-footer.site nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
-footer.site a{color:var(--color-muted-strong);text-decoration:none}footer.site a:hover{color:var(--color-text-strong);text-decoration:underline}
-footer.site .brand{color:var(--color-text-strong)}
-footer.site .legal{margin:0;display:grid;justify-items:start;gap:var(--space-1);font-size:var(--fs-xs)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--btn-h);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);border:var(--border-w) solid var(--color-line-strong);background:transparent;color:var(--color-text-strong);font-size:var(--fs-btn);font-weight:var(--fw-semibold);text-decoration:none}
 .btn:hover{border-color:var(--color-violet);background:var(--color-card-accent);color:var(--color-text-strong)}
 .btn.primary{background:var(--gradient-accent);border-color:transparent;color:var(--color-accent-text)}.btn.primary:hover{filter:brightness(1.12);background:var(--gradient-accent);color:var(--color-accent-text)}
@@ -336,7 +330,9 @@ h1+.notice{margin-bottom:var(--docs-sub-gap)}
 }`;
 // The signed-in header menu: the same rules as the site, from its marked block.
 const ACCOUNT_CSS = (readFileSync(join(here, "..", "site", "src", "style.css"), "utf8").match(/\/\* account-menu start[\s\S]*?account-menu end \*\//) || fail("site style.css has no account-menu block"))[0];
-const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}\n${siteOverrides}${CSS_BODY}\n${ACCOUNT_CSS}`;
+// The footer styles are the site's own marked block, so the two footers stay the same.
+const FOOTER_CSS = (readFileSync(join(here, "..", "site", "src", "style.css"), "utf8").match(/\/\* site-footer start[\s\S]*?site-footer end \*\//) || fail("site style.css has no site-footer block"))[0];
+const CSS = `:root{${siteRoot[1].trimEnd()}${DOCS_TOKENS}\n}\n${siteOverrides}${CSS_BODY}\n${ACCOUNT_CSS}\n${FOOTER_CSS}`;
 
 function sections() {
   const order = [];

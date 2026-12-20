@@ -48,6 +48,8 @@
       all('.acct .aemail, [data-acct-email]').forEach(function (el) { el.textContent = a.email || ''; el.hidden = !a.display_name; });
     }
     all('.signin, .m-signin').forEach(function (el) { el.hidden = !!a; });
+    all('[data-acct-out]').forEach(function (el) { el.hidden = !!a; });
+    all('[data-acct-in]').forEach(function (el) { el.hidden = !a; });
     all('.m-acct').forEach(function (el) { el.hidden = !a; });
   }
 
