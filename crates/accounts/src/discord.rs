@@ -38,8 +38,8 @@ const SUPPORT_READS_KEPT: i64 = 50;
 const MAX_CONTEXT_CHARS: usize = 200;
 /// The HTTP client for Discord's token and user endpoints.
 pub(crate) struct DiscordClient {
-    config: DiscordOAuthConfig,
-    http: reqwest::Client,
+    pub(crate) config: DiscordOAuthConfig,
+    pub(crate) http: reqwest::Client,
 }
 
 #[derive(Deserialize)]

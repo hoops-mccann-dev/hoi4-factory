@@ -1,4 +1,4 @@
-//! HOI4 Factory accounts: email and GitHub sign-in, sessions, projects, roles and tenant
+//! HOI4 Factory accounts: email, Discord, Google and GitHub sign-in, sessions, projects, roles and tenant
 //! isolation.
 //!
 //! * [`router`] exposes the HTTP API. Mount it at [`API_PREFIX`] (`/api/v1`).
@@ -28,6 +28,7 @@ pub mod picture;
 pub mod ratelimit;
 pub mod secrets;
 pub mod service;
+pub mod social;
 mod store;
 mod tenant;
 pub mod text;
@@ -37,7 +38,7 @@ pub mod tokens;
 pub const API_PREFIX: &str = "/api/v1";
 
 pub use clock::{Clock, ManualClock, SystemClock};
-pub use config::{AccountsConfig, Environment, GitHubOAuthConfig, Redacted};
+pub use config::{AccountsConfig, Environment, GitHubOAuthConfig, GoogleOAuthConfig, Redacted};
 pub use db::{Database, DatabaseSetupError, PoolSettings, PostureError, RolePosture, migrator};
 pub use error::{ApiError, RetryClass};
 pub use github::{GitHubClient, GitHubError, GitHubUser, HttpGitHubClient, UserToken};
@@ -48,7 +49,7 @@ pub use model::{Account, Member, Permission, Project, Role, Visibility};
 pub use ratelimit::{InMemoryRateLimiter, RateLimitConfig, RateLimiter, Rule};
 pub use secrets::{AesGcmSecretStore, SecretError, SecretStore};
 pub use service::{
-    AccountsDeps, AccountsState, ClientInfo, GitHubOutcome, Principal, SessionGrant, SetupError,
+    AccountsDeps, AccountsState, ClientInfo, Principal, SessionGrant, SetupError,
     SignedIn,
 };
 pub use tenant::TenantRepo;

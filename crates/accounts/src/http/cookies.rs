@@ -8,8 +8,8 @@ use crate::API_PREFIX;
 
 /// The session cookie: opaque random token, HttpOnly, SameSite=Lax, Secure outside development.
 pub const SESSION_COOKIE: &str = "hf_session";
-/// Anti-forgery state of an in-flight GitHub sign-in.
-pub const GITHUB_STATE_COOKIE: &str = "hf_gh_state";
+/// The nonce that binds a provider sign-in started on the website to this browser.
+pub const OAUTH_COOKIE: &str = "hf_oauth";
 
 fn base(
     name: &'static str,
@@ -38,20 +38,20 @@ pub fn clear_session_cookie(secure: bool) -> String {
         .to_string()
 }
 
-fn github_path() -> String {
-    format!("{API_PREFIX}/auth/github")
+fn oauth_path() -> String {
+    format!("{API_PREFIX}/auth")
 }
 
-/// Valid for ten minutes, sent only to the GitHub flow endpoints.
-pub fn github_state_cookie(value: &str, secure: bool) -> String {
-    base(GITHUB_STATE_COOKIE, value.to_owned(), secure, github_path())
+/// Valid for ten minutes, sent only to the `/auth` routes.
+pub fn oauth_cookie(value: &str, secure: bool) -> String {
+    base(OAUTH_COOKIE, value.to_owned(), secure, oauth_path())
         .max_age(Duration::minutes(10))
         .build()
         .to_string()
 }
 
-pub fn clear_github_state_cookie(secure: bool) -> String {
-    base(GITHUB_STATE_COOKIE, String::new(), secure, github_path())
+pub fn clear_oauth_cookie(secure: bool) -> String {
+    base(OAUTH_COOKIE, String::new(), secure, oauth_path())
         .max_age(Duration::ZERO)
         .build()
         .to_string()
@@ -96,8 +96,9 @@ mod tests {
     #[test]
     fn clearing_cookies_expire_immediately() {
         assert!(clear_session_cookie(true).contains("Max-Age=0"));
-        let gh = clear_github_state_cookie(false);
-        assert!(gh.contains("Max-Age=0") && gh.contains("Path=/api/v1/auth/github"));
+        let oauth = clear_oauth_cookie(false);
+        assert!(oauth.contains("Max-Age=0") && oauth.contains("Path=/api/v1/auth"));
+        assert!(!oauth.contains("Path=/api/v1/auth/"));
     }
 
     #[test]

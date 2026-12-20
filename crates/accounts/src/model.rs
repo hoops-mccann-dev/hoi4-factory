@@ -111,6 +111,7 @@ pub struct Account {
     /// while a Discord user is linked.
     pub support_sharing: bool,
     pub github_linked: bool,
+    pub google_linked: bool,
     pub has_password: bool,
     pub created_at: DateTime<Utc>,
 }

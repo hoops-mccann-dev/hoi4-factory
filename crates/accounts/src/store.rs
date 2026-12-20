@@ -11,6 +11,7 @@ use uuid::Uuid;
 use crate::error::ApiError;
 use crate::ids::{AccountId, SessionId};
 use crate::model::Account;
+use crate::social::{Attach, Identity, Provider};
 
 /// Everything about an account row, including the password hash. Never serialised.
 #[derive(Clone)]
@@ -20,6 +21,7 @@ pub(crate) struct AccountRow {
     pub email_verified_at: Option<DateTime<Utc>>,
     pub password_hash: Option<String>,
     pub github_user_id: Option<i64>,
+    pub google_sub: Option<String>,
     pub display_name: String,
     pub picture_version: Option<i64>,
     pub discord_user_id: Option<String>,
@@ -49,6 +51,7 @@ impl AccountRow {
             },
             support_sharing: self.support_sharing,
             github_linked: self.github_user_id.is_some(),
+            google_linked: self.google_sub.is_some(),
             has_password: self.password_hash.is_some(),
             created_at: self.created_at,
         }
@@ -63,7 +66,7 @@ impl AccountRow {
 /// Column list for queries over `accounts a`.
 const ACCOUNT_COLUMNS: &str = "a.id, a.email, a.email_verified_at, a.password_hash, a.github_user_id, \
      a.display_name, a.picture_version, a.discord_user_id, a.discord_username, a.discord_linked_at, \
-     a.support_sharing, a.created_at, a.disabled_at, a.deleted_at";
+     a.support_sharing, a.google_sub, a.created_at, a.disabled_at, a.deleted_at";
 
 fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
     Ok(AccountRow {
@@ -72,6 +75,7 @@ fn map_account(row: &PgRow) -> Result<AccountRow, sqlx::Error> {
         email_verified_at: row.try_get("email_verified_at")?,
         password_hash: row.try_get("password_hash")?,
         github_user_id: row.try_get("github_user_id")?,
+        google_sub: row.try_get("google_sub")?,
         display_name: row.try_get("display_name")?,
         picture_version: row.try_get("picture_version")?,
         discord_user_id: row.try_get("discord_user_id")?,
@@ -144,31 +148,49 @@ impl Store {
         }
     }
 
-    /// GitHub sign-in counts as verified, so the row is created verified.
-    pub async fn insert_github_account(
+    /// An account made by a provider sign-in. The provider verified the address, so the row is
+    /// created verified. A Discord sign-in also writes the Discord link.
+    pub async fn insert_identity_account(
         &self,
-        github_user_id: i64,
+        identity: &Identity,
         email: &str,
         display_name: &str,
         now: DateTime<Utc>,
     ) -> Result<AccountRow, ApiError> {
         let id = AccountId::new();
-        let result = sqlx::query(&format!(
-            "INSERT INTO accounts AS a (id, email, email_verified_at, github_user_id, display_name, created_at)
-             VALUES ($1, $2, $3, $4, $5, $3) RETURNING {ACCOUNT_COLUMNS}"
-        ))
-        .bind(id.0)
-        .bind(email)
-        .bind(now)
-        .bind(github_user_id)
-        .bind(display_name)
-        .fetch_one(&self.pool)
-        .await;
-        match result {
+        let insert = match identity.provider {
+            Provider::GitHub => {
+                "INSERT INTO accounts AS a (id, email, email_verified_at, display_name, created_at, github_user_id)
+                 VALUES ($1, $2, $3, $4, $3, $5::bigint)"
+            }
+            Provider::Google => {
+                "INSERT INTO accounts AS a (id, email, email_verified_at, display_name, created_at, google_sub)
+                 VALUES ($1, $2, $3, $4, $3, $5)"
+            }
+            Provider::Discord => {
+                "INSERT INTO accounts AS a (id, email, email_verified_at, display_name, created_at,
+                     discord_user_id, discord_username, discord_linked_at)
+                 VALUES ($1, $2, $3, $4, $3, $5, $6, $3)"
+            }
+        };
+        let sql = format!("{insert} RETURNING {ACCOUNT_COLUMNS}");
+        let mut query = sqlx::query(&sql)
+            .bind(id.0)
+            .bind(email)
+            .bind(now)
+            .bind(display_name)
+            .bind(&identity.subject);
+        if identity.provider == Provider::Discord {
+            query = query.bind(identity.username.as_deref().unwrap_or_default());
+        }
+        match query.fetch_one(&self.pool).await {
             Ok(row) => Ok(map_account(&row)?),
             Err(e) if unique_violation(&e) => Err(ApiError::conflict(
                 "account_exists",
-                "An account for this GitHub user or email address already exists.",
+                format!(
+                    "An account for this {} user or email address already exists.",
+                    identity.provider.label()
+                ),
             )),
             Err(e) => Err(e.into()),
         }
@@ -184,14 +206,21 @@ impl Store {
         Ok(row.as_ref().map(map_account).transpose()?)
     }
 
-    pub async fn find_by_github_id(
+    /// The account a provider identity is attached to.
+    pub async fn find_by_identity(
         &self,
-        github_user_id: i64,
+        provider: Provider,
+        subject: &str,
     ) -> Result<Option<AccountRow>, ApiError> {
+        let condition = match provider {
+            Provider::GitHub => "a.github_user_id = $1::bigint",
+            Provider::Google => "a.google_sub = $1",
+            Provider::Discord => "a.discord_user_id = $1",
+        };
         let row = sqlx::query(&format!(
-            "SELECT {ACCOUNT_COLUMNS} FROM accounts a WHERE a.github_user_id = $1"
+            "SELECT {ACCOUNT_COLUMNS} FROM accounts a WHERE {condition}"
         ))
-        .bind(github_user_id)
+        .bind(subject)
         .fetch_optional(&self.pool)
         .await?;
         Ok(row.as_ref().map(map_account).transpose()?)
@@ -218,42 +247,51 @@ impl Store {
         Ok(())
     }
 
-    /// Links a GitHub identity to an existing account and verifies it. When the account was
-    /// never verified, the password is removed and every session ended: anyone who registered
-    /// the address before its real owner proved ownership through GitHub loses access.
-    pub async fn link_github(
+    /// Attaches a provider identity to an existing account. A Discord identity is the Discord
+    /// link, and a different Discord user than before turns support sharing off.
+    ///
+    /// [`Attach::Link`] leaves the address as it is: the provider proved nothing about it.
+    /// [`Attach::VerifiedEmail`] marks it verified, because the provider verified the same
+    /// address. [`Attach::TakeOver`] does that for an account that never proved the address:
+    /// the password is removed and every session and mail token ended, so whoever registered
+    /// the address before its real owner signed in loses access.
+    pub async fn attach_identity(
         &self,
         id: AccountId,
-        github_user_id: i64,
+        identity: &Identity,
         now: DateTime<Utc>,
-        reset_unverified_credentials: bool,
+        attach: Attach,
     ) -> Result<(), ApiError> {
+        let set_identity = match identity.provider {
+            Provider::GitHub => "github_user_id = $2::bigint",
+            Provider::Google => "google_sub = $2",
+            Provider::Discord => {
+                "support_sharing = CASE WHEN discord_user_id = $2 THEN support_sharing ELSE false END,
+                 discord_user_id = $2, discord_username = $4, discord_linked_at = $3"
+            }
+        };
+        let set_email = match attach {
+            Attach::Link => "",
+            Attach::VerifiedEmail => ", email_verified_at = COALESCE(email_verified_at, $3)",
+            Attach::TakeOver => ", email_verified_at = $3, password_hash = NULL",
+        };
+        let sql = format!("UPDATE accounts SET {set_identity}{set_email} WHERE id = $1 AND $3::timestamptz IS NOT NULL");
         let mut tx = self.pool.begin().await?;
-        let result = if reset_unverified_credentials {
-            sqlx::query(
-                "UPDATE accounts SET github_user_id = $2, email_verified_at = $3, password_hash = NULL WHERE id = $1",
-            )
-        } else {
-            sqlx::query(
-                "UPDATE accounts SET github_user_id = $2, email_verified_at = COALESCE(email_verified_at, $3) WHERE id = $1",
-            )
+        let mut query = sqlx::query(&sql)
+            .bind(id.0)
+            .bind(&identity.subject)
+            .bind(now);
+        if identity.provider == Provider::Discord {
+            query = query.bind(identity.username.as_deref().unwrap_or_default());
         }
-        .bind(id.0)
-        .bind(github_user_id)
-        .bind(now)
-        .execute(&mut *tx)
-        .await;
-        match result {
+        match query.execute(&mut *tx).await {
             Ok(_) => {}
             Err(e) if unique_violation(&e) => {
-                return Err(ApiError::conflict(
-                    "github_already_linked",
-                    "This GitHub account is already linked to another account.",
-                ));
+                return Err(identity.provider.already_linked());
             }
             Err(e) => return Err(e.into()),
         }
-        if reset_unverified_credentials {
+        if attach == Attach::TakeOver {
             for table in [
                 "sessions",
                 "email_verification_tokens",
@@ -369,6 +407,13 @@ impl Store {
             .execute(&self.pool)
             .await?
             .rows_affected();
+        }
+        for table in ["oauth_signin_states", "oauth_handoffs"] {
+            removed += sqlx::query(&format!("DELETE FROM {table} WHERE expires_at <= $1"))
+                .bind(now)
+                .execute(&self.pool)
+                .await?
+                .rows_affected();
         }
         Ok(removed)
     }
