@@ -717,7 +717,12 @@ async fn return_to_is_kept_on_our_origins_only() {
         let url = start.location().unwrap();
         let code = s.fake.consent(
             &url,
-            P::Google.user(&Uuid::new_v4().simple().to_string(), "r@example.org", true),
+            // A new person each round: the same address under a new Google user is an email conflict.
+            P::Google.user(
+                &Uuid::new_v4().simple().to_string(),
+                &format!("r-{}@example.org", Uuid::new_v4().simple()),
+                true,
+            ),
         );
         let resp = client
             .get(&s.callback_path(P::Google, &code, &param(&url, "state")))
