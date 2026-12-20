@@ -377,11 +377,11 @@ ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`
 // ---- pages
 const staticPages = {
   "chaosx-bot": {
-    lead: "The community bot in our Discord server. Ask it a question there and it answers in the channel.",
+    lead: "The community bot in our Discord server. Ask it about Chaos Redux or any HOI4 Factory tool and it answers in the channel.",
     body: `<p>ChaosX Bot is the community bot of our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>. You ask it with a slash command or by mentioning it, and it answers in the channel, so everyone can read the answer. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
 <h2 id="what-it-can-do">What it can do</h2>
 <ul>
-<li><strong>Answer questions.</strong> Type <code>/ask</code>, or write <code>@ChaosX</code> and your question. <code>/help</code> lists every command.</li>
+<li><strong>Answer questions.</strong> Ask about Chaos Redux or any HOI4 Factory tool: HOI4 Agentic Setup, the kit, HOI4 Agent Tools, HOI4 Imagegen, HOI4 Live Tools and 3D models. Type <code>/ask</code>, or write <code>@ChaosX</code> and your question. <code>/help</code> lists every command.</li>
 <li><strong>Show previews.</strong> <code>/preview</code> draws a focus tree, an event chain, a technology tree or an interface window with HOI4 Agent Tools.</li>
 <li><strong>Search the game documentation.</strong> <code>/docs</code> searches the game's own documentation and the Paradox wiki.</li>
 <li><strong>Report a bug.</strong> <code>/issue</code> opens a short form, looks for the same problem among the open and closed issues, and publishes the report when it is new and complete.</li>
@@ -391,7 +391,7 @@ const staticPages = {
 <ul>
 <li>It works only in our Discord server, not in direct messages.</li>
 <li>Each person can ask up to 10 questions an hour, of up to 600 characters each.</li>
-<li>Today it answers questions about the Chaos Redux mod and the server, and turns down questions that are off topic or unsafe.</li>
+<li>It answers questions about Chaos Redux, the HOI4 Factory tools and the server, and turns down questions that are off topic or unsafe.</li>
 <li>It does not act on the server for you. Admin commands only work for the server owner.</li>
 </ul>
 <h2 id="reach-it">How to reach it</h2>
