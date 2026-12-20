@@ -77,16 +77,26 @@
         <p class="fieldhelp">Link your Discord account so ChaosX Bot knows who you are. Then, if you get stuck and ask in our Discord, you do not have to explain your setup from scratch.</p>
         <p id="d-soon" class="dsoon" hidden>Linking Discord is not available yet. It comes with the next update of the accounts service.</p>
         <div id="d-off" class="acactions"><button id="d-link" class="btn" type="button">Link Discord</button></div>
-        <div id="d-on" hidden>
-          <p class="dname"><strong id="d-user"></strong> <span id="d-since" class="fieldhelp"></span> <button id="d-unlink" class="linkbtn" type="button">Unlink</button></p>
-          <label class="dswitch"><input id="d-share" type="checkbox" role="switch" aria-describedby="d-share-help"><span>Let ChaosX Bot see my setup state to help me</span></label>
-          <p id="d-share-help" class="fieldhelp">When you ask for help in Discord, the bot can read your setup progress, chosen tools, recent errors and your agent's saved preferences. It answers you privately. Turn this off at any time.</p>
-          <details class="dwhat"><summary>Exactly what it can read</summary>
-            <p>When the switch is on: your display name, your Setup defaults, your agent's saved preferences, and for each synced project its name, its folder name, when it last synced, and its setup progress with recent errors.</p>
-            <p>Never: your email address, your sessions and devices, your picture, your password, the remotes and paths in a project's settings, or the anonymous usage counts.</p>
-          </details>
-          <p class="fieldhelp">Anonymous usage counts are a separate setting in HOI4 Agentic Setup on each computer. This switch does not change it.</p>
-          <div id="d-reads" class="dreads"><p class="preflabel">ChaosX Bot read your setup state</p><ul id="d-readlist"></ul><p id="d-noreads" class="fieldhelp">Not yet.</p></div>
+        <div id="d-on" class="don" hidden>
+          <div class="dcard">
+            <span class="davatar" aria-hidden="true"><svg class="icon"><use href="#i-discord"/></svg></span>
+            <div class="dwho"><strong id="d-user"></strong><span id="d-since"></span></div>
+            <button id="d-unlink" class="btn dunlink" type="button">Unlink</button>
+          </div>
+          <div class="dpanel">
+            <label class="dswitch"><input id="d-share" type="checkbox" role="switch" aria-describedby="d-share-help"><span>Let ChaosX Bot see my setup state to help me</span></label>
+            <p id="d-share-help" class="fieldhelp">When you ask for help, the bot can read your setup progress, chosen tools, recent errors and your agent's saved preferences. It answers you privately. Turn this off at any time.</p>
+            <details class="dwhat"><summary>Exactly what it can read</summary>
+              <p>When the switch is on: your display name, your Setup defaults, your agent's saved preferences, and for each synced project its name, its folder name, when it last synced, and its setup progress with recent errors.</p>
+              <p>Never: your email address, your sessions and devices, your picture, your password, the remotes and paths in a project's settings, or the anonymous usage counts.</p>
+            </details>
+          </div>
+          <div id="d-reads" class="dreads">
+            <p class="preflabel">Recent reads by ChaosX Bot</p>
+            <ul id="d-readlist" class="dreadlist"></ul>
+            <p id="d-noreads" class="fieldhelp">None yet.</p>
+          </div>
+          <p class="dnote">Anonymous usage counts are a separate setting in HOI4 Agentic Setup on each computer. This switch does not change them.</p>
         </div>
         <p id="d-error" class="autherr" role="alert" hidden></p>
       </div>

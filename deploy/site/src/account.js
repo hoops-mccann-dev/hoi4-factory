@@ -601,13 +601,23 @@
     $('d-share').checked = !!account.support_sharing;
     loadReads();
   }
+  // What read the setup state, in words: the service records a short context tag with each read.
+  var READ_LABELS = { 'assistant:site': 'Chat on the website', 'assistant:web': 'Chat in the browser edition', 'assistant:desktop': 'Chat in the app', 'link-status': 'Discord link check' };
+  function readLabel(context) {
+    if (!context) return 'Help in Discord';
+    if (READ_LABELS[context]) return READ_LABELS[context];
+    if (context.indexOf('assistant:') === 0) return 'Chat';
+    return 'Help in Discord';
+  }
   function loadReads() {
     api('GET', '/account/support-reads').then(function (r) {
       var reads = r.ok && r.data && Array.isArray(r.data.reads) ? r.data.reads : [];
       var list = $('d-readlist'); list.textContent = '';
-      reads.slice(0, 10).forEach(function (x) {
+      reads.slice(0, 5).forEach(function (x) {
         var li = document.createElement('li');
-        li.textContent = date(x.at) + ', ' + ago(x.at) + (x.context ? ' (' + x.context + ')' : '');
+        var what = document.createElement('span'); what.className = 'what'; what.textContent = readLabel(x.context);
+        var when = document.createElement('time'); when.dateTime = x.at; when.title = date(x.at); when.textContent = ago(x.at);
+        li.appendChild(what); li.appendChild(when);
         list.appendChild(li);
       });
       show($('d-noreads'), !reads.length);

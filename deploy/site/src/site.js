@@ -153,7 +153,7 @@
 
 })();
 
-// Home "What you can build": arrows page the row by its visible width, and are off at the ends.
+// Home side-scrolling rows (the videos): arrows page the row by its visible width, and are off at the ends.
 document.querySelectorAll('[data-carousel]').forEach(function (box) {
   var track = box.querySelector('.track'), prev = box.querySelector('.cprev'), next = box.querySelector('.cnext');
   if (!track || !prev || !next) return;
@@ -163,7 +163,7 @@ document.querySelectorAll('[data-carousel]').forEach(function (box) {
     next.disabled = track.scrollLeft >= max;
   }
   function page(dir) {
-    var tile = track.querySelector('.tile');
+    var tile = track.firstElementChild;
     var step = tile ? tile.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
     var per = Math.max(1, Math.round((track.clientWidth + 1) / step));
     track.scrollBy({ left: dir * per * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
