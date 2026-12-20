@@ -52,7 +52,8 @@ pub use extract::{ApiJson, ClientIp};
 /// | `GET /account/support-reads` | When the support bot read the setup state |
 /// | `PUT /sync/projects/{id}/support-state` | Setup's support state of one project, last write wins |
 /// | `GET /support/discord/{discord_user_id}` | The support bot's read, with its service token |
-/// | `POST /assistant/messages`, `GET`, `DELETE /assistant/conversation` | The ChaosX assistant, forwarded to the bot |
+/// | `POST /assistant/messages`, `GET`, `DELETE /assistant/conversation` | The ChaosX assistant, forwarded to the bot (`chat_id` picks one chat) |
+/// | `GET`, `POST /assistant/chats` | The caller's ChaosX chats, newest first; start a new one |
 /// | `POST /account/password` | Change the password, end every other session |
 /// | `GET /account/sessions`, `DELETE /account/sessions/{id}` | List, end one session |
 /// | `GET /account/export` | One JSON document with everything held about the account |
@@ -118,6 +119,10 @@ fn base_routes() -> Router<AccountsState> {
         .route(
             "/assistant/conversation",
             get(assistant::conversation).delete(assistant::clear),
+        )
+        .route(
+            "/assistant/chats",
+            get(assistant::chats).post(assistant::new_chat),
         )
         .route("/account/password", post(account::change_password))
         .route("/account/sessions", get(account::list_sessions))

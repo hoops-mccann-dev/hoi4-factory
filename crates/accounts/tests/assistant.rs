@@ -1,7 +1,8 @@
 //! The assistant routes forward a signed-in caller's messages to the bot, add who is asking
 //! from the session (never from the body), add the support state only while sharing is on,
 //! pass the bot's answers through, answer 503 while the bot is away, and ask the bot to forget
-//! a deleted account.
+//! a deleted account. A well-formed `chat_id` goes along on every route, a malformed one never
+//! reaches the bot, and the chat list and new chat pass through like the rest.
 
 mod common;
 
@@ -23,6 +24,8 @@ struct Seen {
     posts: Vec<Value>,
     gets: Vec<std::collections::HashMap<String, String>>,
     deletes: Vec<std::collections::HashMap<String, String>>,
+    chat_lists: Vec<std::collections::HashMap<String, String>>,
+    chat_creates: Vec<Value>,
 }
 
 type Shared = Arc<Mutex<Seen>>;
@@ -70,6 +73,26 @@ async fn fake_bot() -> (String, Shared) {
         seen.lock().unwrap().deletes.push(q);
         StatusCode::NO_CONTENT
     }
+    async fn list_chats(
+        State(seen): State<Shared>,
+        Query(q): Query<std::collections::HashMap<String, String>>,
+    ) -> Json<Value> {
+        seen.lock().unwrap().chat_lists.push(q);
+        Json(json!({
+            "chats": [{"id": "c2", "title": "Second", "updated_at": "2026-12-20T10:00:00.000000Z", "message_count": 2}],
+            "limits": {"hour_left": 8, "day_left": 8, "daily": 8}
+        }))
+    }
+    async fn create_chat(
+        State(seen): State<Shared>,
+        Json(body): Json<Value>,
+    ) -> (StatusCode, Json<Value>) {
+        seen.lock().unwrap().chat_creates.push(body);
+        (
+            StatusCode::CREATED,
+            Json(json!({"chat_id": "c3", "chat": {"id": "c3", "title": "", "message_count": 0}})),
+        )
+    }
     let seen: Shared = Arc::default();
     let app = Router::new()
         .route("/v1/assistant/messages", post(post_message))
@@ -77,6 +100,7 @@ async fn fake_bot() -> (String, Shared) {
             "/v1/assistant/conversation",
             get(get_conv).delete(delete_conv),
         )
+        .route("/v1/assistant/chats", get(list_chats).post(create_chat))
         .with_state(seen.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr: SocketAddr = listener.local_addr().unwrap();
@@ -282,4 +306,141 @@ async fn without_the_bot_the_routes_answer_503() {
         )
         .await;
     assert!(resp.status < 300, "{}", resp.text);
+}
+
+#[tokio::test]
+async fn chats_are_listed_created_and_picked_by_id() {
+    let (url, seen) = fake_bot().await;
+    let app = TestApp::builder()
+        .config(move |cfg| {
+            cfg.assistant_url = url;
+            cfg.assistant_token = Some(factory_accounts::Redacted(TOKEN.to_owned()));
+        })
+        .build()
+        .await;
+    let (client, token, id) = signup_token(&app, "chats@example.org").await;
+
+    // Signed out: no chat list.
+    let resp = app
+        .client()
+        .send("GET", "/api/v1/assistant/chats", None, &[])
+        .await;
+    assert_eq!(resp.status, 401);
+
+    // The list and a new chat pass through, not cached, for the session's account.
+    let resp = client
+        .bearer("GET", "/api/v1/assistant/chats", &token, None)
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(resp.body["chats"][0]["id"], "c2");
+    assert_eq!(resp.body["limits"]["daily"], 8);
+    assert_eq!(resp.headers[header::CACHE_CONTROL], "no-store");
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/chats",
+            &token,
+            Some(json!({"account_id": "someone-else"})),
+        )
+        .await;
+    assert_eq!(resp.status, 201, "{}", resp.text);
+    assert_eq!(resp.body["chat_id"], "c3");
+    assert_eq!(resp.headers[header::CACHE_CONTROL], "no-store");
+
+    // A chat id goes along on send, read and delete; a number is passed as text.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "in chat two", "chat_id": "c2"})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "numbered", "chat_id": 7})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let resp = client
+        .bearer(
+            "GET",
+            "/api/v1/assistant/conversation?limit=20&chat_id=c2",
+            &token,
+            None,
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let resp = client
+        .bearer(
+            "DELETE",
+            "/api/v1/assistant/conversation?chat_id=c2",
+            &token,
+            None,
+        )
+        .await;
+    assert_eq!(resp.status, 204, "{}", resp.text);
+    // An empty chat_id is no chat id: the whole thread.
+    let resp = client
+        .bearer(
+            "GET",
+            "/api/v1/assistant/conversation?chat_id=",
+            &token,
+            None,
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    {
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.chat_lists[0]["account_id"], id);
+        assert_eq!(seen.chat_creates[0]["account_id"], id.as_str());
+        assert_eq!(seen.posts[0]["chat_id"], "c2");
+        assert_eq!(seen.posts[0]["account_id"], id.as_str());
+        assert_eq!(seen.posts[1]["chat_id"], "7");
+        assert_eq!(seen.gets[0]["chat_id"], "c2");
+        assert_eq!(seen.gets[0]["limit"], "20");
+        assert_eq!(seen.deletes[0]["chat_id"], "c2");
+        assert_eq!(seen.deletes[0]["account_id"], id);
+        assert!(!seen.gets[1].contains_key("chat_id"));
+    }
+
+    // A malformed chat id is refused here and never reaches the bot.
+    let before = {
+        let s = seen.lock().unwrap();
+        (s.posts.len(), s.gets.len(), s.deletes.len())
+    };
+    for bad in [
+        json!("../x"),
+        json!("a b"),
+        json!(true),
+        json!({"id": 1}),
+        json!(-3),
+    ] {
+        let resp = client
+            .bearer(
+                "POST",
+                "/api/v1/assistant/messages",
+                &token,
+                Some(json!({"message": "hi", "chat_id": bad})),
+            )
+            .await;
+        assert_eq!(resp.status, 400, "{}", resp.text);
+    }
+    let long = "x".repeat(65);
+    for path in [
+        "/api/v1/assistant/conversation?chat_id=a%20b".to_owned(),
+        "/api/v1/assistant/conversation?chat_id=..%2Fx".to_owned(),
+        format!("/api/v1/assistant/conversation?chat_id={long}"),
+    ] {
+        let resp = client.bearer("GET", &path, &token, None).await;
+        assert_eq!(resp.status, 400, "{}", resp.text);
+        let resp = client.bearer("DELETE", &path, &token, None).await;
+        assert_eq!(resp.status, 400, "{}", resp.text);
+    }
+    let s = seen.lock().unwrap();
+    assert_eq!((s.posts.len(), s.gets.len(), s.deletes.len()), before);
 }
