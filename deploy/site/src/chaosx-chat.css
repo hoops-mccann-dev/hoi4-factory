@@ -10,10 +10,11 @@
 .cx-root li { padding: 0; }
 .cx-head { flex: none; }
 .cx-launch { display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; padding: 0; border: 1px solid rgba(255, 255, 255, .14); border-radius: 50%; color: #fff; cursor: pointer;
-  background: linear-gradient(135deg, var(--cx-accent), var(--cx-violet)); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+  background: linear-gradient(135deg, #3f55c9, #6a45d1); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+.cx-launch .cx-i-down, .cx-root.open .cx-launch .cx-i-chat { display: none; }
+.cx-root.open .cx-launch .cx-i-down { display: block; }
 .cx-launch svg, .cx-close svg, .cx-send svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cx-launch:focus-visible, .cx-root button:focus-visible, .cx-root a:focus-visible, .cx-root textarea:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
-.cx-root.open .cx-launch { opacity: .85; }
 .cx-panel { position: absolute; right: 0; bottom: 64px; display: flex; flex-direction: column; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 120px)); overflow: hidden;
   background: var(--cx-bg); border: 1px solid var(--cx-line); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
 .cx-head { display: flex; align-items: center; gap: 8px; padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--cx-line); }
