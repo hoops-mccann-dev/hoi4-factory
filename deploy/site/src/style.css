@@ -1084,7 +1084,7 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 @media (max-width: 600px) { .pref { flex-direction: column; align-items: stretch; } .prefctl { justify-content: space-between; } .pref select { flex: 1; min-width: 0; } }
 .fieldhelp { display: block; margin-top: var(--space-1); color: var(--color-text-soft); font-size: var(--fs-sm); }
 .preftext .preflabel { color: var(--color-text-strong); font-weight: var(--fw-semibold); font-size: var(--fs-md); }
-.pref select { width: 15rem; }
+.pref select { width: 20.5rem; }
 @media (max-width: 600px) { .pref select { width: auto; } }
 /* one companion beside a page title, only where wide screens leave room */
 .mascot-page { display: none; }
@@ -1097,7 +1097,7 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 }
 /* a multi-select dropdown that looks like the page's other dropdowns */
 .msel { position: relative; }
-.mselbtn { display: flex; align-items: center; gap: var(--space-2); width: 15rem; height: 44px; padding: 0 var(--space-3); font: inherit; color: var(--color-text-strong); text-align: left; background: var(--color-code); border: var(--border-w) solid var(--color-line-strong); border-radius: var(--radius-md); cursor: pointer; }
+.mselbtn { display: flex; align-items: center; gap: var(--space-2); width: 20.5rem; height: 44px; padding: 0 var(--space-3); font: inherit; color: var(--color-text-strong); text-align: left; background: var(--color-code); border: var(--border-w) solid var(--color-line-strong); border-radius: var(--radius-md); cursor: pointer; }
 .mselbtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .mselsum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mselchev { flex: none; width: 16px; height: 16px; color: var(--color-text-soft); transition: transform .15s; }
@@ -1178,3 +1178,35 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
   .cnext { right: -10px; }
 }
 @media (max-width: 600px) { .tiles.track { grid-auto-columns: calc((100% - var(--space-3)) / 2); } .cbtn { width: 40px; height: 40px; margin-top: -20px; } }
+
+/* More of the companion down the page, on alternating sides, only in space the content leaves empty.
+   Decorative (alt="", aria-hidden), lazy, absolutely placed so nothing moves when it loads.
+   perch: standing on the top edge of a block, in the empty end of its heading row.
+   inside: in the empty side of a wide card, vertically centred.
+   aside: in the page margin beside a column, sized to the margin; off where the margin is too narrow. */
+.needinner { position: relative; display: grid; justify-items: center; gap: var(--space-3); width: min(44rem, 100%); margin-inline: auto; }
+.mascot-peek { display: none; }
+@media (min-width: 900px) {
+  .has-mascot { position: relative; }
+  .mascot-peek { position: absolute; z-index: 1; height: auto; max-width: none; pointer-events: none; user-select: none; }
+  .mascot-peek.flip { scale: -1 1; }
+  .mascot-peek.perch { display: block; bottom: calc(100% - 4px); width: 118px; }
+  .mascot-peek.perch.right { right: var(--space-4); }
+  .mascot-peek.perch.left { left: var(--space-4); }
+}
+@media (min-width: 1180px) {
+  .mascot-peek.inside { display: block; top: 50%; transform: translateY(-50%); width: min(150px, calc((100% - 50rem) / 2 - var(--space-5))); }
+  .mascot-peek.inside.left { left: var(--space-5); }
+  .mascot-peek.inside.right { right: var(--space-5); }
+}
+@media (min-width: 1240px) {
+  .mascot-peek.aside { display: block; bottom: 0; width: min(176px, calc((100vw - 60rem) / 2 - 56px)); }
+  .mascot-peek.aside.mid { bottom: auto; top: 50%; transform: translateY(-50%); }
+  .mascot-peek.aside.left { right: calc(100% + var(--space-4)); }
+  .mascot-peek.aside.right { left: calc(100% + var(--space-4)); }
+}
+/* A gentle entrance when it scrolls into view (site.js marks it), never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .mascots-anim .mascot-peek { opacity: 0; translate: 0 14px; transition: opacity .6s ease-out, translate .6s ease-out; }
+  .mascots-anim .mascot-peek.seen { opacity: 1; translate: 0 0; }
+}
