@@ -474,6 +474,7 @@ mod tests {
     #[test]
     fn discord_and_the_support_token_are_read_from_the_environment() {
         let env = |k: &str| match k {
+            "FACTORY_ENV" => Some("development".to_owned()),
             "FACTORY_DISCORD_CLIENT_ID" => Some("1234".to_owned()),
             "FACTORY_DISCORD_CLIENT_SECRET" => Some("discord-secret-value".to_owned()),
             "FACTORY_DISCORD_REDIRECT_URI" => {
@@ -490,10 +491,21 @@ mod tests {
         );
         assert!(!format!("{cfg:?}").contains("discord-secret-value"));
         assert_eq!(cfg.support_token_sha256, Some(vec![0xab; 32]));
-        let half = |k: &str| (k == "FACTORY_DISCORD_CLIENT_ID").then(|| "1".to_owned());
-        assert!(AccountsConfig::from_lookup(half).is_err());
-        let bad = |k: &str| (k == "FACTORY_SUPPORT_TOKEN_SHA256").then(|| "xyz".to_owned());
-        assert!(AccountsConfig::from_lookup(bad).is_err());
+        let dev = |k: &str, key: &str, v: &str| match k {
+            "FACTORY_ENV" => Some("development".to_owned()),
+            _ if k == key => Some(v.to_owned()),
+            _ => None,
+        };
+        let half = |k: &str| dev(k, "FACTORY_DISCORD_CLIENT_ID", "1");
+        assert!(matches!(
+            AccountsConfig::from_lookup(half),
+            Err(ConfigError::Invalid("FACTORY_DISCORD_CLIENT_ID", _))
+        ));
+        let bad = |k: &str| dev(k, "FACTORY_SUPPORT_TOKEN_SHA256", "xyz");
+        assert!(matches!(
+            AccountsConfig::from_lookup(bad),
+            Err(ConfigError::Invalid("FACTORY_SUPPORT_TOKEN_SHA256", _))
+        ));
     }
 
     #[test]

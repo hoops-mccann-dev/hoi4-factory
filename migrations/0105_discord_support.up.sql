@@ -23,6 +23,8 @@ CREATE TABLE discord_link_states (
     expires_at timestamptz NOT NULL
 );
 CREATE INDEX discord_link_states_expires_idx ON discord_link_states (expires_at);
+CREATE INDEX discord_link_states_account_idx ON discord_link_states (account_id);
+CREATE INDEX discord_link_states_session_idx ON discord_link_states (session_id);
 GRANT SELECT, INSERT, UPDATE, DELETE ON discord_link_states TO factory_app;
 
 ALTER TABLE sync_projects
