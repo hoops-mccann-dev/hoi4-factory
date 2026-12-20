@@ -332,13 +332,17 @@ async fn the_bot_reads_only_shared_state_with_its_token_and_every_read_is_logged
     assert_eq!(resp.status, 200, "{}", resp.text);
     assert_eq!(resp.body["display_name"], "helped");
     assert_eq!(resp.body["preferences"]["assistant"], "claude");
+    // The agent preferences are part of what the person agreed to share.
+    assert_eq!(
+        resp.body["preferences"]["learning_profile"]["entries"][0]["text"],
+        "private-learning-entry"
+    );
     assert_eq!(resp.body["projects"][0]["name"], "My mod");
     assert_eq!(
         resp.body["projects"][0]["support_state"]["last_errors"][0]["signature"],
         "NODE_UNSUPPORTED"
     );
     for leak in [
-        "private-learning-entry",
         "helped@example.org",
         "secret@example.org",
         "C:/Users",

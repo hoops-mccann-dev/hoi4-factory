@@ -36,10 +36,6 @@ pub const SUPPORT_STATE_SCHEMA: i64 = 1;
 /// Reads kept in the log the account holder sees.
 const SUPPORT_READS_KEPT: i64 = 50;
 const MAX_CONTEXT_CHARS: usize = 200;
-/// Preference keys the bot never sees. `learning_profile` (the agent preferences Setup syncs
-/// on its own opt-in) stays out until the maintainer decides otherwise.
-const BOT_HIDDEN_PREFERENCES: &[&str] = &["learning_profile"];
-
 /// The HTTP client for Discord's token and user endpoints.
 pub(crate) struct DiscordClient {
     config: DiscordOAuthConfig,
@@ -462,18 +458,12 @@ impl AccountsState {
 
         let now = self.now();
         let mut tx = self.scoped(account).begin().await?;
-        let mut preferences: Value =
+        let preferences: Value =
             sqlx::query_scalar("SELECT preferences FROM account_preferences WHERE account_id = $1")
                 .bind(account.0)
                 .fetch_optional(&mut *tx)
                 .await?
                 .unwrap_or_else(|| json!({}));
-        // Keys the person has not agreed to show the bot stay out of its answer.
-        if let Some(map) = preferences.as_object_mut() {
-            for key in BOT_HIDDEN_PREFERENCES {
-                map.remove(*key);
-            }
-        }
         // Never `config`, `preferences` or `git_remote` of a project: they may hold remotes
         // and paths.
         let rows = sqlx::query(
