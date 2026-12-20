@@ -555,6 +555,107 @@ async fn a_verified_address_takes_over_an_account_that_never_proved_it() {
     );
 }
 
+/// Gives an account a GitHub identity and a Discord link with sharing on, as a squatter could
+/// through the link flows before proving the address.
+async fn plant_identities(app: &TestApp, account: factory_accounts::AccountId) {
+    sqlx::query(
+        "UPDATE accounts SET github_user_id = 4242, discord_user_id = '9090',
+             discord_username = 'squatter', discord_linked_at = now(), support_sharing = true
+         WHERE id = $1",
+    )
+    .bind(account.0)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_take_over_removes_the_identities_a_squatter_linked() {
+    let s = setup(P::Google).await;
+    let squatter = s.app.user("owner.two@example.org").await;
+    plant_identities(&s.app, squatter.id).await;
+    let client = s.app.client();
+    let resp = s
+        .web(
+            P::Google,
+            &client,
+            P::Google.user("701000", "owner.two@example.org", true),
+        )
+        .await;
+    assert_eq!(resp.location().as_deref(), Some(LANDING), "{}", resp.text);
+    let account = &client.get("/api/v1/auth/me").await.body["account"];
+    assert_eq!(account["id"], squatter.id.to_string());
+    assert_eq!(account["google_linked"], true);
+    assert_eq!(account["github_linked"], false, "the planted GitHub is gone");
+    assert!(account["discord"].is_null(), "the planted Discord is gone");
+    assert_eq!(account["support_sharing"], false);
+}
+
+#[tokio::test]
+async fn a_first_proof_by_reset_mail_removes_the_identities_a_squatter_linked() {
+    let s = setup(P::Google).await;
+    let squatter = s.app.user("owner.three@example.org").await;
+    plant_identities(&s.app, squatter.id).await;
+    // The owner of the mailbox resets the password.
+    let client = factory_accounts::ClientInfo {
+        ip: "198.51.100.9",
+        user_agent: None,
+    };
+    s.app
+        .state
+        .request_password_reset("owner.three@example.org", &client)
+        .unwrap()
+        .await
+        .unwrap();
+    let mail = s
+        .app
+        .mailer
+        .sent()
+        .into_iter()
+        .rev()
+        .find(|m| m.subject.contains("Reset"))
+        .expect("reset mail");
+    let owner = s.app.client();
+    let done = owner
+        .post(
+            "/api/v1/auth/password-reset/confirm",
+            json!({"token": token_from_mail(&mail), "new_password": "a brand new passphrase"}),
+        )
+        .await;
+    assert!(done.status < 300, "{}", done.text);
+    let row: (Option<i64>, Option<String>, bool) = sqlx::query_as(
+        "SELECT github_user_id, discord_user_id, support_sharing FROM accounts WHERE id = $1",
+    )
+    .bind(squatter.id.0)
+    .fetch_one(&s.app.db.admin)
+    .await
+    .unwrap();
+    assert_eq!(row, (None, None, false));
+    // A verified account keeps its identities through a reset.
+    let verified = s.verified_user("kept@example.org").await;
+    plant_identities(&s.app, verified.id).await;
+    s.app
+        .state
+        .request_password_reset("kept@example.org", &client)
+        .unwrap()
+        .await
+        .unwrap();
+    let mail = s.app.mailer.last_to("kept@example.org").unwrap();
+    owner
+        .post(
+            "/api/v1/auth/password-reset/confirm",
+            json!({"token": token_from_mail(&mail), "new_password": "another new passphrase"}),
+        )
+        .await;
+    let kept: Option<i64> =
+        sqlx::query_scalar("SELECT github_user_id FROM accounts WHERE id = $1")
+            .bind(verified.id.0)
+            .fetch_one(&s.app.db.admin)
+            .await
+            .unwrap();
+    assert_eq!(kept, Some(4242));
+}
+
 #[tokio::test]
 async fn discord_sign_in_never_replaces_another_linked_discord_user() {
     let s = setup(P::Discord).await;
@@ -790,7 +891,11 @@ async fn an_app_start_needs_a_loopback_or_our_redirect_and_an_s256_challenge() {
     ] {
         let resp = start(bad, &challenge, None).await;
         assert_eq!(resp.status, 400, "{bad} was accepted");
-        assert_eq!(resp.body["error"]["field"], "redirect_uri", "{bad}");
+        assert_eq!(
+            resp.body["error"]["affected_ids"]["field"],
+            "redirect_uri",
+            "{bad}"
+        );
     }
     let plain = start("http://127.0.0.1:1/cb", &challenge, Some("plain")).await;
     assert_eq!(plain.status, 400);

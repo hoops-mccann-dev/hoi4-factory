@@ -9,8 +9,12 @@
 -- the signed-in account and session that started it.
 -- oauth_handoffs holds the hash of each single-use hand-over code for five minutes. Redeeming it
 -- with the app's verifier issues the session, so no session token is ever stored here.
+-- An account needs a way to sign in: a password or any provider identity.
 ALTER TABLE accounts
-    ADD COLUMN google_sub text UNIQUE CHECK (char_length(google_sub) BETWEEN 1 AND 255);
+    ADD COLUMN google_sub text UNIQUE CHECK (char_length(google_sub) BETWEEN 1 AND 255),
+    DROP CONSTRAINT accounts_has_credential,
+    ADD CONSTRAINT accounts_has_credential CHECK (password_hash IS NOT NULL
+        OR github_user_id IS NOT NULL OR google_sub IS NOT NULL OR discord_user_id IS NOT NULL);
 
 CREATE TABLE oauth_signin_states (
     state_hash      bytea PRIMARY KEY,

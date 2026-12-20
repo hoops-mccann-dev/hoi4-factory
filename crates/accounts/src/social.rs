@@ -155,6 +155,16 @@ fn state_mismatch() -> ApiError {
     )
 }
 
+fn email_conflict(provider: Provider) -> ApiError {
+    ApiError::conflict(
+        "email_conflict",
+        format!(
+            "This email address belongs to an account linked to a different {} account.",
+            provider.label()
+        ),
+    )
+}
+
 fn invalid_handoff() -> ApiError {
     ApiError::new(
         StatusCode::BAD_REQUEST,
@@ -441,7 +451,9 @@ impl AccountsState {
                 return None;
             }
             if target.starts_with('/') && !target.starts_with("//") {
-                return Some(format!("{site}{target}"));
+                // Parsed, so the result is encoded and stays on the site's own origin.
+                let url = url::Url::parse(&format!("{site}{target}")).ok()?;
+                return (origin_of(url.as_str()) == origin_of(site)).then(|| url.to_string());
             }
             let url = url::Url::parse(target).ok()?;
             let allowed = matches!(url.scheme(), "http" | "https")
@@ -890,9 +902,14 @@ impl AccountsState {
             Some(existing) if existing == identity.subject => Ok(()),
             Some(_) => Err(identity.provider.already_linked()),
             None => {
-                store
+                let attached = store
                     .attach_identity(account, identity, self.now(), Attach::Link)
-                    .await
+                    .await?;
+                if attached {
+                    Ok(())
+                } else {
+                    Err(identity.provider.already_linked())
+                }
             }
         }
     }
@@ -922,13 +939,7 @@ impl AccountsState {
             let now = self.now();
             match store.find_by_email(&email).await? {
                 Some(existing) if Self::subject_of(&existing, provider).is_some() => {
-                    return Err(ApiError::conflict(
-                        "email_conflict",
-                        format!(
-                            "This email address belongs to an account linked to a different {} account.",
-                            provider.label()
-                        ),
-                    ));
+                    return Err(email_conflict(provider));
                 }
                 Some(existing) => {
                     if !existing.is_active() {
@@ -939,9 +950,12 @@ impl AccountsState {
                     } else {
                         Attach::VerifiedEmail
                     };
-                    store
+                    let attached = store
                         .attach_identity(existing.id, identity, now, attach)
                         .await?;
+                    if !attached {
+                        return Err(email_conflict(provider));
+                    }
                     store
                         .find_by_id(existing.id)
                         .await?
@@ -990,7 +1004,11 @@ impl AccountsState {
         let challenge: String = row.try_get("app_challenge")?;
         let presented = s256(code_verifier);
         let matches: bool = presented.as_bytes().ct_eq(challenge.as_bytes()).into();
-        if expires_at <= self.now() || code_verifier.len() < 43 || !matches {
+        let well_formed = (43..=128).contains(&code_verifier.len())
+            && code_verifier
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~'));
+        if expires_at <= self.now() || !well_formed || !matches {
             return Err(invalid_handoff());
         }
         let account = AccountId(row.try_get::<Uuid, _>("account_id")?);

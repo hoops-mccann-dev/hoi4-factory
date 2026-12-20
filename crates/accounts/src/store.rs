@@ -248,34 +248,56 @@ impl Store {
     }
 
     /// Attaches a provider identity to an existing account. A Discord identity is the Discord
-    /// link, and a different Discord user than before turns support sharing off.
+    /// link, and a different Discord user than before turns support sharing off. Returns false
+    /// when the account already holds a different identity of the same provider, which is never
+    /// replaced (checked here, so two callbacks at once cannot race past the caller's check).
     ///
     /// [`Attach::Link`] leaves the address as it is: the provider proved nothing about it.
     /// [`Attach::VerifiedEmail`] marks it verified, because the provider verified the same
     /// address. [`Attach::TakeOver`] does that for an account that never proved the address:
-    /// the password is removed and every session and mail token ended, so whoever registered
-    /// the address before its real owner signed in loses access.
+    /// the password and every other provider identity are removed and every session and mail
+    /// token ended, so whoever registered the address before its real owner signed in loses
+    /// every way in.
     pub async fn attach_identity(
         &self,
         id: AccountId,
         identity: &Identity,
         now: DateTime<Utc>,
         attach: Attach,
-    ) -> Result<(), ApiError> {
-        let set_identity = match identity.provider {
-            Provider::GitHub => "github_user_id = $2::bigint",
-            Provider::Google => "google_sub = $2",
-            Provider::Discord => {
+    ) -> Result<bool, ApiError> {
+        let (set_identity, free) = match identity.provider {
+            Provider::GitHub => (
+                "github_user_id = $2::bigint",
+                "(github_user_id IS NULL OR github_user_id = $2::bigint)",
+            ),
+            Provider::Google => ("google_sub = $2", "(google_sub IS NULL OR google_sub = $2)"),
+            Provider::Discord => (
                 "support_sharing = CASE WHEN discord_user_id = $2 THEN support_sharing ELSE false END,
-                 discord_user_id = $2, discord_username = $4, discord_linked_at = $3"
-            }
+                 discord_user_id = $2, discord_username = $4, discord_linked_at = $3",
+                "(discord_user_id IS NULL OR discord_user_id = $2)",
+            ),
         };
         let set_email = match attach {
             Attach::Link => "",
             Attach::VerifiedEmail => ", email_verified_at = COALESCE(email_verified_at, $3)",
             Attach::TakeOver => ", email_verified_at = $3, password_hash = NULL",
         };
-        let sql = format!("UPDATE accounts SET {set_identity}{set_email} WHERE id = $1 AND $3::timestamptz IS NOT NULL");
+        let clear_others = match (attach, identity.provider) {
+            (Attach::TakeOver, Provider::GitHub) => {
+                ", google_sub = NULL, discord_user_id = NULL, discord_username = NULL,
+                 discord_linked_at = NULL, support_sharing = false"
+            }
+            (Attach::TakeOver, Provider::Google) => {
+                ", github_user_id = NULL, discord_user_id = NULL, discord_username = NULL,
+                 discord_linked_at = NULL, support_sharing = false"
+            }
+            (Attach::TakeOver, Provider::Discord) => ", github_user_id = NULL, google_sub = NULL",
+            _ => "",
+        };
+        let sql = format!(
+            "UPDATE accounts SET {set_identity}{set_email}{clear_others}
+             WHERE id = $1 AND {free} AND $3::timestamptz IS NOT NULL"
+        );
         let mut tx = self.pool.begin().await?;
         let mut query = sqlx::query(&sql)
             .bind(id.0)
@@ -284,12 +306,15 @@ impl Store {
         if identity.provider == Provider::Discord {
             query = query.bind(identity.username.as_deref().unwrap_or_default());
         }
-        match query.execute(&mut *tx).await {
-            Ok(_) => {}
+        let updated = match query.execute(&mut *tx).await {
+            Ok(done) => done.rows_affected() == 1,
             Err(e) if unique_violation(&e) => {
                 return Err(identity.provider.already_linked());
             }
             Err(e) => return Err(e.into()),
+        };
+        if !updated {
+            return Ok(false);
         }
         if attach == Attach::TakeOver {
             for table in [
@@ -304,7 +329,7 @@ impl Store {
             }
         }
         tx.commit().await?;
-        Ok(())
+        Ok(true)
     }
 
     // ----- sessions -------------------------------------------------------------------------
@@ -532,7 +557,16 @@ impl Store {
         };
         let account = AccountId(consumed.try_get::<Uuid, _>("account_id")?);
         let updated = sqlx::query(
-            "UPDATE accounts SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, $3)
+            // An address proved here for the first time also removes every provider identity:
+            // whoever registered it before its owner may have linked their own.
+            "UPDATE accounts SET password_hash = $2,
+                 github_user_id = CASE WHEN email_verified_at IS NULL THEN NULL ELSE github_user_id END,
+                 google_sub = CASE WHEN email_verified_at IS NULL THEN NULL ELSE google_sub END,
+                 discord_user_id = CASE WHEN email_verified_at IS NULL THEN NULL ELSE discord_user_id END,
+                 discord_username = CASE WHEN email_verified_at IS NULL THEN NULL ELSE discord_username END,
+                 discord_linked_at = CASE WHEN email_verified_at IS NULL THEN NULL ELSE discord_linked_at END,
+                 support_sharing = CASE WHEN email_verified_at IS NULL THEN false ELSE support_sharing END,
+                 email_verified_at = COALESCE(email_verified_at, $3)
              WHERE id = $1 AND disabled_at IS NULL AND deleted_at IS NULL
              RETURNING email",
         )
