@@ -9,7 +9,8 @@
     "http://127.0.0.1:8793/hoi4-live-tools/",
     "http://127.0.0.1:8793/comfyui-hoi4-portraits/",
     "http://127.0.0.1:8793/hoi4-engine-accelerator/",
-    "http://127.0.0.1:8793/hoi4-factory/"
+    "http://127.0.0.1:8793/hoi4-factory/",
+    "http://127.0.0.1:8793/chaosx-bot/"
   ],
   "audit": {
     "scroller": "html",
@@ -60,6 +61,7 @@
       "HOI4 Engine Accelerator",
       "Community",
       "Discord",
+      "Ask ChaosX Bot",
       "YouTube",
       "GitHub",
       "Support the project",

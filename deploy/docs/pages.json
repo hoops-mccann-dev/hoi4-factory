@@ -7,5 +7,6 @@
   { "slug": "comfyui-hoi4-portraits", "title": "HOI4 Portraits for ComfyUI", "section": "Tools", "order": 6, "kind": "readme", "repo": "comfyui-hoi4-portraits", "blurb": "Identity-preserving HOI4 portrait workflows for ComfyUI." },
   { "slug": "hoi4-live-tools", "title": "HOI4 Live Tools", "section": "Tools", "order": 7, "kind": "readme", "repo": "hoi4-live-tools", "blurb": "Lets your agent test your mod in the running game.", "note": "Experimental. Windows and Apple silicon Macs." },
   { "slug": "hoi4-engine-accelerator", "title": "HOI4 Engine Accelerator", "section": "Tools", "order": 8, "kind": "readme", "repo": "hoi4-engine-accelerator", "blurb": "Faster Hearts of Iron IV simulation for testing, on Windows, macOS and Linux.", "note": "No release yet.", "noRelease": true },
-  { "slug": "hoi4-factory", "title": "HOI4 Factory (upcoming)", "section": "Upcoming", "order": 9, "kind": "static" }
+  { "slug": "chaosx-bot", "title": "ChaosX Bot", "section": "Tools", "order": 9, "kind": "static" },
+  { "slug": "hoi4-factory", "title": "HOI4 Factory (upcoming)", "section": "Upcoming", "order": 10, "kind": "static" }
 ]

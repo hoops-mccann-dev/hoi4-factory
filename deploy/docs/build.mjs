@@ -376,6 +376,27 @@ ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`
 
 // ---- pages
 const staticPages = {
+  "chaosx-bot": {
+    lead: "The community bot in our Discord server. Ask it a question there and it answers in the channel.",
+    body: `<p>ChaosX Bot is the community bot of our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>. You ask it with a slash command or by mentioning it, and it answers in the channel, so everyone can read the answer. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
+<h2 id="what-it-can-do">What it can do</h2>
+<ul>
+<li><strong>Answer questions.</strong> Type <code>/ask</code>, or write <code>@ChaosX</code> and your question. <code>/help</code> lists every command.</li>
+<li><strong>Show previews.</strong> <code>/preview</code> draws a focus tree, an event chain, a technology tree or an interface window with HOI4 Agent Tools.</li>
+<li><strong>Search the game documentation.</strong> <code>/docs</code> searches the game's own documentation and the Paradox wiki.</li>
+<li><strong>Report a bug.</strong> <code>/issue</code> opens a short form, looks for the same problem among the open and closed issues, and publishes the report when it is new and complete.</li>
+<li><strong>Collect ideas.</strong> <code>/suggestion</code> and <code>/event-idea</code> turn a rough idea into a tidy draft.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>It works only in our Discord server, not in direct messages.</li>
+<li>Each person can ask up to 10 questions an hour, of up to 600 characters each.</li>
+<li>Today it answers questions about the Chaos Redux mod and the server, and turns down questions that are off topic or unsafe.</li>
+<li>It does not act on the server for you. Admin commands only work for the server owner.</li>
+</ul>
+<h2 id="reach-it">How to reach it</h2>
+<p><a href="https://discord.gg/rAXesGcT2t">Join the Discord</a>, then type <code>/help</code> in any channel where the bot can post. If you are stuck with a tool, ask there. ChaosX Bot and the community both read the questions.</p>`,
+  },
   "hoi4-factory": {
     lead: "The upcoming all-in-one app that brings every tool together in one place, where people and AI agents build Hearts of Iron IV mods.",
     body: `<p>HOI4 Factory is the free and open-source app this site is named after, and the product all of today's tools lead to: one app that brings them together, where people and AI agents build mods side by side. It is in development and has no release date yet. The tools below work today on their own, and a preview of the app is already online.</p>
@@ -537,6 +558,7 @@ const CARDS = [
   ["comfyui-hoi4-portraits", "i-portrait", "Portrait workflows for ComfyUI."],
   ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
   ["hoi4-engine-accelerator", "i-gauge", "Faster test simulation. No release yet."],
+  ["chaosx-bot", "i-discord", "The community bot in our Discord."],
   ["hoi4-factory", "i-sparkles", "Upcoming. Every tool together in one app."],
 ];
 const cardHtml = CARDS.filter(([slug]) => pages.some((p) => p.slug === slug)).map(([slug, icon, line]) => `<a class="card dcard" href="/${slug}/"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg></span><span class="txt"><h3>${esc(pages.find((p) => p.slug === slug).title)}</h3><p>${esc(line)}</p></span></a>`).join("");

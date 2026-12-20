@@ -308,7 +308,6 @@ footer.site ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0;
 footer.site ul.ftwo { grid-template-columns: repeat(2, auto); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: var(--space-4); }
 footer.site li { margin: 0; padding: 0; white-space: nowrap; }
 footer.site p { line-height: 1.4; }
-footer.site .facct { margin-top: var(--space-1); }
 footer.site .fnew { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 footer.site .legal { grid-column: 1 / -1; margin: 0; padding-top: var(--space-2); border-top: var(--border-w) solid var(--color-line); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); font-size: var(--fs-xs); }
 /* narrower than the full row: the link groups on top, the brand at the start of the bottom row */
