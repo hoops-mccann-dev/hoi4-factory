@@ -192,6 +192,7 @@ impl AccountsState {
         };
         let body = json!({
             "account_id": account_id,
+            "display_name": principal.account.display_name,
             "discord_user_id": discord_user_id,
             "sharing": sharing,
             "support": support,
