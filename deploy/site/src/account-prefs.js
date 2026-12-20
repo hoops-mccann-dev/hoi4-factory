@@ -71,8 +71,8 @@
     if (value === undefined || value === null || value === '' || value === p.default) return null;
     return { value: value };
   }
-  // Option text: the plain label, with "(default)" on the app's default.
-  function optionLabel(p, o) { return o.value === p.default ? o.label + ' (default)' : o.label; }
+  // Whether a single-choice field is showing the app's default, which the page marks "(default)".
+  function atDefault(p, saved) { return p.type !== 'list' && shown(p, saved) === p.default; }
   function summary(p, saved) {
     var list = Array.isArray(saved) ? saved.filter(function (v) { return p.options.some(function (o) { return o.value === v; }); }) : [];
     if (list.length) {
@@ -82,7 +82,7 @@
     return { names: [], text: 'None (default)' };
   }
 
-  var api = { PREFS: PREFS, CLIENTS: CLIENTS, opts: opts, shown: shown, isDefault: isDefault, pick: pick, optionLabel: optionLabel, summary: summary };
+  var api = { PREFS: PREFS, CLIENTS: CLIENTS, opts: opts, shown: shown, isDefault: isDefault, atDefault: atDefault, pick: pick, summary: summary };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HFPrefs = api;
 })(typeof window !== 'undefined' ? window : this);

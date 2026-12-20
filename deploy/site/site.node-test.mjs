@@ -29,7 +29,9 @@ test('every Setup default shows the value the Setup app uses, marked as the defa
     const o = p.options.find((x) => x.value === value);
     assert.ok(o, `${key}: default ${value} is one of its options`);
     assert.equal(P.shown(p, undefined), value, `${key}: an unsaved field shows the default`);
-    assert.equal(P.optionLabel(p, o), o.label + ' (default)');
+    assert.ok(P.atDefault(p, undefined), `${key}: an untouched field is at its default`);
+    assert.ok(P.atDefault(p, value), `${key}: the default value is the default`);
+    assert.ok(!P.atDefault(p, p.options.find((x) => x.value !== value).value), `${key}: another value is not the default`);
     assert.ok(P.isDefault(p, undefined));
     assert.ok(P.isDefault(p, value));
     assert.ok(!P.isDefault(p, p.options.find((x) => x.value !== value).value));
@@ -80,6 +82,7 @@ test('the account page has no "Not chosen yet" wording and loads the prefs modul
   const j = html.indexOf('src="account.js"');
   assert.ok(i > 0 && j > 0 && i < j, 'account-prefs.js loads before account.js');
   assert.ok(/Each change saves at once/.test(html));
+  assert.ok(/\(default\)/.test(src('account.js')), 'the default mark is shown');
   // Rendering the list never saves: savePref is only called from change/toggle handlers.
   const js = src('account.js');
   assert.equal((js.match(/savePref\(/g) || []).length, 3, 'one definition and two call sites (select change, list tick)');

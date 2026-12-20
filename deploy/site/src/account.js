@@ -382,26 +382,34 @@
         summarise();
         dd.appendChild(btn); dd.appendChild(lb);
         ctl.appendChild(dd);
+        // Keep the control column the same width as a select row's, so the boxes line up.
+        var keep = document.createElement('span'); keep.className = 'prefdefaultmark fill'; keep.setAttribute('aria-hidden', 'true'); keep.textContent = '(default)';
+        ctl.appendChild(keep);
         requestAnimationFrame(summarise);
       } else {
         var sel = document.createElement('select');
-        sel.id = id; sel.setAttribute('aria-describedby', help.id);
-        // No empty entry: the first option is the app's own default, shown when nothing is saved,
-        // marked "(default)". Picking it again after another choice removes the saved key.
+        sel.id = id;
+        // No empty entry: the first option is the app's own default, selected when nothing is saved.
+        // Picking the default again after another choice removes the saved key. The "(default)" mark
+        // sits beside the select so the long labels never clip at any width.
         var list2 = p.options.slice();
         if (typeof v === 'string' && !p.options.some(function (o) { return o.value === v; })) list2.push({ value: v, label: v + ' (not offered here)' });
         var shown = P.shown(p, v);
-        list2.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = P.optionLabel(p, o); if (o.value === (shown || '')) op.selected = true; sel.appendChild(op); });
+        list2.forEach(function (o) { var op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.value === (shown || '')) op.selected = true; sel.appendChild(op); });
+        var mark = document.createElement('span'); mark.className = 'prefdefaultmark'; mark.id = id + '-default'; mark.textContent = '(default)';
+        if (!P.atDefault(p, v)) mark.classList.add('off');
+        sel.setAttribute('aria-describedby', help.id + ' ' + mark.id);
         sel.addEventListener('change', function () {
           var pick = P.pick(p, sel.value);
           state.classList.remove('bad'); state.textContent = 'Saving...';
           savePref(p.key, pick ? pick.value : undefined).then(function (r) {
             report(r);
+            if (r.ok) mark.classList.toggle('off', sel.value !== p.default);
             // The other coding clients never include the main one.
             if (r.ok && p.key === 'coding_client') renderPrefs();
           });
         });
-        ctl.appendChild(sel);
+        ctl.appendChild(sel); ctl.appendChild(mark);
       }
       ctl.appendChild(state);
       row.appendChild(ctl);
