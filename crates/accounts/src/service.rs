@@ -147,6 +147,13 @@ impl AccountsState {
     ) -> Result<Self, SetupError> {
         let hasher =
             PasswordHasher::new(config.argon2).map_err(|e| SetupError::Hashing(e.to_string()))?;
+        let discord = match &config.discord {
+            Some(dc) => Some(
+                crate::discord::DiscordClient::new(dc.clone())
+                    .map_err(|e| SetupError::GitHub(e.to_string()))?,
+            ),
+            None => None,
+        };
         Ok(Self {
             inner: Arc::new(Inner {
                 store: Store::new(db.pool().clone()),
@@ -154,13 +161,7 @@ impl AccountsState {
                 config,
                 mailer: deps.mailer,
                 github: deps.github,
-                discord: match &config.discord {
-                    Some(dc) => Some(
-                        crate::discord::DiscordClient::new(dc.clone())
-                            .map_err(|e| SetupError::GitHub(e.to_string()))?,
-                    ),
-                    None => None,
-                },
+                discord,
                 limiter: deps.limiter,
                 hasher,
             }),
