@@ -87,6 +87,19 @@ class LoopTests(unittest.TestCase):
 		self.assertEqual((summary["confirmed"], summary["updated"]), (1, 1))
 		self.assertNotIn("loop-unverified", gh.issues[0].labels)
 
+	def test_a_users_fault_report_with_the_signature_is_adopted_not_duplicated(self):
+		rows = history(ids(3, "a"), hit=True)
+		probe = self.gh()
+		loop.run_loop(rows, probe, "2027-01-04")
+		key = loop.SIGNATURE_MARK.search(probe.issues[0].body).group(1)
+		gh = self.gh()
+		gh.issues.append(loop.Issue(probe.issues[0].repo, 12, "open", [], f"A report.\n\nloop-signature: {key}", []))
+		summary = loop.run_loop(rows, gh, "2027-01-04")
+		self.assertNotIn("create", [a["action"] for a in gh.actions])
+		self.assertEqual(summary["adopted"], 1)
+		self.assertIn("loop", gh.issues[0].labels)
+		self.assertNotIn("loop-unverified", gh.issues[0].labels)
+
 	def test_failing_category_and_missing_feature(self):
 		rows = history(ids(4, "bad"), category="map", outcome="abandoned", tools=(), missing=True) + history(ids(6, "ok"), category="map", tools=())
 		gh = self.gh()

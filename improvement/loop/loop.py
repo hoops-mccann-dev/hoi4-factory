@@ -260,7 +260,14 @@ class GhGitHub(DraftGitHub):
 					"--description", "Improvement loop"])
 			out = self.run(["gh", "issue", "list", "--repo", repo, "--state", "all", "--label", "loop", "--limit", "500",
 				"--json", "number,state,labels,body,comments"])
-			for item in json.loads(out or "[]"):
+			# Open fault reports that users' agents filed with a signature line but no loop label yet.
+			reports = self.run(["gh", "issue", "list", "--repo", repo, "--state", "open", "--search", '"loop-signature" in:body',
+				"--limit", "200", "--json", "number,state,labels,body,comments"])
+			seen = {issue.number for issue in self.issues if issue.repo == repo}
+			for item in json.loads(out or "[]") + json.loads(reports or "[]"):
+				if item["number"] in seen:
+					continue
+				seen.add(item["number"])
 				self.issues.append(Issue(repo, item["number"], item["state"].lower(), [l["name"] for l in item["labels"]],
 					item["body"], [{"body": c["body"], "day": c["createdAt"][:10]} for c in item.get("comments", [])]))
 
@@ -312,7 +319,7 @@ def run_loop(rows: Sequence[Row], gh: DraftGitHub, today: str) -> dict:
 	trusted = trusted_installs(rows)
 	signatures = find_signatures(rows, trusted)
 	summary = {"records": len(rows), "installs": len({r.record["install_id"] for r in rows}), "trusted": len(trusted),
-		"signatures": len(signatures), "created": 0, "updated": 0, "confirmed": 0, "judged": defaultdict(int)}
+		"signatures": len(signatures), "created": 0, "updated": 0, "confirmed": 0, "adopted": 0, "judged": defaultdict(int)}
 	for sig in signatures:
 		counts = counts_text(sig, rows, trusted)
 		issue = gh.find(sig.repo, sig.key)
@@ -321,7 +328,12 @@ def run_loop(rows: Sequence[Row], gh: DraftGitHub, today: str) -> dict:
 			gh.create(sig.repo, f"[loop] {sig.title}", issue_body(sig, counts), labels)
 			summary["created"] += 1
 			continue
-		if "loop-unverified" in issue.labels:
+		if "loop" not in issue.labels:
+			# A fault report filed by a user's agent (the kit's report_fault.py) carries the same signature line. The store's
+			# counts confirm it now, so it joins the loop as a confirmed issue instead of getting a duplicate.
+			gh.labels(issue, add=["loop"], remove=["loop-unverified"])
+			summary["adopted"] += 1
+		elif "loop-unverified" in issue.labels:
 			gh.labels(issue, remove=["loop-unverified"])
 			summary["confirmed"] += 1
 		if not FIXED_MARK.search(issue.comment_text()) and issue.state == "open":
