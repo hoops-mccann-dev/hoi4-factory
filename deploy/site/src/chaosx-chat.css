@@ -22,6 +22,8 @@
 .cx-head .cx-chats-btn { margin-left: -6px; }
 .cx-clear { margin-left: auto; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--cx-muted); font: inherit; font-size: 12px; cursor: pointer; }
 .cx-head .cx-new { margin-left: auto; }
+.cx-head .cx-close { margin-left: auto; }
+.cx-head .cx-new:not([hidden]) ~ .cx-close, .cx-head .cx-clear:not([hidden]) ~ .cx-close { margin-left: 0; }
 .cx-new:not([hidden]) + .cx-clear { margin-left: 0; }
 .cx-clear:hover { color: var(--cx-text); background: rgba(255, 255, 255, .06); }
 .cx-close, .cx-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--cx-soft); cursor: pointer; }
@@ -37,15 +39,19 @@
 .cx-chats-list > li { display: flex; align-items: center; gap: 4px; border-radius: 10px; }
 .cx-chats-list > li:hover { background: rgba(255, 255, 255, .04); }
 .cx-chat-open { display: grid; flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--cx-text); font: inherit; text-align: left; cursor: pointer; }
-.cx-chat-open[aria-current="true"] { background: rgba(107, 134, 255, .16); }
+/* The whole row, x included, carries the hover and the current-chat tint, so the x sits inside it. */
+.cx-chats-list > li:has(.cx-chat-open[aria-current="true"]) { background: rgba(107, 134, 255, .16); }
 .cx-chat-t { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
 .cx-chat-w { font-size: 12px; color: var(--cx-muted); }
-.cx-chat-del { flex: none; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--cx-muted); font: inherit; font-size: 12px; cursor: pointer; }
-.cx-chat-del:hover { color: var(--cx-text); background: rgba(255, 255, 255, .06); }
-.cx-chat-del.armed { color: var(--cx-warn); }
+.cx-chat-del { display: grid; place-items: center; flex: none; min-width: 30px; height: 30px; margin-right: 4px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--cx-muted); font: inherit; font-size: 12px; cursor: pointer; opacity: .55; }
+.cx-chat-del svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.cx-chats-list > li:hover .cx-chat-del, .cx-chat-del:focus-visible, .cx-chat-del.armed { opacity: 1; }
+.cx-chat-del:hover { color: var(--cx-text); background: rgba(255, 255, 255, .08); }
+.cx-chat-del.armed { color: #fff; background: rgba(239, 83, 80, .85); font-weight: 600; }
+@media (hover: none) { .cx-chat-del { opacity: 1; } }
 .cx-chats-empty { padding: 16px 10px; color: var(--cx-muted); font-size: 13px; text-align: center; }
-.cx-chats-foot { display: flex; padding: 6px 12px 10px; border-top: 1px solid var(--cx-line); }
-.cx-chats-foot .cx-clear { margin-left: 0; }
+.cx-chats-head .cx-delete-all { margin-left: auto; }
+.cx-chats-head .cx-delete-all.armed { color: var(--cx-warn); }
 .cx-body { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .cx-list { flex: 1; margin: 0; padding: 14px 14px 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .cx-list > li { max-width: 88%; padding: 8px 12px; border-radius: 14px; overflow-wrap: anywhere; }
