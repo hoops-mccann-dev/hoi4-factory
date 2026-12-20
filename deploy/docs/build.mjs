@@ -521,6 +521,7 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 copyFileSync(join(here, "brand-mark.png"), join(dist, "brand-mark.png"));
 copyFileSync(join(here, "..", "site", "src", "account-state.js"), join(dist, "account-state.js"));
+for (const f of ["chaosx-chat.js", "chaosx-chat.css"]) copyFileSync(join(here, "..", "site", "src", f), join(dist, f));
 mkdirSync(join(dist, "img"), { recursive: true });
 copyFileSync(join(here, "assets", "setup-home.webp"), join(dist, "img", "setup-home.webp"));
 copyFileSync(join(here, "node_modules", "mermaid", "dist", "mermaid.min.js"), join(dist, "mermaid.min.js"));
