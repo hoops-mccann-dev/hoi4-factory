@@ -27,7 +27,7 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
   function stored(v) {
     try {
-      if (v === undefined) { var tab = sessionStorage.getItem(KEY); return tab !== null ? tab === '1' : localStorage.getItem(KEY) === '1'; }
+      if (v === undefined) { var mine = sessionStorage.getItem(KEY); return mine !== null ? mine === '1' : localStorage.getItem(KEY) === '1'; }
       sessionStorage.setItem(KEY, v ? '1' : '0');
       localStorage.setItem(KEY, v ? '1' : '0');
     } catch (e) { return false; }
