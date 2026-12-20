@@ -61,26 +61,6 @@ pub fn normalize_display_name(requested: Option<&str>, email: &str) -> Result<St
     )
 }
 
-/// The avatar palette. Clients map each name to their own shade, so no picture is stored.
-/// Kept in step with the CHECK constraint of migration 0103.
-pub const AVATAR_COLORS: [&str; 10] = [
-    "red", "orange", "amber", "green", "teal", "blue", "indigo", "purple", "pink", "slate",
-];
-
-/// Accepts one palette name, in any case and with surrounding spaces.
-pub fn normalize_avatar_color(raw: &str) -> Result<String, ApiError> {
-    let name = raw.trim().to_ascii_lowercase();
-    if AVATAR_COLORS.contains(&name.as_str()) {
-        Ok(name)
-    } else {
-        Err(ApiError::invalid_request(format!(
-            "The avatar colour must be one of: {}.",
-            AVATAR_COLORS.join(", ")
-        ))
-        .with_id("field", "avatar_color"))
-    }
-}
-
 pub fn normalize_project_name(raw: &str) -> Result<String, ApiError> {
     normalize_label(
         raw,
@@ -226,17 +206,6 @@ mod tests {
         assert!(normalize_project_name("   ").is_err());
         assert!(normalize_project_name("bad\nname").is_err());
         assert!(normalize_project_name("nul\u{0}").is_err());
-    }
-
-    #[test]
-    fn avatar_colours_come_from_the_palette_only() {
-        assert_eq!(normalize_avatar_color(" Teal ").unwrap(), "teal");
-        for name in AVATAR_COLORS {
-            assert_eq!(normalize_avatar_color(name).unwrap(), name);
-        }
-        for bad in ["", "#ff0000", "rgb(1,2,3)", "teal; drop", "chartreuse"] {
-            assert!(normalize_avatar_color(bad).is_err(), "{bad} was accepted");
-        }
     }
 
     #[test]

@@ -15,6 +15,7 @@ use crate::service::AccountsState;
 mod account;
 mod auth;
 pub mod cookies;
+mod discord;
 mod extract;
 mod picture;
 mod projects;
@@ -39,7 +40,13 @@ pub use extract::{ApiJson, ClientIp};
 /// | `GET /auth/github/callback` | Finish GitHub sign-in |
 /// | `GET`, `PUT`, `DELETE /account/picture` | The profile picture (still PNG, JPEG or WebP, at most 64 KiB) |
 /// | `PATCH /sync/preferences` | Set or remove single preference keys, merged per key |
-/// | `PATCH /account/profile` | Change the display name or the avatar colour (a palette name or null) |
+/// | `PATCH /account/profile` | Change the display name |
+/// | `POST /account/discord/start`, `GET /account/discord/callback` | Link a Discord user (scope `identify`) |
+/// | `DELETE /account/discord` | Unlink Discord, which also turns support sharing off |
+/// | `PUT /account/support-sharing` | The one consent switch for the support bot |
+/// | `GET /account/support-reads` | When the support bot read the setup state |
+/// | `PUT /sync/projects/{id}/support-state` | Setup's support state of one project, last write wins |
+/// | `GET /support/discord/{discord_user_id}` | The support bot's read, with its service token |
 /// | `POST /account/password` | Change the password, end every other session |
 /// | `GET /account/sessions`, `DELETE /account/sessions/{id}` | List, end one session |
 /// | `GET /account/export` | One JSON document with everything held about the account |
@@ -79,6 +86,19 @@ pub fn router(state: AccountsState) -> Router {
                 .put(picture::put_picture)
                 .delete(picture::delete_picture)
                 .layer(DefaultBodyLimit::max(256 * 1024)),
+        )
+        .route("/account/discord/start", post(discord::start))
+        .route("/account/discord/callback", get(discord::callback))
+        .route("/account/discord", delete(discord::unlink))
+        .route("/account/support-sharing", put(discord::set_sharing))
+        .route("/account/support-reads", get(discord::reads))
+        .route(
+            "/sync/projects/{id}/support-state",
+            put(discord::put_support_state),
+        )
+        .route(
+            "/support/discord/{discord_user_id}",
+            get(discord::bot_read),
         )
         .route("/account/password", post(account::change_password))
         .route("/account/sessions", get(account::list_sessions))

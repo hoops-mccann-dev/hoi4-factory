@@ -22,6 +22,13 @@
 # password over SMTP and want an access token or app password made in the mailbox settings.
 # Without ACCOUNTS_SMTP_HOST the service runs with reset mail off, and the clients say so.
 #
+# Discord: linking a Discord user to an account (scope identify) needs a Discord application.
+# Its Client ID and Client Secret are asked once (Enter skips), the secret at a hidden prompt,
+# and tested against Discord before they are saved. ACCOUNTS_RESET_DISCORD=1 asks again.
+# Support bot: a service token is generated once into /etc/hoi4-accounts-bot/token, readable by
+# root and ACCOUNTS_BOT_GROUP (default ubuntu), the user the community bot runs as. The service
+# keeps only its SHA-256.
+#
 # What it does, idempotently:
 # - installs PostgreSQL from the distribution, tuned small for a 1 GB machine, listening on
 #   localhost only, with a table-owner role (migrations) and an application role under
@@ -58,7 +65,7 @@ ACCOUNTS_SIGNUP_ALLOWLIST="${ACCOUNTS_SIGNUP_ALLOWLIST:-}"
 ACCOUNTS_SMTP_PORT="${ACCOUNTS_SMTP_PORT:-465}"
 ACCOUNTS_SMTP_USER="${ACCOUNTS_SMTP_USER:-support@hoi4factory.app}"
 ACCOUNTS_MAIL_FROM="${ACCOUNTS_MAIL_FROM:-HOI4 Factory <support@hoi4factory.app>}"
-ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.3.0}"
+ACCOUNTS_VERSION="${ACCOUNTS_VERSION:-0.4.0}"
 ACCOUNTS_PORT="${ACCOUNTS_PORT:-8788}"
 ACCOUNTS_BACKUP_DAYS="${ACCOUNTS_BACKUP_DAYS:-7}"
 ACCOUNTS_ORIGINS="${ACCOUNTS_ORIGINS:-https://hoi4factory.app,https://app.hoi4factory.app,https://panel.hoi4factory.app,https://docs.hoi4factory.app,https://hoi4-factory-panel.klimpaskov1-3892.workers.dev,tauri://localhost,http://tauri.localhost,https://tauri.localhost}"
@@ -279,6 +286,55 @@ if [ ! -f "$ETC/mail.env" ]; then
 fi
 if grep -q MAIL_DISABLED "$ETC/mail.env"; then MAIL_STATE=off; else MAIL_STATE=on; fi
 
+echo "== discord"
+if [ ! -s "$ETC/discord.env" ] || [ "${ACCOUNTS_RESET_DISCORD:-0}" = 1 ]; then
+  printf 'Discord application Client ID (digits, Enter to skip): '
+  read -r DC_ID || DC_ID=""
+  case "$DC_ID" in *[!0-9]*) echo "A Client ID has digits only. Discord linking stays off." >&2; DC_ID="" ;; esac
+  if [ -n "$DC_ID" ]; then
+    printf 'Discord application Client Secret (hidden, not saved anywhere else): '
+    stty -echo 2>/dev/null || true
+    read -r DC_SECRET || DC_SECRET=""
+    stty echo 2>/dev/null || true
+    echo
+    NETRC="$(mktemp)"
+    chmod 600 "$NETRC"
+    printf 'machine discord.com login %s password %s\n' "$DC_ID" "$DC_SECRET" > "$NETRC"
+    # A client-credentials grant proves the id and secret without involving any user.
+    if [ -n "$DC_SECRET" ] && curl -fsS --max-time 20 --netrc-file "$NETRC" \
+        -d grant_type=client_credentials -d scope=identify https://discord.com/api/oauth2/token >/dev/null 2>&1; then
+      echo "Discord accepted the client id and secret."
+      umask 077
+      printf 'FACTORY_DISCORD_CLIENT_ID=%s\nFACTORY_DISCORD_CLIENT_SECRET=%s\nFACTORY_DISCORD_REDIRECT_URI=https://%s/api/v1/account/discord/callback\nFACTORY_DISCORD_RETURN_URL=%s/account\n' \
+        "$DC_ID" "$DC_SECRET" "$ACCOUNTS_HOST" "$ACCOUNTS_PUBLIC_URL" > "$ETC/discord.env"
+      umask 022
+    else
+      echo "Discord refused the client id or secret. Nothing saved: rerun with ACCOUNTS_RESET_DISCORD=1." >&2
+    fi
+    rm -f "$NETRC"
+    unset DC_SECRET
+  fi
+fi
+if [ -s "$ETC/discord.env" ]; then DISCORD_STATE=on; else DISCORD_STATE=off; fi
+
+echo "== support bot token"
+BOT_DIR=/etc/hoi4-accounts-bot
+ACCOUNTS_BOT_GROUP="${ACCOUNTS_BOT_GROUP:-ubuntu}"
+mkdir -p "$BOT_DIR"
+if [ ! -s "$BOT_DIR/token" ]; then
+  umask 077
+  head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n' > "$BOT_DIR/token"
+  umask 022
+fi
+if getent group "$ACCOUNTS_BOT_GROUP" >/dev/null 2>&1; then
+  chgrp "$ACCOUNTS_BOT_GROUP" "$BOT_DIR" "$BOT_DIR/token"
+else
+  echo "No group $ACCOUNTS_BOT_GROUP: the bot token is readable by root only." >&2
+fi
+chmod 0750 "$BOT_DIR"
+chmod 0640 "$BOT_DIR/token"
+BOT_SHA="$(tr -d '\n' < "$BOT_DIR/token" | sha256sum | cut -d' ' -f1)"
+
 umask 077
 cat > "$ENV_FILE" <<EOF
 FACTORY_ENV=production
@@ -294,6 +350,8 @@ FACTORY_SKIP_MIGRATIONS=true
 DATABASE_URL=postgres://accounts_app:$APP_PW@localhost:$PGPORT/hoi4_accounts
 EOF
 cat "$ETC/mail.env" >> "$ENV_FILE"
+[ -s "$ETC/discord.env" ] && cat "$ETC/discord.env" >> "$ENV_FILE"
+printf 'FACTORY_SUPPORT_TOKEN_SHA256=%s\n' "$BOT_SHA" >> "$ENV_FILE"
 umask 022
 chgrp hoi4-accounts "$ENV_FILE" "$ETC/mail.env"
 chmod 0640 "$ENV_FILE"
@@ -522,6 +580,8 @@ echo "RESULT"
 echo "  service local:  $LOCAL (127.0.0.1:$ACCOUNTS_PORT)"
 echo "  public https:   $PUBLIC (https://$ACCOUNTS_HOST)"
 echo "  reset mail:     $MAIL_STATE"
+echo "  discord link:   $DISCORD_STATE"
+echo "  bot token:      $BOT_DIR/token (group $ACCOUNTS_BOT_GROUP)"
 if [ -n "$ACCOUNTS_SIGNUP_ALLOWLIST" ]; then echo "  sign-up:        invite-only ($(echo "$ACCOUNTS_SIGNUP_ALLOWLIST" | tr , "\n" | grep -c .) addresses)"; else echo "  sign-up:        open"; fi
 echo "  memory at rest: service $(mem hoi4-accounts), postgresql $(mem "$PGUNIT"), $EDGE_MEM $(mem "$EDGE_MEM")"
 echo "  free now:       $(free -m | awk '/^Mem:/ {print $7}') MB available"
