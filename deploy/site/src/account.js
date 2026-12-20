@@ -613,15 +613,12 @@
       show($('d-noreads'), !reads.length);
     });
   }
+  // Linking runs in this browser (accounts 0.6.0 and later): the start sets a cookie the callback checks, so a link
+  // can only be finished by the browser that started it, and the linked Discord account may then also sign in.
   function onDiscordLink() {
     var btn = $('d-link');
     busy(btn, true, 'Opening Discord...'); err($('d-error'), '');
-    api('POST', '/account/discord/start').then(function (r) {
-      if (r.ok && r.data && r.data.url && /^https:\/\/discord\.com\//.test(r.data.url)) { location.href = r.data.url; return; }
-      busy(btn, false);
-      if (r.status === 404 || r.status === 405) { discordSoon(); return; }
-      err($('d-error'), message(r, 'Discord could not be linked. Try again in a moment.'));
-    });
+    location.href = API + '/auth/discord/start?link=1&return_to=' + encodeURIComponent('/account?discord=linked#discord');
   }
   function onDiscordUnlink() {
     var btn = $('d-unlink');
@@ -651,11 +648,13 @@
   }
   // Discord sends the person back with ?discord=linked or ?discord=error&reason=...
   function discordReturn() {
-    var q = new URLSearchParams(location.search), d = q.get('discord');
-    if (!d) return;
-    if (d === 'linked') text($('ac-status'), 'Discord linked. You can now let ChaosX Bot see your setup state below.');
+    var q = new URLSearchParams(location.search), d = q.get('discord'), e = q.get('error') || '';
+    if (!d && e.indexOf('discord_') !== 0) return;
+    // The sign-in link flow reports a failure as ?error=discord_<reason>.
+    if (e.indexOf('discord_') === 0) err($('d-error'), DISCORD_REASONS[{ already_linked: 'taken', denied: 'denied', state_mismatch: 'expired', state_invalid: 'expired' }[e.slice(8)]] || DISCORD_REASONS.failed);
+    else if (d === 'linked') text($('ac-status'), 'Discord linked. You can sign in with it and let ChaosX Bot see your setup state below.');
     else err($('d-error'), DISCORD_REASONS[q.get('reason')] || DISCORD_REASONS.failed);
-    q.delete('discord'); q.delete('reason');
+    q.delete('discord'); q.delete('reason'); q.delete('error');
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#discord');
     var t = $('discord'); if (t) t.scrollIntoView();
   }
