@@ -1119,3 +1119,24 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 .dreads .preflabel { margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-strong); }
 .dname .linkbtn { font-size: var(--fs-sm); }
 .dwhat + .fieldhelp { margin-top: var(--space-1); }
+/* home: "What you can build" carousel. Without JavaScript the row scrolls sideways. */
+.carousel { position: relative; }
+.tiles.track { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 3 * var(--space-4)) / 4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0; padding-bottom: var(--space-2); }
+.tiles.track > .shot.tile { scroll-snap-align: start; }
+.tiles.track:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-lg); }
+.carousel.ready .tiles.track { scrollbar-width: none; padding-bottom: 0; }
+.carousel.ready .tiles.track::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) { .tiles.track { scroll-behavior: smooth; } }
+.cbtn { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: var(--border-w) solid var(--color-line-strong); border-radius: 50%; background: var(--color-surface-strong); color: var(--color-text-strong); box-shadow: var(--shadow-pop); cursor: pointer; }
+.cbtn .icon { width: 20px; height: 20px; }
+.cprev { left: -22px; }
+.cprev .icon { transform: scaleX(-1); }
+.cnext { right: -22px; }
+.cbtn:hover:not(:disabled) { border-color: var(--color-line-accent); background: var(--card-bg-hover); }
+.cbtn:disabled { opacity: .35; cursor: default; }
+@media (max-width: 900px) {
+  .tiles.track { grid-auto-columns: calc((100% - var(--space-4)) / 2); }
+  .cprev { left: -10px; }
+  .cnext { right: -10px; }
+}
+@media (max-width: 600px) { .tiles.track { grid-auto-columns: calc((100% - var(--space-3)) / 2); } .cbtn { width: 40px; height: 40px; margin-top: -20px; } }

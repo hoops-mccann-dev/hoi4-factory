@@ -152,3 +152,27 @@
   }
 
 })();
+
+// Home "What you can build": arrows page the row by its visible width, and are off at the ends.
+document.querySelectorAll('[data-carousel]').forEach(function (box) {
+  var track = box.querySelector('.track'), prev = box.querySelector('.cprev'), next = box.querySelector('.cnext');
+  if (!track || !prev || !next) return;
+  function update() {
+    var max = track.scrollWidth - track.clientWidth - 2;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max;
+  }
+  function page(dir) {
+    var tile = track.querySelector('.tile');
+    var step = tile ? tile.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+    var per = Math.max(1, Math.round((track.clientWidth + 1) / step));
+    track.scrollBy({ left: dir * per * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  prev.addEventListener('click', function () { page(-1); });
+  next.addEventListener('click', function () { page(1); });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  prev.hidden = false; next.hidden = false;
+  box.classList.add('ready');
+  update();
+});

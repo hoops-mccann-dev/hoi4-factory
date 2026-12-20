@@ -39,12 +39,20 @@
     </div>
 
     <div class="homebody"><div class="build" id="make">
-      <h2>What you can build</h2>
-      <div class="tiles">
+      <h2 id="h-build">What you can build</h2>
+      <div class="carousel" data-carousel>
+      <button type="button" class="cbtn cprev" aria-label="Show the previous tiles" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <div class="tiles track" role="group" aria-labelledby="h-build" tabindex="0">
         <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="img/map-tile.webp" width="800" height="500" alt="A map of Europe drawn by HOI4 Agent Tools in the game's look"><span class="cap">Maps</span></a>
         <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="img/focus-tree.webp" width="1140" height="1050" alt="A focus tree with readable names, drawn by HOI4 Agent Tools"><span class="cap">Focus trees and events</span></a>
         <a class="shot tile" href="https://docs.hoi4factory.app/comfyui-hoi4-portraits/"><img src="img/comfy-portraits.webp" width="1204" height="1264" alt="Four leader portraits in the game's style, made from historical photos with HOI4 Portraits for ComfyUI"><span class="cap">Leader portraits</span></a>
         <a class="shot tile" href="https://docs.hoi4factory.app/agentic-hoi4-modding-kit/"><img src="img/kit.webp" width="1344" height="722" alt="A 3D monster unit made with the kit, shown in the game"><span class="cap">3D units</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-imagegen/"><img src="img/portraits.webp" width="1200" height="1120" loading="lazy" alt="Three portraits and three icons made by HOI4 Imagegen"><span class="cap">Icons and portraits</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-live-tools/"><img src="img/live-plan-lines.webp" width="600" height="500" loading="lazy" alt="Battle plan lines in the running game, the screen HOI4 Live Tools reads while it plays and tests"><span class="cap">Testing in the running game</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="img/interface.webp" width="1000" height="920" loading="lazy" alt="A settings window of a mod, rendered by HOI4 Agent Tools"><span class="cap">Interface windows</span></a>
+        <a class="shot tile" href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="img/tech-tree.webp" width="1000" height="1053" loading="lazy" alt="An infantry technology tree rendered by HOI4 Agent Tools"><span class="cap">Technology trees</span></a>
+      </div>
+      <button type="button" class="cbtn cnext" aria-label="Show the next tiles" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
     </div></div>
   </div>
