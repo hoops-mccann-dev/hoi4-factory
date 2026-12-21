@@ -60,7 +60,7 @@ class LoopTests(unittest.TestCase):
 		summary = loop.run_loop(rows, gh, "2027-01-04")
 		created = [a for a in gh.actions if a["action"] == "create"]
 		# The missed feature came from Agent Tools records, so it is an enhancement of Agent Tools, beside the fault.
-		self.assertEqual(sorted(a["repo"] for a in created), ["klimPaskov/hoi4-agent-tools", "klimPaskov/hoi4-agent-tools"])
+		self.assertEqual(sorted(a["repo"] for a in created), ["hoops-mccann-dev/hoi4-agent-tools", "hoops-mccann-dev/hoi4-agent-tools"])
 		fault = next(a for a in created if "fault|" in a["body"])
 		self.assertIn("bug", fault["labels"])
 		self.assertNotIn("enhancement", fault["labels"])
@@ -130,7 +130,7 @@ class LoopTests(unittest.TestCase):
 		created = [a for a in gh.actions if a["action"] == "create"]
 		self.assertEqual(len(created), 1)
 		issue = created[0]
-		self.assertEqual(issue["repo"], "klimPaskov/hoi4-imagegen-mcp")
+		self.assertEqual(issue["repo"], "hoops-mccann-dev/hoi4-imagegen-mcp")
 		self.assertEqual(issue["labels"], ["loop", "loop-unverified", "enhancement"])
 		self.assertNotIn("bug", issue["labels"])
 		self.assertEqual(issue["title"], "[loop] Enhancement for imagegen: portrait reference style")
@@ -158,7 +158,7 @@ class LoopTests(unittest.TestCase):
 		self.assertNotIn("create", [a["action"] for a in gh.actions])
 		self.assertEqual(len(gh.issues), 1)
 		issue = gh.issues[0]
-		self.assertEqual(issue.repo, "klimPaskov/hoi4-agent-tools")
+		self.assertEqual(issue.repo, "hoops-mccann-dev/hoi4-agent-tools")
 		self.assertIn("5 installs asked for this", issue.comments[-1]["body"])
 		self.assertEqual((summary["confirmed"], summary["updated"]), (1, 1))
 		self.assertEqual(issue.labels, ["loop", "enhancement"])
@@ -199,8 +199,8 @@ class LoopTests(unittest.TestCase):
 		loop.run_loop(rows, gh, "2027-01-04")
 		created = sorted((a["title"], a["repo"]) for a in gh.actions if a["action"] == "create")
 		self.assertEqual(created, [
-			("[loop] Enhancement for kit: drawn picture reference river", "klimPaskov/Agentic-HOI4-Modding"),
-			("[loop] Enhancement: users miss a capability in events", "klimPaskov/Agentic-HOI4-Modding")])
+			("[loop] Enhancement for kit: drawn picture reference river", "hoops-mccann-dev/Agentic-HOI4-Modding"),
+			("[loop] Enhancement: users miss a capability in events", "hoops-mccann-dev/Agentic-HOI4-Modding")])
 		for action in gh.actions:
 			self.assertIn("enhancement", action["labels"])
 			self.assertNotIn(SECRET_NOTE, action["body"])
@@ -231,7 +231,7 @@ class LoopTests(unittest.TestCase):
 	def fixed_issue(self, before_rows):
 		gh = self.gh()
 		loop.run_loop(before_rows, gh, "2027-01-04")
-		issue = gh.find("klimPaskov/hoi4-agent-tools", f"fault|{TOOL}|{CODE}")
+		issue = gh.find("hoops-mccann-dev/hoi4-agent-tools", f"fault|{TOOL}|{CODE}")
 		issue.state = "closed"
 		gh.comment(issue, "Released. loop-fixed-in: agent_tools@4.23.1", "2027-01-05")
 		loop.run_loop(before_rows, gh, "2027-01-06")  # writes the baseline
@@ -316,12 +316,12 @@ class LoopTests(unittest.TestCase):
 			if args[:3] == ["gh", "issue", "list"]:
 				return "[]"
 			if args[:3] == ["gh", "issue", "create"]:
-				return "https://github.com/klimPaskov/hoi4-agent-tools/issues/77\n"
+				return "https://github.com/hoops-mccann-dev/hoi4-agent-tools/issues/77\n"
 			return ""
 		gh = loop.GhGitHub(run)
 		loop.run_loop(history(ids(3, "a"), hit=True), gh, "2027-01-04")
 		create = next(c for c in calls if c[:3] == ["gh", "issue", "create"])
-		self.assertIn("klimPaskov/hoi4-agent-tools", create)
+		self.assertIn("hoops-mccann-dev/hoi4-agent-tools", create)
 		self.assertEqual(gh.issues[0].number, 77)
 
 

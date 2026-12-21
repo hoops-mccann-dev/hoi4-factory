@@ -7,7 +7,7 @@
 //! repository (`.work/github-app/app.json`, git-ignored). The test reads it at run time and
 //! never copies, prints or stores the key. Everything it does is read-only: `GET
 //! /app/installations`, an installation token limited to one repository, `GET` calls, and a
-//! Git fetch of `klimPaskov/hoi4-factory-test-mod`. It pushes nothing and writes nothing to
+//! Git fetch of `hoops-mccann-dev/hoi4-factory-test-mod`. It pushes nothing and writes nothing to
 //! GitHub.
 
 use std::sync::Arc;
@@ -18,8 +18,8 @@ use factory_intake::{
 };
 use factory_workspace::{AccountId, ProjectId, StorageRoot};
 
-const OWNER: &str = "klimPaskov";
-const REPO: &str = "klimPaskov/hoi4-factory-test-mod";
+const OWNER: &str = "hoops-mccann-dev";
+const REPO: &str = "hoops-mccann-dev/hoi4-factory-test-mod";
 
 #[tokio::test]
 #[ignore = "contacts github.com and needs HOI4_FACTORY_GITHUB_APP_JSON"]
@@ -122,7 +122,7 @@ async fn live_read_only_import_of_the_canonical_test_mod() {
     assert_eq!(main.sha, outcome.head.to_string());
     assert_eq!(
         outcome.remote_url,
-        "https://github.com/klimPaskov/hoi4-factory-test-mod.git"
+        "https://github.com/hoops-mccann-dev/hoi4-factory-test-mod.git"
     );
     let source = tmp
         .path()

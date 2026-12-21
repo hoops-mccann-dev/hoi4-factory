@@ -12,7 +12,7 @@
 use factory_setup_adapter::setup::{AppError, HttpSourceClient, SourceFetcher, SourceRequest};
 use factory_setup_adapter::{ModelClient, ModelError, ModelReply, ModelRequest};
 
-/// Head of klimPaskov/Agentic-HOI4-Modding when these tests were written (a commit on `main`).
+/// Head of hoops-mccann-dev/Agentic-HOI4-Modding when these tests were written (a commit on `main`).
 pub const PACKAGE_REVISION: &str = "cbefeb75cb469ec8b851baa542de53c47dcd754e";
 
 fn setup_cache_dir() -> PathBuf {

@@ -6,14 +6,14 @@ This is the prompt of a weekly scheduled agent. Under D-396, D-181 and D-18 it f
 
 Only the maintainer turns this on, because it is a standing task on his account that merges and releases. In Claude Code, signed in to his account, type this one line:
 
-`/schedule every Monday at 09:00, in klimPaskov/hoi4-factory, follow improvement/fixer/PROMPT.md with its default settings`
+`/schedule every Monday at 09:00, in hoops-mccann-dev/hoi4-factory, follow improvement/fixer/PROMPT.md with its default settings`
 
 The cloud task needs GitHub access to the six repositories under REPOSITORIES. To stop it, delete the task with `/schedule`.
 
 ## Settings
 
-- REPOSITORIES: `klimPaskov/Agentic-HOI4-Modding`, `klimPaskov/hoi4-agent-tools`, `klimPaskov/hoi4-imagegen-mcp`, `klimPaskov/HOI4-Live-Tools`, `klimPaskov/HOI4-Mod-Setup` and `klimPaskov/chaosx-discord-bot`. A dry run replaces the list with `klimPaskov/hoi4-factory-test-mod`.
-- DIGEST: the open issue titled `Improvement loop digest` in `klimPaskov/hoi4-factory`. A dry run uses the same title in the test repository. Create it if it is missing, and never open a second one.
+- REPOSITORIES: `hoops-mccann-dev/Agentic-HOI4-Modding`, `hoops-mccann-dev/hoi4-agent-tools`, `hoops-mccann-dev/hoi4-imagegen-mcp`, `hoops-mccann-dev/HOI4-Live-Tools`, `hoops-mccann-dev/HOI4-Mod-Setup` and `hoops-mccann-dev/chaosx-discord-bot`. A dry run replaces the list with `hoops-mccann-dev/hoi4-factory-test-mod`.
+- DIGEST: the open issue titled `Improvement loop digest` in `hoops-mccann-dev/hoi4-factory`. A dry run uses the same title in the test repository. Create it if it is missing, and never open a second one.
 - MAX_ISSUES: 3 a run. RELEASES: at most one release per repository a run.
 - Model: Opus at medium effort. Never above high.
 

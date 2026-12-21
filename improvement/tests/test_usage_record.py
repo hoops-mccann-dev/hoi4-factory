@@ -145,7 +145,7 @@ class NoteFilterTests(unittest.TestCase):
 		draft, problems = ur.enhancement_request("agent_tools", "Draw rivers from a reference picture.",
 			detail="The map tool takes provinces/definition.csv but has no way to read a river picture.", workspace=self.root)
 		self.assertEqual(problems, [])
-		self.assertEqual(draft["repo"], "klimPaskov/hoi4-agent-tools")
+		self.assertEqual(draft["repo"], "hoops-mccann-dev/hoi4-agent-tools")
 		self.assertEqual(draft["labels"], ["enhancement"])
 		self.assertEqual(draft["signature"], "enhancement|agent_tools|draw_picture_reference_river")
 		self.assertIn("loop-signature: enhancement|agent_tools|draw_picture_reference_river\n", draft["body"])

@@ -46,7 +46,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       WRANGLER: npx --yes wrangler@4.146.0
-      WORKERS_DEV: klimpaskov1-3892.workers.dev
+      WORKERS_DEV: hoops-mccann-dev1-3892.workers.dev
       ATTACH: ${{ github.event_name == 'schedule' || inputs.attach_domains }}
       API_ORIGIN: ${{ inputs.api_origin || vars.PANEL_API_ORIGIN || 'https://api.hoi4factory.app' }}
     steps:
@@ -103,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.setup_web_run || vars.SETUP_WEB_RUN }}
           ARTIFACT: ${{ inputs.setup_web_artifact }}
-          ZIP_URL: https://github.com/klimPaskov/HOI4-Mod-Setup/releases/download/web-edition/web-edition-site.zip
+          ZIP_URL: https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/releases/download/web-edition/web-edition-site.zip
         run: |
           # Setup's own CI builds the web edition. A run id takes its artifact, otherwise the zip on
           # Setup's rolling web-edition prerelease. With neither, the site links no web app.
@@ -111,15 +111,15 @@ jobs:
           mkdir -p "$dir"
           if [ -n "$RUN" ]; then
             case "$RUN" in *[!0-9]*) echo "setup_web_run must be a number" >&2; exit 1 ;; esac
-            gh run download "$RUN" --repo klimPaskov/HOI4-Mod-Setup -n "$ARTIFACT" -D "$dir"
+            gh run download "$RUN" --repo hoops-mccann-dev/HOI4-Mod-Setup -n "$ARTIFACT" -D "$dir"
             if [ "$ARTIFACT" != web-edition-site ]; then
               echo "Probe only, not deployed: $(find "$dir" -type f | wc -l) files in $ARTIFACT."
               exit 0
             fi
-            source="run $RUN, commit $(gh api "repos/klimPaskov/HOI4-Mod-Setup/actions/runs/$RUN" -q .head_sha)"
+            source="run $RUN, commit $(gh api "repos/hoops-mccann-dev/HOI4-Mod-Setup/actions/runs/$RUN" -q .head_sha)"
           elif curl -fsSL --max-time 120 -o "$RUNNER_TEMP/web.zip" "$ZIP_URL"; then
             unzip -q "$RUNNER_TEMP/web.zip" -d "$dir"
-            source="release web-edition: $(gh release view web-edition --repo klimPaskov/HOI4-Mod-Setup --json body -q .body | head -3 | tr '\n' ' ')"
+            source="release web-edition: $(gh release view web-edition --repo hoops-mccann-dev/HOI4-Mod-Setup --json body -q .body | head -3 | tr '\n' ' ')"
           else
             echo "No web edition published yet: the site links no web app."
             exit 0
