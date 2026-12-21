@@ -12,7 +12,7 @@ Written 20 December 2026 by the kit-knowledge lane for the maintainer's directiv
 | Lessons for every modder (`K-` items) | `.hoi4-agent/learning/kit-candidates.md` in the mod | a drafted issue that the user files | not loaded |
 | Tool faults | an issue in the tool's repository, filed by `.tools/report_fault.py` (on by default, D-395) | GitHub | not loaded |
 | Anonymous usage records | the improvement store (D-397), through `.tools/usage.py` and Setup | the store | not loaded |
-| Setup state of one project | the accounts server, `support_state` of a synced project (accounts contract 0.4.0) | the account | Setup on each device, and the bot with consent |
+| Setup state of one project | the accounts server, `support_state` of a synced project, and the last bounded assistant page/step (contract: accounts contract 0.4.0) | the account | Setup on each device, and the bot with consent |
 
 ## Capability against what provides it
 

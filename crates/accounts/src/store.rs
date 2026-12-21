@@ -277,6 +277,8 @@ impl Store {
             Provider::Google => ("google_sub = $2", "(google_sub IS NULL OR google_sub = $2)"),
             Provider::Discord => (
                 "support_sharing = CASE WHEN discord_user_id = $2 THEN support_sharing ELSE false END,
+                 assistant_context = CASE WHEN discord_user_id = $2 THEN assistant_context ELSE NULL END,
+                 assistant_context_at = CASE WHEN discord_user_id = $2 THEN assistant_context_at ELSE NULL END,
                  discord_user_id = $2, discord_username = $4, discord_linked_at = $3, discord_signin = true",
                 "(discord_user_id IS NULL OR discord_user_id = $2)",
             ),
@@ -289,11 +291,13 @@ impl Store {
         let clear_others = match (attach, identity.provider) {
             (Attach::TakeOver, Provider::GitHub) => {
                 ", google_sub = NULL, discord_user_id = NULL, discord_username = NULL,
-                 discord_linked_at = NULL, support_sharing = false, discord_signin = false"
+                 discord_linked_at = NULL, support_sharing = false, discord_signin = false,
+                 assistant_context = NULL, assistant_context_at = NULL"
             }
             (Attach::TakeOver, Provider::Google) => {
                 ", github_user_id = NULL, discord_user_id = NULL, discord_username = NULL,
-                 discord_linked_at = NULL, support_sharing = false, discord_signin = false"
+                 discord_linked_at = NULL, support_sharing = false, discord_signin = false,
+                 assistant_context = NULL, assistant_context_at = NULL"
             }
             (Attach::TakeOver, Provider::Discord) => ", github_user_id = NULL, google_sub = NULL",
             _ => "",
@@ -587,6 +591,8 @@ impl Store {
                  discord_linked_at = CASE WHEN email_verified_at IS NULL THEN NULL ELSE discord_linked_at END,
                  support_sharing = CASE WHEN email_verified_at IS NULL THEN false ELSE support_sharing END,
                  discord_signin = CASE WHEN email_verified_at IS NULL THEN false ELSE discord_signin END,
+                 assistant_context = CASE WHEN email_verified_at IS NULL THEN NULL ELSE assistant_context END,
+                 assistant_context_at = CASE WHEN email_verified_at IS NULL THEN NULL ELSE assistant_context_at END,
                  email_verified_at = COALESCE(email_verified_at, $3)
              WHERE id = $1 AND disabled_at IS NULL AND deleted_at IS NULL
              RETURNING email",
