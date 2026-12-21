@@ -13,7 +13,7 @@ exp01-setup-probe v0.0.0 (/work/probe)
 │               ├── proc-macro2 v1.0.107 (*)
 │               ├── quote v1.0.47 (*)
 │               └── unicode-ident v1.0.24
-├── hoi4-mod-setup v0.6.3 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+├── hoi4-mod-setup v0.6.3 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
 │   ├── base64 v0.22.1
 │   ├── brotli v8.0.4
 │   │   ├── alloc-no-stdlib v2.0.4
@@ -30,7 +30,7 @@ exp01-setup-probe v0.0.0 (/work/probe)
 │   │       ├── adler2 v2.0.1
 │   │       └── simd-adler32 v0.3.10
 │   ├── hex v0.4.3
-│   ├── hoi4-setup-core v0.1.0 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+│   ├── hoi4-setup-core v0.1.0 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
 │   │   ├── crc32fast v1.5.0 (*)
 │   │   ├── hex v0.4.3
 │   │   ├── jsonschema v0.49.2
@@ -444,6 +444,6 @@ exp01-setup-probe v0.0.0 (/work/probe)
 │   ├── toml v0.8.2 (*)
 │   ├── unicode-normalization v0.1.25 (*)
 │   └── uuid v1.24.0 (*)
-├── hoi4-setup-core v0.1.0 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418) (*)
+├── hoi4-setup-core v0.1.0 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418) (*)
 ├── serde_json v1.0.151 (*)
 └── uuid v1.24.0 (*)

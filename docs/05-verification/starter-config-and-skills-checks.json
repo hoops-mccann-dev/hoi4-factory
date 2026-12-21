@@ -3,7 +3,7 @@
   "date": "2026-10-23",
   "status": "pass",
   "scope": "Planning starter configuration, shared skills, handoffs and stage process consistency",
-  "source_repository": "klimPaskov/Agentic-HOI4-Modding",
+  "source_repository": "hoops-mccann-dev/Agentic-HOI4-Modding",
   "source_revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
   "verification_method": "Real Python JSON and TOML parsing, explicit used-key and value checks against inspected pinned schemas, exact source-field coverage, hashes, canonical projection equality, isolated negative fixtures and manual stage review. This is not a complete JSON Schema implementation.",
   "limitations": [

@@ -6,7 +6,7 @@ libdbus-1-dev 1.14.10-1~deb12u1
 pkg-config 1.8.1-1
 == build probe crate with git dependencies pinned to 4488a418
 probe_build_exit=0
-   Compiling hoi4-setup-core v0.1.0 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+   Compiling hoi4-setup-core v0.1.0 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
    Compiling exp01-setup-probe v0.0.0 (/work/probe)
     Finished `release` profile [optimized] target(s) in 5m 39s
 3b5e83c0aac77a36f298e980527926b5b1fbb283abcd784dfe3e49d2bf3ba972  Cargo.lock

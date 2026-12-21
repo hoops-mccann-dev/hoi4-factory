@@ -9,11 +9,11 @@ Status: **Research record, 2026-10-31**. This audit describes what exists today 
 | Project | Revision | License | Where |
 |---|---|---|---|
 | HOI4 Factory | `7c70b0c` (main, clean) | AGPL-3.0 | this repository |
-| Agentic HOI4 Modding Kit | `4d9b309` working tree, one manifest commit behind `1dd36a5` | Apache-2.0 | `klimPaskov/Agentic-HOI4-Modding` |
-| Chaos Redux | `c8782e065e` plus the maintainer's uncommitted edits, read only | not declared | `klimPaskov/Chaos-Redux` |
-| hoi4-agent-tools | `fbc5144` | Apache-2.0 | `klimPaskov/hoi4-agent-tools` |
-| HOI4 Live Tools | `6b91a2a` | Apache-2.0 | `klimPaskov/HOI4-Live-Tools` |
-| HOI4 Mod Setup | `9b7cd08` (release 0.8.0) | Apache-2.0 | `klimPaskov/HOI4-Mod-Setup` |
+| Agentic HOI4 Modding Kit | `4d9b309` working tree, one manifest commit behind `1dd36a5` | Apache-2.0 | `hoops-mccann-dev/Agentic-HOI4-Modding` |
+| Chaos Redux | `c8782e065e` plus the maintainer's uncommitted edits, read only | not declared | `hoops-mccann-dev/Chaos-Redux` |
+| hoi4-agent-tools | `fbc5144` | Apache-2.0 | `hoops-mccann-dev/hoi4-agent-tools` |
+| HOI4 Live Tools | `6b91a2a` | Apache-2.0 | `hoops-mccann-dev/HOI4-Live-Tools` |
+| HOI4 Mod Setup | `9b7cd08` (release 0.8.0) | Apache-2.0 | `hoops-mccann-dev/HOI4-Mod-Setup` |
 | Hagane Works skills | `ef7028c` (v1.5.0 line) | CC BY-NC-SA 4.0, maintainer holds written permission (D-05) | `haganeworks/hoi4-modmaking-skills` |
 | Hagane Studio | `1e83162` (v0.1.2) | GPL-3.0-only, maintainer holds written permission (D-05) | `hagane-works/hagane-studio` |
 | HOI4 game reference | 1.19.3.0 with 12 DLC | Paradox, read only | local Steam install |

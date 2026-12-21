@@ -35,7 +35,7 @@ The maintainer added four requirement areas to the same plan, relayed verbatim f
 
 | ID | Question | Decision |
 |---|---|---|
-| D-09 | How is the `hoi4-imagegen-mcp` repository set up? | Public, `klimPaskov/hoi4-imagegen-mcp`, MIT like the upstream, with the upstream notices kept |
+| D-09 | How is the `hoi4-imagegen-mcp` repository set up? | Public, `hoops-mccann-dev/hoi4-imagegen-mcp`, MIT like the upstream, with the upstream notices kept |
 | D-10 | Where does the supplied Soviet focus-tree screenshot come from? | Unknown. A search of the maintainer's local mod folders found no match. The FR-3 investigation works from the screenshot alone |
 | D-11 | In hosted HOI4 Factory, who pays for image generation? | The monthly operator allowance may be spent on images too, alongside bring-your-own provider keys. Per-user and per-task budgets still apply, and the plan must show the cost exposure |
 | D-13 | What does the first implementation phase cover, and where does kit work happen? | Relayed from the maintainer through the parent session: research and workflow updates only, with no full HOI4 Factory stage development yet. Proposals stay simple and useful. Kit work happens directly in the kit checkout, and worktrees, scripts or other extra layers are added only when they really help. HOI4 Factory product features in this plan stay designs until a stage is authorized |

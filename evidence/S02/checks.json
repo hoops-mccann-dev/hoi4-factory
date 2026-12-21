@@ -6,7 +6,7 @@
   "tested_revision": "78ffc1a1889ef6cb04cf3c0088a31084ef66eda6",
   "tested_revision_note": "HEAD plus the uncommitted handoff changes, which include the three setup-adapter test updates below; everything is committed in the handoff commit that follows",
   "setup_pin": {
-    "repository": "klimPaskov/HOI4-Mod-Setup",
+    "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
     "revision": "c28198bb9b4d3fd90cea294cf136cad357ed5bbc",
     "contains": [
       "#105",

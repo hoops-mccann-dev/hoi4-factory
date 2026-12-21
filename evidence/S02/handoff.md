@@ -6,7 +6,7 @@
 - Authorization: the maintainer invoked `/start-implementation-stage S02` on 2026-10-24, with the decisions recorded in [scope.md](scope.md). Later instructions in chat authorized merging the four HOI4-Mod-Setup pull requests ("you can merge yourself them") and said to finish S02 and not start S03.
 - Implementing client: Claude Code 2.1.304 (desktop app). Parent model `claude-sonnet-5-5`, later `claude-opus-5-5`. Subagents ran on Sonnet and Haiku.
 - Reviewer: the maintainer. Review requested by this handoff.
-- Repository: `klimPaskov/hoi4-factory`, branch `main`. Base revision `4634d93f9fc39dca6ae02ba42cd19d6b98eb0069`. S02 is the 43 commits up to merge `78ffc1a` and the handoff commit that follows it.
+- Repository: `hoops-mccann-dev/hoi4-factory`, branch `main`. Base revision `4634d93f9fc39dca6ae02ba42cd19d6b98eb0069`. S02 is the 43 commits up to merge `78ffc1a` and the handoff commit that follows it.
 - Dirty paths before work: none.
 - Interruptions: the session ran out of context several times and resumed from files on disk. Docker Desktop hung once when the disk filled. The maintainer restarted it.
 
@@ -88,7 +88,7 @@ External effects:
 
 - Four merged HOI4-Mod-Setup pull requests.
 - Feature branches pushed to HOI4-Mod-Setup and hoi4-agent-tools.
-- Test writes to `klimPaskov/hoi4-factory-test-mod` only.
+- Test writes to `hoops-mccann-dev/hoi4-factory-test-mod` only.
 - Live Anthropic calls.
 
 No effect has an unknown outcome. Reverting the S02 merges on `main` restores S01. `docker compose -p hoi4-factory down -v` drops the development database. The upstream merges are reverted in HOI4-Mod-Setup itself if ever needed.

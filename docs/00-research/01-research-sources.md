@@ -16,15 +16,15 @@ The [detailed asset audit](02-existing-assets-audit.md) covers actual code, UI f
 
 | Repository | Audited revision | License boundary | Detailed evidence |
 |---|---|---|---|
-| [klimPaskov/HOI4-Mod-Setup](https://github.com/klimPaskov/HOI4-Mod-Setup/tree/4488a418cad56a158273cb66c4ce7794696b7ed1) | 4488a418cad56a158273cb66c4ce7794696b7ed1 | Apache-2.0 | SRC-A01, SRC-A02, SRC-A03, SRC-A04, SRC-A05, SRC-A06, SRC-A07, SRC-A08, SRC-A09 |
-| [klimPaskov/hoi4-agent-tools](https://github.com/klimPaskov/hoi4-agent-tools/tree/25f5641bbc07c65a822ef576ac6e92bd12666880) | 25f5641bbc07c65a822ef576ac6e92bd12666880 | Apache-2.0 | SRC-A10, SRC-A11, SRC-A12, SRC-A13, SRC-A14, SRC-A15, SRC-A16 |
-| [klimPaskov/HOI4-Live-Tools](https://github.com/klimPaskov/HOI4-Live-Tools/tree/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56) | 6b91a2a43edfeab60a415ec2ddd9b71d215b8a56 | Apache-2.0 | SRC-A17, SRC-A18, SRC-A19 |
+| [hoops-mccann-dev/HOI4-Mod-Setup](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/tree/4488a418cad56a158273cb66c4ce7794696b7ed1) | 4488a418cad56a158273cb66c4ce7794696b7ed1 | Apache-2.0 | SRC-A01, SRC-A02, SRC-A03, SRC-A04, SRC-A05, SRC-A06, SRC-A07, SRC-A08, SRC-A09 |
+| [hoops-mccann-dev/hoi4-agent-tools](https://github.com/hoops-mccann-dev/hoi4-agent-tools/tree/25f5641bbc07c65a822ef576ac6e92bd12666880) | 25f5641bbc07c65a822ef576ac6e92bd12666880 | Apache-2.0 | SRC-A10, SRC-A11, SRC-A12, SRC-A13, SRC-A14, SRC-A15, SRC-A16 |
+| [hoops-mccann-dev/HOI4-Live-Tools](https://github.com/hoops-mccann-dev/HOI4-Live-Tools/tree/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56) | 6b91a2a43edfeab60a415ec2ddd9b71d215b8a56 | Apache-2.0 | SRC-A17, SRC-A18, SRC-A19 |
 | [cwtools/cwtools](https://github.com/cwtools/cwtools/tree/b377453dee803f9258be92cfc49896d09039702d) | b377453dee803f9258be92cfc49896d09039702d | MIT | SRC-A20, SRC-A21 |
 | [cwtools/cwtools-hoi4-config](https://github.com/cwtools/cwtools-hoi4-config/tree/297dd69c42aabe10078a8b7ab7f2d07ee631d4ef) | 297dd69c42aabe10078a8b7ab7f2d07ee631d4ef | MIT | SRC-A22 |
 | [Floxizdia/hoi4-modmaker](https://github.com/Floxizdia/hoi4-modmaker/tree/a5c138ffacf4ed471769558f864cbe55ec5163fa) | a5c138ffacf4ed471769558f864cbe55ec5163fa | MIT | SRC-A23 |
 | [battleskorpion/HOIIVUtils](https://github.com/battleskorpion/HOIIVUtils/tree/0fe06450bf17c506485caf90fb5d52cf8a2e1b33) | 0fe06450bf17c506485caf90fb5d52cf8a2e1b33 | Apache-2.0 | SRC-A24 |
 | [Ultra-XT/HOI4-Modding-Suite](https://github.com/Ultra-XT/HOI4-Modding-Suite/tree/5e44bc4f483e504310a0d4bad6e5ecc3c1cd08a6) | 5e44bc4f483e504310a0d4bad6e5ecc3c1cd08a6 | CC-BY-NC-ND-4.0 with repository-specific explanatory restrictions | SRC-A25 |
-| [klimPaskov/Agentic-HOI4-Modding](https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734) | 856940f2a629e0e2f3e03fc484cb0c0309c96734 | Apache-2.0 original content, NOTICE exclusions | SRC-C01 through SRC-C08, SRC-C26 |
+| [hoops-mccann-dev/Agentic-HOI4-Modding](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734) | 856940f2a629e0e2f3e03fc484cb0c0309c96734 | Apache-2.0 original content, NOTICE exclusions | SRC-C01 through SRC-C08, SRC-C26 |
 
 ## Native runtimes and factory systems
 
@@ -72,14 +72,14 @@ The [context and protocol synthesis](06-context-protocols-and-evaluation-researc
 
 | Record | Primary source | Evidence status and scope |
 |---|---|---|
-| SRC-C01 | [Agentic HOI4 Modding revision](https://github.com/klimPaskov/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734) | Verified. repository_source |
-| SRC-C02 | [Actual Agentic root Codex configuration](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml) | Verified. repository_source |
-| SRC-C03 | [Actual Agentic Codex role layers](https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents) | Verified. repository_source |
-| SRC-C04 | [Canonical Claude roles and settings](https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude) | Verified. repository_source |
-| SRC-C05 | [Agentic projection and synchronization](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md) | Verified. repository_source |
-| SRC-C06 | [Agentic setup manifest](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json) | Verified. repository_source |
-| SRC-C07 | [Agentic license and attribution](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE) | Verified. repository_source |
-| SRC-C08 | [Agentic test and CI contracts](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py) | Verified. repository_source |
+| SRC-C01 | [Agentic HOI4 Modding revision](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734) | Verified. repository_source |
+| SRC-C02 | [Actual Agentic root Codex configuration](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml) | Verified. repository_source |
+| SRC-C03 | [Actual Agentic Codex role layers](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents) | Verified. repository_source |
+| SRC-C04 | [Canonical Claude roles and settings](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude) | Verified. repository_source |
+| SRC-C05 | [Agentic projection and synchronization](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md) | Verified. repository_source |
+| SRC-C06 | [Agentic setup manifest](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json) | Verified. repository_source |
+| SRC-C07 | [Agentic license and attribution](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE) | Verified. repository_source |
+| SRC-C08 | [Agentic test and CI contracts](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py) | Verified. repository_source |
 | SRC-C09 | [Codex basic configuration](https://learn.chatgpt.com/docs/config-file/config-basic) | Documented only. official_documentation |
 | SRC-C10 | [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) | Documented only. official_documentation |
 | SRC-C11 | [Codex exact configuration schema](https://github.com/openai/codex/blob/f71c6afc30031011fe0b4d757b981fd0301b2536/codex-rs/core/config.schema.json) | Verified. schema_source |
@@ -97,7 +97,7 @@ The [context and protocol synthesis](06-context-protocols-and-evaluation-researc
 | SRC-C23 | [Claude worktrees](https://code.claude.com/docs/en/worktrees) | Documented only. official_documentation |
 | SRC-C24 | [Claude permissions](https://code.claude.com/docs/en/permissions) | Documented only. official_documentation |
 | SRC-C25 | [Agent Skills standard](https://agentskills.io/specification) | Documented only. official_documentation |
-| SRC-C26 | [Agentic HOI4 Agent Tools bootstrap implementation and contract tests](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py) | Verified. repository_source |
+| SRC-C26 | [Agentic HOI4 Agent Tools bootstrap implementation and contract tests](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py) | Verified. repository_source |
 
 ## Detailed evidence entry index
 
@@ -105,25 +105,25 @@ Each entry below has an exact source link and a full record in its track ledger.
 
 | ID | Topic | Status | Full record file |
 |---|---|---|---|
-| SRC-A01 | [Setup architecture and license](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A02 | [Actual wizard routes and controls](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/App.tsx) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A03 | [Read-only import scanner](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/scanner.rs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A04 | [Assistant analysis and source closure](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A05 | [Plan outputs and conflict ownership](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A06 | [Desktop transaction and recovery states](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/transaction.rs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A07 | [Lifecycle tests and maintenance preservation](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands_lifecycle_tests.rs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A08 | [Browser export differs from desktop transaction](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-web/src/export.rs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A09 | [Exact-head CI recovery failure](https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/scripts/run_released_e2e.mjs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A10 | [MCP product boundary and tool surface](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/AGENTS.md) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A11 | [Source preservation and internal transaction execution](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/encoding.ts) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A12 | [Focus authoring and preview evidence](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/focus.ts) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A13 | [Map capabilities and structured geography limitation](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/map.ts) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A14 | [Source interpretation is not game simulation](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/mechanics.md) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A15 | [HTTP authorization and session boundaries](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/http.md) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A16 | [Agent Tools license, dependencies and CI](https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/LICENSE) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A17 | [Native Live Tools capability limits](https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/README.md) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A18 | [Live action journal and uncertain effects](https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/actions.rs) | Verified | [evidence-a.json](evidence-a.json) |
-| SRC-A19 | [Live licensing, campaign policy and CI](https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/LICENSE) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A01 | [Setup architecture and license](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A02 | [Actual wizard routes and controls](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/App.tsx) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A03 | [Read-only import scanner](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/scanner.rs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A04 | [Assistant analysis and source closure](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A05 | [Plan outputs and conflict ownership](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A06 | [Desktop transaction and recovery states](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/transaction.rs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A07 | [Lifecycle tests and maintenance preservation](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands_lifecycle_tests.rs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A08 | [Browser export differs from desktop transaction](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-web/src/export.rs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A09 | [Exact-head CI recovery failure](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/scripts/run_released_e2e.mjs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A10 | [MCP product boundary and tool surface](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/AGENTS.md) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A11 | [Source preservation and internal transaction execution](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/encoding.ts) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A12 | [Focus authoring and preview evidence](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/focus.ts) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A13 | [Map capabilities and structured geography limitation](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/map.ts) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A14 | [Source interpretation is not game simulation](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/mechanics.md) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A15 | [HTTP authorization and session boundaries](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/http.md) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A16 | [Agent Tools license, dependencies and CI](https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/LICENSE) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A17 | [Native Live Tools capability limits](https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/README.md) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A18 | [Live action journal and uncertain effects](https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/actions.rs) | Verified | [evidence-a.json](evidence-a.json) |
+| SRC-A19 | [Live licensing, campaign policy and CI](https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/LICENSE) | Verified | [evidence-a.json](evidence-a.json) |
 | SRC-A20 | [CWTools HOI4 validation services](https://github.com/cwtools/cwtools/blob/b377453dee803f9258be92cfc49896d09039702d/README.md) | Verified | [evidence-a.json](evidence-a.json) |
 | SRC-A21 | [CWTools printer normalizes output](https://github.com/cwtools/cwtools/blob/b377453dee803f9258be92cfc49896d09039702d/CWTools/Parser/Printer.fs) | Verified | [evidence-a.json](evidence-a.json) |
 | SRC-A22 | [HOI4 rule pack and limits](https://github.com/cwtools/cwtools-hoi4-config/blob/297dd69c42aabe10078a8b7ab7f2d07ee631d4ef/README.md) | Verified | [evidence-a.json](evidence-a.json) |
@@ -140,14 +140,14 @@ Each entry below has an exact source link and a full record in its track ledger.
 | SRC-B08 | [mastra-ai/softwarefactory-template](https://github.com/mastra-ai/softwarefactory-template) | Verified | [evidence-b.json](evidence-b.json) |
 | SRC-B09 | [Announcing Mastra Factory Beta](https://mastra.ai/blog/announcing-mastra-factory-beta) | Documented only | [evidence-b.json](evidence-b.json) |
 | SRC-B10 | [Welcome to Glass Town: building a software factory with a paper trail](https://aaif.io/blog/welcome-to-glass-town-building-a-software-factory-with-a-paper-trail) | Documented only | [evidence-b.json](evidence-b.json) |
-| SRC-C01 | [Agentic HOI4 Modding revision](https://github.com/klimPaskov/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C02 | [Actual Agentic root Codex configuration](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C03 | [Actual Agentic Codex role layers](https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C04 | [Canonical Claude roles and settings](https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C05 | [Agentic projection and synchronization](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C06 | [Agentic setup manifest](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C07 | [Agentic license and attribution](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE) | Verified | [evidence-c.json](evidence-c.json) |
-| SRC-C08 | [Agentic test and CI contracts](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C01 | [Agentic HOI4 Modding revision](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C02 | [Actual Agentic root Codex configuration](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C03 | [Actual Agentic Codex role layers](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C04 | [Canonical Claude roles and settings](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C05 | [Agentic projection and synchronization](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C06 | [Agentic setup manifest](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C07 | [Agentic license and attribution](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C08 | [Agentic test and CI contracts](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py) | Verified | [evidence-c.json](evidence-c.json) |
 | SRC-C09 | [Codex basic configuration](https://learn.chatgpt.com/docs/config-file/config-basic) | Documented only | [evidence-c.json](evidence-c.json) |
 | SRC-C10 | [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) | Documented only | [evidence-c.json](evidence-c.json) |
 | SRC-C11 | [Codex exact configuration schema](https://github.com/openai/codex/blob/f71c6afc30031011fe0b4d757b981fd0301b2536/codex-rs/core/config.schema.json) | Verified | [evidence-c.json](evidence-c.json) |
@@ -165,7 +165,7 @@ Each entry below has an exact source link and a full record in its track ledger.
 | SRC-C23 | [Claude worktrees](https://code.claude.com/docs/en/worktrees) | Documented only | [evidence-c.json](evidence-c.json) |
 | SRC-C24 | [Claude permissions](https://code.claude.com/docs/en/permissions) | Documented only | [evidence-c.json](evidence-c.json) |
 | SRC-C25 | [Agent Skills standard](https://agentskills.io/specification) | Documented only | [evidence-c.json](evidence-c.json) |
-| SRC-C26 | [Agentic HOI4 Agent Tools bootstrap implementation and contract tests](https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py) | Verified | [evidence-c.json](evidence-c.json) |
+| SRC-C26 | [Agentic HOI4 Agent Tools bootstrap implementation and contract tests](https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py) | Verified | [evidence-c.json](evidence-c.json) |
 | SRC-R01 | [Agent Beacon](https://github.com/Asymptote-Labs/agent-beacon) | Verified | [evidence-root.json](evidence-root.json) |
 | SRC-R02 | [Entire CLI](https://github.com/entireio/cli) | Verified | [evidence-root.json](evidence-root.json) |
 | SRC-R03 | [agentglass](https://github.com/BjoernSchotte/agentglass) | Verified | [evidence-root.json](evidence-root.json) |

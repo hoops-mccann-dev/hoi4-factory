@@ -3,7 +3,7 @@
   "recorded": "2026-10-24",
   "stage": "S02",
   "repository": {
-    "remote": "https://github.com/klimPaskov/hoi4-factory",
+    "remote": "https://github.com/hoops-mccann-dev/hoi4-factory",
     "branch": "main",
     "base_revision": "4634d93f9fc39dca6ae02ba42cd19d6b98eb0069",
     "dirty_at_start": []
@@ -65,7 +65,7 @@
   "source_closure": [
     {
       "name": "HOI4-Mod-Setup",
-      "url": "https://github.com/klimPaskov/HOI4-Mod-Setup",
+      "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup",
       "revision": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "equals_default_head_on_2026-10-24": true,
       "license": "Apache-2.0",
@@ -73,7 +73,7 @@
     },
     {
       "name": "hoi4-agent-tools",
-      "url": "https://github.com/klimPaskov/hoi4-agent-tools",
+      "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools",
       "revision": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "equals_default_head_on_2026-10-24": true,
       "license": "Apache-2.0"
@@ -82,7 +82,7 @@
   "credentials_present": {
     "OPENAI_API_KEY": true,
     "ANTHROPIC_API_KEY": "user environment, working",
-    "github_cli_login": "klimPaskov, scopes delete_repo gist read:org repo workflow"
+    "github_cli_login": "hoops-mccann-dev, scopes delete_repo gist read:org repo workflow"
   },
   "capabilities_unavailable_at_start": [
     "OpenAI live inference (no API balance)",

@@ -20,7 +20,7 @@ Keep at least 30 GB free. Rust build caches grow quickly, and a full disk causes
 ## 2. Clone the repository
 
 ```bash
-git clone https://github.com/klimPaskov/hoi4-factory.git
+git clone https://github.com/hoops-mccann-dev/hoi4-factory.git
 cd hoi4-factory
 git config core.autocrlf false
 ```
@@ -102,7 +102,7 @@ web/scripts/docker-npm.sh run check
 The S03 HOI4 Agent Tools tests run against a local build of the pinned Agent Tools when these variables are set, and print `SKIPPED` otherwise. Build it once into `.work/` (Node 22 or 24 on the host):
 
 ```bash
-git clone https://github.com/klimPaskov/hoi4-agent-tools.git .work/hoi4-agent-tools
+git clone https://github.com/hoops-mccann-dev/hoi4-agent-tools.git .work/hoi4-agent-tools
 git -C .work/hoi4-agent-tools -c core.autocrlf=false checkout fbc514407155e572fe95fa1e263b7e1552d4d6fc
 (cd .work/hoi4-agent-tools && npm ci && npm run build)
 export FACTORY_AGENT_TOOLS_NODE="$(command -v node)" FACTORY_AGENT_TOOLS_ENTRY="$PWD/.work/hoi4-agent-tools/dist/bin/stdio.js" FACTORY_AGENT_TOOLS_FIXTURE="$PWD/.work/hoi4-agent-tools/fixtures/focus/workspace"
@@ -117,8 +117,8 @@ Tests marked `#[ignore]` call the real Anthropic API. Run them with `ANTHROPIC_A
 Work on HOI4-Mod-Setup or hoi4-agent-tools happens in local clones under `.work/`:
 
 ```bash
-git clone https://github.com/klimPaskov/HOI4-Mod-Setup.git .work/HOI4-Mod-Setup
-git clone https://github.com/klimPaskov/hoi4-agent-tools.git .work/hoi4-agent-tools
+git clone https://github.com/hoops-mccann-dev/HOI4-Mod-Setup.git .work/HOI4-Mod-Setup
+git clone https://github.com/hoops-mccann-dev/hoi4-agent-tools.git .work/hoi4-agent-tools
 ```
 
 The factory pins HOI4-Mod-Setup by commit in the root `Cargo.toml`, so these clones are needed only for upstream pull requests.

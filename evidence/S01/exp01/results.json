@@ -15,7 +15,7 @@
   {
    "id": "EXP01-CI-01",
    "title": "Fetch failed recovery job log",
-   "command": "gh run view 39281117181 --repo klimPaskov/HOI4-Mod-Setup --job 118160257466 --log",
+   "command": "gh run view 39281117181 --repo hoops-mccann-dev/HOI4-Mod-Setup --job 118160257466 --log",
    "working_dir": "evidence/S01/exp01/ci",
    "toolchain": "gh 2.87.3",
    "input_revision": "run head 4488a418cad56a158273cb66c4ce7794696b7ed1",
@@ -37,7 +37,7 @@
   {
    "id": "EXP01-CI-02",
    "title": "Download recovery CI artifact",
-   "command": "gh run download 39281117181 --repo klimPaskov/HOI4-Mod-Setup -n candidate-acceptance-recovery",
+   "command": "gh run download 39281117181 --repo hoops-mccann-dev/HOI4-Mod-Setup -n candidate-acceptance-recovery",
    "working_dir": ".work/exp01/ci-artifact-recovery",
    "toolchain": "gh 2.87.3",
    "input_revision": "artifact 12201302573 sha256:5d337672d3c46e90928b894a05058e4506609bad2dcde4553b8c844d294e6952",

@@ -1,10 +1,10 @@
 {
-  "repository": "klimPaskov/HOI4-Mod-Setup",
+  "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
   "base": { "branch": "main", "sha": "4488a418cad56a158273cb66c4ce7794696b7ed1" },
   "branch": "fix/placement-temp-recovery",
   "commit_sha": "a300b90439fcf907b9e684f3df8443322d7b7848",
   "commit_subject": "fix(transaction): bind placement temporaries so rollback restores exactly",
-  "pr_url": "https://github.com/klimPaskov/HOI4-Mod-Setup/pull/105",
+  "pr_url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/pull/105",
   "pushed": "feature branch only; main untouched; no merge; no force push",
   "worktree": "C:\\Users\\klimp\\Documents\\Projects\\hoi4-factory\\.work\\HOI4-Mod-Setup-fix (git worktree of the .work\\HOI4-Mod-Setup clone, created because another session had switched the shared clone to branch feat/service-facade with uncommitted changes)",
   "files_changed": [

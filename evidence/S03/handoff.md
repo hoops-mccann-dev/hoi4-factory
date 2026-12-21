@@ -6,7 +6,7 @@
 - Authorization: the maintainer invoked `/start-implementation-stage S03` on 2026-10-25 with "I authorize S03 now". They asked for a quick readiness check on this Mac, then autonomous work to the end of the goal ([GOAL-S03](../../docs/06-agent-handoffs/GOAL-S03.md)): this handoff, GOAL-S04, an updated GOAL-UI, everything pushed. Questions go to [maintainer questions](../maintainer-questions.md). S04 and the UI design track were not started.
 - Implementing client: Claude Code 2.1.308 (desktop 3.6556.2, agent SDK 0.3.308). Parent model `claude-opus-5-5`. Five Sonnet subagents built the packets: agent, tasks, broker, HOI4 tools and web.
 - Reviewer: the maintainer. Review is requested by this handoff.
-- Repository: `klimPaskov/hoi4-factory`, branch `main`, on the macOS machine (Apple Silicon). The base revision is `7c70b0c`. S03 is the commits from `f6872db` through the handoff commit that follows this file.
+- Repository: `hoops-mccann-dev/hoi4-factory`, branch `main`, on the macOS machine (Apple Silicon). The base revision is `7c70b0c`. S03 is the commits from `f6872db` through the handoff commit that follows this file.
 - Dirty paths before work: none. Worktrees: the main checkout only, before and after. The five packet worktrees were created, merged and removed.
 - Interruptions: none.
 
@@ -135,23 +135,23 @@ The maintainer answered questions 7 to 10 and added ADR-026 (a desktop companion
   - Worker frames raised to 16 MiB.
   - The grant lifetime scales with the task's turn limit, and resuming after an expired or revoked grant is refused with no side effects.
   - Translated error texts for the new codes.
-- **Dependency audit:** `scripts/audit-deps.sh` (cargo audit and npm audit, PR-032 done). The only Rust advisory is a dev-only `rsa`, recorded with its reason in `.cargo/audit.toml`. The Agent Tools npm advisories are fixed upstream in https://github.com/klimPaskov/hoi4-agent-tools/pull/49, which waits for the maintainer's merge.
+- **Dependency audit:** `scripts/audit-deps.sh` (cargo audit and npm audit, PR-032 done). The only Rust advisory is a dev-only `rsa`, recorded with its reason in `.cargo/audit.toml`. The Agent Tools npm advisories are fixed upstream in https://github.com/hoops-mccann-dev/hoi4-agent-tools/pull/49, which waits for the maintainer's merge.
 - **Issue system:** the `track-issues` skill, a CLAUDE.md section, and repository labels.
 
 Issues that could not be fixed in this session, filed on GitHub:
 
 | Issue | Why it waits |
 |---|---|
-| [#2](https://github.com/klimPaskov/hoi4-factory/issues/2) Verify the OpenAI adapter live | Needs an OpenAI account with balance |
-| [#3](https://github.com/klimPaskov/hoi4-factory/issues/3) Run the S03 tests on Windows and kill process trees there | Needs the Windows machine |
-| [#4](https://github.com/klimPaskov/hoi4-factory/issues/4) Bump the Agent Tools pin after hoi4-agent-tools#49 | Done: #49 merged as `fbc5144` with the maintainer's go-ahead, the pin moved to 4.6.1 and the issue was closed |
-| [#5](https://github.com/klimPaskov/hoi4-factory/issues/5) Let the agent read Agent Tools artifacts | S04 preview and review design |
-| [#6](https://github.com/klimPaskov/hoi4-factory/issues/6) Make the full Agent Tools surface usable on the server | S04 guarded proposal path |
-| [#7](https://github.com/klimPaskov/hoi4-factory/issues/7) Use probed self-hosted endpoints as agent profiles | Feature beyond S03's gate |
-| [#8](https://github.com/klimPaskov/hoi4-factory/issues/8) Optionally connect a locally installed MCP server | Needs a local bridge or the desktop app |
-| [#9](https://github.com/klimPaskov/hoi4-factory/issues/9) Desktop companion app, synced with the web app | Backlog scope, ADR-026 |
-| [#10](https://github.com/klimPaskov/hoi4-factory/issues/10) Queue priority for new users and plan tiers | Needs plans and the maintainer's fairness rules |
-| [#11](https://github.com/klimPaskov/hoi4-factory/issues/11) Alert the operator about spend | Needs the maintainer's channel and thresholds |
+| [#2](https://github.com/hoops-mccann-dev/hoi4-factory/issues/2) Verify the OpenAI adapter live | Needs an OpenAI account with balance |
+| [#3](https://github.com/hoops-mccann-dev/hoi4-factory/issues/3) Run the S03 tests on Windows and kill process trees there | Needs the Windows machine |
+| [#4](https://github.com/hoops-mccann-dev/hoi4-factory/issues/4) Bump the Agent Tools pin after hoi4-agent-tools#49 | Done: #49 merged as `fbc5144` with the maintainer's go-ahead, the pin moved to 4.6.1 and the issue was closed |
+| [#5](https://github.com/hoops-mccann-dev/hoi4-factory/issues/5) Let the agent read Agent Tools artifacts | S04 preview and review design |
+| [#6](https://github.com/hoops-mccann-dev/hoi4-factory/issues/6) Make the full Agent Tools surface usable on the server | S04 guarded proposal path |
+| [#7](https://github.com/hoops-mccann-dev/hoi4-factory/issues/7) Use probed self-hosted endpoints as agent profiles | Feature beyond S03's gate |
+| [#8](https://github.com/hoops-mccann-dev/hoi4-factory/issues/8) Optionally connect a locally installed MCP server | Needs a local bridge or the desktop app |
+| [#9](https://github.com/hoops-mccann-dev/hoi4-factory/issues/9) Desktop companion app, synced with the web app | Backlog scope, ADR-026 |
+| [#10](https://github.com/hoops-mccann-dev/hoi4-factory/issues/10) Queue priority for new users and plan tiers | Needs plans and the maintainer's fairness rules |
+| [#11](https://github.com/hoops-mccann-dev/hoi4-factory/issues/11) Alert the operator about spend | Needs the maintainer's channel and thresholds |
 
 ## Effects, recovery and rollback
 

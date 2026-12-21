@@ -5,7 +5,7 @@ Collected while working autonomously from 2026-10-24. Nothing here blocked work 
 ## Answered on 2026-10-25
 
 1. **Email permission.** The HOI4 Factory Dev App did not request "Email addresses: read-only", so GitHub sign-ups with a private email got `github_email_unavailable`. Answer: the maintainer adds the permission.
-2. **Installation scope.** The App installation covered four repositories, including the real `klimPaskov/hoi4-factory`. Answer: the maintainer narrows it to `hoi4-factory-test-mod` only.
+2. **Installation scope.** The App installation covered four repositories, including the real `hoops-mccann-dev/hoi4-factory`. Answer: the maintainer narrows it to `hoi4-factory-test-mod` only.
 3. **Old probe resources** (the App `hoi4-factory-s01-probe-6cbe22` and the two `hoi4-factory-s01-probe` repositories). Answer: delete them. The agent does not make permanent deletions, so the maintainer deletes them.
 4. **hoi4-agent-tools #42** (source-preservation guards). Answer: the agent may merge it once its checks pass. The result is in the [S02 handoff](S02/handoff.md).
 
@@ -20,9 +20,9 @@ Answers are recorded in the decision record under "S03 handoff answers", ADR-026
 
 None of these blocked work. Each lists the default the agent used, recorded in [S03 scope](S03/scope.md).
 
-11. **Operator spend alerts** ([#11](https://github.com/klimPaskov/hoi4-factory/issues/11)). Which channel should alerts use (an email address or a webhook), and what thresholds (a daily operator spend cap, and a level for unknown usage)? Meanwhile: the server logs `allowance_exhausted` and `usage_unknown` warnings.
-12. **Queue priority rules** ([#10](https://github.com/klimPaskov/hoi4-factory/issues/10)). How long should an account count as new, and how should priority guard against fresh throwaway accounts? Meanwhile: work is admitted in arrival order.
-13. **hoi4-agent-tools #49** (dependency fixes). Answered: merge once CI passes. Merged as `fbc5144`, and the factory pin moved to 4.6.1 ([#4](https://github.com/klimPaskov/hoi4-factory/issues/4), closed).
+11. **Operator spend alerts** ([#11](https://github.com/hoops-mccann-dev/hoi4-factory/issues/11)). Which channel should alerts use (an email address or a webhook), and what thresholds (a daily operator spend cap, and a level for unknown usage)? Meanwhile: the server logs `allowance_exhausted` and `usage_unknown` warnings.
+12. **Queue priority rules** ([#10](https://github.com/hoops-mccann-dev/hoi4-factory/issues/10)). How long should an account count as new, and how should priority guard against fresh throwaway accounts? Meanwhile: work is admitted in arrival order.
+13. **hoi4-agent-tools #49** (dependency fixes). Answered: merge once CI passes. Merged as `fbc5144`, and the factory pin moved to 4.6.1 ([#4](https://github.com/hoops-mccann-dev/hoi4-factory/issues/4), closed).
 
 7. **Where Agent Tools runs.** The goal says "Agent Tools over MCP stdio in its pinned container". A stdio server in a separate container would need the server to drive Docker (a Docker socket in the server, which would hand it root on the host). Meanwhile: Agent Tools `731e64f` is built from that exact commit in its own stage of the server image, with its own Node 22, and the server starts it per task as a supervised child process with an environment allowlist. The gVisor per-task container (ADR-020) stays the EXP-07 launch gate. Is that what you meant, or do you want a separate tool container reached over Agent Tools' authenticated HTTP transport instead?
 8. **Self-hosted endpoint for the profile check.** Neither machine has a local model server. Meanwhile: an Ollama 0.40.0 container (pinned by digest, about 2.8 GB) runs only for the check, with no model pulled, so connection, model listing and the destination policy are verified and no inference runs. If you would rather point the check at your own GPU server, give its URL.

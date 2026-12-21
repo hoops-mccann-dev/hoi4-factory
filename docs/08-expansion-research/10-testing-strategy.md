@@ -23,7 +23,7 @@ Status: **Proposed for approval**. This strategy covers the work packages in the
 | ZIN and Ireland Total Overhaul (public repositories) | Large focus trees, many fixed coordinates, existing-mod import and baseline | Public repositories |
 | The supplied Soviet focus tree | Layout verdict before and after | Reconstruction published as a fixture only with the maintainer's consent |
 | Synthetic fixtures | One valid and one invalid case per rule, parser round trips, DDS and TGA writers | Ours |
-| `klimPaskov/hoi4-factory-test-mod` | Every automated GitHub write | The only GitHub write target |
+| `hoops-mccann-dev/hoi4-factory-test-mod` | Every automated GitHub write | The only GitHub write target |
 
 ## Realistic workflows
 

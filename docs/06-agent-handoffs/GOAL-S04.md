@@ -1,6 +1,6 @@
 # Goal: implement S04 of HOI4 Factory
 
-For the maintainer: run this session after the UI design track ([GOAL-UI](GOAL-UI.md)) is finished and pushed. Open Claude Code at the root of an up-to-date clone of https://github.com/klimPaskov/hoi4-factory, run `/start-implementation-stage S04`, then give it everything below this line as its goal. Running that command is the S04 authorization.
+For the maintainer: run this session after the UI design track ([GOAL-UI](GOAL-UI.md)) is finished and pushed. Open Claude Code at the root of an up-to-date clone of https://github.com/hoops-mccann-dev/hoi4-factory, run `/start-implementation-stage S04`, then give it everything below this line as its goal. Running that command is the S04 authorization.
 
 ---
 
@@ -36,7 +36,7 @@ Pick up the GitHub issues labelled `stage:S04` with the `track-issues` skill, an
 - #6: make the full Agent Tools surface usable on the server, behind the guarded proposal path.
 - #7: use probed self-hosted endpoints as agent profiles.
 
-Check `gh issue list -R klimPaskov/hoi4-factory --label stage:S04` first, because the list may have changed.
+Check `gh issue list -R hoops-mccann-dev/hoi4-factory --label stage:S04` first, because the list may have changed.
 
 ## Maintainer decisions to respect
 
@@ -44,7 +44,7 @@ Check `gh issue list -R klimPaskov/hoi4-factory --label stage:S04` first, becaus
 - The web app comes first and must be very easy to use. A desktop companion app comes later (ADR-026), so keep the server the single authority for everything a desktop client would need to sync.
 - Agent Tools run on the server and must be fully usable there (ADR-027).
 - OpenAI live inference stays unavailable until an OpenAI organization with balance exists (#2). The self-hosted profile is tested with the smallest local model (`smollm2:135m` in `compose.selfhosted.yaml`). Use a small tool-capable local model if S04 needs a self-hosted agent run.
-- Automated GitHub writes go only to `klimPaskov/hoi4-factory-test-mod`. Pushes and pull requests need their own publication grant (`push_owned_branch`, `open_pull_request`). Never integrate into a default branch.
+- Automated GitHub writes go only to `hoops-mccann-dev/hoi4-factory-test-mod`. Pushes and pull requests need their own publication grant (`push_owned_branch`, `open_pull_request`). Never integrate into a default branch.
 - The UI design track's design system is the base for every new or changed page. Send each new page through the `ui-design-iteration` skill: build three or four working variants in the design lab, ask the maintainer to choose, then implement the choice. Batch these questions so the maintainer answers several at once, and keep building non-UI parts while waiting.
 
 ## What to build

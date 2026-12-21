@@ -75,7 +75,7 @@ async fn setup_with(secrets: StaticSecrets) -> Gh {
         project: ProjectId::new("proj-0001").unwrap(),
         installation: InstallationRef::new("installations/test").unwrap(),
         // Entered in the wrong case on purpose: matching ignores case.
-        allowlist: RepositoryAllowlist::new(["KLIMPASKOV/HOI4-FACTORY-TEST-MOD"]).unwrap(),
+        allowlist: RepositoryAllowlist::new(["hoops-mccann-dev/HOI4-FACTORY-TEST-MOD"]).unwrap(),
     }
 }
 

@@ -204,7 +204,7 @@ Overlap summary: hoi4-agent-tools already provides inspect, render, rewrite and 
 
 ## 6. AI image generation workflow tools
 
-### 6.1 klimPaskov/comfyui-hoi4-portraits (maintainer's own)
+### 6.1 hoops-mccann-dev/comfyui-hoi4-portraits (maintainer's own)
 Head dce200950147f234309d29d41f38eef03bc6f6b2 (2026-08-31) on a non-standard default branch named `codex/portrait-pipeline`; release v1.0.2; MIT (A + README). GitHub size 268 MB (mostly docs assets). VERIFIED from README, docs/output-layout.md, THIRD_PARTY_LICENSES.md, workflows/manifest.json and `custom_nodes/hoi4_portraits/__init__.py`:
 - Four ComfyUI workflows with API-format twins (`*.api.json`): source photo to three styled candidates, text-to-image, batch, and processing-only. Pipeline: RealESRGAN upscale, Adonis Base + Post restoration, a HOI4 style LoRA (MIT, on Hugging Face) on FLUX.2 Klein 9B, optional BiRefNet background replacement, face detectors, then exports.
 - Outputs per portrait: a 1024x1365 master PNG, a 156x210 PNG (center crop, Lanczos, no stretching) and a 156x210 DDS. The DDS saver node (`Hoi4SaveDDS`) writes uncompressed A8R8G8B8 with no mipmaps via Pillow by default, with a DXT5 option. It validates 156x210 and flattens alpha to opaque.
@@ -310,8 +310,8 @@ SHAs are default-branch heads at access time. License evidence labels as defined
 | https://github.com/AnAverageGitUser/ora-reader | de7ce096745bc35d23b96d461aa6e1572a01475f | MIT (A) | 2025-08-08 |
 | https://www.openraster.org/ , /baseline/file-layout-spec.html , /baseline/layer-stack-spec.html | n/a | no license stated on site | spec 0.0.6 |
 | https://hoi4.paradoxwikis.com/Country_creation , /Graphical_asset_modding , /Portrait_modding , /Event_modding , /Interface_modding | n/a | wiki content (summarized, not quoted) | Graphical asset page marked outdated, last edit 2024-10-21 |
-| https://github.com/klimPaskov/comfyui-hoi4-portraits | dce200950147f234309d29d41f38eef03bc6f6b2 (branch codex/portrait-pipeline) | MIT (A) | 2026-08-31; v1.0.2 |
-| https://github.com/klimPaskov/hoi4-agent-tools | fbc514407155e572fe95fa1e263b7e1552d4d6fc | Apache-2.0 (A) | 2026-10-25 (audited pin was 25f5641bbc07c65a822ef576ac6e92bd12666880) |
+| https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits | dce200950147f234309d29d41f38eef03bc6f6b2 (branch codex/portrait-pipeline) | MIT (A) | 2026-08-31; v1.0.2 |
+| https://github.com/hoops-mccann-dev/hoi4-agent-tools | fbc514407155e572fe95fa1e263b7e1552d4d6fc | Apache-2.0 (A) | 2026-10-25 (audited pin was 25f5641bbc07c65a822ef576ac6e92bd12666880) |
 | https://github.com/comfyanonymous/ComfyUI | 7c4390a6f70cd8eb41014d6af52969397a752fc4 | GPL-3.0 (L) | 2026-10-31; v0.43.0 |
 | https://github.com/invoke-ai/InvokeAI | 50f02b221b668bfff9cd90270ed3338149b85483 | Apache-2.0 (A) | 2026-10-31; v6.14.2 |
 | https://github.com/cwtools/cwtools | b377453dee803f9258be92cfc49896d09039702d | MIT (A) | 2025-12-08 |

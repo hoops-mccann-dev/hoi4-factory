@@ -46,7 +46,7 @@ Base image digests: `rust@sha256:2775a09d208ff0d7c1f50490c45b62db929e87ba1dcbc3f
 |---|---|---|
 | Anthropic API key | Windows user environment `ANTHROPIC_API_KEY`, read per command and passed to Docker by name | Working with `claude-haiku-5-5`. The maintainer gave standing approval to use it |
 | OpenAI API keys | Session environment and Windows user environment `OPENAI_API_KEY` | Both refused with 429 `credit_balance_exhausted`. OpenAI live probes unavailable |
-| GitHub App `HOI4 Factory Dev` (ID 5453675) | Credentials in git-ignored `.work/github-app/` | Installed on `klimPaskov/hoi4-factory-test-mod` only, selection `selected` |
+| GitHub App `HOI4 Factory Dev` (ID 5453675) | Credentials in git-ignored `.work/github-app/` | Installed on `hoops-mccann-dev/hoi4-factory-test-mod` only, selection `selected` |
 | First probe App (ID 5453381) | Local key removed | Uninstalled everywhere through its own credentials. The maintainer deletes the registration |
 | `gh` CLI | User keyring login, scopes `delete_repo gist read:org repo workflow` | Used for repository creation and reads only |
 

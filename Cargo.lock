@@ -1599,7 +1599,7 @@ dependencies = [
 [[package]]
 name = "hoi4-engine"
 version = "0.1.0"
-source = "git+https://github.com/klimPaskov/hoi4-agent-tools?rev=aae6b777e4babf1863ef4e7abc2d30ff0cd27629#aae6b777e4babf1863ef4e7abc2d30ff0cd27629"
+source = "git+https://github.com/hoops-mccann-dev/hoi4-agent-tools?rev=aae6b777e4babf1863ef4e7abc2d30ff0cd27629#aae6b777e4babf1863ef4e7abc2d30ff0cd27629"
 dependencies = [
  "hoi4-syntax",
  "memchr",
@@ -1612,7 +1612,7 @@ dependencies = [
 [[package]]
 name = "hoi4-mod-setup"
 version = "0.6.3"
-source = "git+https://github.com/klimPaskov/HOI4-Mod-Setup?rev=c28198bb9b4d3fd90cea294cf136cad357ed5bbc#c28198bb9b4d3fd90cea294cf136cad357ed5bbc"
+source = "git+https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=c28198bb9b4d3fd90cea294cf136cad357ed5bbc#c28198bb9b4d3fd90cea294cf136cad357ed5bbc"
 dependencies = [
  "base64 0.22.1",
  "brotli",
@@ -1643,7 +1643,7 @@ dependencies = [
 [[package]]
 name = "hoi4-setup-core"
 version = "0.1.0"
-source = "git+https://github.com/klimPaskov/HOI4-Mod-Setup?rev=c28198bb9b4d3fd90cea294cf136cad357ed5bbc#c28198bb9b4d3fd90cea294cf136cad357ed5bbc"
+source = "git+https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=c28198bb9b4d3fd90cea294cf136cad357ed5bbc#c28198bb9b4d3fd90cea294cf136cad357ed5bbc"
 dependencies = [
  "crc32fast",
  "getrandom 0.3.4",
@@ -1665,7 +1665,7 @@ dependencies = [
 [[package]]
 name = "hoi4-syntax"
 version = "0.1.0"
-source = "git+https://github.com/klimPaskov/hoi4-agent-tools?rev=aae6b777e4babf1863ef4e7abc2d30ff0cd27629#aae6b777e4babf1863ef4e7abc2d30ff0cd27629"
+source = "git+https://github.com/hoops-mccann-dev/hoi4-agent-tools?rev=aae6b777e4babf1863ef4e7abc2d30ff0cd27629#aae6b777e4babf1863ef4e7abc2d30ff0cd27629"
 dependencies = [
  "serde",
 ]

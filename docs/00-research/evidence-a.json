@@ -14,7 +14,7 @@
   "repositories": [
     {
       "key": "setup",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "audited_commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "head_commit_date": "2026-10-19T15:51:40Z",
       "created_at": "2026-07-28T15:09:17Z",
@@ -26,12 +26,12 @@
         "tag": "v0.6.3",
         "published_at": "2026-10-18T13:19:49Z",
         "prerelease": false,
-        "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/releases/tag/v0.6.3"
+        "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/releases/tag/v0.6.3"
       }
     },
     {
       "key": "agent",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "audited_commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "head_commit_date": "2026-10-19T17:16:41Z",
       "created_at": "2026-07-10T22:50:02Z",
@@ -43,12 +43,12 @@
         "tag": "v4.3.0",
         "published_at": "2026-10-19T14:26:41Z",
         "prerelease": false,
-        "url": "https://github.com/klimPaskov/hoi4-agent-tools/releases/tag/v4.3.0"
+        "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/releases/tag/v4.3.0"
       }
     },
     {
       "key": "live",
-      "repository": "klimPaskov/HOI4-Live-Tools",
+      "repository": "hoops-mccann-dev/HOI4-Live-Tools",
       "audited_commit": "6b91a2a43edfeab60a415ec2ddd9b71d215b8a56",
       "head_commit_date": "2026-10-18T07:10:18Z",
       "created_at": "2026-10-11T06:28:31Z",
@@ -60,7 +60,7 @@
         "tag": "v1.1.0",
         "published_at": "2026-10-11T09:56:34Z",
         "prerelease": false,
-        "url": "https://github.com/klimPaskov/HOI4-Live-Tools/releases/tag/v1.1.0"
+        "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/releases/tag/v1.1.0"
       }
     },
     {
@@ -150,44 +150,44 @@
       "title": "Setup architecture and license",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "The desktop is Tauri with React and Rust. The portable Rust core exposes read-only ProjectFs and source adapters. Desktop scanner and transaction services remain outside that portable crate. Original source is Apache-2.0 and bundled dependencies retain their licenses.",
       "source_files": [
         {
           "path": "AGENTS.md",
           "inspected": "Entire contributor guidance",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md"
         },
         {
           "path": "Cargo.toml",
           "inspected": "Workspace definition",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/Cargo.toml"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/Cargo.toml"
         },
         {
           "path": "package.json",
           "inspected": "Application dependencies and scripts",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/package.json"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/package.json"
         },
         {
           "path": "crates/hoi4-setup-core/src/lib.rs",
           "inspected": "Module surface",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/lib.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/lib.rs"
         },
         {
           "path": "crates/hoi4-setup-core/src/adapters.rs",
           "inspected": "ProjectFs, SourceClient, Clock, Entropy",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/adapters.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/adapters.rs"
         },
         {
           "path": "LICENSE",
           "inspected": "License header and declaration",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/LICENSE"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/LICENSE"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
           "inspected": "Introduction and dependency-license entries",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/THIRD_PARTY_NOTICES.md"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/THIRD_PARTY_NOTICES.md"
         }
       ],
       "tests_inspected": [],
@@ -201,24 +201,24 @@
       "title": "Actual wizard routes and controls",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "Create and import share the wizard after initial identity or scan review. Current route includes coding environments, image generation, components, workflows, conditional Live Tools and Meshy, conditional MCP, Git, dry run, install and ready. Identity and Git controls are concrete existing UI.",
       "source_files": [
         {
           "path": "src/App.tsx",
           "inspected": "nextScreen and previousScreen, lines 408-615, identity and Git controls at 2907-3022 and 3746-3829",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/App.tsx"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/App.tsx"
         },
         {
           "path": "docs/02_user_flows.md",
           "inspected": "Entire flow document",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/docs/02_user_flows.md"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/docs/02_user_flows.md"
         },
         {
           "path": "src/lib/tauri.ts",
           "inspected": "Lines 1-240 including typed TauriCommandMap and invocation wrappers",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/lib/tauri.ts"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/lib/tauri.ts"
         }
       ],
       "tests_inspected": [],
@@ -232,19 +232,19 @@
       "title": "Read-only import scanner",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "The scanner binds the chosen root identity, has bounded traversal and source retention, reports limits and supports cancellation. Parent-directory launcher descriptors are discovered within bounds and require explicit approval before use.",
       "source_files": [
         {
           "path": "src-tauri/src/scanner.rs",
           "inspected": "Lines 1-245 and 408-795, launcher discovery and scan execution",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/scanner.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/scanner.rs"
         },
         {
           "path": "src-tauri/src/paths.rs",
           "inspected": "Root and path capability types inspected through call sites",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/paths.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/paths.rs"
         }
       ],
       "tests_inspected": [],
@@ -258,29 +258,29 @@
       "title": "Assistant analysis and source closure",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "Setup requires a provider analysis session before building an install plan. Source files are selected from a resolved manifest dependency closure and verified by expected hashes. A provider proposal does not authorize filesystem mutations.",
       "source_files": [
         {
           "path": "AGENTS.md",
           "inspected": "Analysis, source manifest and provider boundaries",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/AGENTS.md"
         },
         {
           "path": "src-tauri/src/commands.rs",
           "inspected": "build_plan at 6249-6760 and build_installation_plan_blocking at 7229-7335",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
         },
         {
           "path": "src-tauri/src/source.rs",
           "inspected": "Resolved source and integrity call sites",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/source.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/source.rs"
         },
         {
           "path": "crates/hoi4-setup-core/src/manifest.rs",
           "inspected": "Manifest validation and dependency closure call sites",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/manifest.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/manifest.rs"
         }
       ],
       "tests_inspected": [],
@@ -294,24 +294,24 @@
       "title": "Plan outputs and conflict ownership",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "New plans generate descriptor.mod, a launcher .mod, thumbnail, README, setup state and merged ignore policy plus selected components. Existing modified paths are skipped or treated as conflicts. Core stores prepared plan bytes and application requires approval and dry-run review.",
       "source_files": [
         {
           "path": "src-tauri/src/commands.rs",
           "inspected": "build_plan lines 6249-6760 and apply_installation_plan at 9635-9825",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
         },
         {
           "path": "crates/hoi4-setup-core/src/project_files.rs",
           "inspected": "Entire README and managed gitignore generation",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/project_files.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/project_files.rs"
         },
         {
           "path": "crates/hoi4-setup-core/src/descriptors.rs",
           "inspected": "Descriptor generation call sites",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/descriptors.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/descriptors.rs"
         }
       ],
       "tests_inspected": [],
@@ -325,24 +325,24 @@
       "title": "Desktop transaction and recovery states",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "The transaction validates root identity and source bytes, writes durable plan and journal state, stages and validates, applies, runs reviewed post-install work and readiness, then writes the success lock. Verified staging may resume before apply. Partial apply refuses resume and requires rollback. Finalizing state can reconcile.",
       "source_files": [
         {
           "path": "src-tauri/src/transaction.rs",
           "inspected": "run transaction lines 1328-2020, tests 13864-13980, 14327-14436 and 14525-14608",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/transaction.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/transaction.rs"
         },
         {
           "path": "src-tauri/src/commands.rs",
           "inspected": "apply, resume, rollback, find and discard handlers at 9635-9825",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
         },
         {
           "path": "docs/02_user_flows.md",
           "inspected": "Recovery wording conflicts with narrower current source behavior",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/docs/02_user_flows.md"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/docs/02_user_flows.md"
         }
       ],
       "tests_inspected": [
@@ -361,24 +361,24 @@
       "title": "Lifecycle tests and maintenance preservation",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "The inspected offline lifecycle test covers create, import, repair, managed removal and rollback. It preserves a user gameplay file, modified managed skill and explicitly retained AGENTS. Update requires fresh maintenance analysis. Repair does not unconditionally require that same update-only guard.",
       "source_files": [
         {
           "path": "src-tauri/src/commands_lifecycle_tests.rs",
           "inspected": "Lines 816-1145, offline_all_component_install_import_repair_remove_and_rollback and migration fixture",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands_lifecycle_tests.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands_lifecycle_tests.rs"
         },
         {
           "path": "src-tauri/src/commands.rs",
           "inspected": "read_project_lock and require_maintenance_reanalysis",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs"
         },
         {
           "path": "src-tauri/src/migrations.rs",
           "inspected": "Migration call sites",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/migrations.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/migrations.rs"
         }
       ],
       "tests_inspected": [
@@ -396,24 +396,24 @@
       "title": "Browser export differs from desktop transaction",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "The web export creates a reviewed ZIP. It can validate verified merge-base bytes and perform structured JSON/TOML or text three-way merges. It reports remaining user actions. Export is not native in-place installation.",
       "source_files": [
         {
           "path": "crates/hoi4-setup-web/src/export.rs",
           "inspected": "Export and merge_bytes lines 1-185",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-web/src/export.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-web/src/export.rs"
         },
         {
           "path": "crates/hoi4-setup-core/src/export.rs",
           "inspected": "Public export plan surface and tests located",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/export.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/export.rs"
         },
         {
           "path": "tests/web/web-edition.spec.ts",
           "inspected": "Cached for follow-up, not asserted as fully inspected",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/tests/web/web-edition.spec.ts"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/tests/web/web-edition.spec.ts"
         }
       ],
       "tests_inspected": [],
@@ -427,14 +427,14 @@
       "title": "Exact-head CI recovery failure",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Mod-Setup",
+      "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
       "commit": "4488a418cad56a158273cb66c4ce7794696b7ed1",
       "claim": "GitHub CI run 39281117181 is failed. Candidate acceptance (recovery), Windows job 118160257466, reached recovery-without-provider and failed with 'The project was not restored exactly.' The log reports unequal actual and expected inventory hashes. Most other named CI jobs passed. Root cause has not been established.",
       "source_files": [
         {
           "path": "scripts/run_released_e2e.mjs",
           "inspected": "Log reports line 652 as error propagation, source not audited for root cause",
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/scripts/run_released_e2e.mjs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/scripts/run_released_e2e.mjs"
         }
       ],
       "tests_inspected": [
@@ -447,15 +447,15 @@
       "gaps_and_next_experiments": "Reproduce exact candidate, recover failed artifact, compare path inventories, identify whether implementation or acceptance fixture caused mismatch, fix and rerun before declaring recovery accepted.",
       "external_evidence": [
         {
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/actions/runs/39281117181",
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/actions/runs/39281117181",
           "kind": "workflow"
         },
         {
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/actions/runs/39281117181/job/118160257466",
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/actions/runs/39281117181/job/118160257466",
           "kind": "failed job and log"
         },
         {
-          "url": "https://github.com/klimPaskov/HOI4-Mod-Setup/actions/runs/39281117181/artifacts/12201302573",
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/actions/runs/39281117181/artifacts/12201302573",
           "kind": "reported recovery artifact, not downloaded"
         }
       ],
@@ -466,39 +466,39 @@
       "title": "MCP product boundary and tool surface",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "Agent Tools 4.3.0 is a TypeScript MCP server with local stdio and authenticated HTTP. It supplies reference, source lookup, validation, focus, GUI, map, event, technology, probability, impact and mechanic surfaces. Event and technology tools are read-only. Mod mutations retain internal plan and atomic recovery rather than exposing apply tokens to agents.",
       "source_files": [
         {
           "path": "AGENTS.md",
           "inspected": "Entire architecture and safety guidance",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/AGENTS.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/AGENTS.md"
         },
         {
           "path": "package.json",
           "inspected": "Version, Node engines, entrypoints and dependencies",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/package.json"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/package.json"
         },
         {
           "path": "docs/tools.md",
           "inspected": "Entire tool reference",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/tools.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/tools.md"
         },
         {
           "path": "src/hoi4_agent_tools/mcp/transports/protocol-gate.ts",
           "inspected": "Protocol negotiation gate",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/transports/protocol-gate.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/transports/protocol-gate.ts"
         },
         {
           "path": "src/hoi4_agent_tools/mcp/tools/event.ts",
           "inspected": "Lines 280-313, read-only typed event tool registrations",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/event.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/event.ts"
         },
         {
           "path": "src/hoi4_agent_tools/mcp/tools/technology.ts",
           "inspected": "Lines 128-161, read-only typed technology tool registrations",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/technology.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/technology.ts"
         }
       ],
       "tests_inspected": [],
@@ -512,29 +512,29 @@
       "title": "Source preservation and internal transaction execution",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "Parser retains source bytes, token ranges and source hash. No-op serialization returns original bytes. Span rewrites preserve untouched source and original supported encoding. Unsafe syntax blocks rewrites. The transaction executor validates, binds a request to the prepared transaction, applies, validates after application and rolls back on failure.",
       "source_files": [
         {
           "path": "src/hoi4_agent_tools/core/source/encoding.ts",
           "inspected": "Entire encoding module",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/encoding.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/encoding.ts"
         },
         {
           "path": "src/hoi4_agent_tools/core/source/rewrite.ts",
           "inspected": "Entire rewrite module",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/rewrite.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/rewrite.ts"
         },
         {
           "path": "src/hoi4_agent_tools/core/source/parser.ts",
           "inspected": "Lines 1-150 and 290-390, assertRewriteSafe and serializeUnchanged",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/parser.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/source/parser.ts"
         },
         {
           "path": "src/hoi4_agent_tools/core/transaction-execution.ts",
           "inspected": "Entire executePlannedTransaction",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/transaction-execution.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/core/transaction-execution.ts"
         }
       ],
       "tests_inspected": [
@@ -551,24 +551,24 @@
       "title": "Focus authoring and preview evidence",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "Public focus inspect/render/rewrite tools have typed source and output contracts. Renders return linked PNG, SVG, HTML, JSON and source-map artifacts. Large-workflow test source creates 1024 focuses, compacts, repeats compaction unchanged, inspects and renders through an in-memory MCP client. This is test intent, not a measured benchmark in this audit.",
       "source_files": [
         {
           "path": "src/hoi4_agent_tools/mcp/tools/focus.ts",
           "inspected": "Entire tool schema and registration",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/focus.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/focus.ts"
         },
         {
           "path": "tests/integration/mcp-large-focus-workflow.test.ts",
           "inspected": "Lines 250-458",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/integration/mcp-large-focus-workflow.test.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/integration/mcp-large-focus-workflow.test.ts"
         },
         {
           "path": "docs/focus.md",
           "inspected": "Documentation cached, specific claims supported by code above",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/focus.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/focus.md"
         }
       ],
       "tests_inspected": [
@@ -585,34 +585,34 @@
       "title": "Map capabilities and structured geography limitation",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "Map service has hash-bound plans, semantic diffs, read-only previews, bounded geography input and linked artifacts. Geography-model preview exists but actual synthesis from that model is explicitly unavailable. Reference-image generation and procedural output tests are separate capabilities and do not establish game-ready worlds.",
       "source_files": [
         {
           "path": "src/hoi4_agent_tools/mcp/tools/map.ts",
           "inspected": "Entire schema, truncated segment reread 70-116",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/map.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/tools/map.ts"
         },
         {
           "path": "src/hoi4_agent_tools/map/service.ts",
           "inspected": "planRewriteWithDiff, previewRewriteWithDiff and previewGeographyModels at 1350-1510",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/map/service.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/map/service.ts"
         },
         {
           "path": "src/hoi4_agent_tools/map/geography/preparation.ts",
           "inspected": "Entire bounded model preparation",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/map/geography/preparation.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/map/geography/preparation.ts"
         },
         {
           "path": "tests/integration/mcp-map-geography.test.ts",
           "inspected": "113-177, 206-253, 276-345",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/integration/mcp-map-geography.test.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/integration/mcp-map-geography.test.ts"
         },
         {
           "path": "tests/unit/map-world-output.test.ts",
           "inspected": "71-151 and 159-255",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/unit/map-world-output.test.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/unit/map-world-output.test.ts"
         }
       ],
       "tests_inspected": [
@@ -631,29 +631,29 @@
       "title": "Source interpretation is not game simulation",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "Mechanic and scenario tools interpret declared source steps. Unknown effects or unknown write sets leave assertions unresolved. Advancing modeled days only expires modeled timed flags. Package checks validate declarations and references, not execution of required cases.",
       "source_files": [
         {
           "path": "docs/mechanics.md",
           "inspected": "Entire mechanism and limits",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/mechanics.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/mechanics.md"
         },
         {
           "path": "docs/tools.md",
           "inspected": "Tool reference and result evidence limits",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/tools.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/tools.md"
         },
         {
           "path": "src/hoi4_agent_tools/mechanic/service.ts",
           "inspected": "Entire service, runMechanicCase and revision-bound result evidence",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mechanic/service.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mechanic/service.ts"
         },
         {
           "path": "src/hoi4_agent_tools/mechanic/interpreter.ts",
           "inspected": "Lines 128-176, 195-255 and 790-837, time advance, unknown writes and unsupported effect fallback",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mechanic/interpreter.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mechanic/interpreter.ts"
         }
       ],
       "tests_inspected": [],
@@ -667,24 +667,24 @@
       "title": "HTTP authorization and session boundaries",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "HTTP supports OAuth/OIDC principal and workspace grants with read and write scopes. Static bearer-token mode grants both read and write. Source contains host/origin checks and credential-bound sessions. Inspected integration test rejects writes for a read-only token and rejects session takeover with a replacement credential.",
       "source_files": [
         {
           "path": "docs/http.md",
           "inspected": "Entire transport and security documentation",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/http.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/http.md"
         },
         {
           "path": "src/hoi4_agent_tools/mcp/transports/http.ts",
           "inspected": "Targeted authentication, origin, scope and session branches",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/transports/http.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/src/hoi4_agent_tools/mcp/transports/http.ts"
         },
         {
           "path": "tests/integration/http-authorization.test.ts",
           "inspected": "Lines 1-235",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/integration/http-authorization.test.ts"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/tests/integration/http-authorization.test.ts"
         }
       ],
       "tests_inspected": [
@@ -701,24 +701,24 @@
       "title": "Agent Tools license, dependencies and CI",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/hoi4-agent-tools",
+      "repository": "hoops-mccann-dev/hoi4-agent-tools",
       "commit": "25f5641bbc07c65a822ef576ac6e92bd12666880",
       "claim": "Original source is Apache-2.0. Notices separately identify Roboto OFL-1.1 and Tesseract engine/model licenses. Repository CI for the audited HEAD reports success.",
       "source_files": [
         {
           "path": "LICENSE",
           "inspected": "Apache declaration",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/LICENSE"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/LICENSE"
         },
         {
           "path": "docs/third-party-notices.md",
           "inspected": "Entire notice file",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/third-party-notices.md"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/docs/third-party-notices.md"
         },
         {
           "path": "package.json",
           "inspected": "Pinned runtime and dependency details",
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/package.json"
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/25f5641bbc07c65a822ef576ac6e92bd12666880/package.json"
         }
       ],
       "tests_inspected": [],
@@ -727,7 +727,7 @@
       "gaps_and_next_experiments": "Do not claim a source license clears third-party artwork. No runtime package installation or game test performed here.",
       "external_evidence": [
         {
-          "url": "https://github.com/klimPaskov/hoi4-agent-tools/actions/runs/39292737534",
+          "url": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/actions/runs/39292737534",
           "kind": "CI success metadata"
         }
       ],
@@ -738,34 +738,34 @@
       "title": "Native Live Tools capability limits",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Live-Tools",
+      "repository": "hoops-mccann-dev/HOI4-Live-Tools",
       "commit": "6b91a2a43edfeab60a415ec2ddd9b71d215b8a56",
       "claim": "Native Rust runtime is presently implemented for Linux and bound to an exact executable build ID and SHA-256. Unsupported builds and native Windows/macOS adapters fail closed. Protocol capability output reports explicit unavailable and unverified observations, FAIR default, no native mod-QA path and a quarantined native game-command posting path.",
       "source_files": [
         {
           "path": "README.md",
           "inspected": "Entire current status",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/README.md"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/README.md"
         },
         {
           "path": "native/src/platform/mod.rs",
           "inspected": "Entire platform adapter",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/platform/mod.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/platform/mod.rs"
         },
         {
           "path": "native/src/platform/linux.rs",
           "inspected": "Executable verification 325-405 and session open 470-500",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/platform/linux.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/platform/linux.rs"
         },
         {
           "path": "native/src/game.rs",
           "inspected": "Lines 1-185, exact build constants and snapshot binding",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/game.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/game.rs"
         },
         {
           "path": "native/src/protocol.rs",
           "inspected": "Capabilities 396-423 and tool declarations",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/protocol.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/protocol.rs"
         }
       ],
       "tests_inspected": [],
@@ -779,24 +779,24 @@
       "title": "Live action journal and uncertain effects",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Live-Tools",
+      "repository": "hoops-mccann-dev/HOI4-Live-Tools",
       "commit": "6b91a2a43edfeab60a415ec2ddd9b71d215b8a56",
       "claim": "Ordinary pause/speed actions record dispatch durably before sending and need observed target state before verification. Verified receipts are historical and idempotent across restarts. Uncertain dispatch blocks replays and new IDs for the same game process. Bounded-wait tests reject observations arriving after the deadline.",
       "source_files": [
         {
           "path": "native/src/actions.rs",
           "inspected": "Lines 1-370, Journal::execute and append",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/actions.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/actions.rs"
         },
         {
           "path": "native/tests/actions.rs",
           "inspected": "104-227 and 270-335",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/tests/actions.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/tests/actions.rs"
         },
         {
           "path": "native/src/protocol.rs",
           "inspected": "late_followup_discards_target test 990-1051",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/protocol.rs"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/native/src/protocol.rs"
         }
       ],
       "tests_inspected": [
@@ -815,24 +815,24 @@
       "title": "Live licensing, campaign policy and CI",
       "status": "Verified",
       "observed_date": "2026-10-23",
-      "repository": "klimPaskov/HOI4-Live-Tools",
+      "repository": "hoops-mccann-dev/HOI4-Live-Tools",
       "commit": "6b91a2a43edfeab60a415ec2ddd9b71d215b8a56",
       "claim": "Original source is Apache-2.0 with MIT-derived Clausewitz provenance and dependency notices. Python campaign tests enforce owned FAIR campaign policy and refuse debug arguments before launching. GitHub Python and Rust workflows report success at the audited HEAD.",
       "source_files": [
         {
           "path": "LICENSE",
           "inspected": "Apache declaration",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/LICENSE"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/LICENSE"
         },
         {
           "path": "NOTICE",
           "inspected": "Entire third-party notice",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/NOTICE"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/NOTICE"
         },
         {
           "path": "tests/test_campaign_policy_integration.py",
           "inspected": "Entire test file",
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/tests/test_campaign_policy_integration.py"
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/6b91a2a43edfeab60a415ec2ddd9b71d215b8a56/tests/test_campaign_policy_integration.py"
         }
       ],
       "tests_inspected": [
@@ -846,11 +846,11 @@
       "gaps_and_next_experiments": "No actual game or campaign run executed here. Repository documentation states no full-campaign acceptance for any runtime.",
       "external_evidence": [
         {
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/actions/runs/39106668071",
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/actions/runs/39106668071",
           "kind": "Python CI"
         },
         {
-          "url": "https://github.com/klimPaskov/HOI4-Live-Tools/actions/runs/39106668081",
+          "url": "https://github.com/hoops-mccann-dev/HOI4-Live-Tools/actions/runs/39106668081",
           "kind": "Rust CI"
         }
       ],

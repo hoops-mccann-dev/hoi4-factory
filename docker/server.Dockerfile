@@ -37,7 +37,7 @@ ARG AGENT_TOOLS_SHA256=f7870ca021466a2b47c5bfeee8b174911e0255ab8882238ce3ee80e81
 ARG ENGINE_BINARY=include
 ARG TARGETARCH
 ADD --checksum=sha256:${AGENT_TOOLS_SHA256} \
-    https://github.com/klimPaskov/hoi4-agent-tools/releases/download/v${AGENT_TOOLS_VERSION}/hoi4-agent-tools-${AGENT_TOOLS_VERSION}.tgz \
+    https://github.com/hoops-mccann-dev/hoi4-agent-tools/releases/download/v${AGENT_TOOLS_VERSION}/hoi4-agent-tools-${AGENT_TOOLS_VERSION}.tgz \
     /tmp/hoi4-agent-tools.tgz
 WORKDIR /opt/hoi4-agent-tools
 RUN tar -xzf /tmp/hoi4-agent-tools.tgz --strip-components=1 \

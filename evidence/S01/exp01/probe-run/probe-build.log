@@ -1,7 +1,7 @@
-    Updating git repository `https://github.com/klimPaskov/HOI4-Mod-Setup`
+    Updating git repository `https://github.com/hoops-mccann-dev/HOI4-Mod-Setup`
      Locking 2 packages to latest compatible versions
-      Adding hoi4-mod-setup v0.6.3 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
-      Adding hoi4-setup-core v0.1.0 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+      Adding hoi4-mod-setup v0.6.3 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+      Adding hoi4-setup-core v0.1.0 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
    Compiling proc-macro2 v1.0.107
    Compiling unicode-ident v1.0.24
    Compiling quote v1.0.47
@@ -289,7 +289,7 @@
    Compiling keyring v3.6.3
    Compiling tempfile v3.27.0
    Compiling md-5 v0.10.6
-   Compiling hoi4-mod-setup v0.6.3 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
-   Compiling hoi4-setup-core v0.1.0 (https://github.com/klimPaskov/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+   Compiling hoi4-mod-setup v0.6.3 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
+   Compiling hoi4-setup-core v0.1.0 (https://github.com/hoops-mccann-dev/HOI4-Mod-Setup?rev=4488a418cad56a158273cb66c4ce7794696b7ed1#4488a418)
    Compiling exp01-setup-probe v0.0.0 (/work/probe)
     Finished `release` profile [optimized] target(s) in 5m 39s

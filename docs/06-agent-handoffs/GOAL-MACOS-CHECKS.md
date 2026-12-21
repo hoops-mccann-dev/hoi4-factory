@@ -3,7 +3,7 @@
 This is a self-contained brief for a Claude Code agent on the maintainer's Mac (D-47). To start it, give the agent this prompt:
 
 ```text
-Clone or update github.com/klimPaskov/hoi4-factory, read its CLAUDE.md, then carry out docs/06-agent-handoffs/GOAL-MACOS-CHECKS.md from start to finish. Work on your own and ask me only for sign-ins, credentials and in-game checks, in one batch.
+Clone or update github.com/hoops-mccann-dev/hoi4-factory, read its CLAUDE.md, then carry out docs/06-agent-handoffs/GOAL-MACOS-CHECKS.md from start to finish. Work on your own and ask me only for sign-ins, credentials and in-game checks, in one batch.
 ```
 
 ## Goal
@@ -25,7 +25,7 @@ Run every check that only runs on macOS across the HOI4 tools, fix what can be f
 ## Before you start
 
 1. Confirm `uname -s` prints `Darwin`. Record the macOS version, the chip, Xcode command line tools, Homebrew, Node, Python through `scripts/py.sh`, the Rust toolchain, Docker Desktop and free disk (`df -h`).
-2. Clone or update these repositories from github.com/klimPaskov: hoi4-factory, hoi4-agent-tools, Agentic-HOI4-Modding, HOI4-Mod-Setup, HOI4-Live-Tools and hoi4-imagegen-mcp.
+2. Clone or update these repositories from github.com/hoops-mccann-dev: hoi4-factory, hoi4-agent-tools, Agentic-HOI4-Modding, HOI4-Mod-Setup, HOI4-Live-Tools and hoi4-imagegen-mcp.
 3. Note each repository's latest release tag, so the results name exact versions.
 
 ## Checks
@@ -48,7 +48,7 @@ Run every check that only runs on macOS across the HOI4 tools, fix what can be f
 ### C. hoi4-imagegen (layer L6 in its `docs/testing.md`)
 
 1. Run `doctor` and record what it reports for the platform and the credential store.
-2. Ask the maintainer to sign in to the ChatGPT route in the browser with `hoi4-imagegen login`. From 0.4.0 the tokens are a private file, not a Keychain item ([issue #2](https://github.com/klimPaskov/hoi4-imagegen-mcp/issues/2)). Without printing the tokens, confirm these points:
+2. Ask the maintainer to sign in to the ChatGPT route in the browser with `hoi4-imagegen login`. From 0.4.0 the tokens are a private file, not a Keychain item ([issue #2](https://github.com/hoops-mccann-dev/hoi4-imagegen-mcp/issues/2)). Without printing the tokens, confirm these points:
    - The file is `~/Library/Application Support/hoi4-imagegen/chatgpt-login/auth.json`, with mode 0600, in a folder with mode 0700.
    - `login` reports that it removed the Keychain item of an older sign-in, when a 0.3.x sign-in left one.
    - Start `hoi4-imagegen-mcp` twice, and call `hoi4.image_status` each time. It reports `signed_in: true`, and macOS shows no Keychain password dialog. Note the version tested.

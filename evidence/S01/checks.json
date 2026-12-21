@@ -79,7 +79,7 @@
       "fail": 0,
       "refused_safely": 0,
       "unavailable": 0,
-      "summary": "All 14 live GitHub checks on the disposable repository passed: the App is installed only on klimPaskov/hoi4-factory-test-mod, its minted token was granted contents write, pull_requests write, issues write, checks read, statuses read and metadata read, and the token could not reach another private repository."
+      "summary": "All 14 live GitHub checks on the disposable repository passed: the App is installed only on hoops-mccann-dev/hoi4-factory-test-mod, its minted token was granted contents write, pull_requests write, issues write, checks read, statuses read and metadata read, and the token could not reach another private repository."
     },
     "EXP-01": {
       "total": 21,
@@ -136,7 +136,7 @@
         "evidence/S01/exp04/results.json",
         "evidence/S01/exp04-github/results.json"
       ],
-      "note": "Container: one live Anthropic claude-haiku-5-5 request passed from the image, which the filesystem scan shows has no coding CLI or runtime. No OpenAI container request was attempted (429), so OpenAI from the container remains explicitly unsupported. Image built locally on Docker Desktop with no registry push. GitHub: App installed only on the disposable klimPaskov/hoi4-factory-test-mod; granted scope contents write, pull_requests write, issues write, checks read, statuses read, metadata read; secrets not recorded."
+      "note": "Container: one live Anthropic claude-haiku-5-5 request passed from the image, which the filesystem scan shows has no coding CLI or runtime. No OpenAI container request was attempted (429), so OpenAI from the container remains explicitly unsupported. Image built locally on Docker Desktop with no registry push. GitHub: App installed only on the disposable hoops-mccann-dev/hoi4-factory-test-mod; granted scope contents write, pull_requests write, issues write, checks read, statuses read, metadata read; secrets not recorded."
     },
     "S01-G5": {
       "status": "pass",

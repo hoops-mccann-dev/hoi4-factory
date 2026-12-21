@@ -1,11 +1,11 @@
 {
   "task": "Upstream source-preservation fixes for HOI4 Factory S01 EXP-02 findings 3 and 4",
-  "repository": "klimPaskov/hoi4-agent-tools",
-  "pullRequest": "https://github.com/klimPaskov/hoi4-agent-tools/pull/42",
+  "repository": "hoops-mccann-dev/hoi4-agent-tools",
+  "pullRequest": "https://github.com/hoops-mccann-dev/hoi4-agent-tools/pull/42",
   "branch": "fix/source-preservation-guards",
   "commit": "b3813b9ba895fd63f7de5e24474b9af2062751e0",
   "baseCommit": "602a6b8 (origin/main at the time; S01 pin was 25f5641)",
-  "evidenceReport": "https://github.com/klimPaskov/hoi4-factory/blob/main/evidence/S01/exp02/report.md",
+  "evidenceReport": "https://github.com/hoops-mccann-dev/hoi4-factory/blob/main/evidence/S01/exp02/report.md",
   "currentMainAlreadyFixed": {
     "invalidUtf8Windows1252Rewrite": false,
     "staleSemanticFocusRewrite": false,

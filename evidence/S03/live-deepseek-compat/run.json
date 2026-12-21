@@ -1,6 +1,6 @@
 {
   "check": "S03-G6 (OpenAI-compatible profile) live on DeepSeek, as maintainer decision D-21 allows",
-  "issue": "klimPaskov/hoi4-factory#2",
+  "issue": "hoops-mccann-dev/hoi4-factory#2",
   "recorded": "2026-11-02",
   "live_window_utc": "2026-11-02T14:19:27Z to 2026-11-02T14:23:41Z (a Monday, outside DeepSeek's peak hours, so off-peak rates applied)",
   "scope_note": "DeepSeek serves the Chat Completions protocol, so this verifies the openai-compatible profile and the shared adapter in crates/agent/src/openai.rs. It does NOT verify the openai:gpt-5.4-nano profile. That profile still needs a funded OpenAI key, so issue #2 stays open.",

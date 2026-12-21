@@ -6,7 +6,7 @@
 - Authorization: the maintainer invoked `/start-implementation-stage S01` on 2026-10-24 and amended the packet in chat, as recorded in [scope.md](scope.md). S02 is not authorized.
 - Implementing client: Claude Code 2.1.304 (desktop 3.1623.0). Parent model `claude-opus-5-5`, later `claude-sonnet-5-5` by maintainer switch. Subagents ran on Opus for the experiments and on Sonnet and Haiku for the closing work.
 - Reviewer: the maintainer. Review requested by this handoff.
-- Repository: `klimPaskov/hoi4-factory`, branch `main`. Base revision `290af7c48ce160d4f7461b90aedc92528295330b`. The S01 work is the commit that follows this handoff.
+- Repository: `hoops-mccann-dev/hoi4-factory`, branch `main`. Base revision `290af7c48ce160d4f7461b90aedc92528295330b`. The S01 work is the commit that follows this handoff.
 - Dirty paths before work: none.
 - Interruptions: the Claude Code process restarted once mid-stage and the EXP-01 subagent hit the Claude usage limit once. Both were resumed from saved state after checking outputs on disk.
 

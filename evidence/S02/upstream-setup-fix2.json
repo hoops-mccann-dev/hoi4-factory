@@ -1,6 +1,6 @@
 {
   "kind": "upstream_pull_request",
-  "repository": "klimPaskov/HOI4-Mod-Setup",
+  "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
   "base": "main",
   "base_sha": "4488a418cad56a158273cb66c4ce7794696b7ed1",
   "branch": "fix/recovery-and-claude-schema",
@@ -9,7 +9,7 @@
     "59590f5 fix(transaction): offer rollback when finalization never wrote the success lock",
     "667f5f7 fix(analysis): drop schema keywords Anthropic structured output rejects"
   ],
-  "pull_request_url": "https://github.com/klimPaskov/HOI4-Mod-Setup/pull/107",
+  "pull_request_url": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/pull/107",
   "independent_of": ["#105", "#106"],
   "merged": false,
   "defects": [

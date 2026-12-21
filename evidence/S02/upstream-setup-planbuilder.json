@@ -1,5 +1,5 @@
 {
-  "repository": "klimPaskov/HOI4-Mod-Setup",
+  "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
   "base": {
     "branch": "feat/service-facade",
     "sha": "3ca23b1eb594b3ae225864c87c21915abbf5be1e",
@@ -10,7 +10,7 @@
   "commits": [
     "d490ffc feat(service): build plans on a server through DefaultPlanBuilder"
   ],
-  "pull_request": "https://github.com/klimPaskov/HOI4-Mod-Setup/pull/108",
+  "pull_request": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/pull/108",
   "pushed_to_main": false,
   "merged": false,
   "toolchain": "rust 1.88.0 (x86_64-pc-windows-msvc)",

@@ -2,8 +2,8 @@
   {
     "id": "SRC-C01",
     "title": "Agentic HOI4 Modding revision",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -18,9 +18,9 @@
     ],
     "limitations": "No installed client, connected MCP, game runtime or end-to-end product execution was verified.",
     "maintenance_observations": {
-      "repository": "klimPaskov/Agentic-HOI4-Modding",
+      "repository": "hoops-mccann-dev/Agentic-HOI4-Modding",
       "observed_date": "2026-10-23",
-      "metadata_source_url": "https://api.github.com/repos/klimPaskov/Agentic-HOI4-Modding",
+      "metadata_source_url": "https://api.github.com/repos/hoops-mccann-dev/Agentic-HOI4-Modding",
       "default_branch": "main",
       "archived": false,
       "disabled": false,
@@ -33,17 +33,17 @@
       "inspected_commit": {
         "sha": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
         "commit_date": "2026-10-18T19:35:06Z",
-        "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734"
+        "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/commit/856940f2a629e0e2f3e03fc484cb0c0309c96734"
       },
       "latest_release": {
-        "source_url": "https://api.github.com/repos/klimPaskov/Agentic-HOI4-Modding/releases/latest",
+        "source_url": "https://api.github.com/repos/hoops-mccann-dev/Agentic-HOI4-Modding/releases/latest",
         "tag_name": "package-2026-10-14.1",
         "name": "Setup package 2026-10-14.1",
         "published_at": "2026-10-14T16:15:32Z",
         "created_at": "2026-10-14T16:14:58Z",
         "draft": false,
         "prerelease": false,
-        "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/releases/tag/package-2026-10-14.1",
+        "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/releases/tag/package-2026-10-14.1",
         "target_commitish": "main",
         "tag_commit": "Not separately resolved in this targeted metadata check"
       },
@@ -54,8 +54,8 @@
   {
     "id": "SRC-C02",
     "title": "Actual Agentic root Codex configuration",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/config.toml",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -72,8 +72,8 @@
   {
     "id": "SRC-C03",
     "title": "Actual Agentic Codex role layers",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -90,8 +90,8 @@
   {
     "id": "SRC-C04",
     "title": "Canonical Claude roles and settings",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/tree/856940f2a629e0e2f3e03fc484cb0c0309c96734/.claude",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -107,8 +107,8 @@
   {
     "id": "SRC-C05",
     "title": "Agentic projection and synchronization",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/sync/README.md",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -125,8 +125,8 @@
   {
     "id": "SRC-C06",
     "title": "Agentic setup manifest",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/hoi4-mod-setup.manifest.json",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -144,8 +144,8 @@
   {
     "id": "SRC-C07",
     "title": "Agentic license and attribution",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/NOTICE",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -161,8 +161,8 @@
   {
     "id": "SRC-C08",
     "title": "Agentic test and CI contracts",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/scripts/test_agent_sync_contract.py",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",
@@ -472,8 +472,8 @@
   {
     "id": "SRC-C26",
     "title": "Agentic HOI4 Agent Tools bootstrap implementation and contract tests",
-    "url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py",
-    "requested_url": "https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py",
+    "url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py",
+    "requested_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.tools/mcp/bootstrap_hoi4_agent_tools.py",
     "retrieved_date": "2026-10-23",
     "revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
     "evidence_kind": "repository_source",

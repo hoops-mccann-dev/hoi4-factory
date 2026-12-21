@@ -33,7 +33,7 @@ Stage S01. Date 2026-10-24. Author: Claude Code subagent draft, parent review pe
 - Disposition: tested, needs regression test. The test belongs in the server Git wrapper, which does not exist before S02.
 
 ### S01-L04 An all-repositories App installation defeats a repository-scoped token
-- Evidence: `exp04-github/report.md` (incident item 1, design consequences). Issue #1 was created in the public `klimPaskov/hoi4-factory`. The same token was refused (404) on the private probe-b.
+- Evidence: `exp04-github/report.md` (incident item 1, design consequences). Issue #1 was created in the public `hoops-mccann-dev/hoi4-factory`. The same token was refused (404) on the private probe-b.
 - Status: observed once. The final run's guard `installation_is_selected_repositories_only` passed, but no allowlist test exists.
 - Bounds: GitHub as of 2026-10-24, public repositories under an all-repositories installation.
 - Counterexample: a private repository outside the list, which was correctly refused.

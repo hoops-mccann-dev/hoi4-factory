@@ -37,7 +37,7 @@ Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.3193987Z Comple
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4698541Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4700105Z with:
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4700651Z   persist-credentials: false
-Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4701335Z   repository: klimPaskov/HOI4-Mod-Setup
+Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4701335Z   repository: hoops-mccann-dev/HOI4-Mod-Setup
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4707374Z   token: ***
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4707930Z   ssh-strict: true
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4708465Z   ssh-user: git
@@ -51,7 +51,7 @@ Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4711920Z   subm
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4712413Z   set-safe-directory: true
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4712979Z   allow-unsafe-pr-checkout: false
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.4713856Z ##[endgroup]
-Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.6226617Z Syncing repository: klimPaskov/HOI4-Mod-Setup
+Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.6226617Z Syncing repository: hoops-mccann-dev/HOI4-Mod-Setup
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.6228937Z ##[group]Getting Git version info
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.6229739Z Working directory is 'D:\a\HOI4-Mod-Setup\HOI4-Mod-Setup'
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:00.7199621Z [command]"C:\Program Files\Git\bin\git.exe" version
@@ -66,7 +66,7 @@ Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.1909561Z ##[end
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.1910786Z ##[group]Initializing the repository
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.1918673Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\HOI4-Mod-Setup\HOI4-Mod-Setup
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.2842223Z Initialized empty Git repository in D:/a/HOI4-Mod-Setup/HOI4-Mod-Setup/.git/
-Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.2905477Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/klimPaskov/HOI4-Mod-Setup
+Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.2905477Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/hoops-mccann-dev/HOI4-Mod-Setup
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.3673447Z ##[endgroup]
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.3674686Z ##[group]Disabling automatic garbage collection
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:01.3681194Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
@@ -89,7 +89,7 @@ Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:04.3975870Z [comma
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:04.4362050Z ##[endgroup]
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:04.4362865Z ##[group]Fetching the repository
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:04.4374138Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +4488a418cad56a158273cb66c4ce7794696b7ed1:refs/remotes/origin/main
-Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:05.9912870Z From https://github.com/klimPaskov/HOI4-Mod-Setup
+Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:05.9912870Z From https://github.com/hoops-mccann-dev/HOI4-Mod-Setup
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:05.9914926Z  * [new ref]         4488a418cad56a158273cb66c4ce7794696b7ed1 -> origin/main
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:05.9981627Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:06.0453580Z   origin/main
@@ -165,7 +165,7 @@ Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3703920Z with:
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3704128Z   name: hoi4-mod-setup-ci-windows-x64
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3704397Z   path: dist/release
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3704609Z   merge-multiple: false
-Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3704848Z   repository: klimPaskov/HOI4-Mod-Setup
+Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3704848Z   repository: hoops-mccann-dev/HOI4-Mod-Setup
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3705127Z   run-id: 39281117181
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3705330Z   skip-decompress: false
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:06:14.3705549Z   digest-mismatch: error
@@ -298,7 +298,7 @@ Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.2776178Z SHA256
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.2777282Z Finalizing artifact upload
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.7163584Z Artifact candidate-acceptance-recovery successfully finalized. Artifact ID 12201302573
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.7165998Z Artifact candidate-acceptance-recovery has been successfully uploaded! Final size is 953950 bytes. Artifact ID is 12201302573
-Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.7173253Z Artifact download URL: https://github.com/klimPaskov/HOI4-Mod-Setup/actions/runs/39281117181/artifacts/12201302573
+Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.7173253Z Artifact download URL: https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/actions/runs/39281117181/artifacts/12201302573
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:22.7683254Z Post job cleanup.
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:23.0153244Z [command]"C:\Program Files\Git\bin\git.exe" version
 Candidate acceptance (recovery)	UNKNOWN STEP	2026-10-19T16:11:23.0608760Z git version 2.56.0.windows.2

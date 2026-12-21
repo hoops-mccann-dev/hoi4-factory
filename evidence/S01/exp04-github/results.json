@@ -14,7 +14,7 @@
     "events": [],
     "created_at": "2026-10-24T10:06:41Z"
   },
-  "repository": "klimPaskov/hoi4-factory-test-mod",
+  "repository": "hoops-mccann-dev/hoi4-factory-test-mod",
   "evidence_kind": "live GitHub API and Git transport",
   "secrets_recorded": false,
   "results": [
@@ -44,7 +44,7 @@
         "statuses": "read"
       },
       "repositories": [
-        "klimPaskov/hoi4-factory-test-mod"
+        "hoops-mccann-dev/hoi4-factory-test-mod"
       ],
       "installation_repository_selection": "selected"
     },
@@ -53,7 +53,7 @@
       "passed": true,
       "http": 200,
       "repositories": [
-        "klimPaskov/hoi4-factory-test-mod"
+        "hoops-mccann-dev/hoi4-factory-test-mod"
       ]
     },
     {
@@ -86,7 +86,7 @@
       "passed": true,
       "found_after_lost_reply": 1,
       "duplicate_attempt_http": 422,
-      "duplicate_message": "A pull request already exists for klimPaskov:s01-probe-1792836448."
+      "duplicate_message": "A pull request already exists for hoops-mccann-dev:s01-probe-1792836448."
     },
     {
       "check": "pull_request_diff_readable",

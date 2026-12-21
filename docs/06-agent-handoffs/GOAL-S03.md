@@ -1,6 +1,6 @@
 # Goal: implement S03 of HOI4 Factory
 
-For the maintainer: open Claude Code at the root of a fresh clone of https://github.com/klimPaskov/hoi4-factory, run `/start-implementation-stage S03`, then give it everything below this line as its goal. Running that command is the S03 authorization.
+For the maintainer: open Claude Code at the root of a fresh clone of https://github.com/hoops-mccann-dev/hoi4-factory, run `/start-implementation-stage S03`, then give it everything below this line as its goal. Running that command is the S03 authorization.
 
 ---
 

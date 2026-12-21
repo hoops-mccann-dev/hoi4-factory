@@ -1,5 +1,5 @@
 {
-  "repository": "klimPaskov/HOI4-Mod-Setup",
+  "repository": "hoops-mccann-dev/HOI4-Mod-Setup",
   "base": {"branch": "main", "sha": "4488a418cad56a158273cb66c4ce7794696b7ed1"},
   "branch": "feat/service-facade",
   "head_sha": "3ca23b1eb594b3ae225864c87c21915abbf5be1e",
@@ -7,7 +7,7 @@
     "7cd94e5 feat(credentials): make the OS keyring an optional feature",
     "3ca23b1 feat(service): add a server-usable service facade"
   ],
-  "pull_request": "https://github.com/klimPaskov/HOI4-Mod-Setup/pull/106",
+  "pull_request": "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/pull/106",
   "pushed_to_main": false,
   "merged": false,
   "toolchain": "rust 1.88.0 (x86_64-pc-windows-msvc for tests; rust:1.88-bookworm for Linux)",
