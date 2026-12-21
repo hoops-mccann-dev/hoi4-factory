@@ -1,8 +1,11 @@
 //! The assistant routes forward a signed-in caller's messages to the bot, add who is asking
 //! from the session (never from the body), add the support state only while sharing is on,
 //! pass the bot's answers through, answer 503 while the bot is away, and ask the bot to forget
-//! a deleted account. A well-formed `chat_id` goes along on every route, a malformed one never
-//! reaches the bot, and the chat list and new chat pass through like the rest.
+//! a deleted account. An account without a linked Discord user cannot send or start a chat:
+//! those routes answer 403 `discord_required` with next-step links, and the read routes mark
+//! the history `discord_required`. A well-formed `chat_id` goes along on every route, a
+//! malformed one never reaches the bot, and the chat list and new chat pass through like the
+//! rest.
 
 mod common;
 
@@ -129,6 +132,8 @@ async fn messages_are_forwarded_with_the_session_identity_and_answers_pass_throu
     let (url, seen) = fake_bot().await;
     let app = TestApp::builder()
         .config(move |cfg| {
+            cfg.public_url = "https://site.test".to_owned();
+            cfg.api_url = "https://api.site.test".to_owned();
             cfg.assistant_url = url;
             cfg.assistant_token = Some(factory_accounts::Redacted(TOKEN.to_owned()));
         })
@@ -148,7 +153,40 @@ async fn messages_are_forwarded_with_the_session_identity_and_answers_pass_throu
         .await;
     assert_eq!(resp.status, 401);
 
-    // The account comes from the session. A body's account_id is ignored.
+    // Without a linked Discord user the chat is refused with next steps, and nothing reaches
+    // the bot. The return path stays on this site.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "hi", "context": {"surface": "site", "page": "/tools.html"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 403, "{}", resp.text);
+    let err = &resp.body["error"];
+    assert_eq!(err["code"], "discord_required");
+    assert_eq!(err["message"], "Link your Discord account to ask ChaosX Bot.");
+    assert_eq!(err["retry_class"], "requires_authorization");
+    assert_eq!(
+        err["data"]["links"]["link_discord"],
+        "https://api.site.test/api/v1/auth/discord/start?link=1&return_to=%2Ftools.html"
+    );
+    assert_eq!(
+        err["data"]["links"]["account_page"],
+        "https://site.test/account#discord"
+    );
+    assert!(seen.lock().unwrap().posts.is_empty());
+
+    // With Discord linked, the account comes from the session. A body's account_id is ignored.
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '8080', discord_username = 'u',
+             discord_linked_at = now() WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
     let resp = client
         .bearer(
             "POST",
@@ -172,19 +210,16 @@ async fn messages_are_forwarded_with_the_session_identity_and_answers_pass_throu
             sent["support"].is_null(),
             "no support state without sharing"
         );
-        assert!(sent["discord_user_id"].is_null());
+        assert_eq!(sent["discord_user_id"], "8080");
         assert_eq!(sent["context"]["page"], "step:components");
     }
 
-    // With Discord linked and sharing on, the support state goes along and the read is logged.
-    sqlx::query(
-        "UPDATE accounts SET discord_user_id = '8080', discord_username = 'u',
-             discord_linked_at = now(), support_sharing = true WHERE id = $1::uuid",
-    )
-    .bind(&id)
-    .execute(&app.db.admin)
-    .await
-    .unwrap();
+    // With sharing on, the support state goes along and the read is logged.
+    sqlx::query("UPDATE accounts SET support_sharing = true WHERE id = $1::uuid")
+        .bind(&id)
+        .execute(&app.db.admin)
+        .await
+        .unwrap();
     let resp = client
         .bearer(
             "POST",
@@ -431,7 +466,15 @@ async fn last_assistant_context_is_kept_only_while_sharing_and_cleared_with_cons
 async fn without_the_bot_the_routes_answer_503() {
     // No token configured.
     let app = TestApp::new().await;
-    let (client, token, _) = signup_token(&app, "early@example.org").await;
+    let (client, token, id) = signup_token(&app, "early@example.org").await;
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '8080', discord_username = 'u',
+             discord_linked_at = now() WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
     let resp = client
         .bearer(
             "POST",
@@ -488,7 +531,15 @@ async fn chats_are_listed_created_and_picked_by_id() {
         .await;
     assert_eq!(resp.status, 401);
 
-    // The list and a new chat pass through, not cached, for the session's account.
+    // Linked Discord: the list and a new chat pass through, not cached, for the session's account.
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '8080', discord_username = 'u',
+             discord_linked_at = now() WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
     let resp = client
         .bearer("GET", "/api/v1/assistant/chats", &token, None)
         .await;
@@ -604,4 +655,113 @@ async fn chats_are_listed_created_and_picked_by_id() {
     }
     let s = seen.lock().unwrap();
     assert_eq!((s.posts.len(), s.gets.len(), s.deletes.len()), before);
+}
+
+#[tokio::test]
+async fn without_a_linked_discord_the_chat_is_refused_with_next_steps() {
+    let (url, seen) = fake_bot().await;
+    let app = TestApp::builder()
+        .config(move |cfg| {
+            cfg.public_url = "https://site.test".to_owned();
+            cfg.api_url = "https://api.site.test".to_owned();
+            cfg.assistant_url = url;
+            cfg.assistant_token = Some(factory_accounts::Redacted(TOKEN.to_owned()));
+        })
+        .build()
+        .await;
+    let (client, token, id) = signup_token(&app, "unlinked@example.org").await;
+
+    // Sending and starting a chat are refused with the next steps; nothing reaches the bot.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "hi"})),
+        )
+        .await;
+    assert_eq!(resp.status, 403, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "discord_required");
+    assert_eq!(
+        resp.body["error"]["message"],
+        "Link your Discord account to ask ChaosX Bot."
+    );
+    assert_eq!(
+        resp.body["error"]["data"]["links"]["link_discord"],
+        "https://api.site.test/api/v1/auth/discord/start?link=1&return_to=%2F"
+    );
+    assert_eq!(
+        resp.body["error"]["data"]["links"]["account_page"],
+        "https://site.test/account#discord"
+    );
+    let resp = client
+        .bearer("POST", "/api/v1/assistant/chats", &token, Some(json!({})))
+        .await;
+    assert_eq!(resp.status, 403, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "discord_required");
+    assert_eq!(
+        resp.body["error"]["data"]["links"]["link_discord"],
+        "https://api.site.test/api/v1/auth/discord/start?link=1&return_to=%2F"
+    );
+    {
+        let seen = seen.lock().unwrap();
+        assert!(seen.posts.is_empty());
+        assert!(seen.chat_creates.is_empty());
+    }
+
+    // The read routes still answer with the existing history, marked with the same next steps.
+    let resp = client
+        .bearer("GET", "/api/v1/assistant/chats", &token, None)
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(resp.body["chats"][0]["id"], "c2");
+    assert_eq!(resp.body["discord_required"], true);
+    assert_eq!(
+        resp.body["links"]["link_discord"],
+        "https://api.site.test/api/v1/auth/discord/start?link=1&return_to=%2F"
+    );
+    assert_eq!(resp.body["links"]["account_page"], "https://site.test/account#discord");
+    let resp = client
+        .bearer("GET", "/api/v1/assistant/conversation", &token, None)
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(resp.body["messages"][0]["text"], "hello");
+    assert_eq!(resp.body["discord_required"], true);
+    assert_eq!(
+        resp.body["links"]["link_discord"],
+        "https://api.site.test/api/v1/auth/discord/start?link=1&return_to=%2F"
+    );
+    let resp = client
+        .bearer("DELETE", "/api/v1/assistant/conversation", &token, None)
+        .await;
+    assert_eq!(resp.status, 204, "{}", resp.text);
+
+    // Linked Discord: the gate opens and the message goes through with the Discord user.
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '9090', discord_username = 'u',
+             discord_linked_at = now() WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "now linked"})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let resp = client
+        .bearer("GET", "/api/v1/assistant/chats", &token, None)
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert!(resp.body.get("discord_required").is_none());
+    {
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.posts.len(), 1);
+        assert_eq!(seen.posts[0]["discord_user_id"], "9090");
+    }
 }

@@ -82,6 +82,33 @@
 .cx-msg .cx-lead { font-size: 17px; font-weight: 700; color: var(--cx-text); }
 .cx-msg a:not(.cx-btn) { color: var(--cx-violet); }
 .cx-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--cx-accent); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+/* The Discord mark on the link gate and the allowance popup */
+.cx-discord-mark { display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(135deg, #5865f2, #7c6cff); box-shadow: 0 8px 22px rgba(88, 101, 242, .38); }
+.cx-discord-mark svg { width: 58%; height: 58%; fill: currentColor; }
+/* Gate view: a friendly card-like block inside the panel */
+.cx-msg.cx-gate-msg { align-content: center; gap: 12px; padding: 28px 22px; }
+.cx-msg .cx-gate-mark { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 2px; }
+.cx-msg .cx-gate-why { max-width: 300px; font-size: 14px; line-height: 1.5; color: var(--cx-soft); }
+.cx-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: min(240px, 100%); margin-top: 4px; }
+/* Pills shared by the gate and the allowance popup */
+.cx-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.cx-pill-discord { background: linear-gradient(135deg, #5865f2, #6b86ff); color: #fff; box-shadow: 0 8px 20px rgba(88, 101, 242, .34); }
+.cx-pill-discord:hover { filter: brightness(1.08); }
+.cx-pill-quiet { background: none; color: var(--cx-muted); font-weight: 600; }
+.cx-pill-quiet:hover { background: rgba(255, 255, 255, .06); color: var(--cx-text); }
+/* The allowance popup: a modal card over the chat panel */
+.cx-overlay { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 18px; border-radius: inherit; background: rgba(6, 9, 21, .78); backdrop-filter: blur(2px); }
+.cx-modal { width: 100%; max-width: 336px; padding: 24px 20px 16px; border: 1px solid rgba(137, 150, 224, .34); border-radius: 20px; background: linear-gradient(180deg, #1a2148 0%, #131936 100%); box-shadow: 0 18px 48px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); color: var(--cx-text); text-align: center; }
+.cx-modal:focus { outline: none; }
+.cx-modal .cx-modal-mark { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 17px; }
+.cx-modal-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--cx-text); }
+.cx-modal-text { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--cx-soft); }
+.cx-modal-actions { display: flex; flex-direction: column; gap: 6px; }
+.cx-modal-actions .cx-pill { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cx-overlay:not([hidden]) .cx-modal { animation: cx-pop .16s ease-out; }
+  @keyframes cx-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+}
 .cx-spin { width: 22px; height: 22px; border: 3px solid var(--cx-line); border-top-color: var(--cx-violet); border-radius: 50%; }
 .cx-wait { font-style: italic; }
 @media (prefers-reduced-motion: no-preference) {
@@ -98,4 +125,6 @@
   .cx-root.open { left: 0; right: 0; bottom: 0; }
   .cx-root.open .cx-launch { display: none; }
   .cx-panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: min(78vh, 620px); border-radius: 18px 18px 0 0; }
+  .cx-overlay { position: fixed; inset: 0; border-radius: 0; padding: 20px; }
+  .cx-modal { max-width: 340px; padding: 26px 22px 18px; }
 }
