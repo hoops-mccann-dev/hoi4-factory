@@ -24,10 +24,20 @@
     daily_cap: 'You have used today\'s messages in the app and on the website. For unlimited questions, ask ChaosX Bot in our Discord server.',
     service_cap: 'The chat has reached its limit for today. Discord still works, and the chat is back at 00:00 UTC.'
   };
+  var DISCORD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 5.4A17 17 0 0 0 15.4 4l-.5 1a12.8 12.8 0 0 0-5.8 0L8.6 4a17 17 0 0 0-4.2 1.4C1.6 9.5.9 13.5 1.2 17.4A17 17 0 0 0 6.4 20l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a12 12 0 0 0 10.4 0l.4.3a10 10 0 0 1-1.6.8l1 1.6a17 17 0 0 0 5.2-2.6c.4-4.6-.7-8.6-2.5-12zM8.7 15.2c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2z"/></svg>';
+  var GATE_TITLE = 'Link Discord to chat with ChaosX Bot';
+  var GATE_WHY = 'ChaosX Bot uses Discord to keep answers tied to your account, and the Discord server is where questions are unlimited.';
+  var ALLOWANCE_TEXT = 'On our Discord server, ChaosX Bot answers as many questions as you like, and the whole community can help.';
+  var ALLOWANCE_TITLES = { daily_cap: 'You have used today\'s questions', rate_limited: 'You have used this hour\'s questions' };
   var cfg, root, launcher, panel, body, list, form, input, send, note, left, clearBtn, chatsBtn, newBtn, chatsView, chatsList, deleteAllBtn,
+    overlay, modal, modalTitle, modalText, modalJoin, modalLater,
     state = 'closed', loaded = false, busy = false;
   // chatsOn: null until the service answered, then whether it keeps several chats. chatId: the open chat.
   var chatsOn = null, chatId = null, chats = [], limits = null;
+  // gate: the Discord-link next steps from the service. capDismissed: the allowance popup was
+  // closed in this page session; capWasZero: the popup was already shown when the allowance hit
+  // zero, so it is not opened again by ordinary refreshes.
+  var gate = null, capDismissed = false, capWasZero = false;
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
   function stored(v) {
@@ -93,6 +103,14 @@
     }, function () { return { ok: false, status: 0, network: true }; });
   }
 
+  function linksOf(source) {
+    if (!source) return null;
+    var links = (source.data && source.data.links) || source.links || (source.error && source.error.data && source.error.data.links);
+    return links && links.link_discord ? links : null;
+  }
+  function setGate(links) { if (links && links.link_discord) gate = links; }
+  function discordRequired(r) { return r && r.code === 'discord_required'; }
+
   function show(s) {
     state = s;
     root.setAttribute('data-state', s);
@@ -114,6 +132,20 @@
       a.href = cfg.signinUrl;
       if (cfg.onSignIn) a.addEventListener('click', function (e) { e.preventDefault(); cfg.onSignIn(); });
       msg.appendChild(a);
+    }
+    if (s === 'discord') {
+      msg.classList.add('cx-gate-msg');
+      var mark = el('span', 'cx-discord-mark cx-gate-mark'); mark.innerHTML = DISCORD_ICON; msg.appendChild(mark);
+      msg.appendChild(el('p', 'cx-lead', GATE_TITLE));
+      msg.appendChild(el('p', 'cx-gate-why', GATE_WHY));
+      var actions = el('div', 'cx-actions');
+      var link = el('a', 'cx-btn cx-pill cx-pill-discord', 'Link Discord');
+      link.href = (gate && gate.link_discord) || cfg.signinUrl;
+      if (cfg.onSignIn) link.addEventListener('click', function (e) { e.preventDefault(); cfg.onSignIn(); });
+      var notNow = el('button', 'cx-pill cx-pill-quiet', 'Not now'); notNow.type = 'button';
+      notNow.addEventListener('click', function () { open(false, true); });
+      actions.appendChild(link); actions.appendChild(notNow);
+      msg.appendChild(actions);
     }
     if (s === 'unavailable') {
       msg.appendChild(el('p', 'cx-lead', 'The chat is not available yet'));
@@ -142,6 +174,7 @@
 
   function failed(r) {
     if (r.network) { show(navigator.onLine ? 'error' : 'offline'); return true; }
+    if (r.status === 403 && discordRequired(r)) { setGate(linksOf(r.data && r.data.error)); show('discord'); return true; }
     if (r.status === 401 || r.status === 403) { show('signedout'); return true; }
     return false;
   }
@@ -162,6 +195,7 @@
       if (failed(r)) return;
       if (r.status === 404 || r.status === 405 || r.status === 501) { chatsOn = false; setChat(null); loadChat(null); return; }
       if (!r.ok) { show('error'); return; }
+      if (r.data && r.data.discord_required) { setGate(linksOf(r.data)); show('discord'); return; }
       chatsOn = true;
       chats = (r.data && r.data.chats) || [];
       setLimits(r.data && r.data.limits);
@@ -178,6 +212,7 @@
       if (r.status === 404 && r.code === 'chat_not_found') { setChat(null); load(); return; }
       if (r.status === 404 || r.status === 405 || r.status === 501) { show('unavailable'); return; }
       if (!r.ok) { show('error'); return; }
+      if (r.data && r.data.discord_required) { setGate(linksOf(r.data)); show('discord'); return; }
       if (chatsOn && id !== chatId) return; // another chat was picked while this one loaded
       loaded = true;
       var msgs = (r.data && r.data.messages) || [];
@@ -190,10 +225,11 @@
   }
   // quiet: the chat reopened by itself on a new page; it takes the focus only once the user acts in it.
   var quiet = false;
-  function focusInput() { if (quiet) return; if (root.classList.contains('open') && chatsView.hidden) input.focus({ preventScroll: true }); }
+  function focusInput() { if (quiet || !overlay.hidden) return; if (root.classList.contains('open') && chatsView.hidden) input.focus({ preventScroll: true }); }
   function wake() { quiet = false; }
 
-  // The day's allowance is always in view. At zero the note says where questions stay unlimited.
+  // The day's allowance is always in view. At zero the allowance popup offers the Discord
+  // server, once, unless the person already closed it in this page session.
   function setLimits(lim) {
     if (!lim || typeof lim.day_left !== 'number') return;
     limits = lim;
@@ -201,13 +237,35 @@
     left.textContent = typeof lim.daily === 'number' ? n + ' of ' + lim.daily + word + ' left today' : n + word + ' left today';
     left.classList.toggle('out', n === 0);
     left.hidden = state !== 'ready';
-    if (n === 0 && !busy) capNote(null);
+    if (n === 0 && !capWasZero && !busy) { capWasZero = true; showAllowance('daily_cap', null, false); }
+    else if (n > 0) capWasZero = false;
   }
   function capNote(r) {
     var err = r && r.data && r.data.error, code = (r && r.code) || 'daily_cap';
     var text = (err && err.message) || CAPS[code] || CAPS.daily_cap;
     if (!(err && err.message) && code === 'daily_cap' && limits && typeof limits.daily === 'number') text = 'You have used today\'s ' + limits.daily + ' messages in the app and on the website. For unlimited questions, ask ChaosX Bot in our Discord server.';
     setNote(text, true, (err && err.invite_url) || cfg.discordUrl);
+  }
+  // The allowance popup: a designed dialog card over the panel, with the Discord server invite.
+  // A limit response from the service opens it again even after it was dismissed this session.
+  function showAllowance(code, invite, fromLimit) {
+    if (fromLimit) capDismissed = false;
+    if (capDismissed) return;
+    modalTitle.textContent = ALLOWANCE_TITLES[code] || ALLOWANCE_TITLES.daily_cap;
+    modalText.textContent = ALLOWANCE_TEXT;
+    modalJoin.href = invite || cfg.discordUrl;
+    overlay.hidden = false;
+    modal.focus({ preventScroll: true });
+  }
+  function closeAllowance(focusBack) {
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    capDismissed = true;
+    if (focusBack && state === 'ready' && root.classList.contains('open')) input.focus({ preventScroll: true });
+  }
+  function capPopup(r) {
+    var err = r && r.data && r.data.error, code = (r && r.code) || 'daily_cap';
+    showAllowance(code === 'rate_limited' ? 'rate_limited' : 'daily_cap', (err && err.invite_url) || cfg.discordUrl, true);
   }
 
   // The answer to a question asked on another page: the service stores the question and the answer
@@ -309,19 +367,20 @@
         return;
       }
       if (r.data && r.data.error) setLimits(r.data.error.limits);
-      if (chatsOn && x.sentIn !== chatId) { if (CAPS[r.code]) capNote(r); return; }
+      if (chatsOn && x.sentIn !== chatId) { if (r.code === 'daily_cap' || r.code === 'rate_limited') capPopup(r); else if (CAPS[r.code]) capNote(r); return; }
       // Not sent: the text goes back into the box, so nothing typed is lost.
       mine.remove(); input.value = text; tab(DRAFT, text); grow();
       if (r.network) setNote(navigator.onLine ? 'The message was not sent. Try again.' : 'You are offline. The message was not sent.', true);
+      else if (r.status === 403 && discordRequired(r)) { setGate(linksOf(r.data && r.data.error)); show('discord'); }
       else if (r.status === 401 || r.status === 403) show('signedout');
       else if (r.status === 404 || r.status === 405) show('unavailable');
-      else if (r.code === 'daily_cap' || r.code === 'rate_limited') capNote(r);
-      else if (CAPS[r.code]) setNote((r.data && r.data.error && r.data.error.message) || CAPS[r.code], true, cfg.discordUrl);
+      else if (r.code === 'daily_cap' || r.code === 'rate_limited') capPopup(r);
+      else if (CAPS[r.code]) setNote((r.data && r.data.error && r.data.error.message) || CAPS[r.code], true, (r.data && r.data.error && r.data.error.invite_url) || cfg.discordUrl);
       else if (r.code === 'chat_not_found') { setChat(null); setNote('That chat was deleted. Send it again to start a new chat.', true); }
       else if (r.code === 'message_invalid') setNote('A message needs some text, up to ' + MAX + ' characters.', true);
       else if (r.code === 'model_unavailable' || r.status >= 500) setNote('ChaosX Bot could not answer just now. Your message was not counted. Try again in a moment.', true);
       else setNote('The message was not sent. Try again.', true);
-      input.focus({ preventScroll: true });
+      if (overlay.hidden && state === 'ready' && root.classList.contains('open')) input.focus({ preventScroll: true });
     });
   }
 
@@ -391,13 +450,14 @@
     if (busy) { setNote('Wait for the answer, then start a new chat.', true); return; }
     setNote('');
     call('POST', '/assistant/chats', {}).then(function (r) {
+      if (r.status === 403 && discordRequired(r)) { setGate(linksOf(r.data && r.data.error)); show('discord'); return; }
       if (r.status === 401 || r.status === 403) { show('signedout'); return; }
       if (!r.ok || !r.data || !r.data.chat_id) { setNote(r.network && !navigator.onLine ? 'You are offline. A new chat could not be started.' : 'A new chat could not be started. Try again.', true); return; }
       setChat(r.data.chat_id);
       if (!chatsView.hidden) openChats(false);
       render([]);
       show('ready');
-      if (limits && limits.day_left === 0) capNote(null);
+      if (limits && limits.day_left === 0) showAllowance('daily_cap', null, false);
       focusInput();
     });
   }
@@ -438,10 +498,18 @@
     stored(on);
     if (on) {
       quiet = !!restoring;
-      if (!loaded) load(); else if (state === 'ready') focusInput();
+      if (!loaded || state === 'discord') load(); else if (state === 'ready') focusInput();
       if (state !== 'ready' && !restoring) { var f = panel.querySelector('.cx-msg a, .cx-msg button, .cx-close'); if (f) f.focus({ preventScroll: true }); }
-    } else if (focusBack) launcher.focus({ preventScroll: true });
+    } else {
+      if (!overlay.hidden) closeAllowance(false);
+      if (focusBack) launcher.focus({ preventScroll: true });
+    }
     lift();
+  }
+  // After a Discord link in another tab or the app's dialog, opening or focusing the chat checks
+  // again and shows the conversation once the account is linked.
+  function recheck() {
+    if (root.classList.contains('open') && state === 'discord' && navigator.onLine) load();
   }
 
   // The launcher never sits on a page's main button or the footer's last row: it moves up above them.
@@ -519,6 +587,23 @@
     form.appendChild(input); form.appendChild(send);
     body.appendChild(chatsView); body.appendChild(list); body.appendChild(form); body.appendChild(left); body.appendChild(note);
     panel.appendChild(head); panel.appendChild(body);
+    overlay = el('div', 'cx-overlay'); overlay.hidden = true;
+    modal = el('div', 'cx-modal'); modal.id = 'cx-allowance'; modal.tabIndex = -1;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'cx-allowance-title'); modal.setAttribute('aria-describedby', 'cx-allowance-text');
+    var dm = el('span', 'cx-discord-mark cx-modal-mark'); dm.innerHTML = DISCORD_ICON;
+    modalTitle = el('h3', 'cx-modal-title'); modalTitle.id = 'cx-allowance-title';
+    modalText = el('p', 'cx-modal-text'); modalText.id = 'cx-allowance-text';
+    var acts = el('div', 'cx-modal-actions');
+    modalJoin = el('a', 'cx-pill cx-pill-discord', 'Join the Discord server');
+    modalJoin.target = '_blank'; modalJoin.rel = 'noopener';
+    modalLater = el('button', 'cx-pill cx-pill-quiet', 'Maybe later'); modalLater.type = 'button';
+    modalLater.addEventListener('click', function () { closeAllowance(true); });
+    acts.appendChild(modalJoin); acts.appendChild(modalLater);
+    modal.appendChild(dm); modal.appendChild(modalTitle); modal.appendChild(modalText); modal.appendChild(acts);
+    overlay.appendChild(modal);
+    overlay.addEventListener('pointerdown', function (e) { if (e.target === overlay) closeAllowance(true); });
+    panel.appendChild(overlay);
     root.appendChild(panel); root.appendChild(launcher);
     document.body.appendChild(root);
     form.addEventListener('submit', onSend);
@@ -528,10 +613,21 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : onSend(e); } });
     launcher.addEventListener('click', function () { open(!root.classList.contains('open'), false); });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || !root.classList.contains('open')) return;
+      if (!root.classList.contains('open')) return;
+      if (!overlay.hidden) {
+        if (e.key === 'Escape') { e.preventDefault(); closeAllowance(true); return; }
+        if (e.key === 'Tab') {
+          var stops = [modalJoin, modalLater], i = stops.indexOf(document.activeElement);
+          if (e.shiftKey ? i <= 0 : i === stops.length - 1) { e.preventDefault(); stops[e.shiftKey ? stops.length - 1 : 0].focus({ preventScroll: true }); }
+        }
+        return;
+      }
+      if (e.key !== 'Escape') return;
       e.preventDefault();
       if (!chatsView.hidden) openChats(false, true); else open(false, true);
     });
+    window.addEventListener('focus', recheck);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck(); });
     window.addEventListener('online', function () { if (root.classList.contains('open') && state === 'offline') load(); });
     window.addEventListener('offline', function () { if (state !== 'ready') show('offline'); });
     window.addEventListener('scroll', lift, { passive: true });
