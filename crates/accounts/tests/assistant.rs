@@ -321,7 +321,27 @@ async fn last_assistant_context_is_kept_only_while_sharing_and_cleared_with_cons
             .unwrap()
     }
 
-    // Sharing is off: the context is forwarded for this answer but never kept.
+    // Discord must be linked to ask; the gate answers 403 first.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "hi", "context": {"surface": "web", "page": "step:components", "os": "web"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 403, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "discord_required");
+
+    // Linked but sharing off: the context is forwarded for this answer but never kept.
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '8081', discord_username = 'u',
+             discord_linked_at = now(), support_sharing = false WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
     let resp = client
         .bearer(
             "POST",
@@ -443,6 +463,17 @@ async fn last_assistant_context_is_kept_only_while_sharing_and_cleared_with_cons
         .await;
     assert_eq!(resp.status, 204, "{}", resp.text);
     assert!(stored(&app, &id).await.is_none());
+    // Unlinked, the chat is refused until Discord is linked again.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "after unlink"})),
+        )
+        .await;
+    assert_eq!(resp.status, 403, "{}", resp.text);
+    assert_eq!(resp.body["error"]["code"], "discord_required");
 
     // Deleting the account takes the row (and its stored context) with it.
     let resp = client
