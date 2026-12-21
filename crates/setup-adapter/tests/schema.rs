@@ -201,7 +201,7 @@ fn the_pin_agrees_with_cargo_lock_and_is_a_single_place() {
         "the server plans with DefaultPlanBuilder"
     );
     assert_eq!(pin.pr_105_head, "a300b90439fcf907b9e684f3df8443322d7b7848");
-    assert_eq!(pin.repository, "klimPaskov/HOI4-Mod-Setup");
+    assert_eq!(pin.repository, "hoops-mccann-dev/HOI4-Mod-Setup");
 }
 
 #[test]

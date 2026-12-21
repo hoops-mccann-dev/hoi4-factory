@@ -43,7 +43,7 @@ jobs:
         with:
           app-id: ${{ secrets.LOOP_APP_ID }}
           private-key: ${{ secrets.LOOP_APP_PRIVATE_KEY }}
-          owner: klimPaskov
+          owner: hoops-mccann-dev
           repositories: Agentic-HOI4-Modding,hoi4-agent-tools,hoi4-imagegen-mcp,HOI4-Live-Tools,HOI4-Mod-Setup,chaosx-discord-bot
       - name: Run the loop
         if: steps.ready.outputs.ok == 'true'
@@ -52,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           STORE: ${{ vars.IMPROVEMENT_STORE_URL }}
         run: |
-          store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
+          store="${STORE:-https://hoi4-improvement-loop.hoops-mccann-dev1-3892.workers.dev/v1/records}"
           python improvement/loop/loop.py --store "$store" --state improvement/loop/state.json
       - name: Commit the aggregate state
         if: steps.ready.outputs.ok == 'true'

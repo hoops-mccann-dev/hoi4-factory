@@ -654,7 +654,7 @@ async fn github_import_through_the_app_installation() {
         .collect();
     assert_eq!(
         names,
-        ["klimPaskov/hoi4-factory-test-mod", "klimPaskov/other-repo"]
+        ["hoops-mccann-dev/hoi4-factory-test-mod", "hoops-mccann-dev/other-repo"]
     );
     let first = &listed.body["repositories"][0];
     assert_eq!(first["default_branch"], "main");
@@ -676,7 +676,7 @@ async fn github_import_through_the_app_installation() {
         .client
         .post(
             &format!("{base}/github/import"),
-            json!({"repository": "klimPaskov/not-installed"}),
+            json!({"repository": "hoops-mccann-dev/not-installed"}),
         )
         .await;
     assert_eq!(outside.status, 403, "{}", outside.text);
@@ -758,7 +758,7 @@ async fn github_import_through_the_app_installation() {
     assert!(
         remote
             .to_string()
-            .contains("github.com/klimPaskov/hoi4-factory-test-mod"),
+            .contains("github.com/hoops-mccann-dev/hoi4-factory-test-mod"),
         "{remote}"
     );
     assert!(!ws.text.contains("x-access-token"));

@@ -7,7 +7,7 @@ import { Marked } from "marked";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
-const OWNER = "https://github.com/klimPaskov";
+const OWNER = "https://github.com/hoops-mccann-dev";
 const SITE = "https://hoi4factory.app";
 const GET = `${SITE}/#get-started`;
 const TOP_GH = `${OWNER}/HOI4-Mod-Setup`;
@@ -65,7 +65,7 @@ function visibleText(html) {
 async function fetchReadme(repo) {
   const headers = { Accept: "application/vnd.github.raw", "User-Agent": "hoi4-factory-docs-build", "X-GitHub-Api-Version": "2022-11-28" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const r = await fetch(`https://api.github.com/repos/klimPaskov/${repo}/readme`, { headers });
+  const r = await fetch(`https://api.github.com/repos/hoops-mccann-dev/${repo}/readme`, { headers });
   if (!r.ok) fail(`README fetch for ${repo} answered ${r.status}`);
   const t = await r.text();
   if (t.trim().length < 500) fail(`README for ${repo} is empty or too short`);
@@ -74,15 +74,15 @@ async function fetchReadme(repo) {
 
 // Turns a README into the text this site renders. Removed blocks are blanked so line numbers stay those of the README.
 function prepare(repo, md) {
-  const abs = (u, kind) => `${kind === "img" ? "https://raw.githubusercontent.com" : "https://github.com"}/klimPaskov/${repo}/${kind === "img" ? "HEAD" : "blob/HEAD"}/${u.replace(/^\.?\//, "")}`;
+  const abs = (u, kind) => `${kind === "img" ? "https://raw.githubusercontent.com" : "https://github.com"}/hoops-mccann-dev/${repo}/${kind === "img" ? "HEAD" : "blob/HEAD"}/${u.replace(/^\.?\//, "")}`;
   const isRel = (u) => !/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith("#") && !u.startsWith("//") && u !== "";
   return outsideFences(md, (s) => {
     s = s.replace(/<!--[\s\S]*?-->/g, blank);
     // Live Tools runs on Apple silicon Macs only.
     s = s.replace(/(\| HOI4 Live Tools \(experimental\) \| Yes \| )Yes( \| No \|)/g, "$1Apple silicon$2");
     // The web edition lives at the site: point its temporary address there.
-    s = s.replace(/\[((?:[^\]\\]|\\.)*)\]\(https?:\/\/klimpaskov\.github\.io\/[^)]*\)/gi, `[$1](${SITE}/setup/)`);
-    s = s.replace(/<a [^>]*href="https?:\/\/klimpaskov\.github\.io\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
+    s = s.replace(/\[((?:[^\]\\]|\\.)*)\]\(https?:\/\/hoops-mccann-dev\.github\.io\/[^)]*\)/gi, `[$1](${SITE}/setup/)`);
+    s = s.replace(/<a [^>]*href="https?:\/\/hoops-mccann-dev\.github\.io\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
     // Centered header blocks: badge rows, the link row, the logo. The page has its own title and header box.
     s = s.replace(/<p align="center">[\s\S]*?<\/p>/g, (b) => (/shields\.io|app-icon|logo\.(png|webp|svg)/.test(b) || /^<p align="center">\s*(<a [^>]*>[^<]*<\/a>\s*[·|]?\s*)+<\/p>$/.test(b) ? blank(b) : b));
     s = s.replace(/<h1 align="center">[\s\S]*?<\/h1>/g, blank);
@@ -101,7 +101,7 @@ function prepare(repo, md) {
 async function latestTag(repo) {
   const headers = { Accept: "application/vnd.github+json", "User-Agent": "hoi4-factory-docs-build" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const r = await fetch(`https://api.github.com/repos/klimPaskov/${repo}/releases/latest`, { headers });
+  const r = await fetch(`https://api.github.com/repos/hoops-mccann-dev/${repo}/releases/latest`, { headers });
   return r.ok ? (await r.json()).tag_name || "" : "";
 }
 function linkHost(h) { try { return new URL(h).hostname; } catch { return ""; } }
@@ -117,7 +117,7 @@ function render(repo, md) {
       if (tok.type === "link" || tok.type === "image") {
         let h = tok.href || "";
         if (/^[a-z][a-z0-9+.-]*:/i.test(h) || h.startsWith("#") || h.startsWith("//") || !h) { /* absolute or anchor */ }
-        else tok.href = tok.type === "image" ? `https://raw.githubusercontent.com/klimPaskov/${repo}/HEAD/${h.replace(/^\.?\//, "")}` : `${OWNER}/${repo}/blob/HEAD/${h.replace(/^\.?\//, "")}`;
+        else tok.href = tok.type === "image" ? `https://raw.githubusercontent.com/hoops-mccann-dev/${repo}/HEAD/${h.replace(/^\.?\//, "")}` : `${OWNER}/${repo}/blob/HEAD/${h.replace(/^\.?\//, "")}`;
       }
     },
     renderer: {
@@ -139,7 +139,7 @@ function render(repo, md) {
   let html = m.parse(md);
   html = fixText(html);
   // A picture linked to its raw file is a zoom on GitHub. Link it to the folder that holds it instead.
-  html = html.replace(/<a href="(https:\/\/github\.com\/klimPaskov\/[^\/"]+)\/blob\/HEAD\/([^"]+)\/[^\/"]+\.(?:png|webp|jpe?g|gif)"(>\s*<img )/gi, (mm, base, dir, rest) => `<a href="${base}/tree/HEAD/${dir}"${rest}`);
+  html = html.replace(/<a href="(https:\/\/github\.com\/hoops-mccann-dev\/[^\/"]+)\/blob\/HEAD\/([^"]+)\/[^\/"]+\.(?:png|webp|jpe?g|gif)"(>\s*<img )/gi, (mm, base, dir, rest) => `<a href="${base}/tree/HEAD/${dir}"${rest}`);
   html = html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>");
   // A table whose cells hold only linked pictures becomes one picture per row, full width.
   html = html.replace(/<div class="tw"><table>[\s\S]*?<\/table><\/div>/g, (blk) => {
@@ -497,14 +497,14 @@ const staticPages = {
 <li><a href="/getting-started/">Getting started</a> for the install and first mod.</li>
 <li><a href="/hoi4-agentic-setup/">HOI4 Agentic Setup</a>, <a href="/agentic-hoi4-modding-kit/">Agentic HOI4 Modding kit</a> and <a href="/hoi4-agent-tools/">HOI4 Agent Tools</a> for the tool pages.</li>
 <li><a href="/chaosx-bot/">ChaosX Bot</a> for Discord commands and limits.</li>
-<li>The kit's guides: <a href="https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/main/docs/learning.md">Learning</a>, <a href="https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/main/docs/first-run.md">First run</a> and <a href="https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/main/docs/catalog.md">Skills and agents</a>.</li>
-<li>The <a href="https://github.com/klimPaskov/HOI4-Mod-Setup/blob/main/docs/USER_GUIDE.md">HOI4 Agentic Setup user guide</a>, the <a href="https://github.com/klimPaskov/hoi4-agent-tools/blob/main/docs/reference.md">HOI4 Agent Tools reference</a> and <a href="https://github.com/klimPaskov/HOI4-Live-Tools/blob/main/docs/LEARNING.md">HOI4 Live Tools learning guide</a>.</li>
-<li>Report a problem or idea in the <a href="https://github.com/klimPaskov/HOI4-Mod-Setup/issues">issue tracker</a> or with <code>/report</code> in Discord.</li>
+<li>The kit's guides: <a href="https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/main/docs/learning.md">Learning</a>, <a href="https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/main/docs/first-run.md">First run</a> and <a href="https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/main/docs/catalog.md">Skills and agents</a>.</li>
+<li>The <a href="https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/main/docs/USER_GUIDE.md">HOI4 Agentic Setup user guide</a>, the <a href="https://github.com/hoops-mccann-dev/hoi4-agent-tools/blob/main/docs/reference.md">HOI4 Agent Tools reference</a> and <a href="https://github.com/hoops-mccann-dev/HOI4-Live-Tools/blob/main/docs/LEARNING.md">HOI4 Live Tools learning guide</a>.</li>
+<li>Report a problem or idea in the <a href="https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/issues">issue tracker</a> or with <code>/report</code> in Discord.</li>
 </ul>`,
   },
   "chaosx-bot": {
     lead: "The Chaos Redux community bot. Ask it about Chaos Redux or any HOI4 Factory tool in our Discord, or in the chat at the bottom of the website, the docs and HOI4 Agentic Setup.",
-    body: `<p>ChaosX Bot answers questions about Chaos Redux and the HOI4 Factory tools. It lives in our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>, and it also answers in the chat at the bottom right of this site and the website. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
+    body: `<p>ChaosX Bot answers questions about Chaos Redux and the HOI4 Factory tools. It lives in our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>, and it also answers in the chat at the bottom right of this site and the website. Its code is open: <a href="https://github.com/hoops-mccann-dev/chaosx-discord-bot">hoops-mccann-dev/chaosx-discord-bot</a>.</p>
 <h2 id="reach-it">Where to ask</h2>
 <ul>
 <li><strong>In Discord, the full experience.</strong> <a href="https://discord.gg/rAXesGcT2t">Join the Discord</a>, then type <code>/ask</code> or write <code>@ChaosX</code> and your question. Questions are not limited there, every command below works, and the community reads along. <code>/help</code> lists every command.</li>
@@ -744,7 +744,7 @@ for (const f of files) {
     }
     if (anchor && !ids.get(target)?.has(anchor)) { console.error(`BROKEN anchor ${f}: ${h}`); broken++; }
   }
-  if (/github\.com\/klimPaskov\/hoi4-factory\b/i.test(html)) { console.error(`FORBIDDEN link to the design repository in ${f}`); broken++; }
+  if (/github\.com\/hoops-mccann-dev\/hoi4-factory\b/i.test(html)) { console.error(`FORBIDDEN link to the design repository in ${f}`); broken++; }
 }
 let punct = 0;
 for (const f of files) {

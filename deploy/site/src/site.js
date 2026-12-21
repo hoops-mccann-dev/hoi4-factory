@@ -1,6 +1,6 @@
 // Download button, platform detection, a client-side refresh of the HOI4 Agentic Setup release.
 (function () {
-  var API = 'https://api.github.com/repos/klimPaskov/HOI4-Mod-Setup/releases/latest';
+  var API = 'https://api.github.com/repos/hoops-mccann-dev/HOI4-Mod-Setup/releases/latest';
   var btn = document.getElementById('dl-primary');
   var label = document.getElementById('dl-label');
   var alt = document.getElementById('dl-alt');

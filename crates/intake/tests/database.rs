@@ -410,10 +410,10 @@ async fn service() -> Svc {
     let tmp = tempfile::tempdir().unwrap();
     let git_root = tmp.path().join("remote");
     fs::create_dir_all(&git_root).unwrap();
-    let remote = make_remote(&git_root, "klimPaskov", "hoi4-factory-test-mod");
+    let remote = make_remote(&git_root, "hoops-mccann-dev", "hoi4-factory-test-mod");
     let fake = FakeGithub::start(
         &git_root,
-        vec![FakeRepo::new("klimPaskov/hoi4-factory-test-mod", 77)],
+        vec![FakeRepo::new("hoops-mccann-dev/hoi4-factory-test-mod", 77)],
     )
     .await;
     let storage = StorageRoot::new(tmp.path().join("data"));
@@ -463,7 +463,7 @@ impl Svc {
             project: self.project,
             link_id: link,
             installation: InstallationRef::new("installations/test").unwrap(),
-            repository: "klimPaskov/hoi4-factory-test-mod".into(),
+            repository: "hoops-mccann-dev/hoi4-factory-test-mod".into(),
             branch: None,
         }
     }
@@ -474,7 +474,7 @@ impl Svc {
             .allow_repository(
                 self.account,
                 self.project,
-                "klimPaskov/hoi4-factory-test-mod",
+                "hoops-mccann-dev/hoi4-factory-test-mod",
             )
             .await
             .unwrap();
@@ -598,7 +598,7 @@ async fn a_github_import_records_the_c10_link() {
     assert_eq!(link.provider, "github");
     assert_eq!(
         link.repository_full_name,
-        "klimPaskov/hoi4-factory-test-mod"
+        "hoops-mccann-dev/hoi4-factory-test-mod"
     );
     assert_eq!(link.repository_node_id.as_deref(), Some("R_node77"));
     assert_eq!(link.repository_id, Some(77));

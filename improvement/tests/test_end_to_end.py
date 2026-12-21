@@ -28,7 +28,7 @@ import usage_record as ur  # noqa: E402
 
 TOOL, CODE = "hoi4_focus_rewrite", "FOCUS_GAMEPLAY_REFERENCE_MISSING"
 SECRET = "test-read-secret-not-real"
-AGENT_TOOLS = "klimPaskov/hoi4-agent-tools"
+AGENT_TOOLS = "hoops-mccann-dev/hoi4-agent-tools"
 
 
 def free_port():
@@ -183,7 +183,7 @@ class EndToEnd(unittest.TestCase):
 		loop.run_loop(rows, gh, "2027-01-04")
 		created = [a for a in gh.actions if a["action"] == "create"]
 		self.assertEqual([(a["repo"], a["labels"]) for a in created],
-			[("klimPaskov/hoi4-imagegen-mcp", ["loop", "loop-unverified", "enhancement"])])
+			[("hoops-mccann-dev/hoi4-imagegen-mcp", ["loop", "loop-unverified", "enhancement"])])
 		self.assertIn("3 installs asked for this", created[0]["body"])
 		self.assertNotIn("in the style of", json.dumps(gh.actions))
 
