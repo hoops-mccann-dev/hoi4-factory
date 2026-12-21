@@ -6,12 +6,13 @@ mod common;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
+use std::sync::{Arc, Mutex};
 
 use axum::Json;
 use axum::Router;
-use axum::extract::Form;
+use axum::extract::{Form, State};
 use axum::http::{HeaderMap, StatusCode, header};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use common::*;
 use factory_accounts::config::DiscordOAuthConfig;
 use serde_json::{Value, json};
@@ -20,6 +21,7 @@ use uuid::Uuid;
 
 const DISCORD_SECRET: &str = "discord-test-secret";
 const BOT_TOKEN: &str = "bot-service-token-for-tests";
+const ASSISTANT_TOKEN: &str = "assistant-service-token-for-tests";
 
 /// A stand-in for Discord: the code `code-<id>` exchanges for `tok-<id>`, which reads as user
 /// `<id>`. Any other code or a wrong client secret is refused.
@@ -80,6 +82,48 @@ async fn app_with_discord() -> TestApp {
         })
         .build()
         .await
+}
+
+/// Like `app_with_discord`, plus a minimal fake bot for the assistant routes, so a web message
+/// can store the account's last assistant context and the bot's Discord read can see it.
+async fn app_with_discord_and_assistant() -> (TestApp, Arc<Mutex<Vec<Value>>>) {
+    async fn post_message(
+        State(seen): State<Arc<Mutex<Vec<Value>>>>,
+        Json(body): Json<Value>,
+    ) -> (StatusCode, Json<Value>) {
+        seen.lock().unwrap().push(body);
+        (StatusCode::OK, Json(json!({"reply": "hello"})))
+    }
+    async fn delete_conversation() -> StatusCode {
+        StatusCode::NO_CONTENT
+    }
+    let seen: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let router = Router::new()
+        .route("/v1/assistant/messages", post(post_message))
+        .route("/v1/assistant/conversation", delete(delete_conversation))
+        .with_state(seen.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr: SocketAddr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, router).await.ok();
+    });
+    let assistant_url = format!("http://{addr}/v1/assistant");
+    let base = fake_discord().await;
+    let app = TestApp::builder()
+        .config(move |cfg| {
+            let mut dc = DiscordOAuthConfig::new("1111", DISCORD_SECRET, &cfg.public_url);
+            dc.authorize_url = format!("{base}/oauth2/authorize");
+            dc.token_url = format!("{base}/api/oauth2/token");
+            dc.api_base = format!("{base}/api");
+            dc.return_url = "https://site.test/account".to_owned();
+            cfg.discord = Some(dc);
+            cfg.support_token_sha256 = Some(Sha256::digest(BOT_TOKEN.as_bytes()).to_vec());
+            cfg.assistant_url = assistant_url;
+            cfg.assistant_token = Some(factory_accounts::Redacted(ASSISTANT_TOKEN.to_owned()));
+        })
+        .build()
+        .await;
+    (app, seen)
 }
 
 async fn signup_token(app: &TestApp, email: &str) -> (Client, String) {
@@ -413,6 +457,132 @@ async fn the_bot_reads_only_shared_state_with_its_token_and_every_read_is_logged
         .await;
     assert!(resp.status < 300, "{}", resp.text);
     assert_eq!(app.count("SELECT count(*) FROM support_reads").await, 0);
+}
+
+#[tokio::test]
+async fn the_discord_help_read_picks_up_the_last_assistant_page_and_step() {
+    let (app, seen) = app_with_discord_and_assistant().await;
+    let (client, token) = signup_token(&app, "contextual@example.org").await;
+    let state = start(&client, &token).await;
+    let to = callback(&app, &format!("code=code-7373&state={state}")).await;
+    assert!(to.ends_with("discord=linked"), "{to}");
+    let resp = client
+        .bearer(
+            "PUT",
+            "/api/v1/account/support-sharing",
+            &token,
+            Some(json!({"enabled": true})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+
+    // The web/app assistant sends its context; with sharing on it is kept and forwarded.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({
+                "message": "Setup stops at components",
+                "context": {
+                    "surface": "web", "page": "step:components", "app_version": "1.4.0",
+                    "os": "web", "last_error": "NODE_UNSUPPORTED", "project_id": "p-1",
+                    "extra": "not kept"
+                }
+            })),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    {
+        let forwarded = seen.lock().unwrap();
+        let last = &forwarded[0]["support"]["last_assistant"];
+        assert_eq!(last["surface"], "web");
+        assert_eq!(last["page"], "step:components");
+        assert_eq!(last["step"], "components");
+        assert_eq!(last["last_error"], "NODE_UNSUPPORTED");
+        assert!(last["updated_at"].is_string());
+        assert!(last.get("extra").is_none());
+    }
+
+    // The bot's Discord help read gets it, repeatedly while consent holds, and nothing else.
+    for _ in 0..2 {
+        let resp = bot(&app, "7373", Some(BOT_TOKEN)).await;
+        assert_eq!(resp.status, 200, "{}", resp.text);
+        let last = &resp.body["last_assistant"];
+        assert_eq!(last["surface"], "web");
+        assert_eq!(last["page"], "step:components");
+        assert_eq!(last["step"], "components");
+        assert_eq!(last["last_error"], "NODE_UNSUPPORTED");
+        assert_eq!(last["app_version"], "1.4.0");
+        assert_eq!(last["os"], "web");
+        assert_eq!(last["project_id"], "p-1");
+        assert!(last["updated_at"].is_string());
+        for leak in ["extra", "contextual@example.org"] {
+            assert!(!resp.text.contains(leak), "{leak}: {}", resp.text);
+        }
+    }
+
+    // Sharing off clears it: a context sent while off is not kept, and turning on starts empty.
+    client
+        .bearer(
+            "PUT",
+            "/api/v1/account/support-sharing",
+            &token,
+            Some(json!({"enabled": false})),
+        )
+        .await;
+    assert_eq!(bot(&app, "7373", Some(BOT_TOKEN)).await.status, 404);
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "private while off", "context": {"surface": "desktop", "page": "step:install"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    client
+        .bearer(
+            "PUT",
+            "/api/v1/account/support-sharing",
+            &token,
+            Some(json!({"enabled": true})),
+        )
+        .await;
+    let empty = bot(&app, "7373", Some(BOT_TOKEN)).await;
+    assert_eq!(empty.status, 200, "{}", empty.text);
+    assert!(
+        empty.body["last_assistant"].is_null(),
+        "nothing kept while sharing was off: {}",
+        empty.text
+    );
+
+    // A new context while sharing is on is stored; unlinking clears it.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "back", "context": {"surface": "desktop", "page": "step:install"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let read = bot(&app, "7373", Some(BOT_TOKEN)).await;
+    assert_eq!(
+        read.body["last_assistant"]["step"], "install",
+        "{}",
+        read.text
+    );
+    let resp = client
+        .bearer("DELETE", "/api/v1/account/discord", &token, None)
+        .await;
+    assert_eq!(resp.status, 204, "{}", resp.text);
+    assert_eq!(bot(&app, "7373", Some(BOT_TOKEN)).await.status, 404);
+    assert_eq!(
+        app.count("SELECT count(*) FROM accounts WHERE assistant_context IS NOT NULL")
+            .await,
+        0
+    );
 }
 
 #[tokio::test]

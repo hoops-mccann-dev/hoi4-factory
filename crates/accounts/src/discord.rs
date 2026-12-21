@@ -324,6 +324,8 @@ impl AccountsState {
             "UPDATE accounts SET
                  support_sharing = CASE WHEN discord_user_id = $2 THEN support_sharing ELSE false END,
                  discord_signin = CASE WHEN discord_user_id = $2 THEN discord_signin ELSE false END,
+                 assistant_context = CASE WHEN discord_user_id = $2 THEN assistant_context ELSE NULL END,
+                 assistant_context_at = CASE WHEN discord_user_id = $2 THEN assistant_context_at ELSE NULL END,
                  discord_user_id = $2, discord_username = $3, discord_linked_at = $4
              WHERE id = $1",
         )
@@ -340,11 +342,12 @@ impl AccountsState {
         }
     }
 
-    /// Removes the Discord link and turns sharing off.
+    /// Removes the Discord link and turns sharing off. The last assistant context goes too.
     pub async fn discord_unlink(&self, principal: &Principal) -> Result<(), ApiError> {
         sqlx::query(
             "UPDATE accounts SET support_sharing = false, discord_user_id = NULL,
-                 discord_username = NULL, discord_linked_at = NULL, discord_signin = false
+                 discord_username = NULL, discord_linked_at = NULL, discord_signin = false,
+                 assistant_context = NULL, assistant_context_at = NULL
              WHERE id = $1",
         )
         .bind(principal.account_id().0)
@@ -353,14 +356,17 @@ impl AccountsState {
         Ok(())
     }
 
-    /// The one consent switch. On needs a linked Discord user.
+    /// The one consent switch. On needs a linked Discord user. Turning it off also drops the
+    /// last assistant context, since nothing may be kept for the bot without consent.
     pub async fn set_support_sharing(
         &self,
         principal: &Principal,
         enabled: bool,
     ) -> Result<Account, ApiError> {
         let done = sqlx::query(
-            "UPDATE accounts SET support_sharing = $2
+            "UPDATE accounts SET support_sharing = $2,
+                 assistant_context = CASE WHEN $2 THEN assistant_context ELSE NULL END,
+                 assistant_context_at = CASE WHEN $2 THEN assistant_context_at ELSE NULL END
              WHERE id = $1 AND (NOT $2 OR discord_user_id IS NOT NULL)",
         )
         .bind(principal.account_id().0)
@@ -482,6 +488,22 @@ impl AccountsState {
                 .fetch_optional(&mut *tx)
                 .await?
                 .unwrap_or_else(|| json!({}));
+        // The last place the person was in the web/app assistant, kept only while sharing is on.
+        let mut last_assistant = Value::Null;
+        if let Some(row) = sqlx::query(
+            "SELECT assistant_context, assistant_context_at FROM accounts WHERE id = $1",
+        )
+        .bind(account.0)
+        .fetch_optional(&mut *tx)
+        .await?
+        {
+            let stored: Option<Value> = row.try_get("assistant_context")?;
+            let at: Option<DateTime<Utc>> = row.try_get("assistant_context_at")?;
+            if let (Some(Value::Object(mut map)), Some(at)) = (stored, at) {
+                map.insert("updated_at".to_owned(), json!(at));
+                last_assistant = Value::Object(map);
+            }
+        }
         // Never `config`, `preferences` or `git_remote` of a project: they may hold remotes
         // and paths.
         let rows = sqlx::query(
@@ -525,6 +547,7 @@ impl AccountsState {
             "display_name": display_name,
             "linked_at": linked_at,
             "preferences": preferences,
+            "last_assistant": last_assistant,
             "projects": projects,
         }))
     }

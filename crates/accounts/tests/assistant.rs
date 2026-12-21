@@ -267,6 +267,167 @@ async fn messages_are_forwarded_with_the_session_identity_and_answers_pass_throu
 }
 
 #[tokio::test]
+async fn last_assistant_context_is_kept_only_while_sharing_and_cleared_with_consent() {
+    let (url, seen) = fake_bot().await;
+    let app = TestApp::builder()
+        .config(move |cfg| {
+            cfg.assistant_url = url;
+            cfg.assistant_token = Some(factory_accounts::Redacted(TOKEN.to_owned()));
+        })
+        .build()
+        .await;
+    let (client, token, id) = signup_token(&app, "context@example.org").await;
+
+    async fn stored(app: &TestApp, id: &str) -> Option<Value> {
+        sqlx::query_scalar("SELECT assistant_context FROM accounts WHERE id = $1::uuid")
+            .bind(id)
+            .fetch_one(&app.db.admin)
+            .await
+            .unwrap()
+    }
+
+    // Sharing is off: the context is forwarded for this answer but never kept.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "hi", "context": {
+                "surface": "web", "page": "step:components", "os": "web"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert!(stored(&app, &id).await.is_none());
+    {
+        let seen = seen.lock().unwrap();
+        assert!(seen.posts[0]["support"].is_null());
+    }
+
+    // Linked and sharing: the bounded context is kept (step read from `step:<step>`), and goes
+    // with the support snapshot the bot receives.
+    sqlx::query(
+        "UPDATE accounts SET discord_user_id = '8081', discord_username = 'u',
+             discord_linked_at = now(), support_sharing = true WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&app.db.admin)
+    .await
+    .unwrap();
+    let long_page = "x".repeat(300);
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "setup fails", "context": {
+                "surface": "web", "page": long_page, "evil": "not kept", "os": "web"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    {
+        let seen = seen.lock().unwrap();
+        let last = &seen.posts[1]["support"]["last_assistant"];
+        assert_eq!(last["surface"], "web");
+        assert_eq!(last["page"].as_str().unwrap().len(), 100);
+        assert_eq!(last["os"], "web");
+        assert!(last["updated_at"].is_string());
+        assert!(last.get("evil").is_none() && last.get("step").is_none());
+    }
+
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "still stuck", "context": {
+                "surface": "web", "page": "step:components", "project_id": "p1",
+                "app_version": "1.0.0", "os": "web", "last_error": "NODE_UNSUPPORTED"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let kept = stored(&app, &id).await.expect("context kept");
+    assert_eq!(kept["page"], "step:components");
+    assert_eq!(kept["step"], "components");
+    assert_eq!(kept["last_error"], "NODE_UNSUPPORTED");
+    assert_eq!(kept["project_id"], "p1");
+    assert!(kept.get("evil").is_none());
+    {
+        let seen = seen.lock().unwrap();
+        let last = &seen.posts[2]["support"]["last_assistant"];
+        assert_eq!(last["step"], "components");
+        assert_eq!(last["last_error"], "NODE_UNSUPPORTED");
+        assert!(last["updated_at"].is_string());
+    }
+
+    // A message without context leaves the last context in place.
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "no context"})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(stored(&app, &id).await.unwrap()["step"], "components");
+
+    // Sharing off clears it at once.
+    let resp = client
+        .bearer(
+            "PUT",
+            "/api/v1/account/support-sharing",
+            &token,
+            Some(json!({"enabled": false})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert!(stored(&app, &id).await.is_none());
+
+    // On again with a new context, then unlink: also cleared.
+    let resp = client
+        .bearer(
+            "PUT",
+            "/api/v1/account/support-sharing",
+            &token,
+            Some(json!({"enabled": true})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    let resp = client
+        .bearer(
+            "POST",
+            "/api/v1/assistant/messages",
+            &token,
+            Some(json!({"message": "back", "context": {"surface": "desktop", "page": "step:install"}})),
+        )
+        .await;
+    assert_eq!(resp.status, 200, "{}", resp.text);
+    assert_eq!(stored(&app, &id).await.unwrap()["step"], "install");
+    let resp = client
+        .bearer("DELETE", "/api/v1/account/discord", &token, None)
+        .await;
+    assert_eq!(resp.status, 204, "{}", resp.text);
+    assert!(stored(&app, &id).await.is_none());
+
+    // Deleting the account takes the row (and its stored context) with it.
+    let resp = client
+        .bearer(
+            "DELETE",
+            "/api/v1/account",
+            &token,
+            Some(json!({"password": GOOD_PASSWORD})),
+        )
+        .await;
+    assert!(resp.status < 300, "{}", resp.text);
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM accounts WHERE id = $1::uuid")
+        .bind(&id)
+        .fetch_one(&app.db.admin)
+        .await
+        .unwrap();
+    assert_eq!(left, 0);
+}
+
+#[tokio::test]
 async fn without_the_bot_the_routes_answer_503() {
     // No token configured.
     let app = TestApp::new().await;

@@ -2,7 +2,10 @@
 //!
 //! The accounts service adds who is asking (the account from the session, the linked Discord
 //! user, the sharing switch) and, only while sharing is on, the same support state the bot's
-//! own read returns. It stores no conversation: the bot owns the chats and their messages. A
+//! own read returns. While sharing is on it also keeps the latest bounded assistant context
+//! (where the person was: surface, page, step, app version, OS, last error) so the bot can pick
+//! the same help up in Discord; the context is cleared when sharing stops or Discord is unlinked.
+//! It stores no conversation: the bot owns the chats and their messages. A
 //! `chat_id` from the client is checked for shape only (the bot answers 404 for a chat that is
 //! not the caller's). The bot's answers and status codes pass through unchanged. While the bot is not reachable the routes answer 503
 //! `assistant_unavailable`.
@@ -22,9 +25,10 @@ const ANSWER_TIMEOUT: Duration = Duration::from_secs(90);
 const MAX_MESSAGE_CHARS: usize = 2000;
 const MAX_CONTEXT_FIELD_CHARS: usize = 100;
 const MAX_CHAT_ID_CHARS: usize = 64;
-const CONTEXT_FIELDS: [&str; 6] = [
+const CONTEXT_FIELDS: [&str; 7] = [
     "surface",
     "page",
+    "step",
     "project_id",
     "app_version",
     "os",
@@ -198,6 +202,42 @@ fn clean_request(input: &Value) -> Result<CleanRequest, ApiError> {
     })
 }
 
+/// The bounded context kept as the account's last assistant context. When the page names the
+/// setup step (`step:components`, as the web and desktop editions send it) and no `step` field
+/// was given, the step is kept on its own so the bot can name it in Discord.
+fn stored_context(context: &Value) -> Option<Value> {
+    let given = context.as_object()?;
+    if given.is_empty() {
+        return None;
+    }
+    let mut kept = Map::new();
+    for key in CONTEXT_FIELDS {
+        if let Some(value) = given.get(key).and_then(Value::as_str) {
+            let value: String = value.trim().chars().take(MAX_CONTEXT_FIELD_CHARS).collect();
+            if !value.is_empty() {
+                kept.insert(key.to_owned(), Value::String(value));
+            }
+        }
+    }
+    if !kept.contains_key("step") {
+        if let Some(step) = kept
+            .get("page")
+            .and_then(Value::as_str)
+            .and_then(|page| page.strip_prefix("step:"))
+        {
+            let step: String = step.trim().chars().take(MAX_CONTEXT_FIELD_CHARS).collect();
+            if !step.is_empty() {
+                kept.insert("step".to_owned(), Value::String(step));
+            }
+        }
+    }
+    if kept.is_empty() {
+        None
+    } else {
+        Some(Value::Object(kept))
+    }
+}
+
 impl AccountsState {
     fn who(&self, principal: &Principal) -> (String, Option<String>, bool) {
         let account = &principal.account;
@@ -225,6 +265,20 @@ impl AccountsState {
         } = clean_request(input)?;
         let (account_id, discord_user_id, sharing) = self.who(principal);
         let support = if sharing {
+            // Kept only under the same consent as the support state, so the bot in Discord can
+            // start from the page and setup step the person was last on.
+            if let Some(stored) = stored_context(&context) {
+                sqlx::query(
+                    "UPDATE accounts SET assistant_context = $2, assistant_context_at = $3
+                     WHERE id = $1 AND support_sharing AND discord_user_id IS NOT NULL
+                       AND disabled_at IS NULL AND deleted_at IS NULL",
+                )
+                .bind(principal.account_id().0)
+                .bind(&stored)
+                .bind(self.now())
+                .execute(self.db().pool())
+                .await?;
+            }
             let surface = context
                 .get("surface")
                 .and_then(Value::as_str)
