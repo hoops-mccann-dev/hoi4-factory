@@ -20,14 +20,14 @@ The cloud task needs GitHub access to the six repositories under REPOSITORIES. T
 ## 1. Pick the work
 
 1. Today's date comes from `date`. For each repository, list the open issues labelled `loop` with `gh issue list --repo <repo> --label loop --state open --json number,title,labels,assignees,body`.
-2. Skip an issue that is labelled `loop-unverified`, `loop-in-progress`, `loop-needs-info` or `loop-needs-maintainer`. Skip one that has an assignee, and one that already has an open pull request naming it. To find that pull request, list them with `gh pr list --repo <repo> --state open --json number,body` and look for the exact text `#<number>` followed by a non-digit.
+2. Skip an issue that is labelled `enhancement` or `loop-feature`. An enhancement waits for the maintainer: the fixer never takes one, never labels or comments on one and never writes code for one, whatever its count. Only the digest names it (section 6). Skip an issue that is labelled `loop-unverified`, `loop-in-progress`, `loop-needs-info` or `loop-needs-maintainer`. Skip one that has an assignee, and one that already has an open pull request naming it. To find that pull request, list them with `gh pr list --repo <repo> --state open --json number,body` and look for the exact text `#<number>` followed by a non-digit.
 3. Sort what is left by the users count in the body, highest first. Take at most MAX_ISSUES. Add `loop-in-progress` to each one before you touch it.
 
 ## 2. Decide whether it may act alone
 
 It goes to the digest and is never merged by the fixer when any of these is true:
 
-- The issue is labelled `loop-feature`, or the fix adds a new capability. This is scope, and the feature freeze applies.
+- The fix adds a new capability. This is scope, and the feature freeze applies. (An issue labelled `enhancement` or `loop-feature` never gets this far, see section 1.)
 - The fix changes public behaviour beyond the fault. Examples: a tool is removed or renamed, a schema, file format or default changes, or the release would be breaking.
 - The fix touches install, update, sign-in, usage data sharing or consent, privacy filters, secrets, CI or release workflows, signing, licences, or a new dependency. The same holds for any code that deletes or moves user files.
 - It is the issue's third round: the issue has two earlier fixer reports, or it has two earlier `loop-fixed-in` markers, or it is labelled `loop-regressed` after a second fix. The same holds when an open pull request by someone else touches the same files, when a required check is red for a reason outside the fix, or when the release needs a Mac.
@@ -70,7 +70,7 @@ Write the last line only when the result is "fixed in", with nothing after the v
 
 ## 6. The digest
 
-Find the DIGEST issue by its exact title: `gh issue list --repo <repo> --state open --json number,title` and an exact match, because `--search` is fuzzy. Add one comment to it per run, with one line per issue you touched: `<repo>#<number>`, the result and, for a waiting one, its question. Say "nothing to do" when the run took nothing. The coordinator reads the digest, and only the "waiting for the maintainer" lines go to him.
+Find the DIGEST issue by its exact title: `gh issue list --repo <repo> --state open --json number,title` and an exact match, because `--search` is fuzzy. Add one comment to it per run, with one line per issue you touched: `<repo>#<number>`, the result and, for a waiting one, its question. Say "nothing to do" when the run took nothing. Then add one line per repository that has open issues labelled both `loop` and `enhancement`: `<repo>: enhancements waiting for the maintainer:` followed by `#<number> (<count> asked)` for each, highest count first, where the count is the `In all <n> asked` number of its latest weekly count. The coordinator reads the digest, and only the "waiting for the maintainer" lines go to him.
 
 ## Never
 

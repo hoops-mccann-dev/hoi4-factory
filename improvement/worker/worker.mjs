@@ -18,7 +18,8 @@ const ENUMS = {
   outcome: ["worked", "worked_after_retry", "refused", "failed", "abandoned"],
 };
 const REQUIRED = ["schema", "record_id", "install_id", "client", "client_version", "os", "agent_client", "model_family", "task_category", "request_shape", "autonomy", "outcome"];
-const OPTIONAL = ["tools_used", "faults", "failed_checks", "corrections", "counts", "missing_capability", "note"];
+const OPTIONAL = ["tools_used", "faults", "failed_checks", "corrections", "counts", "missing_capability", "note", "enhancement"];
+const ASK_RE = /^[a-z]{2,24}(_[a-z]{2,24}){0,5}$/;
 const CORRECTION_KEYS = ["ignored_instruction", "wrong_target", "too_many_questions", "stopped_early", "broke_mod", "other"];
 const COUNT_KEYS = ["tool_calls", "retries", "turns", "duration_s"];
 
@@ -82,6 +83,14 @@ export function validateRecord(record) {
     if (typeof n !== "string") out.push("note must be text");
     else if ([...n].length < 1 || [...n].length > 160) out.push("note must be 1 to 160 characters");
     else out.push(...notePatternProblems(n).map((p) => `note: ${p}`));
+  }
+  if ("enhancement" in record) {
+    const e = record.enhancement;
+    if (!isObject(e) || Object.keys(e).length !== 2 || !("client" in e) || !("ask" in e)) out.push("enhancement must hold only a client and an ask");
+    else {
+      if (!ENUMS.client.includes(e.client)) out.push("enhancement.client is not an allowed value");
+      if (!(typeof e.ask === "string" && e.ask.length <= 64 && ASK_RE.test(e.ask))) out.push("enhancement.ask must be one to six lower-case words joined by underscores");
+    }
   }
   if (out.length === 0 && utf8Length(JSON.stringify(record)) > MAX_RECORD_BYTES) out.push("record is larger than 4096 bytes");
   return out;

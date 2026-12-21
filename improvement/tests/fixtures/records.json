@@ -35,6 +35,23 @@
       "autonomy": "balanced",
       "outcome": "failed",
       "faults": [{"tool": "hoi4_focus_rewrite", "code": "FOCUS_GAMEPLAY_REFERENCE_MISSING"}, {"tool": "hoi4_map_render", "code": "timeout"}]
+    },
+    {
+      "schema": "usage-record/1",
+      "record_id": "3d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a",
+      "install_id": "1a2b3c4d-5e6f-4a7b-9c8d-0e1f2a3b4c5d",
+      "client": "kit",
+      "client_version": "2.5.0",
+      "os": "macos",
+      "agent_client": "claude_code",
+      "model_family": "opus",
+      "task_category": "map",
+      "request_shape": "broad_idea",
+      "autonomy": "balanced",
+      "outcome": "worked",
+      "missing_capability": true,
+      "note": "The user wanted rivers drawn from a reference picture.",
+      "enhancement": {"client": "agent_tools", "ask": "drawn_picture_reference_river"}
     }
   ],
   "invalid": [
@@ -52,7 +69,15 @@
     {"why": "too many tools", "patch": {"tools_used": ["a1","a2","a3","a4","a5","a6","a7","a8","a9","a10","a11","a12","a13","a14","a15","a16","a17","a18","a19","a20","a21","a22","a23","a24","a25","a26","a27","a28","a29","a30","a31"]}},
     {"why": "wrong schema", "patch": {"schema": "usage-record/2"}},
     {"why": "missing required field", "remove": "outcome"},
-    {"why": "correction kind outside the list", "patch": {"corrections": {"was_rude": 1}}}
+    {"why": "correction kind outside the list", "patch": {"corrections": {"was_rude": 1}}},
+    {"why": "enhancement for a tool outside the list", "patch": {"enhancement": {"client": "my_own_server", "ask": "river_tool"}}},
+    {"why": "enhancement ask with capitals", "patch": {"enhancement": {"client": "kit", "ask": "Velmora_rivers"}}},
+    {"why": "enhancement ask with digits", "patch": {"enhancement": {"client": "kit", "ask": "river_tool_2"}}},
+    {"why": "enhancement ask with a path", "patch": {"enhancement": {"client": "kit", "ask": "maps/river"}}},
+    {"why": "enhancement ask with spaces", "patch": {"enhancement": {"client": "kit", "ask": "river tool"}}},
+    {"why": "enhancement ask of seven words", "patch": {"enhancement": {"client": "kit", "ask": "aa_bb_cc_dd_ee_ff_gg"}}},
+    {"why": "enhancement with free text", "patch": {"enhancement": {"client": "kit", "ask": "river_tool", "text": "x"}}},
+    {"why": "enhancement as text", "patch": {"enhancement": "rivers please"}}
   ],
   "notes_ok": [
     "The user wanted rivers drawn from a reference picture.",

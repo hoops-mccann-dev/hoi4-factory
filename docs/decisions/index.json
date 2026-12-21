@@ -3096,6 +3096,25 @@
       "amended_by": []
     },
     {
+      "id": "D-408",
+      "ids": [
+        "D-408"
+      ],
+      "label": "D-408",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-20",
+      "status": "in force",
+      "topics": [
+        "sessions",
+        "usage-and-pacing"
+      ],
+      "rule": "The improvement loop files enhancement issues as well as bugs. A missed feature, from a usage record or a request a user writes, is grouped by what it asks for and becomes or joins one issue labelled `enhancement` in the repository of the tool it names, with how many asked and no private data, under the same privacy rules and consent as fault reports. The fixer never starts work on an enhancement: enhancements wait for the maintainer.",
+      "entry": "operations.md#d-408",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-400",
       "ids": [
         "D-400"

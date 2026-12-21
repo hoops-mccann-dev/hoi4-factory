@@ -15,7 +15,7 @@ SECRET_NOTE = "The user wanted rivers drawn from a reference picture."
 
 
 def rec(install, version="4.23.0", hit=False, client="agent_tools", category="focus_tree", outcome="worked",
-		missing=False, tools=(TOOL,), checks=()):
+		missing=False, tools=(TOOL,), checks=(), wish=None, note=SECRET_NOTE):
 	record = {"schema": "usage-record/1", "record_id": str(uuid.uuid4()), "install_id": install, "client": client,
 		"client_version": version, "os": "windows", "agent_client": "claude_code", "model_family": "sonnet",
 		"task_category": category, "request_shape": "fix", "autonomy": "interactive", "outcome": outcome,
@@ -24,7 +24,11 @@ def rec(install, version="4.23.0", hit=False, client="agent_tools", category="fo
 		record["faults"] = [{"tool": TOOL, "code": CODE}]
 	if missing:
 		record["missing_capability"] = True
-		record["note"] = SECRET_NOTE
+		if note:
+			record["note"] = note
+	if wish:
+		record["missing_capability"] = True
+		record["enhancement"] = {"client": wish[0], "ask": wish[1]}
 	if checks:
 		record["failed_checks"] = list(checks)
 	return record
@@ -55,8 +59,11 @@ class LoopTests(unittest.TestCase):
 		gh = self.gh()
 		summary = loop.run_loop(rows, gh, "2027-01-04")
 		created = [a for a in gh.actions if a["action"] == "create"]
-		self.assertEqual(sorted(a["repo"] for a in created), ["klimPaskov/Agentic-HOI4-Modding", "klimPaskov/hoi4-agent-tools"])
-		fault = next(a for a in created if a["repo"] == "klimPaskov/hoi4-agent-tools")
+		# The missed feature came from Agent Tools records, so it is an enhancement of Agent Tools, beside the fault.
+		self.assertEqual(sorted(a["repo"] for a in created), ["klimPaskov/hoi4-agent-tools", "klimPaskov/hoi4-agent-tools"])
+		fault = next(a for a in created if "fault|" in a["body"])
+		self.assertIn("bug", fault["labels"])
+		self.assertNotIn("enhancement", fault["labels"])
 		self.assertIn(f"loop-signature: fault|{TOOL}|{CODE}", fault["body"])
 		self.assertIn("3 of 8 installs", fault["body"])
 		self.assertIn("loop-unverified", fault["labels"])
@@ -86,6 +93,8 @@ class LoopTests(unittest.TestCase):
 		self.assertNotIn("create", kinds)
 		self.assertEqual((summary["confirmed"], summary["updated"]), (1, 1))
 		self.assertNotIn("loop-unverified", gh.issues[0].labels)
+		self.assertEqual(gh.issues[0].labels, ["loop", "bug"])
+		self.assertIn("Weekly count: 3 of 3 installs", gh.issues[0].comments[-1]["body"])
 
 	def test_a_users_fault_report_with_the_signature_is_adopted_not_duplicated(self):
 		rows = history(ids(3, "a"), hit=True)
@@ -105,9 +114,113 @@ class LoopTests(unittest.TestCase):
 		gh = self.gh()
 		loop.run_loop(rows, gh, "2027-01-04")
 		titles = sorted(a["title"] for a in gh.actions if a["action"] == "create")
-		self.assertEqual(titles, ["[loop] Tasks in map often fail or are abandoned", "[loop] Users miss a capability in map"])
-		feature = next(a for a in gh.actions if a.get("title", "").endswith("capability in map"))
-		self.assertIn("loop-feature", feature["labels"])
+		self.assertEqual(titles, ["[loop] Enhancement for agent_tools: drawn picture reference river",
+			"[loop] Tasks in map often fail or are abandoned"])
+		feature = next(a for a in gh.actions if a.get("title", "").startswith("[loop] Enhancement"))
+		self.assertEqual(feature["labels"], ["loop", "loop-unverified", "enhancement"])
+		category = next(a for a in gh.actions if a.get("title", "").startswith("[loop] Tasks"))
+		self.assertIn("bug", category["labels"])
+
+	def test_enhancement_report_creates_one_issue_in_the_named_tools_repository(self):
+		# The records come from the kit, but the user's wish names hoi4-imagegen, so the issue goes there.
+		wish = ("imagegen", "portrait_reference_style")
+		rows = history(ids(3, "e"), client="kit", tools=(), wish=wish) + history(ids(4, "q"), client="kit", tools=())
+		gh = self.gh()
+		summary = loop.run_loop(rows, gh, "2027-01-04")
+		created = [a for a in gh.actions if a["action"] == "create"]
+		self.assertEqual(len(created), 1)
+		issue = created[0]
+		self.assertEqual(issue["repo"], "klimPaskov/hoi4-imagegen-mcp")
+		self.assertEqual(issue["labels"], ["loop", "loop-unverified", "enhancement"])
+		self.assertNotIn("bug", issue["labels"])
+		self.assertEqual(issue["title"], "[loop] Enhancement for imagegen: portrait reference style")
+		self.assertIn("loop-signature: enhancement|imagegen|portrait_reference_style", issue["body"])
+		self.assertIn("3 installs asked for this", issue["body"])
+		self.assertIn("loop-count: installs=3 users=0", issue["body"])
+		self.assertIn("never starts work on it by itself", issue["body"])
+		self.assertEqual(summary["enhancements"], 1)
+		everything = json.dumps(gh.actions)
+		for install in ids(3, "e") + ids(4, "q"):
+			self.assertNotIn(install, everything)
+
+	def test_a_second_request_like_it_joins_the_issue_and_raises_the_count(self):
+		wish = ("agent_tools", "drawn_picture_reference_river")
+		first = history(ids(3, "e"), client="kit", tools=(), wish=wish)
+		gh = self.gh()
+		loop.run_loop(first, gh, "2027-01-04")
+		self.assertEqual(len(gh.issues), 1)
+		# Two more installs ask the same, one through a newer client and one through an older client's note.
+		more = history(ids(1, "new"), client="kit", tools=(), wish=wish)
+		more += history(ids(1, "old"), client="agent_tools", tools=(), missing=True,
+			note="Rivers should be drawn from reference pictures, please.")
+		gh.actions.clear()
+		summary = loop.run_loop(first + more, gh, "2027-01-11")
+		self.assertNotIn("create", [a["action"] for a in gh.actions])
+		self.assertEqual(len(gh.issues), 1)
+		issue = gh.issues[0]
+		self.assertEqual(issue.repo, "klimPaskov/hoi4-agent-tools")
+		self.assertIn("5 installs asked for this", issue.comments[-1]["body"])
+		self.assertEqual((summary["confirmed"], summary["updated"]), (1, 1))
+		self.assertEqual(issue.labels, ["loop", "enhancement"])
+		# Nothing new the week after: no comment.
+		gh.actions.clear()
+		loop.run_loop(first + more, gh, "2027-01-18")
+		self.assertEqual([a for a in gh.actions if a["action"] == "comment"], [])
+
+	def test_a_users_written_request_is_adopted_counted_and_never_a_bug(self):
+		draft, problems = loop.usage_record.enhancement_request("setup", "Let the user pick a dark theme for the app.")
+		self.assertEqual(problems, [])
+		gh = self.gh()
+		user_issue = loop.Issue(draft["repo"], 40, "open", ["enhancement", "bug"], draft["body"], [])
+		gh.issues.append(user_issue)
+		key = draft["signature"]
+		gh.comment(user_issue, loop.usage_record.also_asked_comment(key), "2027-01-02")
+		gh.comment(user_issue, loop.usage_record.also_asked_comment("enhancement|setup|other_thing"), "2027-01-02")
+		rows = history(ids(3, "s"), client="setup", tools=(), wish=("setup", key.split("|")[2]))
+		gh.actions.clear()
+		summary = loop.run_loop(rows, gh, "2027-01-04")
+		self.assertNotIn("create", [a["action"] for a in gh.actions])
+		self.assertEqual(summary["adopted"], 1)
+		self.assertIn("loop", user_issue.labels)
+		self.assertIn("enhancement", user_issue.labels)
+		self.assertNotIn("bug", user_issue.labels)
+		count = user_issue.comments[-1]["body"]
+		self.assertIn("3 installs asked for this in the anonymous usage records, and 2 users asked on this issue", count)
+		self.assertIn("In all 5 asked", count)
+
+	def test_an_old_clients_note_alone_is_an_enhancement(self):
+		# Older clients send only missing_capability and a note. Two wordings of one wish meet in one issue, and a
+		# record without a usable note joins the issue of its task category.
+		rows = history(ids(2, "o"), client="kit", category="map", tools=(), missing=True)
+		rows += history(ids(1, "p"), client="kit", category="map", tools=(), missing=True,
+			note="Rivers should be drawn from reference pictures, please.")
+		rows += history(ids(3, "n"), client="kit", category="events", tools=(), missing=True, note=None)
+		gh = self.gh()
+		loop.run_loop(rows, gh, "2027-01-04")
+		created = sorted((a["title"], a["repo"]) for a in gh.actions if a["action"] == "create")
+		self.assertEqual(created, [
+			("[loop] Enhancement for kit: drawn picture reference river", "klimPaskov/Agentic-HOI4-Modding"),
+			("[loop] Enhancement: users miss a capability in events", "klimPaskov/Agentic-HOI4-Modding")])
+		for action in gh.actions:
+			self.assertIn("enhancement", action["labels"])
+			self.assertNotIn(SECRET_NOTE, action["body"])
+			self.assertNotIn("please", action["body"])
+
+	def test_a_note_that_breaks_the_filter_never_names_an_issue(self):
+		# The store refuses such a note, but the loop repeats the check before any word of a note reaches a title.
+		rows = history(ids(3, "x"), client="kit", category="map", tools=(), missing=True,
+			note="Rivers from C:/maps/secretproject picture")
+		gh = self.gh()
+		loop.run_loop(rows, gh, "2027-01-04")
+		titles = [a["title"] for a in gh.actions if a["action"] == "create"]
+		self.assertEqual(titles, ["[loop] Enhancement: users miss a capability in map"])
+		self.assertNotIn("secretproject", json.dumps(gh.actions))
+
+	def test_signatures_match_exactly(self):
+		gh = self.gh()
+		gh.issues.append(loop.Issue("r", 1, "open", [], "loop-signature: fault|t|CODE_LONGER", []))
+		self.assertIsNone(gh.find("r", "fault|t|CODE"))
+		self.assertIsNotNone(gh.find("r", "fault|t|CODE_LONGER"))
 
 	def test_category_below_thirty_percent_is_not_a_problem(self):
 		rows = history(ids(2, "bad"), category="map", outcome="failed", tools=()) + history(ids(8, "ok"), category="map", tools=())

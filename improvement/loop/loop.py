@@ -5,6 +5,8 @@ whether each shipped fix made its signature's rate fall. Contract section 4: doc
 	python loop.py --records sample.json --drafts out/ --issues issues.json      # dry run, writes drafts only
 
 It prints only aggregate counts. Record contents, notes and install ids never go into an issue, a log or the state file.
+A fault, failed check or failing category is filed as a `bug`. A missed feature is an `enhancement`, grouped by the tool it
+names and its ask key, and filed in that tool's repository (contract section 4a). The fixer never takes an enhancement.
 """
 from __future__ import annotations
 
@@ -21,14 +23,10 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-REPOSITORIES = {
-	"kit": "klimPaskov/Agentic-HOI4-Modding",
-	"agent_tools": "klimPaskov/hoi4-agent-tools",
-	"imagegen": "klimPaskov/hoi4-imagegen-mcp",
-	"live_tools": "klimPaskov/HOI4-Live-Tools",
-	"setup": "klimPaskov/HOI4-Mod-Setup",
-	"chaosx": "klimPaskov/chaosx-discord-bot",
-}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import usage_record  # noqa: E402  the shared library: the repositories and the ask key of an enhancement
+
+REPOSITORIES = usage_record.REPOSITORIES
 MIN_INSTALLS = 3          # distinct installs that show a problem before it becomes an issue
 MIN_DAYS = 3              # days the store saw an install before it counts
 CATEGORY_RATE = 0.30      # failed or abandoned share that makes a category a problem
@@ -40,8 +38,15 @@ LOW_TRAFFIC_DAYS = 90
 RECENT_DAYS = 28         # the fixed versions are judged on the last four weeks, so a fault that returns shows
 LABELS = ("loop", "loop-unverified", "loop-feature", "loop-validated", "loop-partial", "loop-regressed", "loop-low-traffic",
 	"loop-in-progress", "loop-needs-info", "loop-needs-maintainer")  # the last three are set by the fixer (improvement/fixer/PROMPT.md)
+# The kind of each issue, as GitHub's standard labels with their standard colours. A fault, a failed check or a failing
+# category is a bug. A missed feature is an enhancement and never a bug. These are created only where missing, so a
+# repository's own colours stay. `loop-feature` stays in LABELS for issues filed before enhancements had their own kind.
+KIND_LABELS = {"bug": ("d73a4a", "Something isn't working"), "enhancement": ("a2eeef", "New feature or request")}
 
 SIGNATURE_MARK = re.compile(r"loop-signature: (\S+)")
+ALSO_ASKED_MARK = re.compile(r"^loop-also-asked: (\S+)\s*$", re.MULTILINE)
+USER_REQUEST_MARK = re.compile(r"^loop-request: user\s*$", re.MULTILINE)
+COUNT_MARK = re.compile(r"loop-count: installs=(\d+) users=(\d+)")
 FIXED_MARK = re.compile(r"^\s*(?:\S.*\s)?loop-fixed-in: ([a-z_]+)@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\s*$", re.MULTILINE)
 BASELINE_MARK = re.compile(r"loop-baseline: share=([0-9.]+) users=(\d+) hits=(\d+) faults_per_user=([0-9.]+) use=([0-9.]+) day=(\S+)")
 
@@ -76,6 +81,32 @@ class Signature:
 	def repo(self) -> str:
 		return REPOSITORIES.get(self.client, REPOSITORIES["kit"])
 
+	@property
+	def kind_label(self) -> str:
+		return "enhancement" if self.kind == "enhancement" else "bug"
+
+
+def enhancement_of(record: dict) -> Optional[Tuple[str, str]]:
+	"""The tool and the group of a missed feature, or None. A record with `enhancement` names both. An older record
+	with only `missing_capability` and a note is treated as an enhancement of the client that sent it (ChaosX speaks
+	for the kit), grouped by the ask key of its note. Without a usable note it is grouped by its task category, as
+	`in:<category>`. The note itself never leaves this function."""
+	wish = record.get("enhancement")
+	if isinstance(wish, dict) and wish.get("client") in REPOSITORIES and isinstance(wish.get("ask"), str):
+		return wish["client"], wish["ask"]
+	if record.get("missing_capability") is not True:
+		return None
+	client = record["client"] if record["client"] in REPOSITORIES and record["client"] != "chaosx" else "kit"
+	note = record.get("note")
+	key = ask_key_of_note(note) if isinstance(note, str) else None
+	return client, key or f"in:{record['task_category']}"
+
+
+def ask_key_of_note(note: str) -> Optional[str]:
+	"""The ask key of an older client's note. A note that breaks the pattern filter gives no key, so the store's
+	checks are repeated here before any word of it can reach a title."""
+	return None if usage_record.note_pattern_problems(note) else usage_record.ask_key(note)
+
 
 def trusted_installs(rows: Sequence[Row]) -> Set[str]:
 	"""Installs the store saw on at least MIN_DAYS different days. Fresh ids made in bulk do not count yet."""
@@ -98,7 +129,10 @@ def hits_of(key: str, record: dict) -> bool:
 		return rest in record.get("failed_checks", [])
 	if kind == "category":
 		return record["task_category"] == rest and record["outcome"] in ("failed", "abandoned")
-	if kind == "feature":
+	if kind == "enhancement":
+		client, _, ask = rest.partition("|")
+		return enhancement_of(record) == (client, ask)
+	if kind == "feature":  # issues filed before enhancements had their own kind
 		return record["task_category"] == rest and record.get("missing_capability") is True
 	return False
 
@@ -110,6 +144,10 @@ def uses(key: str, record: dict) -> bool:
 		return rest.partition("|")[0] in _tools(record)
 	if kind == "check":
 		return record["client"] == "kit"
+	if kind == "enhancement":
+		client = rest.partition("|")[0]
+		wish = enhancement_of(record)
+		return record["client"] == client or (wish is not None and wish[0] == client)
 	return record["task_category"] == rest
 
 
@@ -137,9 +175,14 @@ def find_signatures(rows: Sequence[Row], trusted: Set[str]) -> List[Signature]:
 		category_users[r["task_category"]].add(install)
 		if r["outcome"] in ("failed", "abandoned"):
 			category_bad[r["task_category"]].add(install)
-		if r.get("missing_capability") is True:
-			get(f"feature|{r['task_category']}", kind="feature", client="kit", category=r["task_category"],
-				title=f"Users miss a capability in {r['task_category']}").hits.add(install)
+		wish = enhancement_of(r)
+		if wish is not None:
+			client, ask = wish
+			category = ask[3:] if ask.startswith("in:") else None
+			title = (f"Enhancement: users miss a capability in {category}" if category
+				else f"Enhancement for {client}: {usage_record.ask_words(ask)}")
+			get(usage_record.enhancement_signature(client, ask), kind="enhancement", client=client, category=category,
+				title=title).hits.add(install)
 	for category, users in category_users.items():
 		bad = category_bad[category]
 		if len(users) >= CATEGORY_INSTALLS and len(bad) / len(users) >= CATEGORY_RATE:
@@ -216,8 +259,9 @@ class DraftGitHub:
 		self.actions: List[dict] = []
 
 	def find(self, repo: str, key: str) -> Optional[Issue]:
+		# An exact match, so `fault|t|CODE` never finds the issue of `fault|t|CODE_LONGER`.
 		for issue in self.issues:
-			if issue.repo == repo and f"loop-signature: {key}" in issue.body:
+			if issue.repo == repo and key in SIGNATURE_MARK.findall(issue.body):
 				return issue
 		return None
 
@@ -235,6 +279,8 @@ class DraftGitHub:
 		self.actions.append({"action": "comment", "repo": issue.repo, "number": issue.number, "body": body})
 
 	def labels(self, issue: Issue, add: Sequence[str] = (), remove: Sequence[str] = ()) -> None:
+		if not add and not remove:
+			return
 		issue.labels = [l for l in issue.labels if l not in remove] + [l for l in add if l not in issue.labels]
 		self.actions.append({"action": "labels", "repo": issue.repo, "number": issue.number, "add": list(add), "remove": list(remove)})
 
@@ -258,6 +304,11 @@ class GhGitHub(DraftGitHub):
 			for label in LABELS:  # gh refuses an issue whose label does not exist yet
 				self.run(["gh", "label", "create", label, "--repo", repo, "--force", "--color", "5319e7",
 					"--description", "Improvement loop"])
+			present = {item["name"] for item in json.loads(self.run(["gh", "label", "list", "--repo", repo, "--limit", "500",
+				"--json", "name"]) or "[]")}
+			for label, (color, description) in KIND_LABELS.items():
+				if label not in present:
+					self.run(["gh", "label", "create", label, "--repo", repo, "--color", color, "--description", description])
 			out = self.run(["gh", "issue", "list", "--repo", repo, "--state", "all", "--label", "loop", "--limit", "500",
 				"--json", "number,state,labels,body,comments"])
 			# Open fault reports that users' agents filed with a signature line but no loop label yet.
@@ -282,6 +333,8 @@ class GhGitHub(DraftGitHub):
 		self.run(["gh", "issue", "comment", str(issue.number), "--repo", issue.repo, "--body", body])
 
 	def labels(self, issue, add=(), remove=()):
+		if not add and not remove:
+			return
 		super().labels(issue, add, remove)
 		args = ["gh", "issue", "edit", str(issue.number), "--repo", issue.repo]
 		args += sum((["--add-label", l] for l in add), []) + sum((["--remove-label", l] for l in remove), [])
@@ -305,12 +358,34 @@ def counts_text(sig: Signature, rows: Sequence[Row], trusted: Set[str]) -> str:
 		"Counts come from anonymous usage records. No user text is included.")
 
 
+def asked_counts(sig: Signature, issue: Optional[Issue]) -> Tuple[int, int]:
+	"""How many asked for an enhancement: trusted installs in the usage records, and users on the issue (the one who
+	filed it through a client, and each `loop-also-asked` comment with this signature)."""
+	users = 0
+	if issue is not None:
+		users = (1 if USER_REQUEST_MARK.search(issue.body) else 0) + ALSO_ASKED_MARK.findall(issue.comment_text()).count(sig.key)
+	return len(sig.hits), users
+
+
+def asked_text(installs: int, users: int) -> str:
+	on_issue = f", and {users} {'user' if users == 1 else 'users'} asked on this issue" if users else ""
+	return (f"{installs} installs asked for this in the anonymous usage records{on_issue}. In all {installs + users} asked. "
+		f"Counts come from anonymous usage records and this issue. No user text is included.\n\n"
+		f"loop-count: installs={installs} users={users}")
+
+
 def issue_body(sig: Signature, counts: str) -> str:
+	if sig.kind == "enhancement":
+		what = (f"Several users wanted something no tool or skill does, in `{sig.category}`." if sig.category else
+			f"Several users asked `{sig.client}` for the same thing that no tool or skill does yet: "
+			f"{usage_record.ask_words(sig.key.split('|', 2)[2])}.")
+		return (f"{what}\n\nThis is an enhancement, not a fault. It waits for the maintainer, and the loop fixer never "
+			f"starts work on it by itself.\n\n{counts}\n\nWhen a release adds it, comment "
+			f"`loop-fixed-in: {sig.client}@<version>` and the loop checks that fewer users ask for it.\n\n"
+			f"<!-- loop-signature: {sig.key} -->\nloop-signature: {sig.key}\n")
 	what = {"fault": f"The tool call `{sig.tool}` fails with the code in the title for several users.",
 		"check": "This check fails for many users of the kit.",
-		"category": f"Tasks of the kind `{sig.category}` end failed or abandoned unusually often.",
-		"feature": f"Several users wanted something no tool or skill does, in `{sig.category}`. The loop agent reads the "
-			"generic notes in the store and adds the capability here in its own words."}[sig.kind]
+		"category": f"Tasks of the kind `{sig.category}` end failed or abandoned unusually often."}[sig.kind]
 	return (f"{what}\n\n{counts}\n\nWhen a release fixes this, comment `loop-fixed-in: {sig.client}@<version>` and the "
 		f"loop checks that the rate falls.\n\n<!-- loop-signature: {sig.key} -->\nloop-signature: {sig.key}\n")
 
@@ -319,26 +394,39 @@ def run_loop(rows: Sequence[Row], gh: DraftGitHub, today: str) -> dict:
 	trusted = trusted_installs(rows)
 	signatures = find_signatures(rows, trusted)
 	summary = {"records": len(rows), "installs": len({r.record["install_id"] for r in rows}), "trusted": len(trusted),
-		"signatures": len(signatures), "created": 0, "updated": 0, "confirmed": 0, "adopted": 0, "judged": defaultdict(int)}
+		"signatures": len(signatures), "created": 0, "enhancements": 0, "updated": 0, "confirmed": 0, "adopted": 0,
+		"judged": defaultdict(int)}
 	for sig in signatures:
-		counts = counts_text(sig, rows, trusted)
 		issue = gh.find(sig.repo, sig.key)
+		enhancement = sig.kind == "enhancement"
+		counts = asked_text(*asked_counts(sig, issue)) if enhancement else counts_text(sig, rows, trusted)
 		if issue is None:
-			labels = ["loop", "loop-unverified"] + (["loop-feature"] if sig.kind == "feature" else [])
-			gh.create(sig.repo, f"[loop] {sig.title}", issue_body(sig, counts), labels)
+			gh.create(sig.repo, f"[loop] {sig.title}", issue_body(sig, counts), ["loop", "loop-unverified", sig.kind_label])
 			summary["created"] += 1
+			if enhancement:
+				summary["enhancements"] += 1
 			continue
+		# An enhancement is never a bug, and every issue carries its kind.
+		wrong = [l for l in issue.labels if enhancement and l == "bug"]
 		if "loop" not in issue.labels:
-			# A fault report filed by a user's agent (the kit's report_fault.py) carries the same signature line. The store's
-			# counts confirm it now, so it joins the loop as a confirmed issue instead of getting a duplicate.
-			gh.labels(issue, add=["loop"], remove=["loop-unverified"])
+			# A report or request filed by a user's agent (the kit's report_fault.py) carries the same signature line. The
+			# store's counts confirm it now, so it joins the loop as a confirmed issue instead of getting a duplicate.
+			gh.labels(issue, add=["loop", sig.kind_label], remove=[l for l in issue.labels if l == "loop-unverified"] + wrong)
 			summary["adopted"] += 1
 		elif "loop-unverified" in issue.labels:
-			gh.labels(issue, remove=["loop-unverified"])
+			gh.labels(issue, add=[l for l in (sig.kind_label,) if l not in issue.labels], remove=["loop-unverified"] + wrong)
 			summary["confirmed"] += 1
-		if not FIXED_MARK.search(issue.comment_text()) and issue.state == "open":
-			gh.comment(issue, f"Weekly count: {counts}", today)
-			summary["updated"] += 1
+		elif sig.kind_label not in issue.labels or wrong:
+			gh.labels(issue, add=[l for l in (sig.kind_label,) if l not in issue.labels], remove=wrong)
+		if FIXED_MARK.search(issue.comment_text()) or issue.state != "open":
+			continue
+		if enhancement:
+			# The count is posted when it changed, so an enhancement nobody new asked for stays quiet.
+			last = COUNT_MARK.findall(issue.text())
+			if last and tuple(int(n) for n in last[-1]) == asked_counts(sig, issue):
+				continue
+		gh.comment(issue, f"Weekly count: {counts}", today)
+		summary["updated"] += 1
 	for issue in gh.watched():
 		check_fix(issue, rows, trusted, gh, today, summary)
 	summary["judged"] = dict(summary["judged"])

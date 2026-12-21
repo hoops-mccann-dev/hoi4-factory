@@ -160,6 +160,44 @@ class EndToEnd(unittest.TestCase):
 		print(json.dumps({"drafted_issue_title": fault[0]["title"], "verdict_labels": issue.labels,
 			"fix_check": issue.comments[-1]["body"]}, indent=2))
 
+	def wish_round(self, homes, day, workspace):
+		"""Each install's kit finishes a task the user missed a feature in, and names the tool the feature belongs to."""
+		for home in homes:
+			ur.emit(ur.make_record("kit", "2.5.0", home=home, task_category="portraits", enhancement_for="imagegen",
+				note="The user wanted portraits in the style of a reference picture.", workspace=workspace), home)
+			self.assertEqual(ur.send(home, endpoint=self.url)["sent"], 1)
+		with sqlite3.connect(self.db) as con:
+			con.execute("UPDATE records SET received_day = ? WHERE received_day = ?", (day, self.real_day))
+
+	def test_enhancements_become_one_issue_in_the_named_tools_repository(self):
+		workspace = self.dir / "velmora_mod"
+		workspace.mkdir()
+		(workspace / "descriptor.mod").write_text('name="Kingdom of Velmora"\n', encoding="utf-8")
+		askers = [self.install(f"asker{i}") for i in range(3)]
+		for day in ("2027-01-01", "2027-01-02", "2027-01-03"):
+			self.wish_round(askers, day, workspace)
+		rows = loop.pull(self.url, SECRET)
+		self.assertEqual({json.dumps(r.record["enhancement"], sort_keys=True) for r in rows},
+			{json.dumps({"client": "imagegen", "ask": "picture_portrait_reference_style"}, sort_keys=True)})
+		gh = loop.DraftGitHub(None, self.dir / "drafts")
+		loop.run_loop(rows, gh, "2027-01-04")
+		created = [a for a in gh.actions if a["action"] == "create"]
+		self.assertEqual([(a["repo"], a["labels"]) for a in created],
+			[("klimPaskov/hoi4-imagegen-mcp", ["loop", "loop-unverified", "enhancement"])])
+		self.assertIn("3 installs asked for this", created[0]["body"])
+		self.assertNotIn("in the style of", json.dumps(gh.actions))
+
+		# A fourth install asks the same on the next days. The issue gets the new count, and no second issue.
+		late = self.install("asker_late")
+		for day in ("2027-01-05", "2027-01-06", "2027-01-07"):
+			self.wish_round([late], day, workspace)
+		gh.actions.clear()
+		loop.run_loop(loop.pull(self.url, SECRET), gh, "2027-01-11")
+		self.assertNotIn("create", [a["action"] for a in gh.actions])
+		self.assertIn("4 installs asked for this", gh.issues[0].comments[-1]["body"])
+		print(json.dumps({"enhancement_issue": created[0]["title"], "labels": gh.issues[0].labels,
+			"count_comment": gh.issues[0].comments[-1]["body"].splitlines()[0]}, indent=2))
+
 
 if __name__ == "__main__":
 	unittest.main()
