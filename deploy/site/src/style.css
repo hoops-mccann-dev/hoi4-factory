@@ -1206,7 +1206,6 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
 @media (min-width: 900px) {
   .has-mascot { position: relative; }
   .mascot-peek { position: absolute; z-index: 1; height: auto; max-width: none; pointer-events: none; user-select: none; }
-  .mascot-peek.flip { scale: -1 1; }
   .mascot-peek.perch { display: block; bottom: calc(100% - 4px); width: 118px; }
   .mascot-peek.perch.right { right: var(--space-4); }
   .mascot-peek.perch.left { left: var(--space-4); }
@@ -1221,6 +1220,7 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
   .mascot-peek.aside.mid { bottom: auto; top: 50%; transform: translateY(-50%); }
   .mascot-peek.aside.left { right: calc(100% + var(--space-4)); }
   .mascot-peek.aside.right { left: calc(100% + var(--space-4)); }
+  .mascot-peek.aside.high { bottom: auto; top: -7rem; }
 }
 /* A gentle entrance when it scrolls into view (site.js marks it), never with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {

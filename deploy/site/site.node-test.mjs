@@ -2,7 +2,7 @@
 // markup rules for the decorative mascots. Run: node --test deploy/site/site.node-test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -89,17 +89,22 @@ test('the account page has no "Not chosen yet" wording and loads the prefs modul
 });
 
 test('every mascot image on the site pages is decorative, lazy and has fixed dimensions', () => {
-  const pages = { 'index.html': 2, 'get-started.html': 3, 'tools.html': 3, 'community.html': 1 };
+  const pages = { 'index.html': 2, 'get-started.html': 3, 'tools.html': 1, 'community.html': 1 };
   for (const [page, extra] of Object.entries(pages)) {
     const html = src(page);
     const imgs = [...html.matchAll(/<img\b[^>]*class="mascot-peek[^"]*"[^>]*>/g)].map((m) => m[0]);
     assert.equal(imgs.length, extra, `${page}: mascot-peek count`);
+    const poses = [];
     for (const tag of imgs) {
       assert.match(tag, /alt=""/, `${page}: decorative alt`);
       assert.match(tag, /aria-hidden="true"/, `${page}: hidden from assistive tech`);
       assert.match(tag, /loading="lazy"/, `${page}: lazy`);
       assert.match(tag, /width="\d+" height="\d+"/, `${page}: fixed size`);
-      assert.match(tag, /src="img\/mascot\/[a-z-]+\.webp"/, `${page}: an existing pose`);
+      const pose = tag.match(/src="img\/mascot\/([a-z-]+)\.webp"/);
+      assert.ok(pose, `${page}: an existing pose`);
+      assert.ok(existsSync(path.join(here, 'src', 'img', 'mascot', `${pose[1]}.webp`)), `${page}: ${pose[1]} exists in the mascot library`);
+      poses.push(pose[1]);
     }
+    assert.equal(new Set(poses).size, poses.length, `${page}: each mascot on a page has its own pose`);
   }
 });
