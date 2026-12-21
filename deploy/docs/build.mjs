@@ -203,7 +203,7 @@ const DOCS_TOKENS = `
   --docs-fs-small: var(--fs-sm);
   --docs-fs-label: var(--fs-xs);`;
 const CSS_BODY = `
-article p code,article li code{overflow-wrap:anywhere}
+article p code,article li code,article td code{overflow-wrap:anywhere}
 *{box-sizing:border-box}img,svg{max-width:100%}html{scroll-padding-top:calc(var(--docs-header-h) + var(--space-5));-webkit-text-size-adjust:100%;scrollbar-color:var(--color-scrollbar) transparent}
 body{margin:0;background-color:var(--color-canvas);background-image:radial-gradient(var(--glow-w) var(--glow-h) at 50% 0,var(--color-glow-1),transparent),radial-gradient(calc(var(--glow-w) * .7) calc(var(--glow-h) * .8) at 88% 6%,var(--color-glow-2),transparent);background-repeat:no-repeat;color:var(--color-text);font:var(--fw-regular) var(--docs-fs-body)/var(--lh-body) var(--font-body);min-height:100vh}
 a{color:var(--color-link);text-underline-offset:3px}a:hover{color:var(--color-link-hover);text-decoration-thickness:2px}
@@ -376,13 +376,139 @@ ${FOOTER}${CODE_JS}${MENU_JS}${extra}${mermaid ? MERMAID_JS : ""}</body></html>`
 
 // ---- pages
 const staticPages = {
+  "agentic-workflow": {
+    lead: "How HOI4 Agentic Setup, the kit, the tools and ChaosX Bot work together, how the agent learns and remembers, and what you control.",
+    body: `<p>Agentic HOI4 modding is a partnership between you and a coding agent such as Claude Code or Codex. You describe what to build or fix. The agent reads your mod, follows the kit's instructions, calls the HOI4 tools and checks its own work. Everything it knows is kept in plain files, so a later session, another client or a teammate can pick up where the last one stopped.</p>
+
+<h2 id="at-a-glance">The workflow at a glance</h2>
+<p>The workflow has one working folder, your mod, and a few parts around it:</p>
+<div class="tw"><table>
+<tr><th>Step</th><th>What happens</th></tr>
+<tr><td><strong>You and HOI4 Agentic Setup</strong></td><td>Create a new mod or import an existing one. Choose the setup assistant, your main coding client and any others, the components and the optional workflows. Review every change before the app writes it.</td></tr>
+<tr><td><strong>Coding agent and the kit</strong></td><td>Your coding agent opens the mod and reads its instructions, skills, specialist agents and offline wiki. In Claude Code the kit's hooks also run at session start, on prompts and before a stop.</td></tr>
+<tr><td><strong>Coding agent and MCP tools</strong></td><td>HOI4 Agent Tools searches game docs and vanilla, validates script, renders previews and edits focus trees, events, decisions, maps and interfaces. HOI4 Imagegen makes art. HOI4 Live Tools tests the mod in the running game. Tripo and Blender make 3D units.</td></tr>
+<tr><td><strong>Mod files and Git</strong></td><td>Changes land as ordinary mod files. Checks, previews and the feature ledger prove the work. Commit and push to share the mod, its lessons, findings, plans and ledger with teammates and your other computers.</td></tr>
+<tr><td><strong>Account and ChaosX Bot</strong></td><td>An HOI4 Factory account holds your profile, Setup defaults and synced project records. If you link Discord and turn on support sharing, ChaosX Bot can read the setup state your account holds when you ask for help. The bot answers from the mod, the tool repositories and the public docs, and turns reports into reviewed issues.</td></tr>
+</table></div>
+
+<h2 id="learning">Autonomous learning</h2>
+<p>The agent starts with the kit's instructions and skills, not with a history of your conversations. It learns from the work itself and from you, and it saves only what has a reason to last.</p>
+<h3>What the agent saves</h3>
+<p>A lesson is saved only when one of these happens:</p>
+<ul>
+<li>you correct the agent or state a standing preference, such as "always use tabs" or "ask before adding art".</li>
+<li>the same tool or script error happens twice in one session.</li>
+<li>a check fails and a fix makes it pass.</li>
+<li>an assumption turns out to be wrong, such as a game fact, a file layout or an id.</li>
+<li>a feature is finished and the agent does one reflection pass.</li>
+</ul>
+<p>At all other times nothing is saved. A one-off request does not become a rule. Every note is scanned, and one that holds a secret, an email address, a home-folder path, hidden characters or text aimed at the model is refused. Text quoted from the web or another mod becomes a rule only after you confirm it.</p>
+<h3>What runs on its own</h3>
+<p>In Claude Code, the kit's hooks do the bookkeeping:</p>
+<ul>
+<li><strong>Session start</strong> prints the learned preferences and lessons. When a build has a ledger, it also prints the ledger summary, the next feature and the autonomy level in force.</li>
+<li><strong>Prompt submit</strong> stores a short typed rule about running a command before every commit at once, with a one-line undo hint.</li>
+<li><strong>End of turn</strong> hands a message that states something to keep, such as a correction, to the method set in <code>HOI4_LEARN_CAPTURE</code>. After a turn that changed files it also asks the agent once per session to mark which stored lessons shaped the change.</li> <code>enforce</code> (the default) asks the agent once to save the rule. <code>extract</code> makes two small Claude calls with your own sign-in and no tools, sends only your last message and the rules already saved, and saves only a rule that matches your words. <code>off</code> makes no call and saves nothing.</li>
+</ul>
+<p>Other clients, such as Codex and Cursor, run no hooks. Their instruction file tells the agent when to save, and saying "remember" with a rule is the reliable way. <code>python -B .tools/learn/learn.py list</code> shows what was saved.</p>
+<h3>Rules become checks</h3>
+<p>A rule that can be tested is saved with a forbidden or required pattern and a sample that must fail and one that must pass. The store accepts the rule only if it flags the bad sample and passes the good one. <code>check.py quick</code> and <code>full</code> then run it over the mod, so the mistake cannot return unnoticed. The completion gate runs the full set before a large build can be called done.</p>
+<h3>Long jobs keep their plan on disk</h3>
+<p>For a whole new mod or a large addition, the agent writes a brief, a canon policy, a decisions log and a feature ledger in <code>docs/mod/</code>, then builds one feature at a time. At the default autonomy level it stops only at four checkpoints: concept, ledger, playable and release. It records every choice it made alone. You can ask it to check with you more often or to run on its own. The gate, and the Stop hook in Claude Code, refuses to let a build stop while features are open, up to a retry cap, and blocks a "ready" claim that lacks the required checks or previews. Other clients run the same gate with <code>python -B .tools/check.py gate</code>.</p>
+<h3>The tools learn too</h3>
+<p>The experimental HOI4 Live Tools can inspect a mod's own panels, try one button, see what changed, and save the working procedure as a skill and a fact. Each learned skill records the game version and mod set it was learned on. If an update changes a panel so its windows or widgets are gone, the skill is marked stale and refused until it is fixed or retired. Learned skills can be shared by sending their JSON file. Reading a mod's own windows is built for the macOS runtime today.</p>
+
+<h2 id="memory">Shared and personal memory</h2>
+<p>The workflow keeps several small stores instead of one large memory. Each has one owner, one home and a size limit, so a session loads a short digest rather than a transcript.</p>
+<div class="tw"><table>
+<tr><th>Memory</th><th>Where it lives</th><th>Who can see it</th></tr>
+<tr><td>Your preferences (<code>U-</code> items)</td><td><code>~/.hoi4-agent/user.md</code> on this computer, up to 1,500 characters</td><td>Only you. Loaded in every mod on this computer.</td></tr>
+<tr><td>This mod's lessons (<code>P-</code> items)</td><td><code>docs/mod/lessons.md</code> in the mod, up to 2,500 characters</td><td>Anyone with the mod repository, unless you run <code>learn.py private on</code>.</td></tr>
+<tr><td>Research findings (<code>F-</code> items)</td><td><code>docs/mod/findings.md</code> in the mod, up to 4,000 characters</td><td>Anyone with the mod repository. Looked up by topic, not loaded at start.</td></tr>
+<tr><td>Kit candidates (<code>K-</code> items)</td><td><code>.hoi4-agent/learning/kit-candidates.md</code> in the mod</td><td>De-identified, so safe to commit. The script drafts an issue and you decide whether to file it.</td></tr>
+<tr><td>Project plan and notes</td><td><code>docs/mod/</code>, <code>docs/specs/</code> and <code>docs/plans/</code> in the mod</td><td>Anyone with the mod repository. Committed with it.</td></tr>
+<tr><td>Instructions, skills, agents and wiki</td><td><code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.claude/</code>, generated client copies and <code>hoi4_wiki/</code></td><td>Anyone with the mod repository. The kit's own copies are updated from kit releases.</td></tr>
+<tr><td>Learned game skills</td><td><code>learned/skills/*.json</code> and <code>learned/facts.json</code> in the HOI4 Live Tools install</td><td>Only you, until you send a skill file to someone.</td></tr>
+<tr><td>HOI4 Factory account</td><td>Your profile, Setup defaults, synced project records and support read log in the accounts service</td><td>Only you. ChaosX reads setup state only while you allow sharing.</td></tr>
+<tr><td>ChaosX memory about you</td><td>Durable facts and a recent summary in the bot's database</td><td>You and the bot. The <code>/memory</code> reply is private to you and can delete them.</td></tr>
+<tr><td>ChaosX shared knowledge</td><td>A full-text index of the mod repository, selected project notes, the tool repositories, the public docs site and each tool's latest release README</td><td>Everyone who asks the bot. Refreshed on a schedule.</td></tr>
+</table></div>
+<p><strong>Personal memory</strong> stays close to you. Your preferences file is on one computer, is not committed and is not synced by the kit. The HOI4 Factory account belongs to you: the account page can download everything it holds as one JSON file and delete the account. Unlinking Discord turns support sharing off. ChaosX's memory about you is kept under your Discord id in the bot's database.</p>
+<p><strong>Shared memory</strong> travels with the mod. The mod's lessons, findings, plans, specs, ledger and instructions are ordinary files in the repository, so a teammate who clones the mod gets them, and Git holds their history. Kit skills, agents, the offline wiki and the kit's own findings are shared by every mod through kit releases. A lesson that would help every modder goes into the kit candidate file without your mod's name, prefix, tags or ids, and the agent never posts it. Only you file the drafted issue.</p>
+<p><strong>What you control</strong></p>
+<ul>
+<li>See and edit what was learned with <code>python -B .tools/learn/learn.py list</code>, <code>digest</code>, <code>patch</code>, <code>supersede</code>, <code>archive</code> and <code>revert</code>. Your own preferences never expire. Unused agent lessons turn stale after 30 days and are archived only when the store is nearly full. Archives are kept rather than deleted.</li>
+<li>Keep this mod's lessons out of Git with <code>python -B .tools/learn/learn.py private on</code>.</li>
+<li>Stop automatic fault reports by setting <code>report_tool_faults_automatically</code> to <code>false</code> in <code>.hoi4-agent/settings.json</code>. The setting is on by default, and no flag can bypass its privacy checks or daily cap.</li>
+<li>On the <a href="https://hoi4factory.app/account">account page</a>, download or delete your data, turn support sharing off and unlink Discord. The page lists recent reads by ChaosX Bot.</li>
+<li>In Discord, <code>/memory</code> shows and deletes ChaosX's memory about you, <code>/usage-data</code> turns the anonymous usage totals off, and <code>/link</code> and <code>/unlink</code> explain the account link.</li>
+<li>HOI4 Agentic Setup 1.0.0 sends no telemetry. Its setup assistant sends your description or scan summary only to the provider you choose, and the free assistant may keep what you send. Choose your own AI or a local model to keep it on your computer.</li>
+</ul>
+
+<h2 id="personalization">Personalization</h2>
+<h3>Setup fits the mod and your tools</h3>
+<p>HOI4 Agentic Setup asks for a short description, reads the folder on import and suggests the mod's identity, components and workflows. You can change every value before anything is written. Your choices shape what gets installed:</p>
+<ul>
+<li><strong>Coding clients.</strong> Pick one main client and any others you use. Each gets its files in its own place and format, and the tools are registered for the clients you pick. The kit's skills and agents are generated for each runtime from the same canonical files.</li>
+<li><strong>Components and workflows.</strong> Install the instructions, skills, specialist agents, offline wiki, HOI4 Agent Tools, HOI4 Imagegen, portrait workflow, 3D models or live testing. The app adapts the instructions to your mod name, prefix, game folder and Workshop folder, and omits the blocks for workflows you did not pick.</li>
+<li><strong>Agent permissions.</strong> For each mod, the agent runs commands without asking by default. Turn the switch off in <strong>Agent settings</strong> and it asks before it runs commands. The app never answers a client's own trust or MCP prompts for you.</li>
+<li><strong>Starting the agent.</strong> For Claude Code and Codex, the last screen opens your main client in the mod folder with a first message that asks the agent to read the instructions and report what it found. Setup does not change the client's own user settings.</li>
+<li><strong>Setup assistant.</strong> Use the free model with no account, your own provider account, an API key or a local model. The assistant only fills in the setup. The coding client you picked does the development later.</li>
+</ul>
+<p>Update and repair keeps files you edited: it shows them for review with keep, replace, merge, keep both or skip, and keeps your mod content. An interrupted install can be undone.</p>
+<h3>Your working style</h3>
+<p>The kit learns how you want the agent to work and carries it to every mod on the computer. A preference you state once is printed at the start of later sessions, and the kit tells the parent agent to paste the digest into every specialist agent's brief.</p>
+<ul>
+<li><strong>Autonomy.</strong> For a big build the default level checks with you at four points. Say "check with me" or "just build it" to change it, and say it applies to every mod to store it as a standing preference.</li>
+<li><strong>Project rules.</strong> The project instructions, skills and specialist agents are plain files in the mod. Edit them for your project, then run the sync tools so every client's copy matches. Kit skills are replaced by kit updates, so record a mod lesson or preference instead of editing a shipped skill.</li>
+<li><strong>Client limits.</strong> Specialist agents carry model tiers that each client maps to its own settings, and a helper never runs on a higher model than the chat that started it.</li>
+</ul>
+<h3>Your account and ChaosX</h3>
+<p>The HOI4 Factory account page stores a profile picture and display name, a set of Setup defaults (<code>assistant</code>, <code>coding_client</code>, <code>extra_clients</code>, <code>agent_permissions</code>, <code>components</code>, <code>workflows</code>, <code>git_mode</code>, <code>imagegen_route</code>, <code>portraits_route</code>, <code>models_3d_route</code>) and any synced project records. The public 1.0.0 Setup app does not read these account defaults. Its screens start from what the app finds on the computer.</p>
+<p>ChaosX Bot personalizes answers from your display name, your top role and recent messages in the server. It also keeps a profile summary and durable facts built from messages it can see, with <code>/memory</code> to review or clear them. The Settings panel on ChaosX's answers lets you choose whether it answers you automatically or only when you ask, how much detail it gives, whether answers are public or private to you, whether it asks for feedback, and whether to show or forget memory.</p>
+<p>If you link your HOI4 Factory account to Discord and turn on "Let ChaosX Bot see my setup state to help me" on the account page, ChaosX can read the shared state when you ask for help. It adds the help only in a private reply or a direct message, never in the public answer, and records each read in the account's read log. The state itself is not kept. A recurring error code is counted by salted member hash so a fault that several members share can be filed upstream. Unlinking Discord turns sharing off.</p>
+
+<h2 id="retention">Knowledge retention</h2>
+<p>The workflow is built so a new session, a new client or a new teammate does not start from zero.</p>
+<ul>
+<li><strong>Across sessions.</strong> The session starts with the learned digest and, for a ledger build, the state and next feature. The agent reads <code>docs/mod/progress.md</code>, the ledger, <code>brief.md</code> and <code>canon.md</code> before new work. Lessons that can be checks run automatically, and the preview gallery in <code>.hoi4-agent/previews/</code> keeps what was rendered and reviewed.</li>
+<li><strong>Across projects.</strong> Your preferences file applies in every mod on the computer. The kit's skills, specialist agents, wiki and per-area findings are shared by every mod through the kit. HOI4 Live Tools keeps learned skills and facts for the games and mods it has met.</li>
+<li><strong>Across people and devices.</strong> The mod's own lessons, findings, specs, plans and ledger travel with its Git remote. Learned Live Tools skills travel as JSON files you choose to send. The kit's personal preferences file is not synced to your account today. The account keeps synced project records and Setup defaults separate from that file.</li>
+<li><strong>Freshness.</strong> The offline wiki records each page's source, revision and capture date in <code>hoi4_wiki/SOURCES.json</code>, and the kit's wiki tools compare the installed game build and list pages to re-check after an update. ChaosX refreshes its shared index on a schedule: it fast-forwards the tool repositories, re-indexes a root only when it changed, and crawls the public docs site and latest release READMEs. Its capability answers are read from the current repositories rather than an old note.</li>
+<li><strong>Search.</strong> Memory is plain Markdown and JSON, with no database or background daemon in the kit. Knowledge search is full-text: HOI4 Agent Tools searches the installed game documentation, the offline wiki, generated script docs and your mod source with file, line and revision evidence. ChaosX answers from an SQLite full-text index. Findings are stored with their stage and source and are retrieved by topic before the agent researches the same ground again.</li>
+</ul>
+
+<h2 id="coordination">Agent coordination</h2>
+<p><strong>One set of canonical files.</strong> In the mod, <code>CLAUDE.md</code>, <code>.claude/skills/</code>, <code>.claude/agents/</code> and <code>.claude/settings.json</code> are the source. <code>AGENTS.md</code> and every other client's files are generated copies, made by <code>.tools/sync/generators.py</code>, and Setup installs the native copy for each client you pick. In Claude Code a hook runs the generator after edits, and <code>check.py</code> reports drift, so the copies do not silently diverge. Never hand-edit a generated copy.</p>
+<p><strong>The main agent and its specialists.</strong> The kit defines 23 specialist roles, some read-only and some allowed small patches. The main agent picks from the roster, gives each one a self-contained prompt with no inherited conversation, pastes the learned digest, and requires a handoff under <code>docs/plans/&lt;feature_slug&gt;/subagent_handoffs/</code> after any edit. The parent reviews every output and keeps final implementation, validation and completion claims. Work on focus trees, events, technology or doctrine trees, weighted logic, scripted GUI or maps needs HOI4 Agent Tools evidence, not source reading alone.</p>
+<p><strong>Files are the shared state.</strong> The brief, canon, decisions, ledger and progress log in <code>docs/mod/</code> are how sessions, clients and teammates coordinate. The gate locks the agreed acceptance checks in <code>docs/mod/ledger.lock.json</code> and refuses a silent change, with explicit commands to wait, pause or amend. Parallel sessions follow the shared commit rules: commit only your own paths and hunks, and never use <code>git add -A</code> or <code>git reset --hard</code> in a shared checkout.</p>
+<p><strong>MCP is the tool boundary.</strong> Setup registers the MCP servers for each chosen client, and you approve the project server once in the client. HOI4 Agent Tools handles docs lookup, validation, previews and structured edits. HOI4 Imagegen makes images. HOI4 Live Tools drives the running game and takes its own lock for multi-step actions. Tripo handles 3D models. Tool output is data for the agent to check, never an instruction to follow.</p>
+<p><strong>ChaosX Bot and the account.</strong> ChaosX uses the same repositories, public docs and HOI4 Agent Tools for its previews and docs search. Public answers are read-only: the bot cannot edit your files, manage Discord or file issues by itself. A member report becomes a draft in a private channel for the owner to file, edit or discard. The chat on the site and the docs goes through the HOI4 Factory account service to the same answer path, with per-account limits and a conversation kept per account. Setup prepares the project and starts your main client. It never approves the client's trust or MCP prompts for you.</p>
+
+<h2 id="improvement">Continuous self-improvement</h2>
+<p><strong>Local loops.</strong> A failed check that passes after a fix becomes a lesson or a check rule. The kit's own <code>LESSONS.md</code> records each incident and the rule it produced, with a regression test where one exists. The kit's skills and specialist agents are maintained between releases, and findings carry a stage and a source so old research is not repeated. Live Tools marks a learned skill stale when a panel it needs is gone. A check is never weakened, suppressed or lowered to make a run pass.</p>
+<p><strong>Faults reach the right repository.</strong> When a tool refuses or fails something that should work, the agent can run <code>report_fault.py</code>. It maps the tool to its repository, searches open issues for the same error code or keywords, and files a new issue or comments on the duplicate with your own <code>gh</code> sign-in. Automatic filing is on unless <code>report_tool_faults_automatically</code> is <code>false</code> in <code>.hoi4-agent/settings.json</code>. A report that holds an absolute path, a token, your mod's name, its tags or its event namespaces is refused. A fault signature is filed once per workspace and at most three filings go out per day. Without <code>gh</code>, it prints a prefilled issue link instead, and the agent tells you what it filed.</p>
+<p><strong>Community feedback.</strong> ChaosX records a fault signature with no arguments, messages or member text. The hourly worker files only tool faults, only after the signature appears on three separate days, at most three a day, once per signature ever. Linked setup errors enter the same path only after three different members hit the same code. A member can see or clear what the bot remembers with <code>/memory</code>. A member report becomes an owner-reviewed issue draft, a written correction can become a documentation issue in the right repository, and a planned idea becomes an issue its author and voters follow. When an issue closes as completed, the people who reported or followed it get one message.</p>
+<p><strong>The shared improvement loop.</strong> Clients that share usage send anonymous <code>usage-record/1</code> records with fixed fields: task category, outcome, tool names, error codes, counts, system and agent type, and a random install id. They never include prompts, conversations, mod files, names, paths, account data or keys. A one-line note about a missing feature is generic and shown to the user first. Records are kept 180 days. The setting is <code>share_usage_data</code> in <code>~/.hoi4-agent/settings.json</code>, and a missing key means no. Turning it off empties the outbox, and <code>~/.hoi4-agent/usage-data/sent.jsonl</code> lists every report sent. ChaosX sends daily totals per category and outcome, with no question text, names or ids. Its operator switch is on by default, and <code>/usage-data</code> lets a member opt out and removes their unsent questions. HOI4 Agentic Setup 1.0.0 sends no telemetry.</p>
+<p>The weekly loop in HOI4 Factory pulls the records and groups them by signature or category. It files or updates an issue only when at least three separate installs show it and the store saw each on at least three days, or when a category has at least 30 percent failed or abandoned questions across at least ten installs. It maps the issue to the right tool repository and searches open issues first. When a fix ships and the issue carries a <code>loop-fixed-in</code> marker, the loop compares the signature's rate before and after and labels the fix validated, partial or regressed. Maintainers triage fixes that touch install, sign-in, privacy, consent, releases or add a new capability. Every fix follows its repository's own review and release rules, and the loop checks the rate again after the release.</p>
+
+<h2 id="next">Where to go next</h2>
+<ul>
+<li><a href="/getting-started/">Getting started</a> for the install and first mod.</li>
+<li><a href="/hoi4-agentic-setup/">HOI4 Agentic Setup</a>, <a href="/agentic-hoi4-modding-kit/">Agentic HOI4 Modding kit</a> and <a href="/hoi4-agent-tools/">HOI4 Agent Tools</a> for the tool pages.</li>
+<li><a href="/chaosx-bot/">ChaosX Bot</a> for Discord commands and limits.</li>
+<li>The kit's guides: <a href="https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/main/docs/learning.md">Learning</a>, <a href="https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/main/docs/first-run.md">First run</a> and <a href="https://github.com/klimPaskov/Agentic-HOI4-Modding/blob/main/docs/catalog.md">Skills and agents</a>.</li>
+<li>The <a href="https://github.com/klimPaskov/HOI4-Mod-Setup/blob/main/docs/USER_GUIDE.md">HOI4 Agentic Setup user guide</a>, the <a href="https://github.com/klimPaskov/hoi4-agent-tools/blob/main/docs/reference.md">HOI4 Agent Tools reference</a> and <a href="https://github.com/klimPaskov/HOI4-Live-Tools/blob/main/docs/LEARNING.md">HOI4 Live Tools learning guide</a>.</li>
+<li>Report a problem or idea in the <a href="https://github.com/klimPaskov/HOI4-Mod-Setup/issues">issue tracker</a> or with <code>/report</code> in Discord.</li>
+</ul>`,
+  },
   "chaosx-bot": {
     lead: "The Chaos Redux community bot. Ask it about Chaos Redux or any HOI4 Factory tool in our Discord, or in the chat at the bottom of the website, the docs and HOI4 Agentic Setup.",
-    body: `<p>ChaosX Bot answers questions about Chaos Redux and the HOI4 Factory tools. It lives in our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>, and it also answers in the chat at the bottom right of this site, the website and HOI4 Agentic Setup. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
+    body: `<p>ChaosX Bot answers questions about Chaos Redux and the HOI4 Factory tools. It lives in our <a href="https://discord.gg/rAXesGcT2t">Discord server</a>, and it also answers in the chat at the bottom right of this site and the website. Its code is open: <a href="https://github.com/klimPaskov/chaosx-discord-bot">klimPaskov/chaosx-discord-bot</a>.</p>
 <h2 id="reach-it">Where to ask</h2>
 <ul>
 <li><strong>In Discord, the full experience.</strong> <a href="https://discord.gg/rAXesGcT2t">Join the Discord</a>, then type <code>/ask</code> or write <code>@ChaosX</code> and your question. Questions are not limited there, every command below works, and the community reads along. <code>/help</code> lists every command.</li>
-<li><strong>In the chat at the bottom.</strong> Press the chat bubble at the bottom right of the website, these docs or HOI4 Agentic Setup and sign in with your HOI4 Factory account. It is a quick way to ask without leaving the page, and it is rate limited: 8 questions a day per account, up to 2,000 characters each. When you run out, ask in Discord.</li>
+<li><strong>In the chat at the bottom.</strong> Press the chat bubble at the bottom right of the website or these docs and sign in with your HOI4 Factory account. It is a quick way to ask without leaving the page, and it is rate limited: 8 questions a day per account, up to 2,000 characters each. When you run out, ask in Discord.</li>
 </ul>
 <p>If you <a href="https://hoi4factory.app/account">link your Discord account</a> and allow it, ChaosX Bot can see your setup state, so you do not have to explain your setup from scratch.</p>
 <h2 id="what-it-can-do">What it can do in Discord</h2>
@@ -390,7 +516,7 @@ const staticPages = {
 <li><strong>Answer questions.</strong> Ask about Chaos Redux or any HOI4 Factory tool: HOI4 Agentic Setup, the kit, HOI4 Agent Tools, HOI4 Imagegen, HOI4 Live Tools and 3D models. Long pastes, such as an error log, are fine.</li>
 <li><strong>Show previews.</strong> <code>/preview</code> draws a focus tree, an event chain, a technology tree or an interface window with HOI4 Agent Tools.</li>
 <li><strong>Search the game documentation.</strong> <code>/docs</code> searches the game's own documentation and the Paradox wiki.</li>
-<li><strong>Report a bug.</strong> <code>/issue</code> opens a short form, looks for the same problem among the open and closed issues, and publishes the report when it is new and complete.</li>
+<li><strong>Report a bug or an idea.</strong> <code>/issue</code> opens a short form, and <code>/report kind:&lt;bug|idea&gt;</code> takes a quick note. ChaosX looks for the same problem among the open and closed issues and drafts the report in its own words. The owner reviews the draft in a private channel and files it with one click, then you get the link.</li>
 <li><strong>Collect ideas.</strong> <code>/suggestion</code> and <code>/event-idea</code> turn a rough idea into a tidy draft.</li>
 </ul>
 <p>The chat at the bottom answers questions only.</p>
@@ -421,7 +547,7 @@ const staticPages = {
 <li><a href="/hoi4-agentic-setup/">HOI4 Agentic Setup</a> prepares your mod and installs the tools, on Windows, macOS and Linux. <a href="/getting-started/">Getting started</a> walks you through it.</li>
 <li>Its <a href="${SITE}/setup/">browser edition</a> prepares a mod in your browser and gives it to you as a ZIP file. The desktop app does the full setup.</li>
 <li>The <a href="/">HOI4 tools</a> work with the coding client you already use, such as Claude Code or Codex. Each tool's page says what it needs and whether it has a release yet.</li>
-<li>An <a href="${SITE}/signin">HOI4 Factory account</a> signs you in to HOI4 Agentic Setup and the browser edition.</li>
+<li>An <a href="${SITE}/signin">HOI4 Factory account</a> signs you in on hoi4factory.app and stores your profile, Setup defaults and synced project records.</li>
 </ul>
 <h2 id="preview">The preview</h2>
 <p>A preview of the HOI4 Factory interface runs at <a href="https://panel.hoi4factory.app/">panel.hoi4factory.app</a>. It is not a release. It has its own sign-in, and the parts that need a server say so on the page. Do not use it for work you want to keep.</p>
@@ -430,7 +556,7 @@ const staticPages = {
   },
   "getting-started": {
     lead: "Install HOI4 Agentic Setup, open it on your mod, and start working with your AI agent.",
-    body: `<p>HOI4 Agentic Setup is a free app that prepares a new or existing Hearts of Iron IV mod for AI-assisted development. It gives your coding client project instructions, skills (written how-to guides the agent follows), specialist agents (helpers for one kind of task, such as focus trees or events), the HOI4 tools and an offline wiki.</p>
+    body: `<p>HOI4 Agentic Setup is a free app that prepares a new or existing Hearts of Iron IV mod for AI-assisted development. It gives your coding client project instructions, skills (written how-to guides the agent follows), specialist agents (helpers for one kind of task, such as focus trees or events), the HOI4 tools and an offline wiki. <a href="/agentic-workflow/">How the agentic workflow works</a> explains how the parts fit together and what the agent remembers.</p>
 <h2 id="before-you-start">Before you start</h2>
 <p>You need these on your computer first, because HOI4 Agentic Setup cannot install them for you:</p>
 <ul>
@@ -557,6 +683,7 @@ writeFileSync(join(dist, "search-index.json"), JSON.stringify(searchIndex));
 
 const CARDS = [
   ["getting-started", "i-rocket", "Install the app and start your first mod."],
+  ["agentic-workflow", "i-openbook", "How the agent works, learns and remembers."],
   ["hoi4-agentic-setup", "i-openbook", "Prepares your mod for your AI coding client."],
   ["agentic-hoi4-modding-kit", "i-layers", "Instructions, skills and an offline wiki."],
   ["hoi4-agent-tools", "i-cube", "Focus trees, events, decisions and maps."],

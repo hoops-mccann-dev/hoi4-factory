@@ -1,12 +1,13 @@
 [
   { "slug": "getting-started", "title": "Getting started", "section": "Start", "order": 1, "kind": "static" },
-  { "slug": "hoi4-agentic-setup", "title": "HOI4 Agentic Setup", "section": "Tools", "order": 2, "kind": "readme", "repo": "HOI4-Mod-Setup", "blurb": "Prepares a new or existing Hearts of Iron IV mod for AI-assisted development." },
-  { "slug": "agentic-hoi4-modding-kit", "title": "Agentic HOI4 Modding kit", "section": "Tools", "order": 3, "kind": "readme", "repo": "agentic-hoi4-modding", "blurb": "The workflow kit: project instructions, skills, specialist agents and an offline wiki that teach your agent how HOI4 modding works." },
-  { "slug": "hoi4-agent-tools", "title": "HOI4 Agent Tools", "section": "Tools", "order": 4, "kind": "readme", "repo": "hoi4-agent-tools", "blurb": "An MCP server that lets your agent edit focus trees, events, decisions and maps, with local references and visual previews." },
-  { "slug": "hoi4-imagegen", "title": "HOI4 Imagegen", "section": "Tools", "order": 5, "kind": "readme", "repo": "hoi4-imagegen-mcp", "blurb": "An MCP server that makes and edits graphical assets for your mod, then installs them in the game's DDS image format and registers them so the game can find them." },
-  { "slug": "comfyui-hoi4-portraits", "title": "HOI4 Portraits for ComfyUI", "section": "Tools", "order": 6, "kind": "readme", "repo": "comfyui-hoi4-portraits", "blurb": "Identity-preserving HOI4 portrait workflows for ComfyUI." },
-  { "slug": "hoi4-live-tools", "title": "HOI4 Live Tools", "section": "Tools", "order": 7, "kind": "readme", "repo": "hoi4-live-tools", "blurb": "Lets your agent test your mod in the running game.", "note": "Experimental. Windows and Apple silicon Macs." },
-  { "slug": "hoi4-engine-accelerator", "title": "HOI4 Engine Accelerator", "section": "Tools", "order": 8, "kind": "readme", "repo": "hoi4-engine-accelerator", "blurb": "Faster Hearts of Iron IV simulation for testing, on Windows, macOS and Linux.", "note": "No release yet.", "noRelease": true },
-  { "slug": "chaosx-bot", "title": "ChaosX Bot", "section": "Tools", "order": 9, "kind": "static" },
-  { "slug": "hoi4-factory", "title": "HOI4 Factory (upcoming)", "section": "Upcoming", "order": 10, "kind": "static" }
+  { "slug": "agentic-workflow", "title": "How the agentic workflow works", "section": "Start", "order": 2, "kind": "static" },
+  { "slug": "hoi4-agentic-setup", "title": "HOI4 Agentic Setup", "section": "Tools", "order": 3, "kind": "readme", "repo": "HOI4-Mod-Setup", "blurb": "Prepares a new or existing Hearts of Iron IV mod for AI-assisted development." },
+  { "slug": "agentic-hoi4-modding-kit", "title": "Agentic HOI4 Modding kit", "section": "Tools", "order": 4, "kind": "readme", "repo": "agentic-hoi4-modding", "blurb": "The workflow kit: project instructions, skills, specialist agents and an offline wiki that teach your agent how HOI4 modding works." },
+  { "slug": "hoi4-agent-tools", "title": "HOI4 Agent Tools", "section": "Tools", "order": 5, "kind": "readme", "repo": "hoi4-agent-tools", "blurb": "An MCP server that lets your agent edit focus trees, events, decisions and maps, with local references and visual previews." },
+  { "slug": "hoi4-imagegen", "title": "HOI4 Imagegen", "section": "Tools", "order": 6, "kind": "readme", "repo": "hoi4-imagegen-mcp", "blurb": "An MCP server that makes and edits graphical assets for your mod, then installs them in the game's DDS image format and registers them so the game can find them." },
+  { "slug": "comfyui-hoi4-portraits", "title": "HOI4 Portraits for ComfyUI", "section": "Tools", "order": 7, "kind": "readme", "repo": "comfyui-hoi4-portraits", "blurb": "Identity-preserving HOI4 portrait workflows for ComfyUI." },
+  { "slug": "hoi4-live-tools", "title": "HOI4 Live Tools", "section": "Tools", "order": 8, "kind": "readme", "repo": "hoi4-live-tools", "blurb": "Lets your agent test your mod in the running game.", "note": "Experimental. Windows and Apple silicon Macs." },
+  { "slug": "hoi4-engine-accelerator", "title": "HOI4 Engine Accelerator", "section": "Tools", "order": 9, "kind": "readme", "repo": "hoi4-engine-accelerator", "blurb": "Faster Hearts of Iron IV simulation for testing, on Windows, macOS and Linux.", "note": "No release yet.", "noRelease": true },
+  { "slug": "chaosx-bot", "title": "ChaosX Bot", "section": "Tools", "order": 10, "kind": "static" },
+  { "slug": "hoi4-factory", "title": "HOI4 Factory (upcoming)", "section": "Upcoming", "order": 11, "kind": "static" }
 ]
