@@ -103,3 +103,55 @@ test('every mascot image on the site pages is decorative, lazy and has fixed dim
     }
   }
 });
+
+test('the chat widget gates chats behind a linked Discord account with a next-step link', () => {
+  const js = src('chaosx-chat.js');
+  for (const s of [
+    'discord_required',
+    'Link Discord to chat with ChaosX Bot',
+    'ChaosX Bot uses Discord to keep answers tied to your account, and the Discord server is where questions are unlimited.',
+    "el('a', 'cx-btn cx-pill cx-pill-discord', 'Link Discord')",
+    "'Not now'",
+    'discordRequired(r)',
+    'if (r.data && r.data.discord_required) { setGate(linksOf(r.data)); show(\'discord\'); return; }',
+    'window.addEventListener(\'focus\', recheck)',
+    "document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck(); });",
+  ]) assert.ok(js.includes(s), s);
+  // The gate uses the service's link, and the apps' onSignIn wins when one is set.
+  assert.match(js, /link\.href = \(gate && gate\.link_discord\) \|\| cfg\.signinUrl;/);
+  assert.match(js, /if \(cfg\.onSignIn\) link\.addEventListener\('click', function \(e\) \{ e\.preventDefault\(\); cfg\.onSignIn\(\); \}\);/);
+  // Opening the chat or receiving focus re-checks a gate state.
+  assert.match(js, /if \(!loaded \|\| state === 'discord'\) load\(\);/);
+  assert.match(js, /function recheck\(\) \{\s*if \(root\.classList\.contains\('open'\) && state === 'discord' && navigator\.onLine\) load\(\);/);
+});
+
+test('the zero-allowance note is a keyboard-accessible popup offering the Discord server', () => {
+  const js = src('chaosx-chat.js');
+  for (const s of [
+    "You have used today",
+    "You have used this hour",
+    'On our Discord server, ChaosX Bot answers as many questions as you like, and the whole community can help.',
+    "el('a', 'cx-pill cx-pill-discord', 'Join the Discord server')",
+    "modalJoin.target = '_blank'; modalJoin.rel = 'noopener';",
+    "'Maybe later'",
+    "setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true')",
+    "modal.setAttribute('aria-labelledby', 'cx-allowance-title'); modal.setAttribute('aria-describedby', 'cx-allowance-text');",
+    'modal.focus({ preventScroll: true });',
+    "if (e.key === 'Escape') { e.preventDefault(); closeAllowance(true); return; }",
+    "modalLater.addEventListener('click', function () { closeAllowance(true); });",
+    "if (fromLimit) capDismissed = false;",
+    'if (capDismissed) return;',
+    "(err && err.invite_url) || cfg.discordUrl",
+  ]) assert.ok(js.includes(s), s);
+  // The allowance reaching zero opens it once, and a limit response re-opens it.
+  assert.match(js, /if \(n === 0 && !capWasZero && !busy\) \{ capWasZero = true; showAllowance\('daily_cap', null, false\); \}/);
+  assert.match(js, /else if \(r\.code === 'daily_cap' \|\| r\.code === 'rate_limited'\) capPopup\(r\);/);
+  assert.match(js, /showAllowance\(code === 'rate_limited' \? 'rate_limited' : 'daily_cap', \(err && err\.invite_url\) \|\| cfg\.discordUrl, true\);/);
+  // service_cap keeps its honest note instead of the popup.
+  assert.ok(js.includes("service_cap: 'The chat has reached its limit for today. Discord still works, and the chat is back at 00:00 UTC.'"));
+  assert.ok(!/capNote\(null\)/.test(js), 'the old plain zero-allowance note is gone');
+  // The popup styles exist with the Discord mark and pills.
+  const css = src('chaosx-chat.css');
+  for (const s of ['.cx-overlay', '.cx-modal', '.cx-discord-mark', '.cx-pill-discord', '.cx-pill-quiet', '.cx-actions']) assert.ok(css.includes(s), s);
+  assert.match(css, /\.cx-overlay \{ position: fixed; inset: 0;/);
+});
