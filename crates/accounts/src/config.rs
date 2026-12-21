@@ -190,6 +190,8 @@ impl GitHubOAuthConfig {
 pub struct AccountsConfig {
     pub environment: Environment,
     pub public_url: String,
+    /// Public origin of this API (`FACTORY_API_URL`), which may sit on its own host.
+    pub api_url: String,
     pub allowed_origins: Vec<String>,
     /// Link target in verification mails. The token is appended as `?token=`.
     pub verify_link_base: String,
@@ -248,6 +250,7 @@ impl AccountsConfig {
             signin_url: format!("{public_url}/signin"),
             verify_link_template: None,
             reset_link_template: None,
+            api_url: public_url.clone(),
             public_url,
             allowed_origins: Vec::new(),
             post_login_redirect: "/".to_owned(),
@@ -314,6 +317,7 @@ impl AccountsConfig {
             .map(|v| v.trim().trim_end_matches('/').to_owned())
             .filter(|v| !v.is_empty())
             .unwrap_or_else(|| cfg.public_url.clone());
+        cfg.api_url = api_url.clone();
         cfg.reset_link_base = format!("{}/reset-password", cfg.public_url);
         for (key, slot) in [
             ("FACTORY_VERIFY_LINK", &mut cfg.verify_link_template),
