@@ -89,7 +89,7 @@ test('the account page has no "Not chosen yet" wording and loads the prefs modul
 });
 
 test('every mascot image on the site pages is decorative, lazy and has fixed dimensions', () => {
-  const pages = { 'index.html': 2, 'get-started.html': 3, 'tools.html': 1, 'community.html': 1 };
+  const pages = { 'index.html': 1, 'get-started.html': 3, 'tools.html': 1, 'community.html': 1 };
   for (const [page, extra] of Object.entries(pages)) {
     const html = src(page);
     const imgs = [...html.matchAll(/<img\b[^>]*class="mascot-peek[^"]*"[^>]*>/g)].map((m) => m[0]);
