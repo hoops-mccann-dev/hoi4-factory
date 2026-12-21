@@ -2,9 +2,12 @@
 //!
 //! The accounts service adds who is asking (the account from the session, the linked Discord
 //! user, the sharing switch) and, only while sharing is on, the same support state the bot's
-//! own read returns. It stores no conversation: the bot owns the chats and their messages. A
-//! `chat_id` from the client is checked for shape only (the bot answers 404 for a chat that is
-//! not the caller's). The bot's answers and status codes pass through unchanged. While the bot is not reachable the routes answer 503
+//! own read returns. An account must link Discord before it can send a message or start a chat:
+//! those routes answer 403 `discord_required` with next-step links. The read routes still pass
+//! existing history through, marked `discord_required` with the same links. The bot owns the
+//! chats and their messages. A `chat_id` from the client is checked for shape only (the bot
+//! answers 404 for a chat that is not the caller's). The bot's answers and status codes pass
+//! through unchanged. While the bot is not reachable the routes answer 503
 //! `assistant_unavailable`.
 
 use std::time::Duration;
@@ -124,6 +127,46 @@ impl AssistantClient {
     }
 }
 
+/// The next steps for an account without a linked Discord user: link it in this browser, or
+/// open the account page. `return_to` is a path on the site to come back to.
+fn discord_links(config: &AccountsConfig, return_to: &str) -> Value {
+    let base = config.api_url.trim_end_matches('/');
+    let site = config.public_url.trim_end_matches('/');
+    let encoded: String = url::form_urlencoded::byte_serialize(return_to.as_bytes()).collect();
+    json!({
+        "link_discord": format!(
+            "{base}{}/auth/discord/start?link=1&return_to={encoded}",
+            crate::API_PREFIX
+        ),
+        "account_page": format!("{site}/account#discord"),
+    })
+}
+
+/// A `context.page` that is a plain path on this site, else `/`.
+fn return_path(context: Option<&Value>) -> String {
+    let page = context
+        .and_then(|c| c.get("page"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let ok = page.starts_with('/')
+        && !page.starts_with("//")
+        && page.len() <= MAX_CONTEXT_FIELD_CHARS
+        && !page.contains('\\')
+        && page.bytes().all(|b| b.is_ascii_graphic());
+    if ok { page.to_owned() } else { "/".to_owned() }
+}
+
+fn discord_required(config: &AccountsConfig, return_to: &str) -> ApiError {
+    ApiError::new(
+        StatusCode::FORBIDDEN,
+        "discord_required",
+        "Link your Discord account to ask ChaosX Bot.",
+        RetryClass::RequiresAuthorization,
+    )
+    .with_id("field", "discord")
+    .with_extra("data", json!({ "links": discord_links(config, return_to) }))
+}
+
 fn bad_chat_id() -> ApiError {
     ApiError::invalid_request("The chat id is not valid.").with_id("field", "chat_id")
 }
@@ -218,6 +261,12 @@ impl AccountsState {
             ratelimit::ASSISTANT_ACCOUNT,
             &principal.account_id().to_string(),
         )?;
+        if principal.account.discord.is_none() {
+            return Err(discord_required(
+                self.config(),
+                &return_path(input.get("context")),
+            ));
+        }
         let CleanRequest {
             message,
             context,
@@ -266,6 +315,26 @@ impl AccountsState {
         q
     }
 
+    /// The read routes keep answering for an account without a linked Discord, with the history
+    /// it has and a flag that says linking is the next step.
+    fn with_discord_link_state(&self, principal: &Principal, f: Forwarded) -> Forwarded {
+        if principal.account.discord.is_some() {
+            return f;
+        }
+        let Ok(mut value) = serde_json::from_slice::<Value>(&f.body) else {
+            return f;
+        };
+        let Some(obj) = value.as_object_mut() else {
+            return f;
+        };
+        obj.insert("discord_required".to_owned(), Value::Bool(true));
+        obj.insert("links".to_owned(), discord_links(self.config(), "/"));
+        match serde_json::to_vec(&value) {
+            Ok(body) => Forwarded { status: f.status, body },
+            Err(_) => f,
+        }
+    }
+
     /// `GET /assistant/conversation`: one chat with `chat_id`, else the whole thread.
     pub async fn assistant_conversation(
         &self,
@@ -282,10 +351,12 @@ impl AccountsState {
         if let Some(chat_id) = chat_id {
             q.push(("chat_id", chat_id));
         }
-        self.inner
+        let f = self
+            .inner
             .assistant
             .call(reqwest::Method::GET, "/conversation", &q, None)
-            .await
+            .await?;
+        Ok(self.with_discord_link_state(principal, f))
     }
 
     /// `DELETE /assistant/conversation`: one chat with `chat_id`, else everything.
@@ -311,10 +382,12 @@ impl AccountsState {
             &principal.account_id().to_string(),
         )?;
         let q = self.conversation_query(principal);
-        self.inner
+        let f = self
+            .inner
             .assistant
             .call(reqwest::Method::GET, "/chats", &q, None)
-            .await
+            .await?;
+        Ok(self.with_discord_link_state(principal, f))
     }
 
     /// `POST /assistant/chats`: a new empty chat.
@@ -323,6 +396,9 @@ impl AccountsState {
             ratelimit::ASSISTANT_ACCOUNT,
             &principal.account_id().to_string(),
         )?;
+        if principal.account.discord.is_none() {
+            return Err(discord_required(self.config(), "/"));
+        }
         let (account_id, discord_user_id, _) = self.who(principal);
         let body = json!({"account_id": account_id, "discord_user_id": discord_user_id});
         self.inner
@@ -352,6 +428,27 @@ impl AccountsState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_gate_links_use_the_api_origin_and_a_plain_return_path() {
+        let mut config = AccountsConfig::development();
+        config.public_url = "https://site.example".to_owned();
+        config.api_url = "https://api.site.example/".to_owned();
+        let links = discord_links(&config, "/tools.html?x=1");
+        assert_eq!(
+            links["link_discord"],
+            "https://api.site.example/api/v1/auth/discord/start?link=1&return_to=%2Ftools.html%3Fx%3D1"
+        );
+        assert_eq!(
+            links["account_page"],
+            "https://site.example/account#discord"
+        );
+        assert_eq!(return_path(None), "/");
+        assert_eq!(return_path(Some(&json!({"page": "/docs/"}))), "/docs/");
+        for bad in ["//evil.example/x", "https://evil.example", "a b", "/\\x", ""] {
+            assert_eq!(return_path(Some(&json!({"page": bad}))), "/", "{bad}");
+        }
+    }
 
     #[test]
     fn only_the_message_and_known_context_fields_are_forwarded() {
