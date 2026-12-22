@@ -2,6 +2,10 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.134, 2026-12-22, Review panel for many open items
+
+- CLAUDE.md: from about five open items on, the maintainer gets one review panel with bulk answers instead of a list in text or a row of questions (D-410).
+
 ## 0.2.133, 2026-12-22, Nobody runs on Fable
 
 - CLAUDE.md: the coordinator's exception is gone. All work runs on Opus 5.6 or Sonnet 5.6, chosen by judgment (D-409).

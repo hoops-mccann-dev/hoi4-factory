@@ -2594,6 +2594,24 @@
       "amended_by": []
     },
     {
+      "id": "D-410",
+      "ids": [
+        "D-410"
+      ],
+      "label": "D-410",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-22",
+      "status": "in force",
+      "topics": [
+        "sessions"
+      ],
+      "rule": "When many things wait for the maintainer's review, they come in one review panel: each item with its size or picture, the options and a recommendation, one control that accepts all recommendations, single answers beside it, and one button that returns the answers as his own message.",
+      "entry": "operations.md#d-410",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-88",
       "ids": [
         "D-88"
