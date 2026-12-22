@@ -18,9 +18,7 @@ Weekly usage, session limits, model and effort choices. These are the rules in f
 | [D-46](../operations.md#d-46) | 2026-11-08 | The 3D route becomes the main effort after the tool push, around 2026-11-22. Since D-56 the models and the trailer start earlier, as soon as the Tripo test is good. |
 | [D-53, D-318](../operations.md#d-53) | 2026-11-08, 2026-12-10 | No session or worker runs above high effort. Each gets the model its work needs: Opus at medium effort for the lead of a priority chain, for every fresh reviewer of visual work, video and public text, and for design-heavy work. Sonnet or Haiku for bounded mechanical packets with a clear check. |
 | [D-78](../imagegen.md#d-78) | 2026-11-16 | Focus icons return to their earlier lively, varied look: the frame and muted vanilla-look changes are undone, the no-national-symbols rule stays, and the fix ships as 0.4.1 after the maintainer approves a side-by-side sheet. |
-| [D-82](../operations.md#d-82) | 2026-11-18 | Sessions and workers do not run on Fable, except the coordinator session (D-95). Work continues under the normal rules: D-53's models and effort, and D-39's hold at about 80% of the weekly limit. |
 | [D-91](../imagegen.md#d-91) | 2026-11-21 | Agents use hoi4-imagegen freely, with several requests at a time within the tool's own pacing. They complete a sign-in themselves when it needs no password or code from the maintainer, and never type his credentials. |
-| [D-95](../operations.md#d-95) | 2026-11-21 | The coordinator session may run on Fable. Every worker session and subagent still never does (D-82). |
 | [D-125](../operations.md#d-125) | 2026-11-22 | Usage is no limit on the work: sessions keep their pace and may use the weekly limit until it runs out. Replaces D-39's stop at 80%. |
 | [D-131](../agent-tools.md#d-131) | 2026-11-22 | The Rust rewrite runs as many parallel sessions as the PC's builds allow, Opus only where clearly needed, with sccache allowed as a shared build cache. |
 | [D-139](../operations.md#d-139) | 2026-11-23 | Pace the work so weekly usage lasts until its reset: the 3D push keeps going, and most Rust packets pause. Refines D-125. |
@@ -63,11 +61,13 @@ Weekly usage, session limits, model and effort choices. These are the rules in f
 | [D-372](../operations.md#d-372) | 2026-12-17 | If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island, the pictures of the smaller repositories and 3D ships. |
 | [D-396](../operations.md#d-396) | 2026-12-19 | The public ecosystem gets a continuous improvement system: users share minimized usage and diagnostic data (a setting in Setup, ticked by default, disclosed, confirmed before collection, switchable off), and agents turn the feedback into issues, fixes and validated improvements without the maintainer. ChaosX takes part. |
 | [D-408](../operations.md#d-408) | 2026-12-20 | The improvement loop files enhancement issues as well as bugs. A missed feature, from a usage record or a request a user writes, is grouped by what it asks for and becomes or joins one issue labelled `enhancement` in the repository of the tool it names, with how many asked and no private data, under the same privacy rules and consent as fault reports. The fixer never starts work on an enhancement: enhancements wait for the maintainer. |
+| [D-409](../operations.md#d-409) | 2026-12-22 | No session, worker or coordinator runs on Fable. Judgment, design and coordination run on Opus 5.6, bounded and mechanical work on Sonnet 5.6. D-53's effort limits and D-318's choice by judgment stay. |
 
 ## Replaced or expired on this topic
 
 - [D-267](../operations.md#d-267): replaced by D-270, 2026-12-05: Live Tools comes first and the other lanes park
 - [D-39](../operations.md#d-39): replaced by D-125, 2026-11-22: usage no longer stops new sessions
-- [D-81](../operations.md#d-81): replaced by D-82, on 2026-11-18 when the Fable limit was reached
+- [D-82](../operations.md#d-82): replaced by D-409, 2026-12-22: nobody runs on Fable, the coordinator included
+- [D-95](../operations.md#d-95): replaced by D-409, 2026-12-22: nobody runs on Fable, the coordinator included
 - D-12a (high effort): replaced by W5-6
 - W5-8 (a trial of three at once, one at a time after a sign-out): replaced by D-141

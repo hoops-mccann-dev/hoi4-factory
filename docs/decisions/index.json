@@ -2572,23 +2572,24 @@
       "amended_by": []
     },
     {
-      "id": "D-82",
+      "id": "D-409",
       "ids": [
-        "D-82"
+        "D-409"
       ],
-      "label": "D-82",
+      "label": "D-409",
       "file": "operations.md",
       "group": "Sessions and coordination",
-      "since": "2026-11-18",
+      "since": "2026-12-22",
       "status": "in force",
       "topics": [
         "sessions",
         "usage-and-pacing"
       ],
-      "rule": "Sessions and workers do not run on Fable, except the coordinator session (D-95). Work continues under the normal rules: D-53's models and effort, and D-39's hold at about 80% of the weekly limit.",
-      "entry": "operations.md#d-82",
+      "rule": "No session, worker or coordinator runs on Fable. Judgment, design and coordination run on Opus 5.6, bounded and mechanical work on Sonnet 5.6. D-53's effort limits and D-318's choice by judgment stay.",
+      "entry": "operations.md#d-409",
       "replaces": [
-        "D-81"
+        "D-82",
+        "D-95"
       ],
       "amended_by": []
     },
@@ -3327,25 +3328,6 @@
       "replaces": [
         "ADR-023"
       ],
-      "amended_by": []
-    },
-    {
-      "id": "D-95",
-      "ids": [
-        "D-95"
-      ],
-      "label": "D-95",
-      "file": "operations.md",
-      "group": "Issues, machines and outreach",
-      "since": "2026-11-21",
-      "status": "in force",
-      "topics": [
-        "sessions",
-        "usage-and-pacing"
-      ],
-      "rule": "The coordinator session may run on Fable. Every worker session and subagent still never does (D-82).",
-      "entry": "operations.md#d-95",
-      "replaces": [],
       "amended_by": []
     },
     {
@@ -11568,6 +11550,42 @@
       "entry": "operations.md#d-81",
       "replaced_by": [
         "D-82"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-82",
+      "ids": [
+        "D-82"
+      ],
+      "label": "D-82",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-409, 2026-12-22: nobody runs on Fable, the coordinator included",
+      "entry": "operations.md#d-82",
+      "replaced_by": [
+        "D-409"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-95",
+      "ids": [
+        "D-95"
+      ],
+      "label": "D-95",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-409, 2026-12-22: nobody runs on Fable, the coordinator included",
+      "entry": "operations.md#d-95",
+      "replaced_by": [
+        "D-409"
       ],
       "partial": false
     },

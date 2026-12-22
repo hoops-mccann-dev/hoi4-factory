@@ -197,15 +197,15 @@
     {
       "name": "track-issues",
       "source": "docs/07-developer-workflow/skill-workflows/track-issues/BODY.md",
-      "body_sha256": "6e8e49832741883a8f98a8fe44cd20da16aba46e6a6b714457c02d61ea8d7808",
+      "body_sha256": "48f6609f6365dff34c0546f9b14e8b74f261c13a7161b3850d82d5174f2e8db4",
       "generated": [
         {
           "path": ".claude/skills/track-issues/SKILL.md",
-          "sha256": "b3773bb1aa1e05350a8b35d859e607bc674b0390bf85a9fe7ba2b58ae362d4ce"
+          "sha256": "652c48c667323745dcd6ae75ca7fde8c501043d6306fca3e9f515116f62d002b"
         },
         {
           "path": ".codex/skills/track-issues/SKILL.md",
-          "sha256": "b3773bb1aa1e05350a8b35d859e607bc674b0390bf85a9fe7ba2b58ae362d4ce"
+          "sha256": "652c48c667323745dcd6ae75ca7fde8c501043d6306fca3e9f515116f62d002b"
         },
         {
           "path": ".codex/skills/track-issues/agents/openai.yaml",
@@ -213,7 +213,7 @@
         },
         {
           "path": ".agents/skills/track-issues/SKILL.md",
-          "sha256": "b3773bb1aa1e05350a8b35d859e607bc674b0390bf85a9fe7ba2b58ae362d4ce"
+          "sha256": "652c48c667323745dcd6ae75ca7fde8c501043d6306fca3e9f515116f62d002b"
         },
         {
           "path": ".agents/skills/track-issues/agents/openai.yaml",

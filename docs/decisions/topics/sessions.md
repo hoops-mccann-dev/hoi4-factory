@@ -16,11 +16,9 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-48](../operations.md#d-48) | 2026-11-08 | The coordinator's check-in runs hourly while sessions are live, every three hours when all are idle or waiting. |
 | [D-53, D-318](../operations.md#d-53) | 2026-11-08, 2026-12-10 | No session or worker runs above high effort. Each gets the model its work needs: Opus at medium effort for the lead of a priority chain, for every fresh reviewer of visual work, video and public text, and for design-heavy work. Sonnet or Haiku for bounded mechanical packets with a clear check. |
 | [D-54](../operations.md#d-54) | 2026-11-09 | hoi4-imagegen-mcp is the maintainer's own repository, no longer a fork of Connected-Mate/gptimage. It keeps its name, code history, branches, tags and release files. |
-| [D-82](../operations.md#d-82) | 2026-11-18 | Sessions and workers do not run on Fable, except the coordinator session (D-95). Work continues under the normal rules: D-53's models and effort, and D-39's hold at about 80% of the weekly limit. |
 | [D-88](../operations.md#d-88) | 2026-11-18 | Work is always detailed. Nothing is simplified without the maintainer's consent: no design, asset, model, picture, interface, text or requirement is cut down to make a task easier or a check pass. |
 | [D-90](../operations.md#d-90) | 2026-11-18 | Every session learns as it works and puts what it learns into the shared workflow, so that others reach good results more easily and reliably, weaker models included. |
 | [D-92](../operations.md#d-92) | 2026-11-21 | Before the all-in-one trailer, every tool is made clean and easy for the public and ships a final release with a round version: HOI4 Agent Tools 5.0.0 once its full Rust rewrite is finished, hoi4-imagegen 1.0.0, HOI4 Live Tools 2.0.0, HOI4 Mod Setup 1.0.0, and the next round number for any other. The 3D models trailer does not wait for them (D-116). |
-| [D-95](../operations.md#d-95) | 2026-11-21 | The coordinator session may run on Fable. Every worker session and subagent still never does (D-82). |
 | [D-116](../operations.md#d-116) | 2026-11-22 | The 3D models trailer is independent of the other tools' releases. Only the all-in-one trailer waits for D-92's round releases. |
 | [D-125](../operations.md#d-125) | 2026-11-22 | Usage is no limit on the work: sessions keep their pace and may use the weekly limit until it runs out. Replaces D-39's stop at 80%. |
 | [D-139](../operations.md#d-139) | 2026-11-23 | Pace the work so weekly usage lasts until its reset: the 3D push keeps going, and most Rust packets pause. Refines D-125. |
@@ -158,13 +156,15 @@ How sessions, coordinators, subagents and worktrees are run. These are the rules
 | [D-402](../operations.md#d-402) | 2026-12-19 | The maintainer's total conversion mod is finished on 19 December 2026 and released on the Steam Workshop on 20 December, after his streamed playtest and the fixes it brings. Everything prioritized is ready on 19 December by 21:00, with builds and pushes until 21:30. |
 | [D-406](../operations.md#d-406) | 2026-12-19 | A release the maintainer calls real is a professional one. A final version is tagged only when it works end to end for a real user and looks finished: every function he named for it is built and proven on the real service, its acceptance run is green on the release commit, a fresh review of every screen finds nothing major or medium, and a first use at realistic volume has been tried. A known fault is fixed before the tag, never listed as known. No release is cut to meet an hour. |
 | [D-408](../operations.md#d-408) | 2026-12-20 | The improvement loop files enhancement issues as well as bugs. A missed feature, from a usage record or a request a user writes, is grouped by what it asks for and becomes or joins one issue labelled `enhancement` in the repository of the tool it names, with how many asked and no private data, under the same privacy rules and consent as fault reports. The fixer never starts work on an enhancement: enhancements wait for the maintainer. |
+| [D-409](../operations.md#d-409) | 2026-12-22 | No session, worker or coordinator runs on Fable. Judgment, design and coordination run on Opus 5.6, bounded and mechanical work on Sonnet 5.6. D-53's effort limits and D-318's choice by judgment stay. |
 
 ## Replaced or expired on this topic
 
 - [D-205](../operations.md#d-205): replaced by D-280, 2026-12-06: the Windows game runs at night again
 - [D-267](../operations.md#d-267): replaced by D-270, 2026-12-05: Live Tools comes first and the other lanes park
 - [D-39](../operations.md#d-39): replaced by D-125, 2026-11-22: usage no longer stops new sessions
-- [D-81](../operations.md#d-81): replaced by D-82, on 2026-11-18 when the Fable limit was reached
+- [D-82](../operations.md#d-82): replaced by D-409, 2026-12-22: nobody runs on Fable, the coordinator included
+- [D-95](../operations.md#d-95): replaced by D-409, 2026-12-22: nobody runs on Fable, the coordinator included
 - [D-246](../operations.md#d-246): replaced by D-257, 2026-12-05: ZIN runs on the Mac for the Live Tools videos
 - [D-252](../operations.md#d-252): replaced by D-255, 2026-12-05: the narrator is Algieba
 - [D-207](../3d.md#d-207): replaced by D-255, 2026-12-05: the narrator is Algieba

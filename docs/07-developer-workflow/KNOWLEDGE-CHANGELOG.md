@@ -2,6 +2,10 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.133, 2026-12-22, Nobody runs on Fable
+
+- CLAUDE.md: the coordinator's exception is gone. All work runs on Opus 5.6 or Sonnet 5.6, chosen by judgment (D-409).
+
 ## 0.2.132, 2026-12-20, Enhancement issues in the improvement loop
 
 - Improvement loop contract, new section 4a, and `improvement/fixer/PROMPT.md`: a missed feature is an enhancement, grouped by the tool it names and what it asks for, filed as one issue labelled `enhancement` (never `bug`) in that tool's repository with how many asked. The fixer skips every enhancement, which waits for the maintainer, and lists the open ones in its digest (D-408).
