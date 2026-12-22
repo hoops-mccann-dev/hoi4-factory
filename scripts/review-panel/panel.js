@@ -98,7 +98,8 @@
     const tools = el("div", "rp-tools"), seg = el("div", "rp-seg", null, { role: "group", "aria-label": "Show" });
     const bAll = button("", "All", () => filter(false)), bOpen = button("", "Unanswered", () => filter(true));
     seg.append(bAll, bOpen);
-    tools.append(seg, button("", "Accept all recommendations", () => bulk(items(d), "")));
+    const every = button("", "Accept all recommendations", () => bulk(items(d), ""));
+    tools.append(seg, every);
     bar.append(left, tools);
     const say = el("div", "rp-say", null, { role: "status" });
     top.append(bar, say); host.append(top);
@@ -171,8 +172,8 @@
       const opt = (o, i) => {
         const b = button("", null, () => pick(it, o.name), { "aria-pressed": "false", title: "Key " + (i + 1) });
         b.append(el("span", "rp-lab", o.name));
+        if (o.name === it.recommended) b.firstChild.append(el("span", "rp-tag", "Recommended"));
         if (o.text) b.append(el("small", "", o.text));
-        if (o.name === it.recommended) b.append(el("span", "rp-tag", "Recommended"));
         buttons.push([b, o.name]);
         return b;
       };
@@ -250,8 +251,9 @@
       count.textContent = n + " of " + all.length + " answered";
       fill.style.width = (100 * n / all.length) + "%";
       bAll.setAttribute("aria-pressed", String(!openOnly)); bOpen.setAttribute("aria-pressed", String(openOnly));
+      every.hidden = !all.some(it => !choice(it, m) && !it.single);
       bOpen.textContent = "Unanswered (" + (all.length - n) + ")";
-      bLow.textContent = openOnly ? "Show all" : "Open (" + (all.length - n) + ")";
+      bLow.textContent = openOnly ? "Show all" : (all.length - n) + " left";
       for (const x of rows) {
         x.r.classList.toggle("rp-done", !!choice(x.it, m));
         for (const [b, name] of x.buttons) b.setAttribute("aria-pressed", String(m.answers[x.it.id] === name));
@@ -259,11 +261,12 @@
       for (const h of heads) {
         const left = h.s.items.filter(it => !choice(it, m) && !it.single).length;
         h.all.textContent = left === 1 ? "Accept 1 recommendation" : "Accept " + left + " recommendations"; h.all.hidden = !left;
+        const own = h.s.items.filter(it => !choice(it, m) && it.single).length;
         const k = h.s.items.filter(it => choice(it, m)).length, size = sum(h.s.items), unit = (h.s.items.find(it => it.unit) || {}).unit;
-        h.info.textContent = k + " of " + h.s.items.length + " answered" + (size && unit ? ", " + amount(size, unit) + " in total" : "");
+        h.info.textContent = k + " of " + h.s.items.length + " answered" + (size && unit ? ", " + amount(size, unit) + " in total" : "") + (own ? ". " + own + (own === 1 ? " needs" : " need") + " your own answer" : "");
       }
       sums.textContent = "";
-      const t = totals(d, m);
+      const t = totals(d, m).filter(x => x.value);
       sums.append(n + " of " + all.length, el("span", "rp-word", " answered"));
       if (t.length) sums.append(el("span", "rp-sum", t.map(x => x.label + ": " + amount(x.value, x.unit)).join(", ")));
       out.textContent = answerText(d, m);

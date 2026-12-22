@@ -32,6 +32,7 @@
 .rp-item:focus{outline:none;box-shadow:-10px 0 0 -7px var(--rp-on)}
 .rp-name{font-weight:600;overflow-wrap:anywhere}
 .rp-size{font-weight:400;color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+.rp-text,.rp-fact,.rp-head p{text-wrap:pretty}
 .rp-text{max-width:82ch;overflow-wrap:anywhere}
 .rp-fact{font-size:14px;color:var(--text-secondary);max-width:75ch;overflow-wrap:anywhere}
 .rp .rp-own{color:var(--text-warning);font-weight:500}
@@ -42,7 +43,6 @@
 .rp-opts button{text-align:left}
 .rp-opts small{display:block;font-size:13px;color:var(--text-secondary)}
 .rp-opts .rp-tag{font-size:12.5px;font-weight:400;color:var(--text-secondary);padding-left:8px}
-.rp-opts small~.rp-tag,.rp-long .rp-tag{display:block;padding:0}
 .rp .rp-opts button[aria-pressed=true]{background:var(--rp-onbg);border-color:var(--rp-on);box-shadow:inset 0 0 0 1px var(--rp-on)}
 .rp-opts button[aria-pressed=true] .rp-lab{color:var(--rp-on)}
 .rp-lab{font-weight:500}
@@ -56,7 +56,6 @@
 .rp-view img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
 .rp-pic .rp-opts{padding:0;display:grid;flex:1}
 .rp-pic .rp-opts button{display:flex;flex-direction:column}
-.rp-pic .rp-tag{padding:0}
 .rp-line .rp-pics{padding-top:8px;max-width:150px}
 .rp-pic figcaption{font-size:13px;color:var(--text-secondary)}
 .rp-foot{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:flex-start;padding-top:6px}
@@ -83,6 +82,8 @@
 .rp-box img{width:100%;height:100%;object-fit:contain}
 .rp-box figcaption{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .rp .rp-box button{color:#fff;border-color:rgba(255,255,255,.5)}
+.rp .rp-box .rp-main{background:#fff;color:#111}
+.rp .rp-box .rp-main:hover{background:#ddd}
 .rp .rp-box button:hover{background:rgba(255,255,255,.15)}
 .rp-pic.rp-big{grid-column:1/-1}
 .rp-big .rp-view{cursor:zoom-out}
@@ -110,6 +111,8 @@
 .rp-top .rp-bar>:first-child,.rp-track{width:100%}
 .rp-n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rp-n3 .rp-opts button{padding:8px}
+.rp-n3 .rp-tag{display:block;padding:0}
+.rp-line .rp-more summary{min-height:32px;padding:5px 0}
 .rp-box figcaption{flex-direction:column;align-items:stretch}
 .rp-page .rp-top{position:static}
 .rp-page .rp-send{flex-wrap:nowrap;padding-top:8px}
