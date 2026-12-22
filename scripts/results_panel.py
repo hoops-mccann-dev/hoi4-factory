@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Check a results file and make the panel that shows finished visual work. The sister of review_panel.py.
+"""Gather the finished results of a project and make the one page that shows them. The sister of review_panel.py.
 
-Run: scripts/py.sh scripts/results_panel.py <results.json>
-Writes <folder of results.json>/out/ and prints what the chat does next. Needs Pillow.
-The format is in the results-panel skill, a filled example in scripts/results-panel/example/results.json.
+Run: scripts/py.sh scripts/results_panel.py <project folder>
+The folder holds project.json and one file per result, results/<id>.json, so several chats can add results at the same time.
+Writes <project folder>/out/ and prints what the chat does next. Needs Pillow, for the small previews.
+The format is in the results-panel skill, a filled example in scripts/results-panel/example/.
 """
 import argparse
+import datetime
 import hashlib
 import html
 import json
@@ -18,23 +20,15 @@ from pathlib import Path
 from review_panel import KIT as SHARED, PICTURES, Check, Problems, read_json, script_json
 
 KIT = Path(__file__).resolve().parent / "results-panel"
-MOVES = {"idle": "Idle", "move": "Walk", "attack": "Attack", "defend": "Defend", "retreat": "Retreat", "death": "Death"}
-STATES = {
-    "passed": "Passed review. Not in the mod and not seen in the game yet.",
-    "in the mod": "In the mod. Not seen in the game yet.",
-    "seen in the game": "In the mod and seen in the game.",
-    "finished": "Finished. Not online yet.",
-    "online": "Online.",
+VIDEO = {".mp4", ".webm"}
+# role: (default label, allowed files, how many at most). The first four stand side by side in this order.
+ROLES = {
+    "reference": ("Reference", PICTURES, 4), "before": ("Before", PICTURES, 1), "step": (None, PICTURES, 4), "result": ("Result", PICTURES | VIDEO, 4),
+    "real-size": ("At real size", PICTURES, 4),  # drawn at twice its size, for sharp screens
+    "icon": (None, PICTURES, 24), "sheet": (None, PICTURES, 12), "model": ("Model", {".glb"}, 1), "try": ("Try the prototype", {".html"}, 1),
 }
-# kind: (pictures in the order they are shown with their label, which of them are needed, other fields)
-KINDS = {
-    "model": ([("reference", "Reference"), ("finished", "Finished model")], {"reference", "finished"}, {"map", "model", "sheets"}),
-    "portrait": ([("original", "Original"), ("restored", "Restored"), ("final", "Final")], {"original", "restored", "final"}, set()),
-    "icons": ([], set(), {"icons"}),
-    "window": ([("target", "Target picture"), ("result", "Real result")], {"target", "result"}, {"prototype"}),
-    "picture": ([("before", "Before"), ("result", "After")], {"result"}, set()),
-}
-MOST_ICONS = 24
+ROW = ("reference", "before", "step", "result")
+LIMITS = (32, 64, 256)  # MiB a file, MiB a call, files a call
 VIEW, FULL = 1100, 3200  # the longest side on the page and in full screen
 
 
@@ -50,86 +44,113 @@ def glb_head(file):
         return None
 
 
-def load(path):
-    """Read and check a results file. Raises Problems with every fault found."""
-    path = Path(path)
-    raw, check = read_json(path), Check(path.parent)
-    bad = check.bad
+def load(folder):
+    """Read and check project.json and every result. Raises Problems with every fault found."""
+    folder = Path(folder)
+    raw, check = read_json(folder / "project.json"), Check(folder)
     if not isinstance(raw, dict):
-        raise Problems([f"{path.name}: the file must hold one object with title and items"])
-    check.unknown(raw, {"title", "text", "items"}, "file")
-    data = {"title": check.text(raw, "title", "file", True), "items": []}
-    if intro := check.text(raw, "text", "file"):
-        data["text"] = intro
-    items = raw.get("items")
-    if not isinstance(items, list) or not items:
-        raise Problems(bad + ['file: "items" needs a list with at least one item'])
-    seen = set()
-    for number, item in enumerate(items, 1):
-        at = f"item {number}"
-        if not isinstance(item, dict):
-            bad.append(f"{at}: is not an object")
+        raise Problems(["project.json: the file must hold one object with a title"])
+    check.unknown(raw, {"title", "text", "states"}, "project.json")
+    project = {"title": check.text(raw, "title", "project.json", True), "items": []}
+    if intro := check.text(raw, "text", "project.json"):
+        project["text"] = intro
+    states = raw.get("states")
+    if states is not None and not (isinstance(states, dict) and states and all(isinstance(v, str) and v.strip() for v in states.values())):
+        check.bad.append('project.json: "states" is an object of short names and the sentence each one shows')
+        states = None
+    files = sorted((folder / "results").glob("*.json"))
+    if not files:
+        check.bad.append("results/ holds no result yet")
+    for file in files:
+        try:
+            project["items"].append(result(file, read_json(file), states, check.bad))
+        except Problems as exc:
+            check.bad += exc.lines
+    if check.bad:
+        raise Problems(check.bad)
+    project["items"].sort(key=lambda i: (i["finished"], i["id"]))
+    return project
+
+
+def result(file, raw, states, bad):
+    at, check = file.name, Check(file.parent)
+    check.bad = bad
+    if not isinstance(raw, dict):
+        raise Problems([f"{at}: is not an object"])
+    check.unknown(raw, {"group", "name", "text", "state", "finished", "reviewed", "views", "count", "link"}, at)
+    one = {"id": file.stem, **{k: check.text(raw, k, at, True) for k in ("group", "name", "text")}}
+    if not re.fullmatch(r"[a-z0-9._-]{1,40}", one["id"]):
+        bad.append(f"{at}: the file name may hold small letters, digits, dot, dash and underscore, at most 40")
+
+    def date(obj, key, where):
+        value = check.text(obj, key, where, True)
+        try:
+            return datetime.date.fromisoformat(value).isoformat() if value else ""
+        except ValueError:
+            bad.append(f'{where}: "{key}" is a date such as 2026-12-22')
+            return ""
+    one["finished"] = date(raw, "finished", at)
+    reviewed = raw.get("reviewed")
+    if not isinstance(reviewed, dict):
+        bad.append(f'{at}: "reviewed" is missing. Only work that somebody else has looked at and passed is shown: {{"by": "...", "on": "2026-12-22"}}')
+    else:
+        check.unknown(reviewed, {"by", "on"}, f"{at}, reviewed")
+        check.text(reviewed, "by", f"{at}, reviewed", True)
+        date(reviewed, "on", f"{at}, reviewed")
+    state = check.text(raw, "state", at, bool(states))
+    if states and state:
+        if state not in states:
+            bad.append(f'{at}: "state" is one of {", ".join(states)}, see project.json')
+        state = states.get(state)
+    if state:
+        one["state"] = state
+    count = raw.get("count")
+    if count is not None:
+        if isinstance(count, bool) or not isinstance(count, int) or count < 2:
+            bad.append(f'{at}: "count" says how many pieces of this style exist, a number from 2 on')
+        one["count"] = count
+    if link := check.text(raw, "link", at):
+        if not re.match(r"https?://", link):
+            bad.append(f'{at}: "link" is a web address')
+        one["link"] = link
+    views = raw.get("views")
+    if not isinstance(views, list):
+        bad.append(f'{at}: "views" needs a list')
+        views = []
+    found = {}
+    for number, view in enumerate(views, 1):
+        where = f"{at}, view {number}"
+        if not isinstance(view, dict):
+            bad.append(f"{where}: is not an object")
             continue
-        one = {k: check.text(item, k, at, True) for k in ("id", "kind", "name", "text", "state")}
-        at = f'item "{one["id"] or number}"'
-        if one["id"] and not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", one["id"]):
-            bad.append(f"{at}: the id may hold letters, digits, dot, dash and underscore, at most 40")
-        if (one["id"] or "").lower() in seen:
-            bad.append(f"{at}: the id is used twice")
-        seen.add((one["id"] or f"item {number}").lower())
-        if one["state"] and one["state"] not in STATES:
-            bad.append(f'{at}: "state" is one of {", ".join(STATES)}')
-        one["state"] = STATES.get(one["state"])
-        if one["kind"] not in KINDS:
-            if one["kind"]:
-                bad.append(f'{at}: "kind" is one of {", ".join(KINDS)}')
+        check.unknown(view, {"role", "label", "src"}, where)
+        role = view.get("role")
+        if role not in ROLES:
+            bad.append(f'{where}: "role" is one of {", ".join(ROLES)}')
             continue
-        shown, needed, others = KINDS[one["kind"]]
-        check.unknown(item, {"id", "kind", "name", "text", "state"} | {k for k, _ in shown} | others, at)
-        one["pictures"] = []
-        for key, label in shown:
-            if item.get(key) is not None:
-                one["pictures"].append({"file": check.file(item[key], at, key), "label": label})
-            elif key in needed:
-                bad.append(f'{at}: "{key}" is missing. A {one["kind"]} is shown with {", ".join(sorted(needed))}')
-        if one["kind"] == "picture" and len(one["pictures"]) == 1:
-            one["pictures"][0].update(label="Picture", alone=True)
-        if "map" in others and item.get("map") is not None:
-            one["map"] = {"file": check.file(item["map"], at, "map picture")}
-        if "model" in others and item.get("model") is not None:
-            one["model"] = check.file(item["model"], at, "model", {".glb"})
-            head = glb_head(one["model"])
-            if head is None:
-                bad.append(f'{at}: {item["model"]} is not a GLB model')
-                head = {}
-            have = [a.get("name") for a in head.get("animations", [])]
-            one["moves"] = [{"move": k, "label": v} for k, v in MOVES.items() if k in have]
-            one["frames"] = head.get("asset", {}).get("extras", {}).get("frames", {})
-        if "sheets" in others and item.get("sheets") is not None:
-            sheets = item["sheets"] if isinstance(item["sheets"], dict) else {}
-            if not sheets:
-                bad.append(f'{at}: "sheets" is an object such as {{"idle": "idle.png"}}')
-            check.unknown(sheets, set(MOVES), f"{at}, sheets")
-            one["sheets"] = [{"file": check.file(sheets[k], at, "review sheet"), "name": v, "label": f"Review sheet, {v.lower()}"} for k, v in MOVES.items() if k in sheets]
-        if "icons" in others:
-            icons = item.get("icons")
-            if not isinstance(icons, list) or not icons:
-                bad.append(f'{at}: "icons" needs a list of files')
-                icons = []
-            if len(icons) > MOST_ICONS:
-                bad.append(f"{at}: {len(icons)} icons. Show a small set of at most {MOST_ICONS}, never a whole family")
-            one["icons"] = []
-            for icon in icons:
-                icon = {"src": icon} if isinstance(icon, str) else icon if isinstance(icon, dict) else {}
-                check.unknown(icon, {"src", "name"}, f"{at}, icon")
-                file = check.file(icon.get("src"), at, "icon")
-                one["icons"].append({"file": file, "label": check.text(icon, "name", f"{at}, icon") or (file.stem.replace("_", " ") if file else "")})
-        if "prototype" in others and (proto := check.text(item, "prototype", at)):
-            one["prototype"] = proto if re.match(r"https?://", proto) else check.file(proto, at, "prototype", {".html"})
-        data["items"].append(one)
-    if bad:
-        raise Problems(bad)
-    return data
+        label, allowed, _ = ROLES[role]
+        src = view.get("src")
+        web = role == "try" and isinstance(src, str) and re.match(r"https?://", src)
+        found.setdefault(role, []).append({"role": role, "file": src if web else check.file(src, where, role, allowed), "label": check.text(view, "label", where, label is None) or label or ""})
+    for role, some in found.items():
+        if len(some) > ROLES[role][2]:
+            bad.append(f"{at}: {len(some)} views of the role {role}, at most {ROLES[role][2]}" + (". Show a small set, never a whole family" if role == "icon" else ""))
+    if not found.get("result") and not found.get("icon"):
+        bad.append(f"{at}: a view with the role result is missing. Only finished work is shown")
+    one["row"] = [v for role in ROW for v in found.get(role, [])]
+    for role in ("real-size", "icon", "sheet"):
+        one[role.replace("-", "")] = found.get(role, [])
+    if "model" in found:
+        one["model"] = found["model"][0]["file"]
+        head = glb_head(one["model"])
+        if head is None:
+            bad.append(f"{at}: the model is not a GLB file")
+            head = {}
+        one["moves"] = [a["name"] for a in head.get("animations", []) if a.get("name")]
+        one["frames"] = head.get("asset", {}).get("extras", {}).get("frames", {})
+    if "try" in found:
+        one["try"] = {"src": found["try"][0]["file"], "label": found["try"][0]["label"]}
+    return one
 
 
 def figure_box(image):
@@ -200,30 +221,46 @@ def fingerprint(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()).encode()).hexdigest()[:6]
 
 
-def build(path):
-    data = load(path)
+def numbers(folder, items):
+    """A short number for each result that never changes, so "number 12 is too dark" is clear in any chat."""
+    file = folder / "numbers.json"
+    known = read_json(file) if file.is_file() else {}
+    for item in items:
+        known.setdefault(item["id"], max(known.values(), default=0) + 1)
+        item["number"] = known[item["id"]]
+    file.write_text(json.dumps(known, indent=1), encoding="utf-8", newline="\n")
+
+
+def build(folder):
+    folder = Path(folder).resolve()
+    data = load(folder)
     data["code"] = fingerprint(data)
-    out = Path(path).resolve().parent / "out"
+    numbers(folder, data["items"])
+    data["items"].reverse()  # the newest first
+    out = folder / "out"
     out.mkdir(exist_ok=True)
     files = Files(out)
     for item in data["items"]:
         files.item = item["id"]
-        for slot in item["pictures"]:
-            files.picture(slot, slot["label"].split()[0].lower(), figure=item["kind"] == "model")
-        for slot in item.get("sheets", []):
-            files.picture(slot, "sheet-" + slot["name"].lower(), small=False)
-        for number, slot in enumerate(item.get("icons", []), 1):
-            files.picture(slot, str(number), exact=True)
-        if item.get("icons"):  # enlarged to about 160 pixels, by whole steps
-            item["times"] = max(2, min(4, round(160 / max(max(i["w"], i["h"]) for i in item["icons"]))))
-        if "map" in item:  # drawn at twice its size for sharp screens
-            files.picture(item["map"], "map", exact=True, small=False)
-            item["map"].update(w=item["map"]["w"] // 2, h=item["map"]["h"] // 2)
-        for key, folder in (("model", "models"), ("prototype", "prototypes")):
-            if isinstance(item.get(key), Path):
-                item[key] = files.copy(item[key], folder, key)
-        if item["kind"] in ("window", "picture") and len(item["pictures"]) == 2:
-            a, b = (p["w"] / p["h"] for p in item["pictures"])
+        for number, slot in enumerate(item["row"], 1):
+            role = f'{number}-{slot["role"]}'
+            if slot["file"].suffix.lower() in VIDEO:
+                slot.update(video=True, src=files.copy(slot.pop("file"), "pictures", role), w=16, h=9)
+            else:
+                files.picture(slot, role, figure="model" in item)
+        for role in ("sheet", "icon", "realsize"):
+            for number, slot in enumerate(item[role], 1):
+                files.picture(slot, f"{role}-{number}", exact=role != "sheet", small=False)
+        if item["icon"]:  # enlarged to about 160 pixels, by whole steps
+            item["times"] = max(2, min(4, round(160 / max(max(i["w"], i["h"]) for i in item["icon"]))))
+        for slot in item["realsize"]:
+            slot.update(w=slot["w"] // 2, h=slot["h"] // 2)
+        if "model" in item:
+            item["model"] = files.copy(item["model"], "models", "model")
+        if "try" in item and isinstance(item["try"]["src"], Path):
+            item["try"]["src"] = files.copy(item["try"]["src"], "prototypes", "try")
+        if len(item["row"]) == 2 and not any(p.get("video") for p in item["row"]) and "model" not in item:
+            a, b = (p["w"] / p["h"] for p in item["row"])
             item["compare"] = abs(a / b - 1) < 0.02  # a slider over two shapes would compare the wrong places
     parts = {
         "TITLE": html.escape(data["title"]),
@@ -238,26 +275,84 @@ def build(path):
     return {"data": data, "files": files.list}
 
 
+def sums(files):
+    return {name: hashlib.sha256(file.read_bytes()).hexdigest() for name, file in files}
+
+
+def next_call(folder, data, files):
+    """The arguments of publish_files: everything for a new page, only what changed for the page that has a link already."""
+    note, now = folder / "published.json", sums(files)
+    old = read_json(note) if note.is_file() else {}
+    before = old.get("files", {})
+    send = [(n, f) for n, f in files if n == "index.html" or before.get(n) != now[n]]
+    call = {"title": data["title"], **({"slug": old["slug"], "base_version": old["version"]} if old else {"icon": "gallery"})}
+    if gone := sorted(set(before) - set(now)):
+        call["remove"] = gone
+    big, whole, many = LIMITS
+    mib = {n: f.stat().st_size / 2**20 for n, f in send}
+    faults = [f"{n} has {v:.0f} MiB, at most {big}" for n, v in mib.items() if v > big]
+    if sum(mib.values()) > whole or len(send) > many:
+        faults.append(f"{len(send)} files with {sum(mib.values()):.0f} MiB are too much for one call ({many} files, {whole} MiB). Send index.html and the first part, then the rest")
+    return call, send, faults
+
+
+def serve(folder):
+    """Show the page on this machine only, so it can be looked at before it is published. A 3D model does not load from a plain file."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+    ThreadingHTTPServer.request_queue_size = 128  # many pictures are asked for at once
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(folder))) as server:
+        print(f"http://127.0.0.1:{server.server_port}/ until you stop this command", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Check a results file and make the panel.")
-    parser.add_argument("results", help="the results file, .work/results-panels/<date>-<name>/results.json")
+    parser = argparse.ArgumentParser(description="Gather the finished results of a project and make its page.")
+    parser.add_argument("project", type=Path, help="the project folder, .work/results-panels/<project>")
+    parser.add_argument("--serve", action="store_true", help="show the finished page at a local address until stopped")
+    parser.add_argument("--published", nargs=2, metavar=("SLUG", "VERSION"), help="note what publish_files answered, so the next update goes to the same link and sends only what changed")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    if args.published:
+        out = args.project / "out"
+        files = [(f.relative_to(out).as_posix(), f) for f in sorted(out.rglob("*")) if f.is_file()]
+        note = {"slug": args.published[0], "version": args.published[1], "files": sums(files)}
+        (args.project / "published.json").write_text(json.dumps(note, indent=1), encoding="utf-8", newline="\n")
+        print("Noted.")
+        return 0
     try:
-        result = build(args.results)
+        made = build(args.project)
     except Problems as exc:
-        print("The results file has faults, nothing was made:", file=sys.stderr)
+        print("The results have faults, nothing was made:", file=sys.stderr)
         for line in exc.lines:
             print(f"- {line}", file=sys.stderr)
         return 1
-    data, files = result["data"], result["files"]
-    size = sum(f.stat().st_size for _, f in files) / 1e6
-    print(f'OK: "{data["title"]}", {len(data["items"])} items, {len(files) - 1} files, {size:.1f} MB. Panel code {data["code"]}.')
-    print("\nLook at out/index.html at 390 and 1200 pixels. Then call publish_files of the claude-artifacts server with these arguments.")
-    print("For a panel that has a link already, add its slug and base_version, and send only index.html and the files of new or changed items.")
-    print(f'title: {data["title"]}, icon: gallery, files:')
-    for name, file in files:
+    data, files = made["data"], made["files"]
+    print(f'OK: "{data["title"]}", {len(data["items"])} results, {len(files)} files, {sum(f.stat().st_size for _, f in files) / 1e6:.1f} MB. Panel code {data["code"]}.')
+    if args.serve:
+        serve(args.project.resolve() / "out")
+        return 0
+    call, send, faults = next_call(args.project, data, files)
+    for line in faults:
+        print(f"Too large: {line}")
+    print("\nLook at the page with --serve at 390 and 1200 pixels. Then call publish_files of the claude-artifacts server with")
+    print(json.dumps(call, ensure_ascii=False))
+    print("files:")
+    for name, file in send:
         print(json.dumps({"as": name, "path": file.as_posix()}, ensure_ascii=False))
+    print("\nThen run this command again with --published <slug> <version> from the answer.")
     return 0
 
 

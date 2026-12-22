@@ -14,7 +14,7 @@ button:hover,.sp-link:hover{background:var(--fill-ghost-hover)}
 .sp-item h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;font-weight:600;margin:0;overflow-wrap:anywhere}
 .sp-item p{margin:6px 0 0;max-width:70ch;text-wrap:pretty;overflow-wrap:anywhere}
 .sp-item .sp-state{font-size:14px;color:var(--text-secondary)}
-.sp-pics{display:flex;gap:12px;padding-top:20px;align-items:flex-start;max-width:calc(var(--most)*660px)}
+.sp-pics{display:flex;gap:12px;padding-top:20px;align-items:flex-start;max-width:var(--most)}
 .sp-pics figure{flex:1 1 0;min-width:0}
 figure{margin:0}
 figcaption,.sp-label{font-size:14px;color:var(--text-secondary);padding-top:8px}
@@ -24,7 +24,7 @@ figcaption,.sp-label{font-size:14px;color:var(--text-secondary);padding-top:8px}
 .sp-more{display:flex;flex-wrap:wrap;gap:24px 40px;padding-top:24px;align-items:flex-start}
 .sp-more>:last-child{flex:1 1 320px}
 .sp-map{display:block;max-width:100%;height:auto;border-radius:6px}
-.sp-portrait .sp-pics{max-width:940px}
+.sp-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}
 .sp-tray{display:flex;flex-wrap:wrap;gap:16px;padding:20px;border-radius:6px;background:var(--bg-neutral);align-items:flex-end}
 .sp-tray img{display:block;max-width:100%;height:auto}
 .sp-tray button{padding:0;border:0;min-height:0;border-radius:0;max-width:100%}
@@ -43,7 +43,7 @@ figcaption,.sp-label{font-size:14px;color:var(--text-secondary);padding-top:8px}
 .sp-slide i::after{content:"\2194"/"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;color:#191919;font:20px/44px system-ui;font-style:normal;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .sp-slide input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .sp-slide:has(input:focus-visible){outline:2px solid var(--text-accent);outline-offset:2px}
-.sp-ends{display:flex;justify-content:space-between}
+.sp-ends{display:flex;justify-content:space-between;font-size:14px;color:var(--text-secondary);padding-top:8px}
 .sp-box{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#141414;color:#fff;overflow:hidden}
 .sp-box::backdrop{background:#141414}
 .sp-box[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
@@ -64,7 +64,7 @@ figcaption,.sp-label{font-size:14px;color:var(--text-secondary);padding-top:8px}
 .sp-low:empty{display:none}
 :root:has(.sp-box[open]){overflow:hidden}
 @media(min-width:1000px){
-.sp-body{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:40px;align-items:start}
+.sp-body{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:40px;align-items:start}
 .sp-beside .sp-more{flex-direction:column;gap:28px;padding-top:28px;align-items:stretch}
 .sp-beside .sp-more>:last-child{flex:none}
 .sp-beside .sp-main{width:100%}

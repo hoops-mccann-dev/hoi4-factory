@@ -48,7 +48,7 @@
     },
     {
       "name": "results-panel",
-      "description": "Use when a lane has finished visual work and reports it, such as 3D models, portraits, a small icon set, an interface window, event pictures, flags, maps or a website. Fill one file, run one command, and show one private page per finished batch with the reference beside the result, updated on the same link. For things to decide use review-panel."
+      "description": "Use when a lane has finished visual work and reports it, such as 3D models, portraits, a small icon set, an interface window, event pictures, flags, maps, a website or a video. Write one small file per result, run one command, and update the one private page of the project, where each result stands beside its reference. For things to decide use review-panel."
     }
   ]
 }

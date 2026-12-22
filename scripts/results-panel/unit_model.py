@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-MOVES = ("idle", "move", "attack", "defend", "retreat", "death")
+MOVES = {"idle": "Idle", "move": "Walk", "attack": "Attack", "defend": "Defend", "retreat": "Retreat", "death": "Death"}  # file ending: name on the page
 MIRROR = np.diag([1.0, 1.0, -1.0, 1.0])  # the game's space is left-handed, glTF's is right-handed
+SHADE = (0.31, 0.31, 0.305)  # of the shadow in the model to turn, before the viewer brightens it
 BACKDROP, GROUND = (199, 199, 198), (96, 104, 84)
 
 
@@ -70,13 +71,14 @@ def load(pdx, folder):
 
 
 def extent(pdx, unit, move):
-    """Where a movement takes place: its middle, its half width around the upright axis and its half height."""
+    """Where a movement takes place: its middle, its half height, and its half width seen from every 15 degrees of half a turn."""
     count = len(unit["moves"][move][1])
     points = np.vstack([p[0][::3] for f in range(0, count, max(1, count // 12)) for p in posed(pdx, unit, move, f)])
     low, high = points.min(0), points.max(0)
     middle = (low + high) / 2
-    wide = np.linalg.norm((points - middle)[:, [0, 2]], axis=1).max()
-    return [round(float(x), 3) for x in (*middle, wide, (high[1] - low[1]) / 2)]
+    x, z = (points - middle)[:, [0, 2]].T
+    wide = [np.abs(x * np.cos(a) - z * np.sin(a)).max() for a in np.radians(np.arange(0, 180, 15))]
+    return [round(float(v), 3) for v in (*middle, (high[1] - low[1]) / 2, *wide)]
 
 
 # ---- the model for the browser
@@ -150,6 +152,21 @@ def glb(pdx, unit, file):
     for number, part in enumerate(unit["parts"][1:], 1):
         nodes.append({"name": part["mesh"].bones[0] if part["mesh"].bones else f"Part{number}", "mesh": number})
         nodes[part["bone"]].setdefault("children", []).append(len(nodes) - 1)
+    # The shadow: the same figure once more, dark and pressed flat on the ground by its parent, so it follows every movement.
+    materials.append({"pbrMetallicRoughness": {"baseColorFactor": [*SHADE, 1], "metallicFactor": 0, "roughnessFactor": 1}, "extensions": {"KHR_materials_unlit": {}}, "doubleSided": True})
+    for mesh in meshes[:]:
+        meshes.append({"primitives": [{**p, "material": len(materials) - 1} for p in mesh["primitives"]]})
+    twin = len(nodes)
+    for node in nodes[:bones]:
+        nodes.append({**node, "name": node["name"] + " shadow", "children": []})
+    nodes.append({"name": "Body shadow", "mesh": len(unit["parts"]), "skin": 1})
+    for number, part in enumerate(unit["parts"][1:], 1):
+        nodes.append({"name": f"Part {number} shadow", "mesh": len(unit["parts"]) + number})
+        nodes[twin + part["bone"]]["children"].append(len(nodes) - 1)
+    for node in nodes[twin:twin + bones]:
+        if not node["children"]:
+            del node["children"]
+    nodes.append({"name": "Ground", "scale": [1, 0.001, 1], "translation": [0, -0.02, 0], "children": list(range(twin, twin + bones))})
     children = {c for n in nodes for c in n.get("children", [])}
     inverse = MIRROR @ body.inverse_bind @ MIRROR
     skin = {"joints": list(range(bones)), "inverseBindMatrices": put(inverse.transpose(0, 2, 1).astype("<f4"), "MAT4", 5126)}
@@ -159,16 +176,16 @@ def glb(pdx, unit, file):
         for f in range(1, len(turn)):  # the shorter way round between two frames
             turn[f] *= np.where((turn[f] * turn[f - 1]).sum(-1, keepdims=True) < 0, -1, 1)
         time = put((np.arange(len(place)) / fps).astype("<f4"), "SCALAR", 5126, None, True)
-        clip = {"name": move, "samplers": [], "channels": []}
+        clip = {"name": MOVES[move], "samplers": [], "channels": []}
         for bone in range(bones):
             tracks = [("translation", place, "VEC3"), ("rotation", turn, "VEC4")] + ([("scale", size, "VEC3")] if np.ptp(size[:, bone]) > 1e-3 else [])
             for path, values, kind in tracks:
                 clip["samplers"].append({"input": time, "output": put(values[:, bone].astype("<f4"), kind, 5126)})
-                clip["channels"].append({"sampler": len(clip["samplers"]) - 1, "target": {"node": bone, "path": path}})
+                clip["channels"] += [{"sampler": len(clip["samplers"]) - 1, "target": {"node": n, "path": path}} for n in (bone, twin + bone)]
         clips.append(clip)
-    frames = {move: extent(pdx, unit, move) for move in unit["moves"]}
+    frames = {MOVES[move]: extent(pdx, unit, move) for move in unit["moves"]}
     doc = {"asset": {"version": "2.0", "extras": {"frames": frames}}, "scene": 0, "scenes": [{"nodes": [i for i in range(len(nodes)) if i not in children]}], "nodes": nodes,
-           "meshes": meshes, "skins": [skin], "animations": clips, "materials": materials, "images": images,
+           "meshes": meshes, "skins": [skin, {**skin, "joints": list(range(twin, twin + bones))}], "extensionsUsed": ["KHR_materials_unlit"], "animations": clips, "materials": materials, "images": images,
            "textures": [{"source": i} for i in range(len(images))], "accessors": access, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
     head = json.dumps(doc, separators=(",", ":")).encode()
     head += b" " * (-len(head) % 4)
@@ -268,10 +285,10 @@ def pictures(pdx, unit, out):
     # map size: the body about 52 pixels tall, saved at twice that for sharp screens
     body = np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
     shots = [("idle", 0.0), ("move", 0.25), ("attack", 0.5)]
-    strip = Image.new("RGB", (110 * 2 * len(shots), 200), GROUND)
+    strip = Image.new("RGB", (700, 200), GROUND)
     for i, (move, at) in enumerate(s for s in shots if s[0] in unit["moves"]):
         frames = len(unit["moves"][move][1])
-        strip.paste(draw(posed(pdx, unit, move, int(at * (frames - 1))), 220, 200, 104 / body, turn=-0.6, tilt=0.35, back=GROUND, floor=0.78), (i * 220, 0))
+        strip.paste(draw(posed(pdx, unit, move, int(at * (frames - 1))), 233, 200, 104 / body, turn=-0.6, tilt=0.35, back=GROUND, floor=0.78), (i * 233, 0))
     strip.save(out / "map.png")
 
 
