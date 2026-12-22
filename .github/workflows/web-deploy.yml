@@ -46,7 +46,6 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       WRANGLER: npx --yes wrangler@4.146.0
-      WORKERS_DEV: klimpaskov1-3892.workers.dev
       ATTACH: ${{ github.event_name == 'schedule' || inputs.attach_domains }}
       API_ORIGIN: ${{ inputs.api_origin || vars.PANEL_API_ORIGIN || 'https://api.hoi4factory.app' }}
     steps:
@@ -62,6 +61,9 @@ jobs:
             echo "Add CLOUDFLARE_API_TOKEN to the improvement-store environment first." >&2
             exit 1
           fi
+
+      - name: Look up and mask the workers.dev name
+        run: sh deploy/workers/workers-dev.sh
 
       - name: Check the zone permission
         if: github.event_name == 'schedule' || inputs.attach_domains
