@@ -3,7 +3,8 @@
 
 Run: scripts/py.sh scripts/results-panel/unit_model.py <unit folder> <out folder> --kit <the kit's .tools/3d_pipeline>
 The unit folder holds <stem>.mesh, <stem>_diffuse.dds, <stem>_<movement>.anim and, if the unit carries something,
-<stem>_weapon.mesh and <stem>_shield.mesh. Writes model.glb, finished.png and map.png. Needs numpy, scipy and Pillow.
+<stem>_weapon.mesh and <stem>_shield.mesh. --air <entity scale> is for what flies: framed by its wings, without a shadow,
+and with --beside <mesh of a game aircraft> <its entity scale> next to that aircraft in the map picture. Writes model.glb, finished.png and map.png. Needs numpy, scipy and Pillow.
 """
 import argparse
 import io
@@ -18,6 +19,8 @@ from PIL import Image, ImageFilter
 MOVES = {"idle": "Idle", "move": "Walk", "attack": "Attack", "defend": "Defend", "retreat": "Retreat", "death": "Death"}  # file ending: name on the page
 MIRROR = np.diag([1.0, 1.0, -1.0, 1.0])  # the game's space is left-handed, glTF's is right-handed
 SHADE = (0.31, 0.31, 0.305)  # of the shadow in the model to turn, before the viewer brightens it
+AIR_VIEW = "150deg 55deg 105%"  # where the reader starts to look at what flies: from behind and above
+AIR_PIXELS = 17.3  # one unit of the game world on the map picture of what flies, saved at twice the size
 BACKDROP, GROUND = (199, 199, 198), (96, 104, 84)
 
 
@@ -43,12 +46,14 @@ def texture(folder, stem, part, kind="diffuse"):
 
 
 def load(pdx, folder):
-    meshes = sorted(folder.glob("*.mesh"), key=lambda f: len(f.name))
+    """A unit from its folder. A single .mesh file gives that body alone, standing still."""
+    still = folder.is_file()
+    meshes = [folder] if still else sorted(folder.glob("*.mesh"), key=lambda f: len(f.name))
     if not meshes:
         sys.exit(f"no .mesh in {folder}")
-    stem = meshes[0].stem
+    stem, folder = meshes[0].stem, meshes[0].parent
     body, tris, uv = surface(pdx, meshes[0])
-    unit = {"stem": stem, "body": body, "bind": np.linalg.inv(body.inverse_bind), "moves": {},
+    unit = {"stem": stem, "air": False, "names": MOVES, "body": body, "bind": np.linalg.inv(body.inverse_bind), "moves": {},
             "parts": [{"tris": tris, "uv": uv, "mesh": body, "bone": None, "tex": texture(folder, stem, "")
                        , "normal": texture(folder, stem, "", "normal")}]}
     names = [b.split(":")[-1].lower() for b in body.bones]
@@ -60,6 +65,9 @@ def load(pdx, folder):
         own = (folder / f"{stem}{part}_normal.dds").is_file() or not (folder / f"{stem}{part}_diffuse.dds").is_file()
         unit["parts"].append({"tris": tris, "uv": uv, "mesh": mesh, "bone": names.index(part.strip("_")), "tex": texture(folder, stem, part),
                               "normal": texture(folder, stem, part, "normal") if own else None})
+    if still:
+        unit["moves"]["idle"] = (1, np.eye(4)[None, None].repeat(len(body.bones), 1))
+        return unit
     for move in MOVES:
         file = folder / f"{stem}_{move}.anim"
         if file.is_file():
@@ -196,19 +204,27 @@ def glb(pdx, unit, file):
     world = {k: MIRROR @ (m @ unit["bind"]) @ MIRROR for k, (_, m) in unit["moves"].items()}
     first = pieces(world["idle"][0])
     figure(unit, first, nodes, meshes)
-    # The shadow: the same figure once more, dark and pressed flat on the ground by its parent, so it follows every movement.
+    starts = [0]
+    if not unit["air"]:
+        starts.append(shadow(unit, first, nodes, meshes, materials))
+    children = {c for n in nodes for c in n.get("children", [])}
+    inverse = out.put((MIRROR @ body.inverse_bind @ MIRROR).transpose(0, 2, 1).astype("<f4"), "MAT4", 5126)
+    extras = {"frames": {unit["names"][move]: extent(pdx, unit, move) for move in unit["moves"]}, **({"view": AIR_VIEW} if unit["air"] else {})}
+    out.write(file, {
+        "asset": {"version": "2.0", "extras": extras},
+        "scenes": [{"nodes": [i for i in range(len(nodes)) if i not in children]}], "nodes": nodes, "meshes": meshes, "materials": materials,
+        "skins": [{"joints": list(range(s, s + bones)), "inverseBindMatrices": inverse} for s in starts],
+        "animations": [clip(unit["names"][move], fps, world[move], starts, out) for move, (fps, _) in unit["moves"].items()],
+        **({} if unit["air"] else {"extensionsUsed": ["KHR_materials_unlit"]})})
+
+
+def shadow(unit, first, nodes, meshes, materials):
+    """The same figure once more, dark and pressed flat on the ground by its parent, so it follows every movement. Returns where its bones begin."""
     materials.append({"pbrMetallicRoughness": {"baseColorFactor": [*SHADE, 1], "metallicFactor": 0, "roughnessFactor": 1}, "extensions": {"KHR_materials_unlit": {}}, "doubleSided": True})
     meshes += [{"primitives": [{**p, "material": len(materials) - 1} for p in mesh["primitives"]]} for mesh in meshes]
     twin = figure(unit, first, nodes, meshes, " shadow")
-    nodes.append({"name": "Ground", "scale": [1, 0.001, 1], "translation": [0, -0.02, 0], "children": list(range(twin, twin + bones))})
-    children = {c for n in nodes for c in n.get("children", [])}
-    inverse = out.put((MIRROR @ body.inverse_bind @ MIRROR).transpose(0, 2, 1).astype("<f4"), "MAT4", 5126)
-    out.write(file, {
-        "asset": {"version": "2.0", "extras": {"frames": {MOVES[move]: extent(pdx, unit, move) for move in unit["moves"]}}},
-        "scenes": [{"nodes": [i for i in range(len(nodes)) if i not in children]}], "nodes": nodes, "meshes": meshes, "materials": materials,
-        "skins": [{"joints": list(range(s, s + bones)), "inverseBindMatrices": inverse} for s in (0, twin)],
-        "animations": [clip(MOVES[move], fps, world[move], (0, twin), out) for move, (fps, _) in unit["moves"].items()],
-        "extensionsUsed": ["KHR_materials_unlit"]})
+    nodes.append({"name": "Ground", "scale": [1, 0.001, 1], "translation": [0, -0.02, 0], "children": list(range(twin, twin + len(unit["body"].bones)))})
+    return twin
 
 
 # ---- the pictures
@@ -259,7 +275,7 @@ def read(tex, place):
             + (tex[(iy + 1) % th, ix % tw] * (1 - rx) + tex[(iy + 1) % th, (ix + 1) % tw] * rx) * ry)
 
 
-def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.945):
+def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.945, air=False):
     """A lit picture with every pixel read from the texture, drawn at twice the size and made smaller."""
     w, h, k = wide * 2, high * 2, scale * 2
     c, s, ct, st = np.cos(turn), np.sin(turn), np.cos(tilt), np.sin(tilt)
@@ -269,6 +285,8 @@ def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.9
     turned = [(p[0] - [0, low, 0]) @ view.T for p in parts]
     centre = (min(t[:, 0].min() for t in turned) + max(t[:, 0].max() for t in turned)) / 2
     base = h * floor
+    if air:  # in the middle of the picture, over no ground
+        base = h / 2 + (min(t[:, 1].min() for t in turned) + max(t[:, 1].max() for t in turned)) / 2 * k
     key, fill = np.array([-0.45, 0.6, 0.66]), np.array([0.75, 0.15, 0.6])
     for (_, normals, tris, uv, tex), points in zip(parts, turned):
         xy = np.stack([w / 2 + (points[:, 0] - centre) * k, base - points[:, 1] * k], 1)
@@ -287,7 +305,7 @@ def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.9
             hit[spot][inside] = True
     paper = np.ones((h, w, 3)) * np.array(back, float)
     dark = np.zeros((h, w), np.uint8)
-    for points in turned:  # each point dropped on the ground
+    for points in turned if not air else []:  # each point dropped on the ground
         flat = np.linalg.solve(view, points.T).T * [1, 0, 1] @ view.T
         x, y = (w / 2 + (flat[:, 0] - centre) * k).astype(int), (base - flat[:, 1] * k).astype(int)
         ok = (x >= 0) & (x < w) & (y >= 0) & (y < h)
@@ -296,6 +314,18 @@ def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.9
     paper *= 1 - 0.38 * (np.asarray(soft).astype(float) / 255)[..., None]
     out = np.where(hit[..., None], colour, paper)
     return Image.fromarray(np.uint8(np.clip(out, 0, 255))).resize((wide, high), Image.LANCZOS)
+
+
+def air_pictures(pdx, unit, out, scale, beside):
+    """What flies: large from behind and above, and at map size with an aircraft of the game beside it for the size."""
+    stand = posed(pdx, unit, "idle", 0)
+    span = np.ptp(stand[0][0][:, 0])
+    draw(stand, 1500, 1000, 1500 * 0.94 / span, turn=np.pi - 0.45, tilt=0.6, air=True).save(out / "finished.png")
+    shown = [(unit, scale)] + ([(load(pdx, beside[0]), beside[1])] if beside else [])
+    strip = Image.new("RGB", (350 * len(shown), 200), GROUND)
+    for i, (one, size) in enumerate(shown):
+        strip.paste(draw(posed(pdx, one, "idle", 0), 350, 200, AIR_PIXELS * size, turn=-0.45, tilt=0.95, back=GROUND, air=True), (i * 350, 0))
+    strip.save(out / "map.png")
 
 
 def pictures(pdx, unit, out):
@@ -320,6 +350,8 @@ def main():
     parser.add_argument("unit", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--kit", type=Path, required=True, help="the .tools/3d_pipeline folder of the modding kit, which reads the game's files")
+    parser.add_argument("--air", type=float, metavar="SCALE", help="it flies: the scale of its entity")
+    parser.add_argument("--beside", nargs=2, metavar=("MESH", "SCALE"), help="with --air: the .mesh of an aircraft of the game and the scale of its entity")
     args = parser.parse_args()
     if not (args.kit / "lib" / "pdx_deform.py").is_file():
         sys.exit(f"{args.kit} has no lib/pdx_deform.py")
@@ -328,8 +360,13 @@ def main():
     from lib import pdx_deform as pdx
     args.out.mkdir(parents=True, exist_ok=True)
     unit = load(pdx, args.unit)
+    if args.air:
+        unit.update(air=True, names={**MOVES, "idle": "Flight"})
     glb(pdx, unit, args.out / "model.glb")
-    pictures(pdx, unit, args.out)
+    if args.air:
+        air_pictures(pdx, unit, args.out, args.air, args.beside and (Path(args.beside[0]), float(args.beside[1])))
+    else:
+        pictures(pdx, unit, args.out)
     print(f"{unit['stem']}: movements {', '.join(unit['moves'])}, model.glb {(args.out / 'model.glb').stat().st_size / 1e6:.1f} MB, finished.png, map.png")
 
 

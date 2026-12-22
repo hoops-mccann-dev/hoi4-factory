@@ -5,7 +5,7 @@ This is the versioned index of accepted engineering guidance changes. Detailed c
 ## 0.2.140, 2026-12-22, One reusable results panel
 
 - New skill `results-panel` with `scripts/results_panel.py` and `scripts/results-panel/`: one small file per finished result, gathered into one private page per project that shows each result beside its reference. Only reviewed work gets in, each result keeps a number, and the page says when something was not seen in the game yet. The code knows roles, not kinds of work, so any project can use it.
-- `scripts/results-panel/unit_model.py` makes a model to turn, with its movements, and two pictures from the game files of a 3D unit.
+- `scripts/results-panel/unit_model.py` makes a model to turn, with its movements, and two pictures from the game files of a 3D unit. With `--air` it frames what flies by its wings and sets it beside a game aircraft at true size.
 - `review_panel.py` and the new command share their checks and colours.
 - Reason: the review panel is for decisions, and finished work had no place that shows it well.
 - Evidence: `scripts/test_results_panel.py`, `scripts/test_review_panel.py`, and screenshots at 1200 and 390 pixels in light and dark, checked by a fresh reviewer.

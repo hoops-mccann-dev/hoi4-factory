@@ -39,7 +39,7 @@ class Case(unittest.TestCase):
         Image.new("RGB", (400, 300), (10, 80, 90)).save(self.work / "wide.png")
         Image.new("RGB", (800, 600), (90, 80, 10)).save(self.work / "wide2.png")
         Image.new("RGBA", (64, 64), (200, 10, 10, 128)).save(self.work / "icon.png")
-        head = json.dumps({"asset": {"version": "2.0", "extras": {"frames": {"Idle": [0, 1, 0, 1, 1]}}}, "animations": [{"name": "Idle"}]}).encode()
+        head = json.dumps({"asset": {"version": "2.0", "extras": {"frames": {"Idle": [0, 1, 0, 1, 1]}, "view": "150deg 55deg 105%"}}, "animations": [{"name": "Idle"}]}).encode()
         head += b" " * (-len(head) % 4)
         (self.work / "unit.glb").write_bytes(struct.pack("<III", 0x46546C67, 2, 20 + len(head)) + struct.pack("<II", len(head), 0x4E4F534A) + head)
         self.good = {
@@ -67,6 +67,7 @@ class Case(unittest.TestCase):
         self.assertEqual([i["id"] for i in built["data"]["items"]], ["single", "window", "set", "face", "unit"])  # the newest first
         self.assertEqual([p["role"] for p in items["face"]["row"]], ["reference", "step", "result"])  # the result stands right
         self.assertEqual(items["unit"]["moves"], ["Idle"])
+        self.assertEqual(items["unit"]["view"], "150deg 55deg 105%")
         self.assertEqual((items["unit"]["realsize"][0]["w"], items["unit"]["realsize"][0]["fw"]), (200, 400))
         self.assertEqual((items["set"]["times"], items["set"]["count"]), (2, 24))
         self.assertTrue(items["window"]["compare"])

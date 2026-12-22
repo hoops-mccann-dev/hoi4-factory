@@ -121,18 +121,21 @@
       viewer.then(() => {
         if (!here) return;
         const v = el("model-viewer", "", null, { src: it.model, alt: it.name + ", to turn", "camera-controls": "", "interaction-prompt": "none", "animation-crossfade-duration": "0", 
-          "camera-orbit": "28deg 82deg 105%", "min-camera-orbit": "auto auto 20%", "max-camera-orbit": "auto 100deg 220%", exposure: "1.05", "field-of-view": "30deg", ...(it.moves.length ? { "animation-name": it.moves[0] } : {}) });
+          "camera-orbit": it.view || "28deg 82deg 105%", "min-camera-orbit": "auto auto 20%", "max-camera-orbit": "auto 100deg 220%", exposure: "1.05", "field-of-view": "30deg", ...(it.moves.length ? { "animation-name": it.moves[0] } : {}) });
         v.addEventListener("error", () => { v.remove(); low.textContent = ""; dead(); });
         v.addEventListener("load", () => {
           say.remove();
           const have = v.availableAnimations || [], calm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches, all = [];
+          // The viewer widens its lens by itself on a narrow screen, and only its inner camera tells by how much.
+          const lens = () => { const s = Object.getOwnPropertySymbols(v).find(k => k.description === "scene"), c = s && v[s] && v[s].camera; return Math.tan((c && c.fov || 30) * Math.PI / 360); };
           // Each movement brings its own extent, so that a long thrust or a fall stays in the frame, measured from the angle the reader looks from.
           const frame = name => {
             const f = (it.frames || {})[name];
             if (!f) return;
-            const [x, y, z, high, ...around] = f, t = Math.tan(Math.PI / 12), o = v.getCameraOrbit();
+            const [x, y, z, high, ...around] = f, t = lens(), o = v.getCameraOrbit();
             const step = Math.round(o.theta / Math.PI * 12), wide = around[(step % 12 + 12) % 12], deep = around[((step + 6) % 12 + 12) % 12];
-            const far = 0.45 * deep + 1.12 * Math.max(high / t, wide / (t * v.clientWidth / v.clientHeight));
+            const tall = high + Math.max(0, Math.cos(o.phi) - 0.14) * deep; // seen from above, the depth counts as height
+            const far = 0.45 * deep + 1.12 * Math.max(tall / t, wide / (t * v.clientWidth / v.clientHeight));
             v.minCameraOrbit = "auto auto " + far * 0.2 + "m"; v.maxCameraOrbit = "auto 100deg " + far * 2 + "m";
             v.cameraTarget = x + "m " + y + "m " + z + "m";
             v.cameraOrbit = o.theta + "rad " + o.phi + "rad " + far + "m";

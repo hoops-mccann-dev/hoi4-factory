@@ -64,6 +64,8 @@ For a 3D unit, one command makes the model to turn, the large picture and the ma
 
 `scripts/py.sh scripts/results-panel/unit_model.py <folder with the .mesh and .anim files> <project folder>/results/<id> --kit <the kit's .tools/3d_pipeline>`
 
+For something that flies, add `--air <scale of its entity> --beside <.mesh of a game aircraft> <scale of that entity>`. The map-size picture then shows both at their true size.
+
 ### 2. Run the one command
 
 `scripts/py.sh scripts/results_panel.py .work/results-panels/<project>`

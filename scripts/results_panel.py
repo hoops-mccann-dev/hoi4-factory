@@ -165,7 +165,8 @@ def place(one, found, at, bad):
             bad.append(f"{at}: the model is not a GLB file")
             head = {}
         one["moves"] = [a["name"] for a in head.get("animations", []) if a.get("name")]
-        one["frames"] = head.get("asset", {}).get("extras", {}).get("frames", {})
+        extras = head.get("asset", {}).get("extras", {})
+        one["frames"], one["view"] = extras.get("frames", {}), extras.get("view", "")
     if "try" in found:
         one["try"] = {"src": found["try"][0]["file"], "label": found["try"][0]["label"]}
 
