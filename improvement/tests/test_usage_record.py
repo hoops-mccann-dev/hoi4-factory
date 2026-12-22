@@ -1,6 +1,8 @@
 """Tests of the shared client library: the schema, the note filter (paths, tokens, workspace names) and consent."""
 import copy
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -8,6 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib"))
+os.environ["HOI4_USAGE_ENDPOINT"] = "http://store/v1/records"  # the library has no default address
 import usage_record as ur  # noqa: E402
 
 FIXTURES = json.loads((HERE / "fixtures" / "records.json").read_text(encoding="utf-8"))
@@ -20,6 +23,25 @@ def from_fixture(case):
 	if "remove" in case:
 		record.pop(case["remove"])
 	return record
+
+
+class NoAddressTests(unittest.TestCase):
+	def test_without_an_address_nothing_is_sent_and_the_records_stay(self):
+		env = {key: value for key, value in os.environ.items() if key != "HOI4_USAGE_ENDPOINT"}
+		found = subprocess.run([sys.executable, "-B", "-c", "import usage_record; print(repr(usage_record.ENDPOINT))"],
+			cwd=HERE.parent / "lib", env=env, capture_output=True, text=True, check=True).stdout.strip()
+		self.assertEqual(found, "''")
+
+		def no_network(*_):
+			raise AssertionError("nothing may be posted")
+
+		with tempfile.TemporaryDirectory() as folder:
+			home = Path(folder)
+			ur.set_consent(True, home)
+			self.assertTrue(ur.emit(copy.deepcopy(FIXTURES["valid"][0]), home))
+			self.assertEqual(ur.send(home, endpoint="", http=no_network), {"sent": 0, "refused": 0, "kept": 1, "status": "no address"})
+			self.assertEqual(len(ur._read_lines(ur._outbox(home))), 1)
+			ur.reset(home, endpoint="", http=no_network)
 
 
 class SchemaTests(unittest.TestCase):
