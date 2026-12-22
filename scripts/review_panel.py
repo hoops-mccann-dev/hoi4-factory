@@ -333,13 +333,13 @@ def main():
     data = result["data"]
     count = sum(len(s["items"]) for s in data["sections"])
     print(f'OK: "{data["title"]}", {len(data["sections"])} sections, {count} items, {len(result["files"]) - 1} pictures or sounds. Panel code {data["code"]}.')
-    if result["inline"]:
-        print(f"\nIn the chat: read {result['inline'].as_posix()} and send its whole text, unchanged, as widget_code of show_widget.")
-    else:
-        print("\nIt has pictures or sounds, so it is shown as a page, not in the chat.")
-    print("\nAs a private page (phone, pictures, sounds): call publish_files of the claude-artifacts server with")
+    print("\nShow the page and give him its link: call publish_files of the claude-artifacts server with")
     print(json.dumps({"title": data["title"], "icon": "checklist",
                       "files": [{"as": name, "path": str(file)} for name, file in result["files"]]}, ensure_ascii=False, indent=1))
+    if result["inline"]:
+        print(f"\nInside the chat, only while he sits at it: read {result['inline'].as_posix()} and send its whole text, unchanged, as widget_code of show_widget.")
+    else:
+        print("\nIt has pictures or sounds, so there is no version for inside the chat.")
     return 0
 
 

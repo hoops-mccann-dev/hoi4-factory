@@ -2,6 +2,10 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.138, 2026-12-22, Review panel: the link comes first
+
+- `review-panel` skill and command: the private page with a link is the first choice. The version inside the chat is only for a reader who sits at that chat, because it can start folded and then goes unseen.
+
 ## 0.2.137, 2026-12-22, Review panel: sounds
 
 - `review-panel` skill and panel: an item can hold sounds with a play button, one playing at a time, and `accept` renames the button that accepts everything where nobody can honestly recommend.

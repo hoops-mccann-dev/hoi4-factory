@@ -69,8 +69,8 @@ If it names faults, correct the item file and run it again. It writes the folder
 
 ### 3. Show it
 
-- **In the chat**, when it has no pictures or sounds. Call `mcp__visualize__read_me` once, read `out/inline.html` and pass its whole text unchanged as `widget_code` to `mcp__visualize__show_widget`. His button puts the answers in his message box, and he sends them.
-- **As a private page**, for pictures, sounds or his phone. Call `publish_files` of the `claude-artifacts` server with the printed arguments and give him the link. There he presses "Copy my answers", pastes them in the chat and sends them.
+- **First choice, a private page with a link.** Call `publish_files` of the `claude-artifacts` server with the printed arguments and write the link in the chat. It works on the PC and the phone, and with pictures and sounds. He presses "Copy my answers", pastes them in the chat and sends them.
+- **Inside the chat, only while he sits at that chat** and the panel has no pictures or sounds. Call `mcp__visualize__read_me` once, read `out/inline.html` and pass its whole text unchanged as `widget_code` to `mcp__visualize__show_widget`. His button puts the answers in his message box, and he sends them. The panel can start folded there, so he may not see it: write one line that says to open it, and give the link as well.
 
 The panel keeps his marks in that browser until the item file changes. Marks on the PC do not appear on the phone.
 
