@@ -35,15 +35,15 @@
     {
       "name": "capture-engineering-lessons",
       "source": "docs/07-developer-workflow/skill-workflows/capture-engineering-lessons/BODY.md",
-      "body_sha256": "55f3e49df6cfe960252a3dc6c68774e0154a5b5596ac5aef36b93d363b5efd3c",
+      "body_sha256": "bc52b4837a377b17a83e8aec18061b5314c82d2ba4b8eab401ded3d6831038ce",
       "generated": [
         {
           "path": ".claude/skills/capture-engineering-lessons/SKILL.md",
-          "sha256": "60eb6489a7186de2553625a0f498973630e3a728ffc7b24481e1cb794691626d"
+          "sha256": "7586505dcb9d2273eb860a06a6bfdd4541d9cb4c8203f20cfe110861a6811d4c"
         },
         {
           "path": ".codex/skills/capture-engineering-lessons/SKILL.md",
-          "sha256": "60eb6489a7186de2553625a0f498973630e3a728ffc7b24481e1cb794691626d"
+          "sha256": "7586505dcb9d2273eb860a06a6bfdd4541d9cb4c8203f20cfe110861a6811d4c"
         },
         {
           "path": ".codex/skills/capture-engineering-lessons/agents/openai.yaml",
@@ -51,7 +51,7 @@
         },
         {
           "path": ".agents/skills/capture-engineering-lessons/SKILL.md",
-          "sha256": "60eb6489a7186de2553625a0f498973630e3a728ffc7b24481e1cb794691626d"
+          "sha256": "7586505dcb9d2273eb860a06a6bfdd4541d9cb4c8203f20cfe110861a6811d4c"
         },
         {
           "path": ".agents/skills/capture-engineering-lessons/agents/openai.yaml",
@@ -62,15 +62,15 @@
     {
       "name": "coordinate-sessions",
       "source": "docs/07-developer-workflow/skill-workflows/coordinate-sessions/BODY.md",
-      "body_sha256": "aa69184002a29c062d54a6b7a62c983931a822e47475667d7a9f14c91557a577",
+      "body_sha256": "cc17b71e1bc0409dd24b1f0e571e998f92cb521f16ca293d6f40fd43d286aa08",
       "generated": [
         {
           "path": ".claude/skills/coordinate-sessions/SKILL.md",
-          "sha256": "9d8cc22b6313b5e68321f59a5b8e2afd944d8fcee731d8c141532a941df39a97"
+          "sha256": "59be6df72356962413150db65edd1d82bde10c6e55759babe573776031f44f06"
         },
         {
           "path": ".codex/skills/coordinate-sessions/SKILL.md",
-          "sha256": "e049f5980654e90d38c1e7ea739a43f75937be3abec7705ffe0d18ecc76889e2"
+          "sha256": "a0c8d76626d02ffa094f13309c504e1ba7a05bf525fd4e560469d899202696f2"
         },
         {
           "path": ".codex/skills/coordinate-sessions/agents/openai.yaml",
@@ -78,7 +78,7 @@
         },
         {
           "path": ".agents/skills/coordinate-sessions/SKILL.md",
-          "sha256": "e049f5980654e90d38c1e7ea739a43f75937be3abec7705ffe0d18ecc76889e2"
+          "sha256": "a0c8d76626d02ffa094f13309c504e1ba7a05bf525fd4e560469d899202696f2"
         },
         {
           "path": ".agents/skills/coordinate-sessions/agents/openai.yaml",
@@ -89,15 +89,15 @@
     {
       "name": "delegate-parallel-work",
       "source": "docs/07-developer-workflow/skill-workflows/delegate-parallel-work/BODY.md",
-      "body_sha256": "8edd9d5e1dffcd0fb587c1eedc2fbc271c51968a9898aa5942106a8962e8bedb",
+      "body_sha256": "6b2efe68bf284ef9c0e014d101df6c774224e77446703397cfe8574cfe89409c",
       "generated": [
         {
           "path": ".claude/skills/delegate-parallel-work/SKILL.md",
-          "sha256": "3a8c8e5bc700bfda95f88ef757f7cd79290af922385e767588e3d25e96048fbd"
+          "sha256": "b59913fbe46ff8583571f5fa2e47469534a4c7cfb2189e9ecebc8b6e6a1da372"
         },
         {
           "path": ".codex/skills/delegate-parallel-work/SKILL.md",
-          "sha256": "3a8c8e5bc700bfda95f88ef757f7cd79290af922385e767588e3d25e96048fbd"
+          "sha256": "b59913fbe46ff8583571f5fa2e47469534a4c7cfb2189e9ecebc8b6e6a1da372"
         },
         {
           "path": ".codex/skills/delegate-parallel-work/agents/openai.yaml",
@@ -105,7 +105,7 @@
         },
         {
           "path": ".agents/skills/delegate-parallel-work/SKILL.md",
-          "sha256": "3a8c8e5bc700bfda95f88ef757f7cd79290af922385e767588e3d25e96048fbd"
+          "sha256": "b59913fbe46ff8583571f5fa2e47469534a4c7cfb2189e9ecebc8b6e6a1da372"
         },
         {
           "path": ".agents/skills/delegate-parallel-work/agents/openai.yaml",
@@ -116,15 +116,15 @@
     {
       "name": "prepare-promotion-release",
       "source": "docs/07-developer-workflow/skill-workflows/prepare-promotion-release/BODY.md",
-      "body_sha256": "edfd63da6328e9b869cdbac257f7bfd200e19807258cb965f017bcd66566ffd9",
+      "body_sha256": "7c1206039d32243537a922df24d2f5817cb44ab71b3412558730fdba37a7582d",
       "generated": [
         {
           "path": ".claude/skills/prepare-promotion-release/SKILL.md",
-          "sha256": "9b33c0e874819648b217ba276a184cd3a62d7b6fc723643ab70ca4178ea3b712"
+          "sha256": "563aff4bb3d2f6b2542408d327deb6515db109e41be521db70c369d9390fa460"
         },
         {
           "path": ".codex/skills/prepare-promotion-release/SKILL.md",
-          "sha256": "9b33c0e874819648b217ba276a184cd3a62d7b6fc723643ab70ca4178ea3b712"
+          "sha256": "563aff4bb3d2f6b2542408d327deb6515db109e41be521db70c369d9390fa460"
         },
         {
           "path": ".codex/skills/prepare-promotion-release/agents/openai.yaml",
@@ -132,7 +132,7 @@
         },
         {
           "path": ".agents/skills/prepare-promotion-release/SKILL.md",
-          "sha256": "9b33c0e874819648b217ba276a184cd3a62d7b6fc723643ab70ca4178ea3b712"
+          "sha256": "563aff4bb3d2f6b2542408d327deb6515db109e41be521db70c369d9390fa460"
         },
         {
           "path": ".agents/skills/prepare-promotion-release/agents/openai.yaml",
@@ -278,15 +278,15 @@
     {
       "name": "validate-stage",
       "source": "docs/07-developer-workflow/skill-workflows/validate-stage/BODY.md",
-      "body_sha256": "604aac3bc165d19aab1aeb3708aabc5b2559a045e06fedfd01cf8cc8fecd54c7",
+      "body_sha256": "09d01f134f6285774f8b4b1a3feaa8e4262b417c48d2ef2999d7e8ed6b5bbcd0",
       "generated": [
         {
           "path": ".claude/skills/validate-stage/SKILL.md",
-          "sha256": "826c233d0bf7f010db4056bcd414183740e51253b8f9a229b7b30aff1ea59c90"
+          "sha256": "d9f1140dbb7edf286600d307e43ff6d82b2cbdd495da23e9c145003098729591"
         },
         {
           "path": ".codex/skills/validate-stage/SKILL.md",
-          "sha256": "826c233d0bf7f010db4056bcd414183740e51253b8f9a229b7b30aff1ea59c90"
+          "sha256": "d9f1140dbb7edf286600d307e43ff6d82b2cbdd495da23e9c145003098729591"
         },
         {
           "path": ".codex/skills/validate-stage/agents/openai.yaml",
@@ -294,7 +294,7 @@
         },
         {
           "path": ".agents/skills/validate-stage/SKILL.md",
-          "sha256": "826c233d0bf7f010db4056bcd414183740e51253b8f9a229b7b30aff1ea59c90"
+          "sha256": "d9f1140dbb7edf286600d307e43ff6d82b2cbdd495da23e9c145003098729591"
         },
         {
           "path": ".agents/skills/validate-stage/agents/openai.yaml",

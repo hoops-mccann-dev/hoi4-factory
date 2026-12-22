@@ -24,12 +24,14 @@ Restrained, modern and legible over busy footage: one typeface family, a small c
 
 ## Footage
 
-- Real footage only, never a constructed or staged result. Write a shoot list before filming: every claimed capability gets a short real capture (what is on screen, the exact prompt or calls, the length, the line it supports).
+- Evidence, test results and anything shown to the maintainer as the state of the work are real. A trailer may also show the idealized experience: the best angle, a successful run, or a staged or conceptual sequence of the intended behaviour, so unfinished content does not make it wait (D-244).
+- Record a shot once, when its content is ready (D-243). The shot list names for every shot the content, the lane that owns it and the signal that marks it ready. Until then work on the storyboard, music, transitions, titles and sound, and assemble no cut on stand-in footage.
+- Write a shoot list before filming: every claimed capability gets a short real capture (what is on screen, the exact prompt or calls, the length, the line it supports).
 - Capture the app and its sound in one file, with a clock file that maps recording time to the action log.
 - 3D models appear only where the maintainer accepted the model and the clip. They are shown in in-game footage. Earlier in-game captures of accepted models may be reused even when the model's files changed since, so new and older accepted models appear together.
 - In-game footage shows each unit's particle effects (fire, smoke, muzzle flashes, glows) and its in-game sound. A capture without them is redone, not shown. The video's own sound design (hits, whooshes, impacts on the cuts) sits on top, under the music.
 - A check or tool result shown on screen is the real current output. Never show a pass for a unit that fails the current check.
-- Game captures follow the game rules in CLAUDE.md (the D-33 windows or the isolated WSL copy) and each mod's own CLAUDE.md or AGENTS.md.
+- Game captures follow the [game runs](GAME-RUNS.md) page and each mod's own CLAUDE.md or AGENTS.md.
 
 ## Text and provider wording
 
@@ -54,6 +56,8 @@ The maintainer's Gemini voice for Act 2 and narrated cuts, from his own key in a
 - The final video and every deliverable go in the maintainer's video library, in their own clearly named folder that follows the library's `Start here.md` and `Video index.md`. Add a row to both. Working files stay in the library's working-files area.
 - The maintainer approves the music first, then the cuts. The coordinator posts the final render in the maintainer's chat. The maintainer publishes, and agents upload and post nothing (R-12).
 - After delivery, delete the video's own stale material (old revisions, unused renders and plates, scratch stages). List anything else that looks stale, with sizes, for the maintainer, and delete none of it.
+- Review a video as motion, not only in stills (D-250). Give the fresh reviewer consecutive full-rate frames of every animated title, interface move and cut on a beat, and measure that each text layer follows its curve from frame to frame. Judge a trailer as a whole beside a professional product launch trailer: the energy of its opening, an edit driven by the music, variety, and no row of presentation cards.
+- The maintainer picks a narration voice from samples of one short excerpt before a full narration is made.
 - Before anything reaches the maintainer, look at every scene at full size yourself, then have a fresh-context reviewer check it (D-144).
 
 ## Lessons from the 3D workflow trailer (2026-11-29)

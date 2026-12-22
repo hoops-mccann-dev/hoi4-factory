@@ -13,7 +13,7 @@ Use this workflow when a stage splits into independent packets that subagents ca
 5. Run independent agents in parallel in the background. Send corrections with SendMessage as soon as scope changes, such as a maintainer decision that removes a feature. Never poll their transcripts.
 6. When an agent reports, review before merging: list files changed outside its owned paths (`git diff --name-only main...<branch>`), read the summary critically, and re-run its key tests yourself on the merged tree.
 7. Merge into main right away. Resolve `Cargo.toml` conflicts by unioning `members` and workspace dependencies, take one side of `Cargo.lock` and let `cargo build` regenerate it. Build the whole workspace, run the affected tests, commit, then remove the worktree and delete the branch. Never remove a worktree with uncommitted changes. The shared build cache keeps per-worktree copies of every crate, so prune entries in `target/debug/{deps,build,incremental}` older than two hours once a few worktrees are gone, and check free space with `df -h .` from the repository root.
-8. Save report text the agent returned into the evidence folder, and record lessons the round taught in CLAUDE.md or a skill.
+8. Save report text the agent returned into the evidence folder, and record lessons the round taught in the skill or page of that work.
 
 ## Outputs and evidence
 

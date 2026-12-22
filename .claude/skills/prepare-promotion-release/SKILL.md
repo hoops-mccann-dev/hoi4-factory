@@ -21,7 +21,7 @@ Use this workflow when the maintainer says a tool, or the whole modder workflow,
 
    Check every link. Land the changes as ordinary pull requests and merge them on green checks.
 4. **macOS.** When the maintainer has run the [macOS checks prompt](../../../docs/06-agent-handoffs/GOAL-MACOS-CHECKS.md) (D-47), link its results. Otherwise name the macOS limits in the docs and tell the maintainer the prompt is still waiting.
-5. **Video.** When the promotion uses a video, an agent drafts it from real captures under D-49 and follows the [trailer and video standard](../../../docs/07-developer-workflow/VIDEO-STANDARD.md) for structure, music approval, footage, wording, deliverables and delivery. The visual review rules in CLAUDE.md apply before the maintainer sees it. A new answer from the maintainer on any video question goes into that standard in the same session.
+5. **Video.** When the promotion uses a video, an agent drafts it from real captures under D-49 and follows the [trailer and video standard](../../../docs/07-developer-workflow/VIDEO-STANDARD.md) for structure, music approval, footage, wording, deliverables and delivery. The visual review of [validate-stage](../../../docs/07-developer-workflow/skill-workflows/validate-stage/BODY.md) applies before the maintainer sees it. A new answer from the maintainer on any video question goes into that standard in the same session.
 6. **Hand over.** Give the maintainer one short list: the released versions with links, the cleaned pages, the video draft and anything left open.
 
 ## Outputs and evidence

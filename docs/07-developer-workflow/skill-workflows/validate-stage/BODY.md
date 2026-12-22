@@ -18,12 +18,21 @@ Read this before you answer that any fix or feature is done, in any lane and any
 
 Answer one question in the report: which public tool, skill or check got this? A lesson from one project reaches the others only that way. The coordinator samples one finished item per lane at each check-in (D-355). A missing item is named as not done, with the reason. The stage review below adds the acceptance rows and evidence of an authorized stage.
 
+## Visual work
+
+Images, 3D models, animations and interfaces are done only after someone has looked at them. Videos also follow the [video standard](../../VIDEO-STANDARD.md).
+
+1. Render every output at the size the player or viewer sees and in close-up. Compare it with the accepted references and with a shipped example of the same kind at the same size, and list every way it is worse. A renderer's limit counts as a fault: render truthfully or show a real capture.
+2. Fix what you see, then give only the images and the quality bar to a fresh reviewer and ask for every defect. The agent that made a thing never grades it, and passed numeric checks are not a verdict.
+3. A claim that visual work is ready carries its renders, old beside new. Whoever relays it opens them first. No known fault reaches the maintainer, with or without a caption that explains it (D-144).
+4. When a result fails, list the alternatives before the next attempt, the features of the generator or tool itself first. After a second fix of the same kind, try the alternatives side by side on one subject with criteria written first, and let a fresh reviewer rank them (D-262).
+
 ## Procedure
 
 1. Reconfirm the stage scope, selected release surface and actual acceptance criteria. Check that claimed dependency evidence belongs to the current input revision or a documented compatible baseline.
 2. Inspect the diff and resulting artifacts. Map each relevant requirement to an output, registration or consumer where applicable, observed behavior and evidence. Counts, filenames or a generated success message alone are insufficient.
 3. Distinguish static parsing, semantic validation, preview rendering, tool execution, game observation, user approval and licensing review. Record exactly which kind exists. Never translate one kind into another.
-4. Run the required meaningful checks available in the environment. Include normal behavior, critical failures and recovery cases from the stage packet. Record command, version, input snapshot, exit result, artifacts, coverage and limitations as C-05 evidence.
+4. Run the required meaningful checks available in the environment. Include normal behavior, critical failures and recovery cases from the stage packet. A step reported as optional, skipped or not run is not a pass, and in CI a check that cannot run a required step exits non-zero. Record command, version, input snapshot, exit result, artifacts, coverage and limitations as C-05 evidence.
 5. Check provenance, permissions and rollback. If a tool timed out after an effect may have occurred, inspect its receipt and reconcile before retry. Verify changed files preserve unrelated user edits and approved semantics.
 6. For guidance/config changes, run the skill drift checker, real JSON/TOML parsing, relevant trigger fixtures and documented key checks. Clearly separate static fixture validation from an actual client/model trial.
 7. Assign each acceptance row pass, fail, unavailable or not applicable with a reason and evidence reference. A required unavailable check prevents a full completion claim unless the stage explicitly permits a narrower result and the authorized owner accepts that scope.
