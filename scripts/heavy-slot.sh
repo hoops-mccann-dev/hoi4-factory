@@ -321,11 +321,11 @@ $sf
 }
 
 cmd=${1:-}
-# A taken job runs at BelowNormal priority (Windows only), so the maintainer's Chrome and the Claude app get the CPU first.
-# The caller shell and everything below it are lowered, and children it starts later inherit the class. HEAVY_LOWER_CMD
-# replaces the command (tests), HEAVY_NO_LOWER=1 turns it off.
+# A taken job runs at normal priority. Lowering it (19 Dec 2026) starved every slot job while many small shells outside the
+# pool filled the processor (22 Dec 2026). HEAVY_LOWER=1 lowers the caller's tree to BelowNormal for one take (Windows only),
+# for a job that may wait. HEAVY_LOWER_CMD replaces the command (tests).
 lower_prio() {
-  [ -n "${HEAVY_NO_LOWER:-}" ] && return 0
+  [ "${HEAVY_LOWER:-}" = 1 ] || return 0
   op=${HEAVY_OWNER_PID:-$PPID}
   if [ -n "${HEAVY_LOWER_CMD:-}" ]; then $HEAVY_LOWER_CMD "$op"; return 0; fi
   case "$uname_s" in MINGW*|MSYS*|CYGWIN*) ;; *) return 0 ;; esac
