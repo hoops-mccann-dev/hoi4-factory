@@ -26,7 +26,10 @@ jobs:
         with:
           python-version: "3.13"
       - name: Test the loop
-        run: python -m unittest improvement/tests/test_loop.py improvement/tests/test_usage_record.py
+        # Two commands: the second file sets the store address before it loads the library, which the first loads without one.
+        run: |
+          python -m unittest improvement/tests/test_loop.py
+          python -m unittest improvement/tests/test_usage_record.py
       - name: Check the setup
         id: ready
         env:
