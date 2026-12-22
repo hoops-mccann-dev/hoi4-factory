@@ -321,12 +321,12 @@ $sf
 }
 
 cmd=${1:-}
-# A take sets the caller's tree to Normal priority (Windows only), because the Claude app starts background commands at
-# BelowNormal, where a slot job starves while many small shells outside the pool fill the processor (22 Dec 2026).
-# HEAVY_LOWER=1 sets BelowNormal instead, for a job that may wait. HEAVY_LOWER_CMD replaces the command (tests).
+# A take sets the caller's tree to BelowNormal priority (Windows only), the level the Claude app gives background commands, so
+# slot jobs and searches share fairly and the maintainer's own programs come first (22 Dec 2026). Never Idle: an Idle job
+# starves. HEAVY_NORMAL=1 sets Normal for one take. HEAVY_LOWER_CMD replaces the command (tests).
 lower_prio() {
   [ -n "${HEAVY_KEEP_PRIO:-}" ] && return 0
-  cls=Normal; [ "${HEAVY_LOWER:-}" = 1 ] && cls=BelowNormal
+  cls=BelowNormal; [ "${HEAVY_NORMAL:-}" = 1 ] && cls=Normal
   op=${HEAVY_OWNER_PID:-$PPID}
   if [ -n "${HEAVY_LOWER_CMD:-}" ]; then $HEAVY_LOWER_CMD "$op" "$cls"; return 0; fi
   case "$uname_s" in MINGW*|MSYS*|CYGWIN*) ;; *) return 0 ;; esac
