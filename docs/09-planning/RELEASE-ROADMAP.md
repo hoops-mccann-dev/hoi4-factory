@@ -92,7 +92,7 @@ The agentic video workflow (D-203) serves these five first. Its rendering base s
 - The kit package pins the tool releases, and Setup installs the kit. Order of a release: tools, then the kit package, then Setup (D-40).
 - The app is now called HOI4 Agentic Setup. The rename ([D-321](../decisions/setup.md#d-321)) replaced D-227 (keep the name HOI4 Mod Setup) and changed only user-facing text: the repository, release file names and ids keep `HOI4-Mod-Setup`.
 - The weapon checks in the kit are needed by ZIN's armed units, the 3D trailer and the sample units.
-- In-game proof depends on Live Tools and on the Linux copy of the game while the Windows game runs only in the night window (D-280).
+- In-game proof depends on Live Tools and on the Linux copy of the game while the Windows game runs only on the maintainer's word that the PC is free (D-411).
 - Harness compatibility and context measurements both need a fresh install made by Setup, so they depend on the kit package and manifest being right.
 - Footage for any video is captured from verified builds, after the name and the interface changes that would show in it.
 
@@ -103,7 +103,7 @@ The agentic video workflow (D-203) serves these five first. Its rendering base s
 - His Tripo sign-in when the rehearsal reaches the 3D step ([D-265](../decisions/operations.md#d-265)).
 - His yes to the Live Tools treatment.
 - The Mac for the macOS install checklist.
-- Windows availability: the Windows game runs in the night window (D-280), and Setup is never started on the Windows machine (D-220).
+- Windows availability: the Windows game runs only on the maintainer's word that the PC is free (D-411), and Setup is never started on the Windows machine (D-220).
 
 ## Scope classes
 

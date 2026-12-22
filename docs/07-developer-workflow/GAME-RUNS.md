@@ -4,12 +4,12 @@ Read this before you start Hearts of Iron IV, plan a check in the game, or open 
 
 ## Windows game
 
-- It may start any night from 00:00 to 06:00 local, while the maintainer is not using the PC (D-33, D-280). He can cancel any night.
-- At any other hour it starts only after he says in chat that the PC is free, or after the Mac Live Tools coordinator relays his "PC is yours" (D-165, D-169). No other session's word counts. "PC is mine" from anyone stops the game.
+- It starts only after the maintainer says in chat that the PC is free, or after the Mac Live Tools coordinator relays his "PC is yours" (D-411, D-165, D-169). No other session's word counts. "PC is mine" from anyone stops the game.
+- There are no night runs, and nobody asks him about nights.
 - One runner session starts it, one instance at a time, through HOI4 Live Tools and the launch checks of the machine's Live Tools setup. The coordinator names the runner. Without one, the first session that needs a check takes the role and logs it in `.work/overnight-summary.md`. Every other agent sends its checks to that runner.
 - A launch takes `scripts/heavy-slot.sh take --exclusive` (see [heavy jobs](HEAVY-JOBS.md)).
-- No launch after 06:00. The game is closed and the files are restored by 06:15.
-- ZIN is loaded on Windows only for its Live Tools test, in this night window (D-151).
+- When the run ends, the game is closed and the files are restored.
+- ZIN is loaded on Windows only for its Live Tools test (D-151).
 - The HOI4 Performance Accelerator may be run for game tests (D-379).
 
 ## Isolated WSL Linux copy

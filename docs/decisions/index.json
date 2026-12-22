@@ -416,6 +416,29 @@
       ]
     },
     {
+      "id": "D-411",
+      "ids": [
+        "D-411"
+      ],
+      "label": "D-411",
+      "file": "operations.md",
+      "group": "Game launches",
+      "since": "2026-12-22",
+      "status": "in force",
+      "topics": [
+        "game-launches",
+        "sessions",
+        "machines"
+      ],
+      "rule": "No night runs of the Windows game and no night work, and nobody asks about nights again. The Windows game starts only after the maintainer's own word in chat that the PC is free, or that word relayed by the Mac Live Tools coordinator, through the one named runner and HOI4 Live Tools. \"PC is mine\" from anyone stops it.",
+      "entry": "operations.md#d-411",
+      "replaces": [
+        "D-280",
+        "D-373"
+      ],
+      "amended_by": []
+    },
+    {
       "id": "D-33",
       "ids": [
         "D-33"
@@ -429,7 +452,7 @@
         "game-launches",
         "machines"
       ],
-      "rule": "Standing launch rule. The Windows game may run any night from 00:00 to 06:00 local through one runner session using HOI4 Live Tools, and the isolated WSL Linux copy any time. One instance at a time. Each mod's own rules still apply.",
+      "rule": "Standing launch rule for the isolated WSL Linux copy: any time, one instance at a time, through one runner session. Each mod's own rules still apply. For the Windows game D-411 holds.",
       "entry": "operations.md#d-33",
       "replaces": [],
       "amended_by": []
@@ -721,7 +744,7 @@
         "tripo",
         "zin"
       ],
-      "rule": "ZIN may be loaded in the Windows game for its Live Tools test, only in the night window of D-33, one game at a time. Agents export nothing in Tripo by hand for him: a frozen page is fixed in the automation.",
+      "rule": "ZIN may be loaded in the Windows game for its Live Tools test, only while the PC is free under D-411, one game at a time. Agents export nothing in Tripo by hand for him: a frozen page is fixed in the automation.",
       "entry": "operations.md#d-151",
       "replaces": [],
       "amended_by": []
@@ -820,7 +843,7 @@
         "sessions",
         "machines"
       ],
-      "rule": "The Windows game may also run outside D-33's night window when the maintainer himself says in chat that the PC is free, one instance, through the runner, with D-33's backup and restore rules. A relayed claim from another session does not count.",
+      "rule": "The Windows game runs when the maintainer himself says in chat that the PC is free, one instance, through the runner, with D-33's backup and restore rules. A relayed claim from another session does not count.",
       "entry": "operations.md#d-165",
       "replaces": [],
       "amended_by": []
@@ -2290,28 +2313,6 @@
       "rule": "The 3D lanes may drive Tripo in the maintainer's Chrome at any time, also while he works at the PC.",
       "entry": "operations.md#d-279",
       "replaces": [],
-      "amended_by": []
-    },
-    {
-      "id": "D-280",
-      "ids": [
-        "D-280"
-      ],
-      "label": "D-280",
-      "file": "operations.md",
-      "group": "Sessions and coordination",
-      "since": "2026-12-06",
-      "status": "in force",
-      "topics": [
-        "game-launches",
-        "sessions",
-        "machines"
-      ],
-      "rule": "The Windows game runs for agents at night again, in the standing window of D-33, from the next cycle.",
-      "entry": "operations.md#d-280",
-      "replaces": [
-        "D-205"
-      ],
       "amended_by": []
     },
     {
@@ -4204,26 +4205,6 @@
       ],
       "rule": "If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island, the pictures of the smaller repositories and 3D ships.",
       "entry": "operations.md#d-372",
-      "replaces": [],
-      "amended_by": []
-    },
-    {
-      "id": "D-373",
-      "ids": [
-        "D-373"
-      ],
-      "label": "D-373",
-      "file": "operations.md",
-      "group": "Issues, machines and outreach",
-      "since": "2026-12-17",
-      "status": "in force",
-      "topics": [
-        "approvals",
-        "game-launches",
-        "machines"
-      ],
-      "rule": "The Windows game runs for the Live Tools 1.5.0 proof on 20, 22 and 23 December from 00:00 to 06:00 without asking again.",
-      "entry": "operations.md#d-373",
       "replaces": [],
       "amended_by": []
     },
@@ -7965,7 +7946,7 @@
         "machines",
         "live-tools"
       ],
-      "rule": "Standing launch rule: the Windows game runs any night 00:00 to 06:00 local through one runner session using Live Tools, one instance at a time. See operations.",
+      "rule": "Standing launch rule for the isolated WSL Linux copy. The Windows game runs only on the maintainer's word that the PC is free (D-411). See operations.",
       "entry": "operations.md#d-33",
       "replaces": [],
       "amended_by": []
@@ -8025,7 +8006,7 @@
         "machines",
         "live-tools"
       ],
-      "rule": "The Windows game may also run outside D-33's night window when the maintainer himself says in chat that the PC is free, one instance, through the runner, with D-33's backup and restore rules. A relayed claim from another session does not count.",
+      "rule": "The Windows game runs when the maintainer himself says in chat that the PC is free, one instance, through the runner, with D-33's backup and restore rules. A relayed claim from another session does not count.",
       "entry": "operations.md#d-165",
       "replaces": [],
       "amended_by": []
@@ -8067,7 +8048,7 @@
         "machines",
         "live-tools"
       ],
-      "rule": "HOI4 Live Tools is back in the coordinator's scope for the Windows and Linux port, so the Windows PC can serve as a second game for unrecorded test legs. The Windows game runs 00:00 to 06:00 after 15 idle minutes, or when the maintainer says \"PC is yours\", stops on \"PC is mine\", and never starts during a Steam download or update.",
+      "rule": "HOI4 Live Tools is back in the coordinator's scope for the Windows and Linux port, so the Windows PC can serve as a second game for unrecorded test legs. The Windows game runs when the maintainer says \"PC is yours\", stops on \"PC is mine\", and never starts during a Steam download or update.",
       "entry": "live-tools.md#d-168",
       "replaces": [],
       "amended_by": []
@@ -11532,6 +11513,42 @@
       "entry": "operations.md#d-347",
       "replaced_by": [
         "D-357"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-280",
+      "ids": [
+        "D-280"
+      ],
+      "label": "D-280",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-411, 2026-12-22: no night runs, the Windows game needs his word that the PC is free",
+      "entry": "operations.md#d-280",
+      "replaced_by": [
+        "D-411"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-373",
+      "ids": [
+        "D-373"
+      ],
+      "label": "D-373",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-411, 2026-12-22: no night runs, the Windows game needs his word that the PC is free",
+      "entry": "operations.md#d-373",
+      "replaced_by": [
+        "D-411"
       ],
       "partial": false
     },

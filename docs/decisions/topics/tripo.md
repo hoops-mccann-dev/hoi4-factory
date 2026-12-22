@@ -35,7 +35,7 @@ The Tripo 3D generation route and its referral link. These are the rules in forc
 | [D-126](../3d.md#d-126) | 2026-11-22 | Each tested per-type Tripo Canvas workflow is shared publicly from the maintainer's account by link, holding no drawing or private picture. |
 | [D-136](../3d.md#d-136) | 2026-11-22 | Every distinct unit type of a mod has its own animations. Only reskins and variants of the same people share them. Never-fitting presets may be tried in Tripo, but never used. |
 | [D-138](../3d.md#d-138) | 2026-11-23 | The dragon is remade in Tripo so its model keeps the reference's long S-shaped neck. |
-| [D-151](../operations.md#d-151) | 2026-11-27 | ZIN may be loaded in the Windows game for its Live Tools test, only in the night window of D-33, one game at a time. Agents export nothing in Tripo by hand for him: a frozen page is fixed in the automation. |
+| [D-151](../operations.md#d-151) | 2026-11-27 | ZIN may be loaded in the Windows game for its Live Tools test, only while the PC is free under D-411, one game at a time. Agents export nothing in Tripo by hand for him: a frozen page is fixed in the automation. |
 | [D-161](../3d.md#d-161) | 2026-11-27 | On the night of 27 to 28 November, the coordinator may approve up to 1,500 Tripo credits beyond the lanes' own caps, in total, logging each approval. |
 | [D-164](../3d.md#d-164) | 2026-11-28 | The devil stays a giant on the map even where the designer frame crops him, and his lane may spend up to 50 more Tripo credits on one new strike clip. |
 | [D-172](../3d.md#d-172) | 2026-11-28 | Meshy is no longer really used, so an order tied to the 5 December Meshy reset does not hold back Tripo or Blender work on big creatures. That work runs within the usage pacing (D-166). |
