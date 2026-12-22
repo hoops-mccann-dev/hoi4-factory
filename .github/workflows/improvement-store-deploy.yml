@@ -1,9 +1,15 @@
 name: Deploy the improvement loop store
 
 # Manual only. Creates the D1 database when it is missing, applies its schema, deploys the ingest Worker and stores the
-# read secret in it. Secrets come from the improvement-store environment and never reach the repository or the log.
+# read secret in it. With only_domains it deploys nothing and gives the store and the free assistant's relay their
+# addresses on hoi4factory.app (records. and assistant.), beside the workers.dev ones that installed apps use. Secrets come from the improvement-store environment and never reach the repository or the log.
 on:
   workflow_dispatch:
+    inputs:
+      only_domains:
+        description: Only attach and check records. and assistant.hoi4factory.app, deploy nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +19,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  domains:
+    if: inputs.only_domains
+    runs-on: ubuntu-latest
+    environment: improvement-store
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look up and mask the workers.dev name
+        run: sh deploy/workers/workers-dev.sh
+      - name: Attach the addresses
+        run: sh deploy/workers/attach-domains.sh
+      - name: Compare the old and new addresses
+        env:
+          READ_SECRET: ${{ secrets.READ_SECRET }}
+        run: sh deploy/workers/check-domains.sh
+
   deploy:
+    if: ${{ !inputs.only_domains }}
     runs-on: ubuntu-latest
     environment: improvement-store
     timeout-minutes: 10
@@ -36,6 +63,8 @@ jobs:
             echo "Add CLOUDFLARE_API_TOKEN and READ_SECRET to the improvement-store environment first." >&2
             exit 1
           fi
+      - name: Look up and mask the workers.dev name
+        run: sh deploy/workers/workers-dev.sh
       - name: Create the database when it is missing and apply the schema
         working-directory: improvement/worker
         run: |
@@ -56,8 +85,8 @@ jobs:
         env:
           STORE: ${{ vars.IMPROVEMENT_STORE_URL }}
         run: |
-          store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
-          # A new workers.dev route can take a minute to answer, so retry for up to two minutes.
+          store="${STORE:-https://records.hoi4factory.app/v1/records}"
+          # A new address can take a minute to answer, so retry for up to two minutes.
           seen=""
           attempt=0
           deadline=$((SECONDS + 120))

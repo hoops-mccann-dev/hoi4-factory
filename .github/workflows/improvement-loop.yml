@@ -52,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           STORE: ${{ vars.IMPROVEMENT_STORE_URL }}
         run: |
-          store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
+          store="${STORE:-https://records.hoi4factory.app/v1/records}"
           python improvement/loop/loop.py --store "$store" --state improvement/loop/state.json
       - name: Commit the aggregate state
         if: steps.ready.outputs.ok == 'true'

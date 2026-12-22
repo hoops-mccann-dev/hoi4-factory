@@ -55,7 +55,7 @@
     } else if (os === 'macOS' && (d.macArm || d.macX64)) {
       // Apple silicon is the default, because browsers cannot reliably tell the chip. Intel is the secondary link.
       btn.href = d.macArm || d.macX64;
-      label.textContent = 'Download for Mac (Apple silicon)';
+      label.textContent = d.macArm ? 'Download for Mac (Apple silicon)' : 'Download for Mac (Intel)';
       setAlt(d.macArm && d.macX64 ? 'Intel Mac?' : '', d.macArm && d.macX64 ? d.macX64 : '', 'Get the Intel build.');
     }
   }
