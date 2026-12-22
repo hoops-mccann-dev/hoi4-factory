@@ -77,7 +77,7 @@ def result(file, raw, states, bad):
     check.bad = bad
     if not isinstance(raw, dict):
         raise Problems([f"{at}: is not an object"])
-    check.unknown(raw, {"group", "name", "text", "state", "finished", "reviewed", "views", "count", "link"}, at)
+    check.unknown(raw, {"group", "name", "text", "state", "finished", "reviewed", "views", "count", "link", "repair"}, at)
     one = facts(file.stem, raw, at, check)
     state = check.text(raw, "state", at, bool(states))
     if states and state:
@@ -121,6 +121,8 @@ def facts(name, raw, at, check):
         if not re.match(r"https?://", link):
             bad.append(f'{at}: "link" is a web address')
         one["link"] = link
+    if repair := check.text(raw, "repair", at):
+        one["repair"] = repair
     return one
 
 
@@ -255,6 +257,7 @@ def build(folder):
     data["code"] = fingerprint(data)
     numbers(folder, data["items"])
     data["items"].reverse()  # the newest first
+    data["items"].sort(key=lambda i: "repair" in i)  # what is under repair last
     out = folder / "out"
     out.mkdir(exist_ok=True)
     files = Files(out)

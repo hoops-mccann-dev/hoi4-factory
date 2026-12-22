@@ -161,7 +161,7 @@
     function item(it) {
       const r = el("article", "sp-item", null, { "aria-label": it.name });
       r.append(el("h2", "", it.name), el("p", "", it.text));
-      r.append(el("p", "sp-state", ["Number " + it.number, day(it.finished), it.count ? "shows a part of " + it.count + " in this style" : ""].filter(Boolean).join(", ") + "." + (it.state ? " " + it.state : "")));
+      r.append(el("p", "sp-state", ["Number " + it.number, day(it.finished), it.count ? "shows a part of " + it.count + " in this style" : ""].filter(Boolean).join(", ") + "." + (it.repair || it.state ? " " + (it.repair || it.state) : "")));
       const list = [...it.row.filter(p => !p.video), ...it.icon, ...it.sheet];
       const look = p => pictures(it, list, list.indexOf(p));
       const figure = p => {

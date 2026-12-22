@@ -102,6 +102,10 @@ class Case(unittest.TestCase):
         self.assertEqual({k: v for k, v in after.items() if k != "early"}, {k: v for k, v in before.items() if k != "face"})
         self.assertEqual(after["early"], 6)
 
+    def test_what_is_under_repair_stands_last(self):
+        self.good["single"]["repair"] = "Being repaired: the frame."
+        self.assertEqual([i["id"] for i in self.made()[1]["data"]["items"]], ["window", "set", "face", "unit", "single"])
+
     def test_an_update_sends_only_what_changed(self):
         _, built = self.made()
         call, send, _ = m.next_call(self.dir, built["data"], built["files"])

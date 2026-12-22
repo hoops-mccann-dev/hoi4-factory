@@ -4,7 +4,7 @@
 
 Use this when a lane has finished visual work and reports it: 3D models, portraits, a small icon set, an interface window, event pictures, flags, maps, a website or a video. Each project has one panel on one link. Every finished result is added to it, never a new page and never one page per picture. It shows and asks nothing. When something has to be decided, use `review-panel` instead.
 
-Only finished work goes in. Somebody else looked at it and passed it, and you looked at it yourself. Work with a known fault stays out until it is repaired. You write one small file per result and run one command. Never write or change page code for a panel.
+Only finished work goes in. Somebody else looked at it and passed it, and you looked at it yourself. Work with a known fault stays out until it is repaired. When a fault shows up later, `repair` says so on the page until a new pass. You write one small file per result and run one command. Never write or change page code for a panel.
 
 ## Procedure
 
@@ -30,6 +30,7 @@ The project's folder is `.work/results-panels/<project>/` in the main checkout. 
 | `name`, `text` | What the maintainer would call it, and one plain line on what it is |
 | `state` | A short name from `states` in `project.json`. The page shows its sentence |
 | `finished`, `reviewed` | The day it was finished, and who else passed it on which day |
+| `repair` | One sentence such as "Being repaired: the grip." It replaces the state and moves the result to the end. After the new pass, remove it and show the old picture as `before` beside the new `result` |
 | `count` | How many pieces of this style exist, when a few stand for a family |
 | `link` | The live thing, such as a website |
 
@@ -43,7 +44,7 @@ The project's folder is `.work/results-panels/<project>/` in the main checkout. 
 | `sheet` | A review sheet that opens on a tap |
 | `try` | A working prototype: a web address, or one HTML file that needs no other file |
 
-Typical results: a 3D unit has `reference`, `result`, `real-size`, `model` and six `sheet` views (idle, walk, attack, defend, retreat, death). A portrait has original, restored and final. A window has the target picture as `reference`, the real result, and the prototype as `try`. Two pictures of the same shape get a slider by themselves.
+Typical results: a 3D unit has `reference`, `result`, `real-size`, `model` and `sheet` views: idle, walk, attack, defend, retreat, death, and at the end both hands at rest and in the attack if it carries something. A portrait has original, restored and final. A window has the target picture as `reference`, the real result, and the prototype as `try`. Two pictures of the same shape get a slider by themselves.
 
 A new project needs `project.json` once. For a HOI4 mod:
 
@@ -63,6 +64,8 @@ The state is the truth on the day you show it. A render or an offline check is n
 For a 3D unit, one command makes the model to turn, the large picture and the map-size picture from the unit's game files. It writes `model.glb`, `finished.png` and `map.png`:
 
 `scripts/py.sh scripts/results-panel/unit_model.py <folder with the .mesh and .anim files> <project folder>/results/<id> --kit <the kit's .tools/3d_pipeline>`
+
+For a unit that carries something it also writes `hands-idle.png` and `hands-attack.png`: the right hand above, the left hand below, each from two sides. Look at them and turn the model before you add the unit. Fingers go around the grip and not through it, no hand is torn, the wrist is closed, and nothing floats beside a hand. A unit that fails goes back to its lane.
 
 For something that flies, add `--air <scale of its entity> --beside <.mesh of a game aircraft> <scale of that entity>`. The map-size picture then shows both at their true size.
 

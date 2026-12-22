@@ -4,7 +4,8 @@
 Run: scripts/py.sh scripts/results-panel/unit_model.py <unit folder> <out folder> --kit <the kit's .tools/3d_pipeline>
 The unit folder holds <stem>.mesh, <stem>_diffuse.dds, <stem>_<movement>.anim and, if the unit carries something,
 <stem>_weapon.mesh and <stem>_shield.mesh. --air <entity scale> is for what flies: framed by its wings, without a shadow,
-and with --beside <mesh of a game aircraft> <its entity scale> next to that aircraft in the map picture. Writes model.glb, finished.png and map.png. Needs numpy, scipy and Pillow.
+and with --beside <mesh of a game aircraft> <its entity scale> next to that aircraft in the map picture. Writes model.glb, finished.png and map.png,
+and for a unit that carries something hands-idle.png and hands-attack.png. Needs numpy, scipy and Pillow.
 """
 import argparse
 import io
@@ -275,11 +276,16 @@ def read(tex, place):
             + (tex[(iy + 1) % th, ix % tw] * (1 - rx) + tex[(iy + 1) % th, (ix + 1) % tw] * rx) * ry)
 
 
-def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.945, air=False):
-    """A lit picture with every pixel read from the texture, drawn at twice the size and made smaller."""
-    w, h, k = wide * 2, high * 2, scale * 2
+def look(turn, tilt):
+    """The turn of the world for a reader who looks from this side and height."""
     c, s, ct, st = np.cos(turn), np.sin(turn), np.cos(tilt), np.sin(tilt)
-    view = np.array([[1, 0, 0], [0, ct, -st], [0, st, ct]]) @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    return np.array([[1, 0, 0], [0, ct, -st], [0, st, ct]]) @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+
+
+def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.945, air=False, near=None):
+    """A lit picture with every pixel read from the texture, drawn at twice the size and made smaller. With near, a close view of that point."""
+    w, h, k = wide * 2, high * 2, scale * 2
+    view = look(turn, tilt)
     colour, depth, hit = np.zeros((h, w, 3)), np.full((h, w), -np.inf), np.zeros((h, w), bool)
     low = min(p[0][:, 1].min() for p in parts)
     turned = [(p[0] - [0, low, 0]) @ view.T for p in parts]
@@ -287,12 +293,16 @@ def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.9
     base = h * floor
     if air:  # in the middle of the picture, over no ground
         base = h / 2 + (min(t[:, 1].min() for t in turned) + max(t[:, 1].max() for t in turned)) / 2 * k
+    if near is not None:
+        spot = (near - [0, low, 0]) @ view.T
+        centre, base, air = spot[0], h / 2 + spot[1] * k, True
     key, fill = np.array([-0.45, 0.6, 0.66]), np.array([0.75, 0.15, 0.6])
     for (_, normals, tris, uv, tex), points in zip(parts, turned):
         xy = np.stack([w / 2 + (points[:, 0] - centre) * k, base - points[:, 1] * k], 1)
         n = normals @ view.T
         n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-        for t in tris:
+        corners = xy[tris]
+        for t in tris[((corners.max(1) > 0) & (corners.min(1) < (w, h))).all(1)]:
             found = triangle(xy[t], (depth, points[t, 2]), w, h)
             if not found:
                 continue
@@ -314,6 +324,46 @@ def draw(parts, wide, high, scale, turn=-0.5, tilt=0.1, back=BACKDROP, floor=0.9
     paper *= 1 - 0.38 * (np.asarray(soft).astype(float) / 255)[..., None]
     out = np.where(hit[..., None], colour, paper)
     return Image.fromarray(np.uint8(np.clip(out, 0, 255))).resize((wide, high), Image.LANCZOS)
+
+
+def scatter(points, tris, near, reach):
+    """Points spread over the triangles around a hand, counted from it in hand sizes."""
+    corners = (points[tris] - near) / reach
+    corners = corners[(np.abs(corners.mean(1)) < 8).all(1)]
+    steps = [(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)]
+    return np.einsum("gc,tcd->tgd", np.array(steps) / 6, corners).reshape(-1, 3)
+
+
+def hands(pdx, unit, out):
+    """Both hands close, in rest and in the attack, each from the two sides that show most of it. A bad grip is seen here first."""
+    body = unit["body"]
+    names = [b.split(":")[-1].lower() for b in body.bones]
+    for move, at in (("idle", 0.0), ("attack", 0.5)):
+        if move not in unit["moves"]:
+            continue
+        parts = posed(pdx, unit, move, int(at * (len(unit["moves"][move][1]) - 1)))
+        picture = Image.new("RGB", (1400, 1400), BACKDROP)
+        for row, side in enumerate(("right", "left")):
+            own = (body.weights * (body.joints == names.index(side + "hand"))).sum(1) > 0.5
+            points, normals, tris, uv, _ = parts[0]
+            near, reach = (points[own].min(0) + points[own].max(0)) / 2, np.ptp(points[own], axis=0).max()
+            hand = own[tris].all(1)
+            grains = [scatter(points, tris[hand], near, reach)] + [scatter(p[0], t, near, reach) for p, t in [(parts[0], tris[~hand])] + [(p, p[2]) for p in parts[1:]]]
+            is_hand = np.repeat([True, False], [len(grains[0]), sum(map(len, grains[1:]))])
+            grains = np.vstack(grains)
+
+            def shows(turn, tilt):  # how many of 24 by 24 fields the hand is in front of everything else
+                seen = grains @ look(turn, tilt).T
+                field = np.floor(seen[:, :2] * 12).astype(int) + 12
+                ok = ((field >= 0) & (field < 24)).all(1)
+                place, front = field[ok] @ [1, 24], np.full((2, 576), -np.inf)
+                np.maximum.at(front, (np.where(is_hand[ok], 0, 1), place), seen[ok, 2])
+                return int((front[0] > front[1]).sum())
+            sides = sorted(((shows(a, b), a, b) for a in np.radians(range(0, 360, 30)) for b in (0.1, 0.7)), reverse=True)
+            other = next(s for s in sides if np.cos(s[1] - sides[0][1]) < -0.4)
+            for column, (_, turn, tilt) in enumerate((sides[0], other)):
+                picture.paste(draw(parts, 694, 694, 320 / reach, turn, tilt, near=near), (column * 706, row * 706))
+        picture.save(out / f"hands-{move}.png")
 
 
 def air_pictures(pdx, unit, out, scale, beside):
@@ -367,6 +417,8 @@ def main():
         air_pictures(pdx, unit, args.out, args.air, args.beside and (Path(args.beside[0]), float(args.beside[1])))
     else:
         pictures(pdx, unit, args.out)
+        if len(unit["parts"]) > 1:
+            hands(pdx, unit, args.out)
     print(f"{unit['stem']}: movements {', '.join(unit['moves'])}, model.glb {(args.out / 'model.glb').stat().st_size / 1e6:.1f} MB, finished.png, map.png")
 
 
