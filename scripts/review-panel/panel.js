@@ -26,8 +26,10 @@
     const ref = it => oneLine(it.name) + " [" + it.id + "]";
     for (const s of d.sections) {
       const names = [...new Set(s.items.flatMap(it => it.options.map(o => o.name)))];
-      const lines = [];
-      for (const name of names) {
+      const lines = [], same = s.items.every(it => it.options.length === names.length);
+      // Same options everywhere: grouped by answer. Otherwise one line per item.
+      if (!same) lines.push(...s.items.filter(it => choice(it, m)).map(it => "- " + ref(it) + ": " + oneLine(m.answers[it.id])));
+      else for (const name of names) {
         const hit = s.items.filter(it => m.answers[it.id] === name);
         if (hit.length) lines.push("- " + oneLine(name) + (hit.length > 1 ? " (" + hit.length + ")" : "") + ": " + hit.map(ref).join(", "));
       }
@@ -121,7 +123,9 @@
     const send = button("rp-main", inChat ? "Send my answers" : "Copy my answers", deliver);
     const ft = el("div", "rp-tools");
     end.append(button("rp-link", "Clear all my answers", () => { keep(); m = clean(d, null); gt.value = ""; rows.forEach(r => r.note(false)); changed(); tell2("Cleared.", true); }));
-    end.lastChild.style.justifySelf = "start"; ft.append(send);
+    end.lastChild.style.justifySelf = "start"; const bLow = button("rp-low", "", () => { filter(!openOnly); top.scrollIntoView(); });
+    if (!inChat) ft.append(bLow, el("span", "rp-next", "Then paste them into the chat"));
+    ft.append(send);
     foot.append(sums, ft); host.append(foot);
 
     const box = el("dialog", "rp-box", null, { "aria-label": "Picture" }); host.append(box);
@@ -134,9 +138,10 @@
       if (s.text) t.append(el("p", "", s.text));
       if (s.lost) t.append(el("p", "", "What is lost: " + s.lost));
       t.append(info); head.append(t);
-      if (s.items.length > 1) head.append(button("", "Accept these " + s.items.length, () => bulk(s.items, s.title)));
+      const all = button("", "", () => bulk(s.items, s.title));
+      if (s.items.length > 1) head.append(all);
       sec.append(head);
-      heads.push({ s, info, sec });
+      heads.push({ s, info, sec, all });
       const recs = [...new Set(s.items.map(it => it.recommended))];
       if (small && recs.length < 5) {
         // Many small items: grouped by recommendation, so the exceptions stand out.
@@ -144,16 +149,16 @@
           const list = s.items.filter(it => it.recommended === r), h = el("h4", "rp-sub", "Recommended: " + r + " ");
           const size = sum(list), unit = (list.find(it => it.unit) || {}).unit;
           h.append(el("span", "", list.length + (list.length === 1 ? " item" : " items") + (size ? ", " + amount(size, unit) : "")));
-          const part = el("div"); part.append(h); list.forEach(it => part.append(row(it, false))); sec.append(part);
+          const part = el("div"); part.append(h); list.forEach(it => part.append(row(it))); sec.append(part);
         }
-      } else s.items.forEach(it => sec.append(row(it, true)));
+      } else s.items.forEach(it => sec.append(row(it)));
       return sec;
     }
     function plain(it) {
-      return !it.pictures && it.options.length < 4 && it.options.every(o => !o.text && !o.picture && o.name.length < 13);
+      return (!it.pictures || it.pictures.length === 1) && it.options.length < 4 && it.options.every(o => !o.text && !o.picture && o.name.length < 13);
     }
 
-    function row(it, tag) {
+    function row(it) {
       const small = plain(it), r = el("article", "rp-item" + (small ? " rp-line" : ""), null, { tabindex: "-1", "aria-label": it.name });
       const body = el("div"), name = el("div", "rp-name", it.name);
       if (it.size !== undefined) name.append(el("span", "rp-size", amount(it.size, it.unit)));
@@ -161,18 +166,18 @@
       const fact = (label, text) => { const p = el("p", "rp-fact"); p.append(el("b", "", label + " "), text); body.append(p); };
       if (it.why) fact("Why:", it.why);
       if (it.lost) fact("What is lost:", it.lost);
-      if (it.single) body.append(el("p", "rp-fact rp-own", "Needs your own answer. Accepting in bulk leaves it open."));
+      if (it.single) body.append(el("p", "rp-fact rp-own", "Needs your own answer, because the loss is for good."));
       const buttons = [], shown = it.options.some(o => o.picture);
       const opt = (o, i) => {
         const b = button("", null, () => pick(it, o.name), { "aria-pressed": "false", title: "Key " + (i + 1) });
         b.append(el("span", "rp-lab", o.name));
         if (o.text) b.append(el("small", "", o.text));
-        if (tag && o.name === it.recommended) b.append(el("span", "rp-tag", "Recommended"));
+        if (o.name === it.recommended) b.append(el("span", "rp-tag", "Recommended"));
         buttons.push([b, o.name]);
         return b;
       };
       const gallery = (it.pictures || []).map(p => ({ src: p.src, label: p.label || "" }))
-        .concat(it.options.filter(o => o.picture).map(o => ({ src: o.picture, label: o.name })));
+        .concat(it.options.filter(o => o.picture).map(o => ({ src: o.picture, label: o.name, option: o })));
       const picture = (p, extra) => {
         const f = el("figure", "rp-pic"); f.style.margin = 0;
         const v = button("rp-view", null, () => enlarge(it, gallery, gallery.findIndex(x => x.src === p.src && x.label === p.label), f), { "aria-label": "Enlarge picture: " + (p.label || it.name) });
@@ -181,8 +186,8 @@
         if (extra) f.append(extra); else if (p.label) f.append(el("figcaption", "", p.label));
         return f;
       };
-      if (it.pictures) { const g = el("div", "rp-pics"); it.pictures.forEach(p => g.append(picture({ src: p.src, label: p.label || "" }))); body.append(g); }
-      const opts = el("div", shown ? "rp-pics" : "rp-opts", null, { role: "group", "aria-label": "Answer for " + it.name });
+      if (it.pictures) { const g = el("div", "rp-pics rp-n" + it.pictures.length); it.pictures.forEach(p => g.append(picture({ src: p.src, label: p.label || "" }))); body.append(g); }
+      const opts = el("div", shown ? "rp-pics rp-n" + it.options.filter(o => o.picture).length : "rp-opts", null, { role: "group", "aria-label": "Answer for " + it.name });
       if (!shown && it.options.some(o => o.text || o.name.length > 28)) opts.classList.add("rp-long");
       const rest = el("div", "rp-opts");
       it.options.forEach((o, i) => {
@@ -207,7 +212,7 @@
       ta.addEventListener("input", () => { if (ta.value.trim()) m.notes[it.id] = ta.value; else delete m.notes[it.id]; save(); paint(); });
       ta.value = m.notes[it.id] || ""; show(!!ta.value);
       if (small) { opts.append(nb); if (it.more) body.append(under); r.append(body, opts, note); }
-      else { under.append(nb); r.append(body, opts); if (rest.childNodes.length) r.append(rest); r.append(under, note); }
+      else { (rest.childNodes.length ? rest : shown || opts.classList.contains("rp-long") ? under : opts).append(nb); r.append(body, opts); if (rest.childNodes.length) r.append(rest); if (under.childNodes.length) r.append(under); r.append(note); }
       rows.push({ it, r, buttons, note: show, focusNote: () => { show(true); ta.focus(); } });
       return r;
     }
@@ -227,7 +232,7 @@
     function tell(text, undo, where) {
       const to = where || say;
       to.textContent = text;
-      if (undo) to.append(button("rp-link", "Undo", () => { m = clean(d, JSON.parse(before)); gt.value = m.general; rows.forEach(r => { r.note(false); r.note(!!m.notes[r.it.id]); }); changed(); tell("Undone.", false, to); }));
+      if (undo) to.append(button("rp-link rp-undo", "Undo", () => { m = clean(d, JSON.parse(before)); gt.value = m.general; rows.forEach(r => { r.note(false); r.note(!!m.notes[r.it.id]); }); changed(); tell("Undone.", false, to); }));
     }
     function changed() { save(); paint(); }
     function filter(on) {
@@ -246,14 +251,20 @@
       fill.style.width = (100 * n / all.length) + "%";
       bAll.setAttribute("aria-pressed", String(!openOnly)); bOpen.setAttribute("aria-pressed", String(openOnly));
       bOpen.textContent = "Unanswered (" + (all.length - n) + ")";
-      for (const x of rows) for (const [b, name] of x.buttons) b.setAttribute("aria-pressed", String(m.answers[x.it.id] === name));
+      bLow.textContent = openOnly ? "Show all" : "Open (" + (all.length - n) + ")";
+      for (const x of rows) {
+        x.r.classList.toggle("rp-done", !!choice(x.it, m));
+        for (const [b, name] of x.buttons) b.setAttribute("aria-pressed", String(m.answers[x.it.id] === name));
+      }
       for (const h of heads) {
+        const left = h.s.items.filter(it => !choice(it, m) && !it.single).length;
+        h.all.textContent = left === 1 ? "Accept 1 recommendation" : "Accept " + left + " recommendations"; h.all.hidden = !left;
         const k = h.s.items.filter(it => choice(it, m)).length, size = sum(h.s.items), unit = (h.s.items.find(it => it.unit) || {}).unit;
         h.info.textContent = k + " of " + h.s.items.length + " answered" + (size && unit ? ", " + amount(size, unit) + " in total" : "");
       }
       sums.textContent = "";
       const t = totals(d, m);
-      sums.append(n + " of " + all.length + " answered");
+      sums.append(n + " of " + all.length, el("span", "rp-word", " answered"));
       if (t.length) sums.append(el("span", "rp-sum", t.map(x => x.label + ": " + amount(x.value, x.unit)).join(", ")));
       out.textContent = answerText(d, m);
     }
@@ -271,7 +282,8 @@
       if (inChat) { fig.classList.toggle("rp-big"); return; } // a dialog has no fixed place in a chat frame
       const draw = () => {
         const p = list[i], f = el("figure"), c = el("figcaption"), nav = el("div", "rp-tools");
-        c.append(el("span", "", it.name + (p.label ? ": " + p.label : "")));
+        c.append(el("span", "", it.name + (p.label ? ": " + p.label : "") + (p.option && p.option.text ? ", " + p.option.text : "") + (p.option && p.option.name === it.recommended ? " (recommended)" : "") + (list.length > 1 ? ", " + (i + 1) + " of " + list.length : "")));
+        if (p.option) nav.append(button("rp-main", (m.answers[it.id] === p.option.name ? "Chosen: " : "Choose ") + p.option.name, () => { if (m.answers[it.id] !== p.option.name) pick(it, p.option.name); draw(); }));
         if (list.length > 1) nav.append(button("", "Previous", () => step(-1)), button("", "Next", () => step(1)));
         nav.append(button("", "Close", () => box.close())); c.append(nav);
         f.append(c, el("img", "", null, { src: p.src, alt: p.label || it.name }));

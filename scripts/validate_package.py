@@ -62,6 +62,7 @@ SKILLS = {
     "track-issues",
     "coordinate-sessions",
     "prepare-promotion-release",
+    "review-panel",
 }
 STAGE_SECTIONS = [
     "Objective and non-goals", "Entry conditions", "Read-first sequence and reuse",

@@ -32,18 +32,21 @@
 .rp-item:focus{outline:none;box-shadow:-10px 0 0 -7px var(--rp-on)}
 .rp-name{font-weight:600;overflow-wrap:anywhere}
 .rp-size{font-weight:400;color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
-.rp-text{max-width:70ch;overflow-wrap:anywhere}
+.rp-text{max-width:82ch;overflow-wrap:anywhere}
 .rp-fact{font-size:14px;color:var(--text-secondary);max-width:75ch;overflow-wrap:anywhere}
-.rp .rp-own{color:var(--text-primary);font-weight:500}
+.rp .rp-own{color:var(--text-warning);font-weight:500}
+.rp .rp-done .rp-own{color:var(--text-secondary);font-weight:400}
+.rp .rp-undo{color:var(--rp-on);text-decoration:underline;margin:0}
 .rp-fact b{font-weight:600}
 .rp-opts{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
 .rp-opts button{text-align:left}
 .rp-opts small{display:block;font-size:13px;color:var(--text-secondary)}
-.rp-opts .rp-tag{font-size:12.5px;font-weight:400;color:var(--rp-on);padding-left:8px}
+.rp-opts .rp-tag{font-size:12.5px;font-weight:400;color:var(--text-secondary);padding-left:8px}
 .rp-opts small~.rp-tag,.rp-long .rp-tag{display:block;padding:0}
 .rp .rp-opts button[aria-pressed=true]{background:var(--rp-onbg);border-color:var(--rp-on);box-shadow:inset 0 0 0 1px var(--rp-on)}
 .rp-opts button[aria-pressed=true] .rp-lab{color:var(--rp-on)}
 .rp-lab{font-weight:500}
+.rp-opts button[aria-pressed=true] .rp-lab::before{content:"\2713\00a0"/""}
 .rp-long{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .rp-long button{padding:10px 14px;display:flex;flex-direction:column;justify-content:flex-start}
 .rp-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding-top:12px}
@@ -51,7 +54,10 @@
 .rp-pic{display:flex;flex-direction:column;gap:8px}
 .rp .rp-view{padding:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:zoom-in;background:var(--bg-neutral);width:100%}
 .rp-view img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
-.rp-pic .rp-opts{padding:0;display:grid}
+.rp-pic .rp-opts{padding:0;display:grid;flex:1}
+.rp-pic .rp-opts button{display:flex;flex-direction:column}
+.rp-pic .rp-tag{padding:0}
+.rp-line .rp-pics{padding-top:8px;max-width:150px}
 .rp-pic figcaption{font-size:13px;color:var(--text-secondary)}
 .rp-foot{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:flex-start;padding-top:6px}
 .rp-more{font-size:14px;color:var(--text-secondary)}
@@ -60,7 +66,7 @@
 .rp-more div{max-width:75ch;padding:4px 0 8px;display:grid;gap:6px;color:var(--text-primary);overflow-wrap:anywhere}
 .rp-more ul{padding-left:20px;display:grid;gap:4px}
 .rp-line{padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
-.rp-line .rp-text{font-size:14px;color:var(--text-secondary)}
+.rp-line .rp-text{font-size:14px}
 .rp-line .rp-opts{padding:2px 0 0;gap:6px;flex-wrap:nowrap}
 .rp-line .rp-foot{padding:0}
 .rp-line .rp-note{grid-column:1/-1}
@@ -81,6 +87,10 @@
 .rp-pic.rp-big{grid-column:1/-1}
 .rp-big .rp-view{cursor:zoom-out}
 .rp-big .rp-view img{aspect-ratio:auto}
+.rp-low{display:none}
+.rp-next{font-size:13px;color:var(--text-secondary)}
+.rp-page .rp-end{padding-bottom:20px}
+:root:has(.rp-box[open]){overflow:hidden}
 .rp-page .rp-top{position:sticky;top:0;background:var(--surface-1);z-index:2;border-bottom:1px solid var(--border)}
 .rp-page .rp-send{position:sticky;bottom:0;background:var(--surface-1);z-index:2;border-top:1px solid var(--border);padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
 @media(max-width:620px){
@@ -94,7 +104,13 @@
 .rp-tools{width:100%}
 .rp-top .rp-tools>*{flex:1 1 auto}
 .rp-seg button{flex:1}
-.rp-keys{display:none}
+.rp-keys,.rp-next,.rp-send .rp-word{display:none}
+.rp-send .rp-tools button{padding:6px 12px}
+.rp-low{display:block}
+.rp-top .rp-bar>:first-child,.rp-track{width:100%}
+.rp-n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-n3 .rp-opts button{padding:8px}
+.rp-box figcaption{flex-direction:column;align-items:stretch}
 .rp-page .rp-top{position:static}
 .rp-page .rp-send{flex-wrap:nowrap;padding-top:8px}
 .rp-page .rp-send:has(.rp-say:not(:empty)){flex-wrap:wrap}

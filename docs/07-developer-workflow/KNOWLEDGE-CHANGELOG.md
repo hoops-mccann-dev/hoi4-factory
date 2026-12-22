@@ -2,6 +2,12 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.135, 2026-12-22, One reusable review panel
+
+- New skill `review-panel` with `scripts/review_panel.py` and `scripts/review-panel/`: an item file in JSON becomes one panel, shown in the chat or as a private page (D-410). Every item needs a recommendation and what is lost, a loss for good is left out of bulk acceptance, and the answer names the code of the list it belongs to.
+- In the chat the panel code loads from the public repository at a pinned commit, so a chat sends only its items.
+- Evidence: `scripts/test_review_panel.py`, and screenshots at 1200 and 390 pixels in light and dark with 6, 20 and 60 items, checked by a fresh reviewer.
+
 ## 0.2.134, 2026-12-22, Review panel for many open items
 
 - CLAUDE.md: from about five open items on, the maintainer gets one review panel with bulk answers instead of a list in text or a row of questions (D-410).

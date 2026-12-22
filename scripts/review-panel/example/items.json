@@ -13,7 +13,7 @@
       "unit": "GB",
       "total": {
         "option": "Delete",
-        "label": "Space freed"
+        "label": "Will free"
       },
       "items": [
         {

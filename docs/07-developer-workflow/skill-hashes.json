@@ -2,7 +2,7 @@
   "schema_version": 1,
   "version": "0.1.1",
   "generator": "scripts/sync_skills.py",
-  "metadata_sha256": "f835444569b1446369283c1c4a2f3107e5028ae4809184485d82893e508136b5",
+  "metadata_sha256": "6973884a74c5cd68a1ba9ebcded3bdb0b6c6e9894be6ddc0daa37e9bc621562f",
   "scope": "Only these repository projections. No personal installation.",
   "skills": [
     {
@@ -163,6 +163,33 @@
         },
         {
           "path": ".agents/skills/production-readiness-review/agents/openai.yaml",
+          "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+        }
+      ]
+    },
+    {
+      "name": "review-panel",
+      "source": "docs/07-developer-workflow/skill-workflows/review-panel/BODY.md",
+      "body_sha256": "9da92d14745a4723e57a0e81edc6a1eb953d6b62ef404ef137b4b2faee306890",
+      "generated": [
+        {
+          "path": ".claude/skills/review-panel/SKILL.md",
+          "sha256": "d4e97c8805c7293b8148a77f3a8f959000404daf0c99ffac1a41f5ae2f04147e"
+        },
+        {
+          "path": ".codex/skills/review-panel/SKILL.md",
+          "sha256": "d4e97c8805c7293b8148a77f3a8f959000404daf0c99ffac1a41f5ae2f04147e"
+        },
+        {
+          "path": ".codex/skills/review-panel/agents/openai.yaml",
+          "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+        },
+        {
+          "path": ".agents/skills/review-panel/SKILL.md",
+          "sha256": "d4e97c8805c7293b8148a77f3a8f959000404daf0c99ffac1a41f5ae2f04147e"
+        },
+        {
+          "path": ".agents/skills/review-panel/agents/openai.yaml",
           "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
         }
       ]

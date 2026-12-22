@@ -142,6 +142,10 @@ class AnswerText(Case):
         self.assertEqual(got, 'My answers from the review panel "T" (panel abc123, 2 of 3 answered):\n\nS\n- Delete: Alpha [a]\n- Keep: Beta [b]\n\n'
                               "Notes\n- Beta [b]: only this year\n\nLeft open (1): Gamma [c]\n\nGeneral note: Thanks")
 
+    def test_items_with_their_own_options_get_a_line_each(self):
+        got = self.run_js("d.sections[0].items[0].options=[{name:'5'},{name:'9'}];process.stdout.write(p.answerText(d,{answers:{a:'9',b:'Keep',c:'Keep'},notes:{},general:''}))")
+        self.assertIn("\n\nS\n- Alpha [a]: 9\n- Beta [b]: Keep\n- Gamma [c]: Keep", got)
+
     def test_accept_fills_open_items_and_keeps_his_answers(self):
         got = json.loads(self.run_js("const s={answers:{a:'Keep'},notes:{},general:''};const r=p.accept(d.sections[0].items,s);console.log(JSON.stringify([r,s.answers]))"))
         self.assertEqual(got, [{"filled": 2, "kept": 1, "single": 0}, {"a": "Keep", "b": "Keep", "c": "Delete"}])

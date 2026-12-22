@@ -28,6 +28,7 @@ EXPECTED_NAMES = {
     "track-issues",
     "coordinate-sessions",
     "prepare-promotion-release",
+    "review-panel",
 }
 CLIENTS = (".claude", ".codex", ".agents")
 # ADR-023: these workflows stay invocable only by the maintainer. The others run automatically.

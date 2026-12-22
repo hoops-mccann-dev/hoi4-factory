@@ -41,6 +41,10 @@
     {
       "name": "prepare-promotion-release",
       "description": "Use when the maintainer names a tool or the whole modder workflow for promotion. Release every promoted tool and its installers at the latest version, clean their public text, draft the video for the maintainer's review and hand over a short list, never posting anything."
+    },
+    {
+      "name": "review-panel",
+      "description": "Use when about five or more things wait for the maintainer to decide, approve or review, or when pictures or designs have to be compared. Fill one item file, run one command, show the one reusable panel in the chat or as a private page, and read the answers from the maintainer's own message."
     }
   ]
 }
