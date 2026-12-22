@@ -2,7 +2,7 @@
   "schema_version": 1,
   "version": "0.1.1",
   "generator": "scripts/sync_skills.py",
-  "metadata_sha256": "6973884a74c5cd68a1ba9ebcded3bdb0b6c6e9894be6ddc0daa37e9bc621562f",
+  "metadata_sha256": "9b0e0f3c18c8ee9ddc9d81ebec73d0278eca1b36cbe3a75d512b6f293c47eef0",
   "scope": "Only these repository projections. No personal installation.",
   "skills": [
     {
@@ -163,6 +163,33 @@
         },
         {
           "path": ".agents/skills/production-readiness-review/agents/openai.yaml",
+          "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+        }
+      ]
+    },
+    {
+      "name": "results-panel",
+      "source": "docs/07-developer-workflow/skill-workflows/results-panel/BODY.md",
+      "body_sha256": "2bef1d2b00822833540bd295250e49832b1c22987458f40331e50401fbbb36e6",
+      "generated": [
+        {
+          "path": ".claude/skills/results-panel/SKILL.md",
+          "sha256": "b49c17110f16d8bf222c1c6061f0a0e847041a77f822be430dcca5efa53774a4"
+        },
+        {
+          "path": ".codex/skills/results-panel/SKILL.md",
+          "sha256": "b49c17110f16d8bf222c1c6061f0a0e847041a77f822be430dcca5efa53774a4"
+        },
+        {
+          "path": ".codex/skills/results-panel/agents/openai.yaml",
+          "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+        },
+        {
+          "path": ".agents/skills/results-panel/SKILL.md",
+          "sha256": "b49c17110f16d8bf222c1c6061f0a0e847041a77f822be430dcca5efa53774a4"
+        },
+        {
+          "path": ".agents/skills/results-panel/agents/openai.yaml",
           "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
         }
       ]

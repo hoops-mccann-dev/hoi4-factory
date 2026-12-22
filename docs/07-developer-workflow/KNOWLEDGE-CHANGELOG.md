@@ -2,6 +2,14 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.140, 2026-12-22, One reusable results panel
+
+- New skill `results-panel` with `scripts/results_panel.py` and `scripts/results-panel/`: one file becomes a private page that shows finished visual work beside its reference, one per finished batch, on the same link. Kinds: 3D model, portrait, icon set, interface window, picture. It says when something was not seen in the game yet.
+- `scripts/results-panel/unit_model.py` makes a model to turn, with its movements, and two pictures from the game files of a 3D unit.
+- `review_panel.py` and the new command share their checks and colours.
+- Reason: the review panel is for decisions, and finished work had no place that shows it well.
+- Evidence: `scripts/test_results_panel.py`, `scripts/test_review_panel.py`, and screenshots at 1200 and 390 pixels in light and dark, checked by a fresh reviewer.
+
 ## 0.2.139, 2026-12-22, Short CLAUDE.md
 
 - CLAUDE.md holds only what nearly every task needs: the purpose, a table of pages, the commands and the maintainer's boundaries. It went from 69 KB to about 10 KB.

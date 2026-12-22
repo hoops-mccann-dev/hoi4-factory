@@ -45,6 +45,10 @@
     {
       "name": "review-panel",
       "description": "Use when about five or more things wait for the maintainer to decide, approve or review, or when pictures or designs have to be compared. Fill one item file, run one command, show the one reusable panel in the chat or as a private page, and read the answers from the maintainer's own message."
+    },
+    {
+      "name": "results-panel",
+      "description": "Use when a lane has finished visual work and reports it, such as 3D models, portraits, a small icon set, an interface window, event pictures, flags, maps or a website. Fill one file, run one command, and show one private page per finished batch with the reference beside the result, updated on the same link. For things to decide use review-panel."
     }
   ]
 }

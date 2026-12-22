@@ -31,41 +31,52 @@ class Problems(Exception):
         self.lines = lines
 
 
-def load(path):
-    """Read, check and complete an item file. Raises Problems with every fault found."""
-    path = Path(path)
+def read_json(path):
     try:
-        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     except OSError as exc:
         raise Problems([f"cannot read {path}: {exc.strerror}"]) from exc
     except ValueError as exc:
         raise Problems([f"{path.name} is not valid JSON: {exc}"]) from exc
-    bad = []
 
-    def text(obj, key, where, needed=False):
+
+class Check:
+    """The checks that the review panel and the results panel share. Every fault lands in `bad`."""
+
+    def __init__(self, folder):
+        self.folder, self.bad = folder, []
+
+    def text(self, obj, key, where, needed=False):
         value = obj.get(key)
         if value is None and not needed:
             return None
         if not isinstance(value, str) or not value.strip():
-            bad.append(f'{where}: "{key}" is ' + ("missing" if value is None else "empty" if value == "" or isinstance(value, str) else "not a text"))
+            self.bad.append(f'{where}: "{key}" is ' + ("missing" if value is None else "empty" if isinstance(value, str) else "not a text"))
             return None
         return value.strip()
 
-    def unknown(obj, allowed, where):
+    def unknown(self, obj, allowed, where):
         for key in obj:
             if key not in allowed:
-                bad.append(f'{where}: unknown field "{key}" (allowed: {", ".join(sorted(allowed))})')
+                self.bad.append(f'{where}: unknown field "{key}" (allowed: {", ".join(sorted(allowed))})')
 
-    def picture(src, where, kind="picture", allowed=PICTURES):
+    def file(self, src, where, kind="picture", allowed=PICTURES):
         if not isinstance(src, str) or not src.strip():
-            bad.append(f"{where}: a {kind} has no file name")
+            self.bad.append(f"{where}: a {kind} has no file name")
             return None
-        file = (path.parent / src).resolve()
+        file = (self.folder / src).resolve()
         if file.suffix.lower() not in allowed:
-            bad.append(f"{where}: {kind} {src} is not one of {', '.join(sorted(allowed))}")
+            self.bad.append(f"{where}: {kind} {src} is not one of {', '.join(sorted(allowed))}")
         elif not file.is_file():
-            bad.append(f"{where}: {kind} not found: {src}")
+            self.bad.append(f"{where}: {kind} not found: {src}")
         return file
+
+
+def load(path):
+    """Read, check and complete an item file. Raises Problems with every fault found."""
+    path = Path(path)
+    raw, check = read_json(path), Check(path.parent)
+    bad, text, unknown, picture = check.bad, check.text, check.unknown, check.file
 
     def options(value, where):
         if not isinstance(value, list) or len(value) < 2:
@@ -283,6 +294,7 @@ def page(data):
     parts = {
         "TITLE": html.escape(data["title"]),
         "TEXT": f'<p>{html.escape(data["text"])}</p>' if data.get("text") else "",
+        "BASE": (KIT / "base.css").read_text(encoding="utf-8"),
         "CSS": (KIT / "panel.css").read_text(encoding="utf-8"),
         "JS": (KIT / "panel.js").read_text(encoding="utf-8"),
         "DATA": script_json(data),
