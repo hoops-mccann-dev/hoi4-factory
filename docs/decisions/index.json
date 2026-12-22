@@ -295,7 +295,7 @@
       "topics": [
         "releases-and-promotion"
       ],
-      "rule": "Feature releases at most about weekly per tool, fixes any time, then one kit pin and one Setup release after a fresh-install test. A promotion first releases the latest version and cleans the public text.",
+      "rule": "Feature releases at most about weekly per tool, fixes any time. The kit takes each new tool release by itself (D-414), and Setup releases after a fresh-install test. A promotion first releases the latest version and cleans the public text.",
       "entry": "operations.md#d-40",
       "replaces": [],
       "amended_by": []
@@ -7476,6 +7476,25 @@
       ],
       "rule": "Feature releases at most about weekly, fixes any time. A promotion first releases the latest version and cleans the public text.",
       "entry": "operations.md#d-40",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-414",
+      "ids": [
+        "D-414"
+      ],
+      "label": "D-414",
+      "file": "kit.md",
+      "group": "Agents, art and other projects",
+      "since": "2026-12-22",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "kit"
+      ],
+      "rule": "A new release of HOI4 Agent Tools, hoi4-imagegen or HOI4 Live Tools reaches the kit and Setup by itself. The latest published version is taken, with no pin by hand. Built now, not after the tutorial film. Amends D-40.",
+      "entry": "kit.md#d-414",
       "replaces": [],
       "amended_by": []
     },
