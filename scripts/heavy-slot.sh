@@ -321,18 +321,19 @@ $sf
 }
 
 cmd=${1:-}
-# A taken job runs at normal priority. Lowering it (19 Dec 2026) starved every slot job while many small shells outside the
-# pool filled the processor (22 Dec 2026). HEAVY_LOWER=1 lowers the caller's tree to BelowNormal for one take (Windows only),
-# for a job that may wait. HEAVY_LOWER_CMD replaces the command (tests).
+# A take sets the caller's tree to Normal priority (Windows only), because the Claude app starts background commands at
+# BelowNormal, where a slot job starves while many small shells outside the pool fill the processor (22 Dec 2026).
+# HEAVY_LOWER=1 sets BelowNormal instead, for a job that may wait. HEAVY_LOWER_CMD replaces the command (tests).
 lower_prio() {
-  [ "${HEAVY_LOWER:-}" = 1 ] || return 0
+  [ -n "${HEAVY_KEEP_PRIO:-}" ] && return 0
+  cls=Normal; [ "${HEAVY_LOWER:-}" = 1 ] && cls=BelowNormal
   op=${HEAVY_OWNER_PID:-$PPID}
-  if [ -n "${HEAVY_LOWER_CMD:-}" ]; then $HEAVY_LOWER_CMD "$op"; return 0; fi
+  if [ -n "${HEAVY_LOWER_CMD:-}" ]; then $HEAVY_LOWER_CMD "$op" "$cls"; return 0; fi
   case "$uname_s" in MINGW*|MSYS*|CYGWIN*) ;; *) return 0 ;; esac
   wp=$(ps -W 2>/dev/null | awk -v p="$op" '$1 == p || $4 == p { print $4; exit }')
   [ -n "$wp" ] || return 0
   ps1="$(dirname -- "$0")/lower-priority.ps1"
-  [ -f "$ps1" ] && powershell -NoProfile -ExecutionPolicy Bypass -File "$ps1" -RootPid "$wp" >/dev/null 2>&1
+  [ -f "$ps1" ] && powershell -NoProfile -ExecutionPolicy Bypass -File "$ps1" -RootPid "$wp" -Priority "$cls" >/dev/null 2>&1
   return 0
 }
 # Rust takes print the shared build folder and warn about large per-repository target folders.

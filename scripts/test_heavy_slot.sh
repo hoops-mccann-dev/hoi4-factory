@@ -11,6 +11,7 @@ fails=0; count=0
 
 export HEAVY_MACHINE_FAKE=ok HEAVY_POLL_SECONDS=1 HEAVY_SETTLE_SECONDS=0 HEAVY_SLOTS=4
 unset HEAVY_OWNER_PID HEAVY_RUST_RESERVE HEAVY_DEAD_AFTER_MIN HEAVY_LOWER_CMD HEAVY_LOWER
+export HEAVY_KEEP_PRIO=1
 
 # run <seconds> <command...>: a hard timeout where the machine has one.
 run() {
@@ -157,11 +158,11 @@ out=$(HEAVY_SHARED_TARGET="$base/shared-target" HEAVY_OWNER_PID=$live hs take "3
 case "$out" in *CARGO_TARGET_DIR*) bad "a non-rust take prints no hint" "$out" ;; *) ok "a non-rust take prints no hint" ;; esac
 
 new_pool lower
-out=$(HEAVY_LOWER=1 HEAVY_LOWER_CMD="echo LOWERED" HEAVY_OWNER_PID=$live hs take "3D: lower test" 5)
-case "$out" in *"LOWERED $live"*) ok "HEAVY_LOWER=1 lowers the priority of the owner tree" ;; *) bad "HEAVY_LOWER=1 lowers the priority of the owner tree" "$out" ;; esac
+out=$(HEAVY_KEEP_PRIO= HEAVY_LOWER=1 HEAVY_LOWER_CMD="echo LOWERED" HEAVY_OWNER_PID=$live hs take "3D: lower test" 5)
+case "$out" in *"LOWERED $live BelowNormal"*) ok "HEAVY_LOWER=1 lowers the priority of the owner tree" ;; *) bad "HEAVY_LOWER=1 lowers the priority of the owner tree" "$out" ;; esac
 hs release "3D: lower test" >/dev/null 2>&1
-out=$(HEAVY_LOWER_CMD="echo LOWERED" HEAVY_OWNER_PID=$live hs take "3D: lower off" 5)
-case "$out" in *LOWERED*) bad "a plain take keeps normal priority" "$out" ;; *) ok "a plain take keeps normal priority" ;; esac
+out=$(HEAVY_KEEP_PRIO= HEAVY_LOWER_CMD="echo LOWERED" HEAVY_OWNER_PID=$live hs take "3D: lower off" 5)
+case "$out" in *"LOWERED $live Normal"*) ok "a plain take sets normal priority" ;; *) bad "a plain take sets normal priority" "$out" ;; esac
 
 echo "$count checks, $fails failed"
 [ "$fails" -eq 0 ]
