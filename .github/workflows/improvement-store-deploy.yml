@@ -56,7 +56,7 @@ jobs:
         env:
           STORE: ${{ vars.IMPROVEMENT_STORE_URL }}
         run: |
-          store="${STORE:-https://hoi4-improvement-loop.hoops-mccann-dev1-3892.workers.dev/v1/records}"
+          store="${STORE:-https://hoi4-improvement-loop.klimpaskov1-3892.workers.dev/v1/records}"
           # A new workers.dev route can take a minute to answer, so retry for up to two minutes.
           seen=""
           attempt=0

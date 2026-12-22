@@ -46,7 +46,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       WRANGLER: npx --yes wrangler@4.146.0
-      WORKERS_DEV: hoops-mccann-dev1-3892.workers.dev
+      WORKERS_DEV: klimpaskov1-3892.workers.dev
       ATTACH: ${{ github.event_name == 'schedule' || inputs.attach_domains }}
       API_ORIGIN: ${{ inputs.api_origin || vars.PANEL_API_ORIGIN || 'https://api.hoi4factory.app' }}
     steps:
