@@ -78,7 +78,22 @@ def result(file, raw, states, bad):
     if not isinstance(raw, dict):
         raise Problems([f"{at}: is not an object"])
     check.unknown(raw, {"group", "name", "text", "state", "finished", "reviewed", "views", "count", "link"}, at)
-    one = {"id": file.stem, **{k: check.text(raw, k, at, True) for k in ("group", "name", "text")}}
+    one = facts(file.stem, raw, at, check)
+    state = check.text(raw, "state", at, bool(states))
+    if states and state:
+        if state not in states:
+            bad.append(f'{at}: "state" is one of {", ".join(states)}, see project.json')
+        state = states.get(state)
+    if state:
+        one["state"] = state
+    place(one, gather(raw.get("views"), at, check), at, bad)
+    return one
+
+
+def facts(name, raw, at, check):
+    """Everything about a result but its state and its views."""
+    bad = check.bad
+    one = {"id": name, **{k: check.text(raw, k, at, True) for k in ("group", "name", "text")}}
     if not re.fullmatch(r"[a-z0-9._-]{1,40}", one["id"]):
         bad.append(f"{at}: the file name may hold small letters, digits, dot, dash and underscore, at most 40")
 
@@ -97,13 +112,6 @@ def result(file, raw, states, bad):
         check.unknown(reviewed, {"by", "on"}, f"{at}, reviewed")
         check.text(reviewed, "by", f"{at}, reviewed", True)
         date(reviewed, "on", f"{at}, reviewed")
-    state = check.text(raw, "state", at, bool(states))
-    if states and state:
-        if state not in states:
-            bad.append(f'{at}: "state" is one of {", ".join(states)}, see project.json')
-        state = states.get(state)
-    if state:
-        one["state"] = state
     count = raw.get("count")
     if count is not None:
         if isinstance(count, bool) or not isinstance(count, int) or count < 2:
@@ -113,7 +121,12 @@ def result(file, raw, states, bad):
         if not re.match(r"https?://", link):
             bad.append(f'{at}: "link" is a web address')
         one["link"] = link
-    views = raw.get("views")
+    return one
+
+
+def gather(views, at, check):
+    """The views by their role."""
+    bad = check.bad
     if not isinstance(views, list):
         bad.append(f'{at}: "views" needs a list')
         views = []
@@ -132,6 +145,11 @@ def result(file, raw, states, bad):
         src = view.get("src")
         web = role == "try" and isinstance(src, str) and re.match(r"https?://", src)
         found.setdefault(role, []).append({"role": role, "file": src if web else check.file(src, where, role, allowed), "label": check.text(view, "label", where, label is None) or label or ""})
+    return found
+
+
+def place(one, found, at, bad):
+    """Give each view its place on the page."""
     for role, some in found.items():
         if len(some) > ROLES[role][2]:
             bad.append(f"{at}: {len(some)} views of the role {role}, at most {ROLES[role][2]}" + (". Show a small set, never a whole family" if role == "icon" else ""))
@@ -150,7 +168,6 @@ def result(file, raw, states, bad):
         one["frames"] = head.get("asset", {}).get("extras", {}).get("frames", {})
     if "try" in found:
         one["try"] = {"src": found["try"][0]["file"], "label": found["try"][0]["label"]}
-    return one
 
 
 def figure_box(image):
