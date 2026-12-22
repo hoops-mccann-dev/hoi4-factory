@@ -21,111 +21,124 @@
 set -u
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir="${HEAVY_STATE_DIR:-$root/.work/tripo-round4}"
-poll_s=${HEAVY_POLL_SECONDS:-15}
+poll_s=${HEAVY_POLL_SECONDS:-30}
 settle_s=${HEAVY_SETTLE_SECONDS:-2}
 dead_min=${HEAVY_DEAD_AFTER_MIN:-5}
 hold="$dir/hold"
 legacy="$dir/blender.lock"
 slots="$dir/slots"
+# Every program a shell script starts costs a new process, and Windows Defender checks each one, so this script reads files
+# with shell builtins and does all the group work in one awk call per look (22 Dec 2026).
+uname_s=$(uname -s)
 # The pool size is read again on every loop: HEAVY_SLOTS if set, else the number in .work/tripo-round4/pool-size, else 4.
-# A take that waits keeps up with a change of size this way.
-pool_n() {
-  if [ -n "${HEAVY_SLOTS:-}" ]; then echo "$HEAVY_SLOTS"
-  elif [ -f "$dir/pool-size" ]; then tr -cd '0-9' < "$dir/pool-size"
-  else echo 4; fi
+# A take that waits keeps up with a change of size this way. Sets n.
+set_pool() {
+  if [ -n "${HEAVY_SLOTS:-}" ]; then n=$HEAVY_SLOTS
+  elif [ -f "$dir/pool-size" ]; then pv=""; { IFS= read -r pv < "$dir/pool-size"; } 2>/dev/null; n=${pv%%[!0-9]*}; [ -n "$n" ] || n=0
+  else n=4; fi
 }
-n=$(pool_n)
+set_pool
+# Reads the first line of file $1 into the variable line (empty when there is none).
+first_line() { line=""; { IFS= read -r line < "$1"; } 2>/dev/null; return 0; }
 
 # Reserves: a group of takes keeps slots for itself while one of its takes waits. Each line of .work/tripo-round4/reserves
-# is "<name> <count> <pattern>", and a take belongs to the first group whose pattern (grep -Ei) matches its text, so list
-# the narrow patterns first. Without that file, HEAVY_RUST_RESERVE or rust-reserve gives the old Rust group ("rust" or
-# "cargo"). A waiting take touches a ticket in .work/tripo-round4/<name>-wait every loop. A ticket older than 2 minutes is
-# ignored, so a group's unfilled slots go back to everyone as soon as none of its takes waits.
-reserves() {
-  if [ -f "$dir/reserves" ]; then grep -Ev '^[[:space:]]*(#|$)' "$dir/reserves"
+# is "<name> <count> <pattern>", and a take belongs to the first group whose pattern (an extended regular expression, case
+# ignored) matches its text, so list the narrow patterns first. Without that file, HEAVY_RUST_RESERVE or rust-reserve gives
+# the old Rust group ("rust" or "cargo"). A waiting take touches a ticket in .work/tripo-round4/<name>-wait every loop. A
+# ticket older than 2 minutes is ignored, so a group's unfilled slots go back to everyone as soon as none of its takes waits.
+# Priority of a group when the free slots are fewer than the slots kept for waiting groups (D-153): a lower number goes first.
+# The order is separate from the pattern order. .work/tripo-round4/reserve-priority holds lines "<name> <number>"; a group not
+# listed there gets tutorial 1, rust 2, anything else (3D, ZIN) 3. Groups of one level go by the oldest waiting take (a ticket
+# holds the time its take started; an empty ticket counts as starting now).
+#
+# survey "<own take text>" sets own_grp (the group of that text), kept ("<slots> <names>": the unfilled reserved slots of
+# waiting groups that go before it, so this taker must leave them free. Groups that go after it do not hold it back, so two
+# groups can never keep the last free slot from each other, 2026-11-28 01:45. A taker with no group, or whose group has
+# filled its reserve, leaves every waiting group's slots free) and reserve_lines (the text `status` prints).
+survey() {
+  survey_text=$1
+  res=""
+  if [ -f "$dir/reserves" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in \#*) continue ;; *[![:space:]]*) res="$res$line
+" ;; esac
+    done < "$dir/reserves"
   else
     r=0
     if [ -n "${HEAVY_RUST_RESERVE:-}" ]; then r=$HEAVY_RUST_RESERVE
-    elif [ -f "$dir/rust-reserve" ]; then r=$(tr -cd '0-9' < "$dir/rust-reserve"); fi
-    [ "${r:-0}" -gt 0 ] && echo "rust $r rust|cargo"
+    elif [ -f "$dir/rust-reserve" ]; then first_line "$dir/rust-reserve"; r=${line%%[!0-9]*}; fi
+    [ "${r:-0}" -gt 0 ] && res="rust $r rust|cargo
+"
   fi
-  return 0
-}
-group_of() {
-  reserves | while read -r gname gcount gpat; do
-    if printf '%s' "$1" | grep -Eqi -- "$gpat"; then echo "$gname"; break; fi
-  done
-}
-group_waiting() { [ -d "$dir/$1-wait" ] && [ -n "$(find "$dir/$1-wait" -type f -mmin -2 2>/dev/null | head -1)" ]; }
-# Priority of a group when the free slots are fewer than the slots kept for waiting groups (D-153): a lower number goes first.
-# The order is separate from the pattern order above. .work/tripo-round4/reserve-priority holds lines "<name> <number>"; a group
-# not listed there gets tutorial 1, rust 2, anything else (3D, ZIN) 3. Groups of one level go by the oldest waiting take.
-group_prio() {
-  gpv=""
-  [ -f "$dir/reserve-priority" ] && gpv=$(awk -v g="$1" '$1 == g && $2 ~ /^[0-9]+$/ { print $2; exit }' "$dir/reserve-priority")
-  if [ -z "$gpv" ]; then
-    case "$1" in tutorial) gpv=1 ;; rust) gpv=2 ;; *) gpv=3 ;; esac
+  own_grp=""; kept=0; reserve_lines=""
+  [ -n "$res" ] || return 0
+  prios=""
+  if [ -f "$dir/reserve-priority" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do prios="$prios$line
+"; done < "$dir/reserve-priority"
   fi
-  echo "$gpv"
-}
-# Start time (epoch seconds) of the oldest waiting take of a group. A ticket holds the time its take started. An empty ticket
-# (from an older script) counts as starting now.
-group_start() {
-  gsn=$(date +%s); gsb=$gsn
-  for gsf in $(find "$dir/$1-wait" -type f -mmin -2 2>/dev/null); do
-    gsv=""; { IFS= read -r gsv < "$gsf"; } 2>/dev/null
-    case "$gsv" in ''|*[!0-9]*) gsv=$gsn ;; esac
-    [ "$gsv" -lt "$gsb" ] && gsb=$gsv
-  done
-  echo "$gsb"
-}
-used_by() {
-  ucount=0; ui=1
-  while [ "$ui" -le "$n" ]; do
-    if [ -f "$slots/s$ui/owner" ]; then
-      uwhat=$(sed -e 's/^[0-9-]* [0-9:]* //' -e 's/ (pid [0-9]*)$//' "$slots/s$ui/owner")
-      [ "$(group_of "$uwhat")" = "$1" ] && ucount=$((ucount + 1))
+  held=""; i=1
+  while [ "$i" -le "$n" ]; do
+    if [ -f "$slots/s$i/owner" ]; then
+      first_line "$slots/s$i/owner"; t=${line#* * }; t=${t% (pid *)}
+      held="$held$t
+"
     fi
-    ui=$((ui + 1))
+    i=$((i + 1))
   done
-  echo "$ucount"
-}
-# Prints "<prio> <start> <name> <unfilled>" for each waiting group with unfilled reserved slots, in priority order.
-waiting_order() {
-  wtmp="$dir/.reserves.w$$"
-  reserves > "$wtmp"
-  while read -r gname gcount gpat; do
-    group_waiting "$gname" || continue
-    wleft=$((gcount - $(used_by "$gname")))
-    [ "$wleft" -gt 0 ] || continue
-    echo "$(group_prio "$gname") $(group_start "$gname") $gname $wleft"
-  done < "$wtmp" | sort -k1,1n -k2,2n -k3,3
-  rm -f "$wtmp"
-}
-# Prints "<slots> <names>": the unfilled reserved slots of waiting groups that go before group $1, so a taker of group $1 must
-# leave them free. Groups that go after it by priority do not hold it back, so two groups can never keep the last free slot
-# from each other (2026-11-28 01:45). A taker with no group, or whose group has filled its reserve, leaves every waiting group's
-# slots free.
-kept_for_others() {
-  own=$1
-  waiting_order | {
-    ktotal=0; knames=""
-    while read -r kp ks kn kl; do
-      [ -n "$kn" ] || continue
-      [ "$kn" = "$own" ] && break
-      ktotal=$((ktotal + kl)); knames="$knames $kn"
-    done
-    echo "$ktotal$knames"
-  }
-}
-show_reserves() {
-  stmp="$dir/.reserves.s$$"
-  reserves > "$stmp"
-  while read -r gname gcount gpat; do
-    if group_waiting "$gname"; then w="a take is waiting"; else w="none waiting, so its slots are open"; fi
-    echo "Reserve $gname: $gcount slot(s) for takes matching '$gpat', priority $(group_prio "$gname"), $(used_by "$gname") in use, $w"
-  done < "$stmp"
-  rm -f "$stmp"
+  tickets=""
+  set -- "$dir"/*-wait
+  [ -d "$1" ] && tickets=$(find "$@" -type f -mmin -2 2>/dev/null)
+  out=$(HS_RES="$res" HS_PRIO="$prios" HS_HELD="$held" HS_TICKETS="$tickets" HS_TEXT="$survey_text" awk '
+    function group(text,   k) { for (k = 1; k <= ng; k++) if (tolower(text) ~ tolower(pat[k])) return k; return 0 }
+    BEGIN {
+      srand(); now = srand()
+      m = split(ENVIRON["HS_RES"], L, "\n")
+      for (j = 1; j <= m; j++) {
+        line = L[j]; sub(/\r$/, "", line); sub(/^[ \t]+/, "", line); if (line == "") continue
+        split(line, f, /[ \t]+/); ng++; name[ng] = f[1]; cnt[ng] = f[2] + 0
+        sub(/^[^ \t]+[ \t]+[^ \t]+[ \t]*/, "", line); sub(/[ \t]+$/, "", line); pat[ng] = line
+      }
+      m = split(ENVIRON["HS_PRIO"], L, "\n")
+      for (j = 1; j <= m; j++) { split(L[j], f, /[ \t\r]+/); if (f[1] != "" && f[2] ~ /^[0-9]+$/ && !(f[1] in pr)) pr[f[1]] = f[2] }
+      m = split(ENVIRON["HS_HELD"], L, "\n")
+      for (j = 1; j <= m; j++) if (L[j] != "") { g = group(L[j]); if (g) used[g]++ }
+      m = split(ENVIRON["HS_TICKETS"], L, "\n")
+      for (j = 1; j <= m; j++) {
+        p = L[j]; if (p == "") continue
+        c = split(p, part, "/"); d = part[c - 1]; sub(/-wait$/, "", d)
+        v = ""; if ((getline v < p) < 0) v = ""; close(p)
+        if (v !~ /^[0-9]+$/) v = now
+        if (!(d in start) || v + 0 < start[d]) start[d] = v + 0
+      }
+      for (k = 1; k <= ng; k++) {
+        p = (name[k] in pr) ? pr[name[k]] + 0 : (name[k] == "tutorial" ? 1 : (name[k] == "rust" ? 2 : 3))
+        prio[k] = p
+      }
+      og = ENVIRON["HS_TEXT"] != "" ? group(ENVIRON["HS_TEXT"]) : 0
+      own = og ? name[og] : ""
+      total = 0; names = ""
+      while (1) {
+        best = 0
+        for (k = 1; k <= ng; k++) {
+          if (done[k] || !(name[k] in start) || cnt[k] - used[k] <= 0) continue
+          if (!best || prio[k] < prio[best] || (prio[k] == prio[best] && (start[name[k]] < start[name[best]] || (start[name[k]] == start[name[best]] && name[k] < name[best])))) best = k
+        }
+        if (!best || name[best] == own) break
+        done[best] = 1; total += cnt[best] - used[best]; names = names " " name[best]
+      }
+      print own; print total names
+      for (k = 1; k <= ng; k++)
+        printf "Reserve %s: %d slot(s) for takes matching \047%s\047, priority %d, %d in use, %s\n", name[k], cnt[k], pat[k], prio[k], used[k], ((name[k] in start) ? "a take is waiting" : "none waiting, so its slots are open")
+    }')
+  {
+    IFS= read -r own_grp; IFS= read -r kept
+    while IFS= read -r line; do reserve_lines="$reserve_lines$line
+"; done
+  } <<EOF
+$out
+EOF
+  return 0
 }
 
 # First come, first served among the 3D lanes' gated steps (.work/tripo-round4/gated.sh). Before it claims a slot, gated.sh
@@ -195,49 +208,65 @@ mem_lines() {
 }
 
 # Test hook: HEAVY_MACHINE_FAKE=ok passes the machine lines, any other text fails them with that text as the reason.
+# Sets reason and returns 1 when a line blocks a start.
 machine_ok() {
+  reason=""
   if [ -n "${HEAVY_MACHINE_FAKE:-}" ]; then
     [ "$HEAVY_MACHINE_FAKE" = ok ] && return 0
-    echo "$HEAVY_MACHINE_FAKE"; return 1
+    reason=$HEAVY_MACHINE_FAKE; return 1
   fi
-  free_kb=$(df -k "$dir" | tail -1 | awk '{print $4}')
   # The disk line is 30 GB. A number of GB in .work/tripo-round4/disk-line-gb (10 to 100) replaces it while the
   # file exists, for a night the maintainer allows it. Remove the file to get the 30 GB line back.
   disk_gb=30
   if [ -f "$dir/disk-line-gb" ]; then
-    n=$(tr -cd '0-9' < "$dir/disk-line-gb")
-    if [ -n "$n" ] && [ "$n" -ge 10 ] && [ "$n" -le 100 ]; then disk_gb=$n; fi
+    first_line "$dir/disk-line-gb"; v=${line%%[!0-9]*}
+    if [ -n "$v" ] && [ "$v" -ge 10 ] && [ "$v" -le 100 ]; then disk_gb=$v; fi
   fi
-  if [ "$free_kb" -lt $((disk_gb * 1048576)) ]; then echo "disk: under $disk_gb GB free"; return 1; fi
-  case "$(uname -s)" in
+  case "$uname_s" in
     MINGW*|MSYS*|CYGWIN*)
-      line=$(powershell -NoProfile -Command '$os = Get-CimInstance Win32_OperatingSystem; $pf = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory; "{0:N1} {1:N1}" -f ($os.FreePhysicalMemory/1MB), ($pf.CommittedBytes/1GB)' | tr -d '\r' | tr ',' '.')
-      free=${line% *}; commit=${line#* }
-      ml=$(mem_lines); lf=${ml% *}; lc=${ml#* }
-      if awk -v f="$free" -v c="$commit" -v lf="$lf" -v lc="$lc" 'BEGIN { exit !((f + 0) < (lf + 0) || (c + 0) >= (lc + 0)) }'; then
-        echo "memory: free RAM $free GB, commit $commit GB (need $lf GB free and commit under $lc GB)"; return 1
-      fi ;;
+      # Memory lines on Windows: free RAM at least 6 GB and commit under 70 GB (D-156). The maintainer may approve looser lines for a
+      # set time: .work/tripo-round4/mem-lines holds "<free GB> <commit GB> <until, epoch seconds>", ignored once that time has passed.
+      ml=""; [ -f "$dir/mem-lines" ] && { first_line "$dir/mem-lines"; ml=$line; }
+      reason=$(HS_DIR="$dir" HS_DISK="$disk_gb" HS_ML="$ml" powershell -NoProfile -Command '
+        $inv = [Globalization.CultureInfo]::InvariantCulture
+        $drive = New-Object IO.DriveInfo ([IO.Path]::GetPathRoot((Get-Item -LiteralPath $env:HS_DIR).FullName))
+        if ($drive.AvailableFreeSpace -lt [int]$env:HS_DISK * 1GB) { [Console]::Out.Write("disk: under $($env:HS_DISK) GB free"); exit }
+        $lf = 6.0; $lc = 70.0; $m = "$($env:HS_ML)".Trim() -split "\s+"
+        if ($m.Count -ge 3 -and ($m[0..2] -join "") -match "^[0-9.]+$") {
+          if ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() -lt [double]::Parse($m[2], $inv)) { $lf = [double]::Parse($m[0], $inv); $lc = [double]::Parse($m[1], $inv) }
+        }
+        $os = Get-CimInstance Win32_OperatingSystem; $pf = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+        $free = [math]::Round($os.FreePhysicalMemory / 1MB, 1); $commit = [math]::Round($pf.CommittedBytes / 1GB, 1)
+        if ($free -lt $lf -or $commit -ge $lc) { [Console]::Out.Write([string]::Format($inv, "memory: free RAM {0:0.0} GB, commit {1:0.0} GB (need {2} GB free and commit under {3} GB)", $free, $commit, $lf, $lc)) }
+        else { [Console]::Out.Write("ok") }')
+      case "$reason" in
+        ok) reason=""; return 0 ;;
+        "") reason="memory: the machine reading failed"; return 1 ;;
+        *) return 1 ;;
+      esac ;;
   esac
+  free_kb=$(df -k "$dir" | tail -1 | awk '{print $4}')
+  if [ "$free_kb" -lt $((disk_gb * 1048576)) ]; then reason="disk: under $disk_gb GB free"; return 1; fi
   return 0
 }
 
+# Counts the busy slots into u.
 used() {
-  count=0
-  [ -d "$legacy" ] && count=$((count + 1))
+  u=0
+  [ -d "$legacy" ] && u=1
   i=1
   while [ "$i" -le "$n" ]; do
-    [ -d "$slots/s$i" ] && count=$((count + 1))
+    [ -d "$slots/s$i" ] && u=$((u + 1))
     i=$((i + 1))
   done
-  echo "$count"
 }
 
 list() {
-  [ -f "$hold" ] && echo "EXCLUSIVE hold: $(head -1 "$hold" 2>/dev/null)"
-  [ -d "$legacy" ] && echo "slot (old blender.lock): $(cat "$legacy/owner" 2>/dev/null)"
+  [ -f "$hold" ] && { first_line "$hold"; echo "EXCLUSIVE hold: $line"; }
+  [ -d "$legacy" ] && { first_line "$legacy/owner"; echo "slot (old blender.lock): $line"; }
   i=1
   while [ "$i" -le "$n" ]; do
-    [ -d "$slots/s$i" ] && echo "slot s$i: $(cat "$slots/s$i/owner" 2>/dev/null)"
+    [ -d "$slots/s$i" ] && { first_line "$slots/s$i/owner"; echo "slot s$i: $line"; }
     i=$((i + 1))
   done
   return 0
@@ -255,25 +284,34 @@ stamp() { printf '%s %s (pid %s)\n' "$(date '+%Y-%m-%d %H:%M')" "$1" "${HEAVY_OW
 # keeps the slot). Each cleared slot is logged in .work/tripo-round4/cleared.log, and printed unless the caller is quiet.
 pid_alive() {
   kill -0 "$1" 2>/dev/null && return 0
-  case "$(uname -s)" in
+  case "$uname_s" in
     MINGW*|MSYS*|CYGWIN*) ps -W 2>/dev/null | awk -v p="$1" '$1 == p || $4 == p { f = 1 } END { exit !f }' && return 0 ;;
   esac
   return 1
 }
 sweep_dead() {
+  [ -d "$slots" ] || return 0
+  stale=$(find "$slots" -mindepth 1 -maxdepth 2 -mmin +"$dead_min" 2>/dev/null)
+  [ -n "$stale" ] || return 0
   si=1
   while [ "$si" -le "$n" ]; do
     sd="$slots/s$si"; si=$((si + 1))
     [ -d "$sd" ] || continue
     if [ -f "$sd/owner" ]; then sf="$sd/owner"; else sf="$sd"; fi
-    [ -n "$(find "$sf" -maxdepth 0 -mmin +"$dead_min" 2>/dev/null)" ] || continue
-    so=""; [ -f "$sd/owner" ] && so=$(head -1 "$sd/owner" 2>/dev/null)
-    sp=$(printf '%s' "$so" | sed -n 's/.*(pid \([0-9][0-9]*\))$/\1/p')
+    case "
+$stale
+" in *"
+$sf
+"*) ;; *) continue ;; esac
+    so=""; [ -f "$sd/owner" ] && { first_line "$sd/owner"; so=$line; }
+    sp=""
+    case "$so" in *"(pid "*")") sp=${so##*"(pid "}; sp=${sp%")"}; case "$sp" in *[!0-9]*) sp="" ;; esac ;; esac
     if [ -n "$so" ]; then
       [ -n "$sp" ] && [ "$sp" -gt 1 ] || continue
       pid_alive "$sp" && continue
     fi
-    [ "$(head -1 "$sd/owner" 2>/dev/null)" = "$so" ] || continue
+    line=""; [ -f "$sd/owner" ] && first_line "$sd/owner"
+    [ "$line" = "$so" ] || continue
     rm -rf "$sd"
     sm="CLEARED dead slot ${sd##*/}: owner pid ${sp:-none} is gone, older than $dead_min min: ${so:-no owner file}"
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$sm" >> "$dir/cleared.log"
@@ -290,7 +328,7 @@ lower_prio() {
   [ -n "${HEAVY_NO_LOWER:-}" ] && return 0
   op=${HEAVY_OWNER_PID:-$PPID}
   if [ -n "${HEAVY_LOWER_CMD:-}" ]; then $HEAVY_LOWER_CMD "$op"; return 0; fi
-  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) return 0 ;; esac
+  case "$uname_s" in MINGW*|MSYS*|CYGWIN*) ;; *) return 0 ;; esac
   wp=$(ps -W 2>/dev/null | awk -v p="$op" '$1 == p || $4 == p { print $4; exit }')
   [ -n "$wp" ] || return 0
   ps1="$(dirname -- "$0")/lower-priority.ps1"
@@ -316,22 +354,24 @@ rust_hint() {
 case "$cmd" in
   status)
     sweep_dead
-    u=$(used)
-    if [ -f "$hold" ]; then echo "BUSY exclusive, $u of $n slots used"; list; show_reserves; exit 0; fi
-    if [ "$u" -ge "$n" ]; then echo "BUSY $u of $n slots used"; list; show_reserves; exit 0; fi
-    if r=$(machine_ok); then echo "FREE $u of $n slots used"; else echo "FREE $u of $n slots used, but WAIT $r"; fi
+    used
+    survey ""
+    if [ -f "$hold" ]; then echo "BUSY exclusive, $u of $n slots used"
+    elif [ "$u" -ge "$n" ]; then echo "BUSY $u of $n slots used"
+    elif machine_ok; then echo "FREE $u of $n slots used"
+    else echo "FREE $u of $n slots used, but WAIT $reason"; fi
     list
-    show_reserves
+    printf '%s' "$reserve_lines"
     exit 0 ;;
   kept)
     # Prints "<slots> <groups>": the slots other takers must leave free for waiting groups. gated.sh asks this before it
     # claims a slot. With a take text, that text's own group is left out.
     # With no take text and a gated.sh step as the caller, the first-come queue applies too (see gated_caller).
     sweep_dead quiet
-    kgrp=""; [ -n "${2:-}" ] && kgrp=$(group_of "$2")
-    kout=$(kept_for_others "$kgrp")
+    survey "${2:-}"
+    kout=$kept
     if [ -z "${2:-}" ] && [ -r "/proc/$$/cmdline" ] && me=$(gated_caller); then
-      free=$(( n - $(used) - ${kout%% *} ))
+      used; free=$(( n - u - ${kout%% *} ))
       if [ "$free" -gt 0 ]; then
         qall=$(queue_list)
         rank=$(printf '%s\n' "$qall" | awk -v me="$me" '$2 == me { print NR - 1; f = 1; exit } END { if (!f) print -1 }')
@@ -355,34 +395,36 @@ case "$cmd" in
     mine=""
     ticket=""; grp=""
     if [ "$excl" -eq 0 ]; then
-      grp=$(group_of "$what")
+      survey "$what"; grp=$own_grp
       if [ -n "$grp" ]; then
         mkdir -p "$dir/$grp-wait"; ticket="$dir/$grp-wait/$$"
-        date +%s > "$ticket"
+        tstart=$(date +%s); echo "$tstart" > "$ticket"
         trap 'rm -f "$ticket"' EXIT
       fi
     fi
     while :; do
-      n=$(pool_n)
+      set_pool
       sweep_dead
-      [ -n "$ticket" ] && touch "$ticket"
+      [ -n "$ticket" ] && echo "$tstart" > "$ticket"
+      used
       if [ "$excl" -eq 1 ]; then
         if [ -z "$mine" ]; then
-          if [ -f "$hold" ]; then reason="exclusive hold: $(head -1 "$hold" 2>/dev/null)"
+          if [ -f "$hold" ]; then first_line "$hold"; reason="exclusive hold: $line"
           elif ( set -C; stamp "$what" > "$hold" ) 2>/dev/null; then mine=1; reason="waiting for the running slots to finish"
           else reason="another exclusive hold was written first"; fi
         fi
         if [ -n "$mine" ]; then
-          if [ "$(used)" -eq 0 ]; then
-            if r=$(machine_ok); then echo "TAKEN (exclusive): $(cat "$hold")"; exit 0; else reason=$r; fi
-          else reason="waiting for $(used) running slot(s) to finish"; fi
+          used
+          if [ "$u" -eq 0 ]; then
+            if machine_ok; then first_line "$hold"; echo "TAKEN (exclusive): $line"; exit 0; fi
+          else reason="waiting for $u running slot(s) to finish"; fi
         fi
       else
-        if [ -f "$hold" ]; then reason="exclusive hold: $(head -1 "$hold" 2>/dev/null)"
-        elif [ "$(used)" -ge "$n" ]; then reason="all $n slots used"
-        elif kept=$(kept_for_others "$grp") && [ $(( $(used) + ${kept%% *} )) -ge "$n" ]; then
+        if [ -f "$hold" ]; then first_line "$hold"; reason="exclusive hold: $line"
+        elif [ "$u" -ge "$n" ]; then reason="all $n slots used"
+        elif survey "$what"; [ $(( u + ${kept%% *} )) -ge "$n" ]; then
           reason="${kept%% *} slot(s) are kept for waiting group(s):${kept#* }"
-        elif ! reason=$(machine_ok); then :
+        elif ! machine_ok; then :
         else
           i=1; got=""
           while [ "$i" -le "$n" ]; do
@@ -392,7 +434,8 @@ case "$cmd" in
           if [ -n "$got" ]; then
             stamp "$what" > "$slots/s$got/owner"
             sleep "$settle_s"
-            if [ -f "$hold" ] || [ "$(used)" -gt "$n" ]; then
+            used
+            if [ -f "$hold" ] || [ "$u" -gt "$n" ]; then
               rm -rf "$slots/s$got"; reason="an exclusive hold or another taker appeared at the same moment, backing off"
             else
               echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; rust_hint "$what"; lower_prio; exit 0
@@ -416,7 +459,8 @@ case "$cmd" in
       if [ -f "$slots/s$i/owner" ] && grep -qF -- "$what" "$slots/s$i/owner"; then rm -rf "$slots/s$i"; echo "RELEASED slot s$i"; exit 0; fi
       i=$((i + 1))
     done
-    if [ ! -f "$hold" ] && [ "$(used)" -eq 0 ]; then echo "nothing held, nothing to release"; exit 0; fi
+    used
+    if [ ! -f "$hold" ] && [ "$u" -eq 0 ]; then echo "nothing held, nothing to release"; exit 0; fi
     echo "REFUSED: no hold or slot contains that text"; list; exit 4 ;;
   *)
     echo "usage: heavy-slot.sh status | take [--exclusive] \"<what>\" [max_wait_seconds] | release \"<what>\"" >&2; exit 2 ;;
