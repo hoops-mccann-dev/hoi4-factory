@@ -16,5 +16,6 @@ scripts/heavy-slot.sh release "<same text>"
 - A smaller pool stops no running job, and `status` then lists only the slots up to the new size. `HEAVY_SLOTS=4 scripts/heavy-slot.sh status` shows all.
 - An exclusive take for a fixed hour is announced: 15 minutes before, ask the owner of every slot that will still run to finish or release. A long job that can stop and resume gives way to a build the maintainer waits for.
 - A headless agent run (`claude -p`, a benchmark) takes no slot. Run one per lane, with 8 GB of RAM free, and let each heavy step inside it take its own.
+- A search, test or check outside a slot starts with `nice -n 10` in Git Bash. Search with `git grep` or the search tool, never with `grep` over whole folders.
 - Wait for a slot, memory or CI with one background command, not with check-in turns.
 - After changing the script, run `scripts/test_heavy_slot.sh`.
