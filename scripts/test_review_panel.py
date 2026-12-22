@@ -64,7 +64,12 @@ class ItemCheck(Case):
             (item(options=["Only"]), "at least two answers"),
             (item(options=["X", "X"], recommended="X"), "is there twice"),
             (lambda s, d: s.pop("lost"), '"lost" is missing'),
-            (item(single="yes"), '"single" may only be true'),
+            (item(single=""), '"single" is true, or a sentence'),
+            (item(parts={"option": "Burn", "list": ["x", "y"]}, size=None), 'the parts belong to "Burn"'),
+            (item(parts={"option": "Delete", "list": ["x"]}), "at least two parts"),
+            (item(parts={"option": "Delete", "list": [{"name": "x", "size": 1}, {"name": "y", "size": 5}]}), "add up to 6.0"),
+            (item(parts={"option": "Delete", "list": ["x", "x"]}, size=None), "two parts have the same name"),
+            (item(command=" "), '"command" is empty'),
             (item(note="x"), 'unknown field "note"'),
             (item(unit="MB"), "a total needs one unit"),
             (lambda s, d: s["total"].update(option="Burn"), 'the total counts "Burn"'),
@@ -131,8 +136,8 @@ class Output(Case):
 
 
 class AnswerText(Case):
-    def run_js(self, script):
-        data = {**m.load(self.write(GOOD)), "code": "abc123"}
+    def run_js(self, script, source=GOOD):
+        data = {**m.load(self.write(source)), "code": "abc123"}
         code = f"const p=require({json.dumps(str(m.KIT / 'panel.js'))});const d={json.dumps(data)};{script}"
         done = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8", timeout=30, check=True)
         return done.stdout
@@ -154,13 +159,20 @@ class AnswerText(Case):
         got = json.loads(self.run_js("d.sections[0].items[0].single=true;const s={answers:{},notes:{},general:''};const r=p.accept(d.sections[0].items,s);console.log(JSON.stringify([r,s.answers]))"))
         self.assertEqual(got, [{"filled": 2, "kept": 0, "single": 1}, {"b": "Keep", "c": "Delete"}])
 
+    def test_a_group_names_what_was_picked_and_counts_only_that(self):
+        data = copy.deepcopy(GOOD)
+        data["sections"][0]["items"][0].update(size=None, parts={"option": "Delete", "list": [{"name": "Map", "size": 3}, {"name": "Song", "size": 1.5}]})
+        got = json.loads(self.run_js("const s={answers:{a:'Delete',b:'Keep'},notes:{},off:{a:['Song']},general:''};console.log(JSON.stringify([d.sections[0].items[0].size,p.totals(d,s)[0].value,p.answerText(d,s),p.clean(d,{off:{a:['Song','Gone']}}).off]))", data))
+        self.assertEqual((got[0], got[1], got[3]), (4.5, 3, {"a": ["Song"]}))
+        self.assertIn("- Delete: Alpha [a] (Map; not chosen: Song)\n- Keep: Beta [b]", got[2])
+
     def test_total_counts_only_the_named_option(self):
         got = json.loads(self.run_js("console.log(JSON.stringify(p.totals(d,{answers:{a:'Delete',b:'Keep'}})))"))
         self.assertEqual(got, [{"label": "Freed", "unit": "GB", "value": 2.25}])
 
     def test_old_marks_that_no_longer_fit_are_dropped(self):
         got = json.loads(self.run_js("console.log(JSON.stringify(p.clean(d,{answers:{a:'Burn',b:'Keep',z:'Keep'},notes:{z:'x'},general:3})))"))
-        self.assertEqual(got, {"answers": {"b": "Keep"}, "notes": {}, "general": ""})
+        self.assertEqual(got, {"answers": {"b": "Keep"}, "notes": {}, "off": {}, "general": ""})
 
 
 if __name__ == "__main__":

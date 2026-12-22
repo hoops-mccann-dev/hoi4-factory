@@ -39,6 +39,14 @@
 .rp .rp-done .rp-own{color:var(--text-secondary);font-weight:400}
 .rp .rp-undo{color:var(--rp-on);text-decoration:underline;margin:0}
 .rp-fact b{font-weight:600}
+.rp-which{font-size:14px;font-weight:600;padding-top:10px}
+.rp .rp-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:0 20px;padding-top:2px}
+.rp .rp-parts label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-weight:400;cursor:pointer}
+.rp-parts input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--rp-on)}
+.rp-parts small{display:block;font-size:13px;color:var(--text-secondary)}
+.rp-cmd{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px 8px 8px 12px;background:var(--bg-neutral);border-radius:8px}
+.rp-cmd code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--text-primary);background:none;padding:0}
+.rp-cmd button{flex:none}
 .rp-opts{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
 .rp-opts button{text-align:left}
 .rp-opts small{display:block;font-size:13px;color:var(--text-secondary)}
@@ -98,6 +106,7 @@
 .rp button{min-height:44px}
 .rp .rp-link,.rp-more summary{min-height:44px}
 .rp-more summary{padding:12px 0}
+.rp .rp-parts label{padding:10px 0}
 .rp-line{grid-template-columns:minmax(0,1fr)}
 .rp-line .rp-opts{padding-top:6px;flex-wrap:wrap}
 .rp-line .rp-opts button{flex:1 1 auto;text-align:center}

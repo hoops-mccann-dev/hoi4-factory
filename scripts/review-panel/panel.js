@@ -10,12 +10,16 @@
   const oneLine = t => String(t).replace(/\s+/g, " ").trim();
   const choice = (it, m) => it.options.find(o => o.name === m.answers[it.id]);
 
+  // An item can be a group of parts. All parts are ticked at first, m.off holds what the reader unticked.
+  const ticked = (it, m) => it.parts.list.filter(p => !(m.off[it.id] || []).includes(p.name));
+  const chosenSize = (it, m) => it.parts && it.parts.option === m.answers[it.id] ? sum(ticked(it, m)) : it.size || 0;
+
   // The total of a section: the sizes of the items answered with the option it counts.
   function totals(d, m) {
     return d.sections.filter(s => s.total).map(s => ({
       label: s.total.label,
       unit: s.total.unit,
-      value: sum(s.items.filter(it => m.answers[it.id] === s.total.option)),
+      value: s.items.filter(it => m.answers[it.id] === s.total.option).reduce((a, it) => a + chosenSize(it, m), 0),
     }));
   }
 
@@ -24,14 +28,19 @@
     const all = items(d), done = all.filter(it => choice(it, m)), out = [];
     out.push("My answers from the review panel \"" + oneLine(d.title) + "\" (panel " + d.code + ", " + done.length + " of " + all.length + " answered):");
     const ref = it => oneLine(it.name) + " [" + it.id + "]";
+    const which = it => {
+      if (!it.parts || it.parts.option !== m.answers[it.id]) return "";
+      const on = ticked(it, m), rest = it.parts.list.filter(p => !on.includes(p)), names = l => l.map(p => oneLine(p.name)).join(", ");
+      return " (" + names(on) + (rest.length ? "; not chosen: " + names(rest) : "") + ")";
+    };
     for (const s of d.sections) {
       const names = [...new Set(s.items.flatMap(it => it.options.map(o => o.name)))];
       const lines = [], same = s.items.every(it => it.options.length === names.length);
       // Same options everywhere: grouped by answer. Otherwise one line per item.
-      if (!same) lines.push(...s.items.filter(it => choice(it, m)).map(it => "- " + ref(it) + ": " + oneLine(m.answers[it.id])));
+      if (!same) lines.push(...s.items.filter(it => choice(it, m)).map(it => "- " + ref(it) + ": " + oneLine(m.answers[it.id]) + which(it)));
       else for (const name of names) {
         const hit = s.items.filter(it => m.answers[it.id] === name);
-        if (hit.length) lines.push("- " + oneLine(name) + (hit.length > 1 ? " (" + hit.length + ")" : "") + ": " + hit.map(ref).join(", "));
+        if (hit.length) lines.push("- " + oneLine(name) + (hit.length > 1 ? " (" + hit.length + ")" : "") + ": " + hit.map(it => ref(it) + which(it)).join(", "));
       }
       if (lines.length) out.push("", oneLine(s.title), ...lines);
     }
@@ -47,7 +56,7 @@
   function accept(list, m) {
     let filled = 0, kept = 0, single = 0;
     for (const it of list) {
-      if (!choice(it, m) && it.single) single++; // a loss for good is answered by hand
+      if (!choice(it, m) && it.single) single++; // a loss for good, or something only the reader knows, is answered by hand
       else if (!choice(it, m)) { m.answers[it.id] = it.recommended; filled++; }
       else if (m.answers[it.id] !== it.recommended) kept++;
     }
@@ -56,12 +65,14 @@
 
   // Marks from an older visit: drop what the item file no longer has.
   function clean(d, saved) {
-    const m = { answers: {}, notes: {}, general: "" };
+    const m = { answers: {}, notes: {}, off: {}, general: "" };
     if (!saved || typeof saved !== "object") return m;
     for (const it of items(d)) {
       const a = (saved.answers || {})[it.id], n = (saved.notes || {})[it.id];
       if (it.options.some(o => o.name === a)) m.answers[it.id] = a;
       if (typeof n === "string" && n) m.notes[it.id] = n;
+      const off = it.parts && it.parts.list.map(p => p.name).filter(x => ((saved.off || {})[it.id] || []).includes(x));
+      if (off && off.length) m.off[it.id] = off;
     }
     if (typeof saved.general === "string") m.general = saved.general;
     return m;
@@ -156,7 +167,7 @@
       return sec;
     }
     function plain(it) {
-      return (!it.pictures || it.pictures.length === 1) && it.options.length < 4 && it.options.every(o => !o.text && !o.picture && o.name.length < 13);
+      return !it.parts && !it.command && (!it.pictures || it.pictures.length === 1) && it.options.length < 4 && it.options.every(o => !o.text && !o.picture && o.name.length < 13);
     }
 
     function row(it) {
@@ -167,7 +178,10 @@
       const fact = (label, text) => { const p = el("p", "rp-fact"); p.append(el("b", "", label + " "), text); body.append(p); };
       if (it.why) fact("Why:", it.why);
       if (it.lost) fact("What is lost:", it.lost);
-      if (it.single) body.append(el("p", "rp-fact rp-own", "Needs your own answer, because the loss is for good."));
+      if (it.single) body.append(el("p", "rp-fact rp-own", "Needs your own answer" + (it.single === true ? ", because the loss is for good." : ": " + it.single)));
+      if (it.step) fact("Your step:", it.step);
+      if (it.command) body.append(command(it.command));
+      const boxes = it.parts ? parts(it, body) : [];
       const buttons = [], shown = it.options.some(o => o.picture);
       const opt = (o, i) => {
         const b = button("", null, () => pick(it, o.name), { "aria-pressed": "false", title: "Key " + (i + 1) });
@@ -214,11 +228,41 @@
       ta.value = m.notes[it.id] || ""; show(!!ta.value);
       if (small) { opts.append(nb); if (it.more) body.append(under); r.append(body, opts, note); }
       else { (rest.childNodes.length ? rest : shown || opts.classList.contains("rp-long") ? under : opts).append(nb); r.append(body, opts); if (rest.childNodes.length) r.append(rest); if (under.childNodes.length) r.append(under); r.append(note); }
-      rows.push({ it, r, buttons, note: show, focusNote: () => { show(true); ta.focus(); } });
+      rows.push({ it, r, buttons, boxes, note: show, focusNote: () => { show(true); ta.focus(); } });
       return r;
     }
 
+    function command(text) {
+      const w = el("div", "rp-cmd"), code = el("code", "", text), b = button("", "Copy command", () => {
+        const manual = () => { root.getSelection().selectAllChildren(code); b.textContent = "Selected, copy it by hand"; };
+        try { root.navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied"; }, manual); } catch { manual(); }
+      });
+      w.append(code, b);
+      return w;
+    }
+    function parts(it, body) {
+      const g = el("div", "rp-parts", null, { role: "group", "aria-label": it.parts.option + ": which of them" }), list = [];
+      for (const p of it.parts.list) {
+        const l = el("label"), c = el("input", "", null, { type: "checkbox" }), t = el("span", "", p.name);
+        if (p.size !== undefined) t.append(el("span", "rp-size", amount(p.size, it.unit)));
+        if (p.text) t.append(el("small", "", p.text));
+        c.addEventListener("change", () => {
+          const off = new Set(m.off[it.id] || []);
+          if (c.checked) off.delete(p.name); else off.add(p.name);
+          m.off[it.id] = [...off];
+          // A tick says what the option covers, so it chooses the option. Nothing ticked is no answer.
+          if (off.size < it.parts.list.length) m.answers[it.id] = it.parts.option;
+          else if (m.answers[it.id] === it.parts.option) delete m.answers[it.id];
+          before = null; tell(""); changed();
+        });
+        l.append(c, t); g.append(l); list.push([c, p.name]);
+      }
+      body.append(el("p", "rp-which", it.parts.option + ": which of them?"), g);
+      return list;
+    }
+
     function pick(it, name) {
+      if (it.parts && name === it.parts.option && !ticked(it, m).length) delete m.off[it.id];
       if (m.answers[it.id] === name) delete m.answers[it.id]; else m.answers[it.id] = name;
       before = null; tell(""); changed();
     }
@@ -228,7 +272,7 @@
       const { filled, kept, single } = accept(list, m);
       changed();
       tell((filled ? "Accepted " + filled + (filled === 1 ? " recommendation" : " recommendations") + (where ? " in " + where : "") + "." + (kept ? " Your " + kept + " other " + (kept === 1 ? "answer" : "answers") + " stayed." : "") : single ? "" : "Nothing was open here, so your answers stayed as they are.")
-        + (single ? " " + single + (single === 1 ? " item needs" : " items need") + " your own answer, because the loss is for good." : ""), !!filled);
+        + (single ? " " + single + (single === 1 ? " item needs" : " items need") + " your own answer." : ""), !!filled);
     }
     function tell(text, undo, where) {
       const to = where || say;
@@ -255,6 +299,7 @@
       bOpen.textContent = "Unanswered (" + (all.length - n) + ")";
       bLow.textContent = openOnly ? "Show all" : (all.length - n) + " left";
       for (const x of rows) {
+        for (const [c, name] of x.boxes) c.checked = !(m.off[x.it.id] || []).includes(name);
         x.r.classList.toggle("rp-done", !!choice(x.it, m));
         for (const [b, name] of x.buttons) b.setAttribute("aria-pressed", String(m.answers[x.it.id] === name));
       }
@@ -298,7 +343,7 @@
     }
 
     doc.addEventListener("keydown", e => {
-      if (e.ctrlKey || e.metaKey || e.altKey || box.open || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) {
+      if (e.ctrlKey || e.metaKey || e.altKey || box.open || (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) && e.target.type !== "checkbox")) {
         if (e.key === "Escape" && e.target.tagName === "TEXTAREA") { const x = e.target.closest(".rp-item"); (x || e.target).focus(); if (!x) e.target.blur(); }
         return;
       }

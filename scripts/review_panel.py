@@ -21,7 +21,7 @@ CDN = "https://cdn.jsdelivr.net/gh/hoops-mccann-dev/hoi4-factory@{sha}/scripts/r
 PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 TOP = {"title", "id", "text", "sections"}
 SECTION = {"title", "text", "options", "recommended", "unit", "total", "lost", "items"}
-ITEM = {"id", "name", "text", "size", "unit", "options", "recommended", "why", "lost", "more", "pictures", "single"}
+ITEM = {"id", "name", "text", "size", "unit", "options", "recommended", "why", "lost", "more", "pictures", "single", "step", "command", "parts"}
 
 
 class Problems(Exception):
@@ -89,6 +89,40 @@ def load(path):
             bad.append(f"{where}: more than nine options")
         return out
 
+    def is_size(value):
+        return not isinstance(value, bool) and isinstance(value, (int, float)) and 0 <= value < 1e15
+
+    def parts(value, one, names, at):
+        """A group in one item: the reader unticks what the named option should not cover."""
+        if not isinstance(value, dict) or not isinstance(value.get("list"), list) or len(value["list"]) < 2:
+            bad.append(f'{at}: "parts" needs an option and a list of at least two parts')
+            return
+        unknown(value, {"option", "list"}, f"{at}, parts")
+        if value.get("option") not in names:
+            bad.append(f'{at}: the parts belong to "{value.get("option")}", which is not one of its options')
+        out = []
+        for part in value["list"]:
+            part = {"name": part} if isinstance(part, str) else part if isinstance(part, dict) else {}
+            unknown(part, {"name", "size", "text"}, f"{at}, part")
+            new_part = {k: v for k in ("name", "text") if (v := text(part, k, f"{at}, part", k == "name"))}
+            if part.get("size") is not None:
+                if is_size(part["size"]):
+                    new_part["size"] = part["size"]
+                else:
+                    bad.append(f'{at}: the size of a part must be a number')
+            out.append(new_part)
+        found = [p.get("name") for p in out]
+        if len(set(found)) < len(found):
+            bad.append(f"{at}: two parts have the same name")
+        sized = [p["size"] for p in out if "size" in p]
+        if sized and len(sized) < len(out):
+            bad.append(f"{at}: give every part a size, or none")
+        elif sized and "size" in one and abs(sum(sized) - one["size"]) > 0.05:
+            bad.append(f'{at}: the sizes of the parts add up to {sum(sized):.1f}, but "size" says {one["size"]}')
+        elif not sized and "size" in one:
+            bad.append(f"{at}: give the sizes at the parts, not at the item")
+        one["parts"] = {"option": value.get("option"), "list": out}
+
     if not isinstance(raw, dict):
         raise Problems([f"{path.name}: the file must hold one object with title and sections"])
     unknown(raw, TOP, "file")
@@ -130,17 +164,21 @@ def load(path):
                 if one["id"] in seen:
                     bad.append(f'{at}: the id is used twice, also in {seen[one["id"]]}')
                 seen[one["id"]] = where
-            for key in ("why", "lost", "more"):
+            for key in ("why", "lost", "more", "step", "command"):
                 if value := text(item, key, at):
                     one[key] = value
             if "lost" not in item and "lost" not in new:
                 bad.append(f'{at}: "lost" is missing. Say what is lost with the recommendation, or once for the whole section')
             if item.get("single") is not None:
-                if item["single"] is not True:
-                    bad.append(f'{at}: "single" may only be true')
-                one["single"] = True
+                if item["single"] is not True and not (isinstance(item["single"], str) and item["single"].strip()):
+                    bad.append(f'{at}: "single" is true, or a sentence that says why only he can answer')
+                one["single"] = item["single"]
+            if item.get("size") is None and isinstance(item.get("parts"), dict):
+                sized = [p.get("size") for p in item["parts"].get("list") or [] if isinstance(p, dict)]
+                if sized and all(is_size(s) for s in sized):
+                    item["size"] = round(sum(sized), 1)
             if item.get("size") is not None:
-                if isinstance(item["size"], bool) or not isinstance(item["size"], (int, float)) or not 0 <= item["size"] < 1e15:
+                if not is_size(item["size"]):
                     bad.append(f'{at}: "size" must be a number, with the unit in "unit"')
                 else:
                     one["size"] = item["size"]
@@ -153,6 +191,8 @@ def load(path):
                 bad.append(f'{at}: "recommended" is missing. Every item needs a recommendation')
             elif names and one["recommended"] not in names:
                 bad.append(f'{at}: recommended "{one["recommended"]}" is not one of its options ({", ".join(names)})')
+            if item.get("parts") is not None:
+                parts(item["parts"], one, names, at)
             if item.get("pictures") is not None:
                 if not isinstance(item["pictures"], list) or not item["pictures"]:
                     bad.append(f'{at}: "pictures" needs a list of files')

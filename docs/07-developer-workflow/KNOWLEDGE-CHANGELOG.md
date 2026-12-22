@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.136, 2026-12-22, Review panel: own steps and groups
+
+- `review-panel` skill and panel: an item can name the step the maintainer does himself, carry a command with a copy button, and be a group of parts of which he picks some. `single` also takes a sentence, for questions only he can answer.
+- Evidence: `scripts/test_review_panel.py`, and screenshots at 1200, 680 and 390 pixels.
+
 ## 0.2.135, 2026-12-22, One reusable review panel
 
 - New skill `review-panel` with `scripts/review_panel.py` and `scripts/review-panel/`: an item file in JSON becomes one panel, shown in the chat or as a private page (D-410). Every item needs a recommendation and what is lost, a loss for good is left out of bulk acceptance, and the answer names the code of the list it belongs to.
