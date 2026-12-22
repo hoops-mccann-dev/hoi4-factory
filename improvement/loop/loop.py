@@ -466,6 +466,33 @@ def check_fix(issue: Issue, rows: Sequence[Row], trusted: Set[str], gh: DraftGit
 		gh.reopen(issue)
 
 
+PLAIN_VERSION = re.compile(r"^\d{1,3}\.\d{1,3}\.\d{1,3}$")
+FAULT_CODE = re.compile(r"^(?:timeout|exit_\d{1,3})$")
+SETUP_RUNS = {"detailed_spec": "install", "continue": "update", "fix": "repair"}  # what HOI4 Agentic Setup sends for each run
+
+
+def recent_counts(rows: Sequence[Row], today: str) -> List[dict]:
+	"""What the last two received days show, before any install can be trusted: installs per client, version and result.
+	For the log only. It files nothing, prints fixed words only, everything else as `other`, and a line needs MIN_INSTALLS
+	installs. A sender can make up fresh ids, so a line is a reason to look and never proof."""
+	since = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
+	seen: Dict[Tuple[str, str, str, str], Set[str]] = defaultdict(set)
+	for row in rows:
+		if row.day < since:
+			continue
+		r = row.record
+		client = r["client"] if r["client"] in REPOSITORIES else "other"
+		version = r["client_version"] if PLAIN_VERSION.match(r["client_version"]) else "other"
+		task = SETUP_RUNS.get(r["request_shape"], "other") if client == "setup" else "task"
+		results = {"any", r["outcome"] if r["outcome"] in usage_record.OUTCOMES else "other"}
+		for fault in r.get("faults", []):
+			results.add(f"fault:{fault['code'] if FAULT_CODE.match(fault['code']) else 'other'}")
+		for result in results:
+			seen[(client, version, task, result)].add(r["install_id"])
+	return [{"client": c, "version": v, "run": t, "result": o, "installs": len(ids)}
+		for (c, v, t, o), ids in sorted(seen.items()) if len(ids) >= MIN_INSTALLS]
+
+
 def pull(store: str, secret: str, fetch: Callable[[str, str], dict] = None) -> List[Row]:
 	def default_fetch(url: str, token: str) -> dict:
 		request = urllib.request.Request(url, headers={"authorization": f"Bearer {token}", "user-agent": "hoi4-improvement-loop"})
@@ -502,6 +529,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 	gh.save()
 	text = json.dumps({"day": args.today, **summary}, indent=2, sort_keys=True)
 	print(text)
+	print("last two days, untrusted installs included:")
+	for line in recent_counts(rows, args.today):
+		print(json.dumps(line))
 	if args.state:
 		args.state.write_text(text + "\n", encoding="utf-8", newline="\n")
 	return 0

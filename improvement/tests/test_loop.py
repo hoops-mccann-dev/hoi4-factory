@@ -324,6 +324,24 @@ class LoopTests(unittest.TestCase):
 		self.assertIn("hoops-mccann-dev/hoi4-agent-tools", create)
 		self.assertEqual(gh.issues[0].number, 77)
 
+	def test_recent_counts_show_a_fresh_fault_in_fixed_words_only(self):
+		def setup(install, day, outcome, version="1.0.0"):
+			record = rec(install, client="setup", category="install_setup", outcome=outcome, version=version, tools=())
+			record["request_shape"] = "detailed_spec"
+			return loop.Row(day, record)
+		rows = [setup(i, "2027-01-04", "worked") for i in ids(4, "ok")]
+		rows += [setup(i, "2027-01-03", "failed") for i in ids(3, "bad")]
+		rows += [setup(i, "2027-01-04", "failed", "0.9.8") for i in ids(2, "few")]
+		rows += [setup(i, "2027-01-02", "failed", "0.9.7") for i in ids(5, "old")]
+		rows += [loop.Row("2027-01-04", rec(i, version="4.0.0-secret.name", hit=True, missing=True)) for i in ids(3, "odd")]
+		found = loop.recent_counts(rows, "2027-01-04")
+		line = lambda result, installs: {"client": "setup", "version": "1.0.0", "run": "install", "result": result, "installs": installs}
+		self.assertEqual([l for l in found if l["client"] == "setup"], [line("any", 7), line("failed", 3), line("worked", 4)])
+		self.assertIn({"client": "agent_tools", "version": "other", "run": "task", "result": "fault:other", "installs": 3}, found)
+		text = json.dumps(found)
+		for private in ("secret", CODE, TOOL, "rivers", rows[0].record["install_id"]):
+			self.assertNotIn(private, text)
+
 
 if __name__ == "__main__":
 	unittest.main()
