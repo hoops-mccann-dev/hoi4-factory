@@ -60,6 +60,8 @@ class ItemCheck(Case):
             (item(id="a b"), "the id may hold letters"),
             (item(pictures=["no.png"]), "picture not found: no.png"),
             (item(pictures=["items.json"]), "is not one of"),
+            (item(sounds=["no.wav"]), "sound not found: no.wav"),
+            (item(sounds=["items.json"]), "is not one of .mp3, .wav"),
             (item(size="2 GB"), '"size" must be a number'),
             (item(options=["Only"]), "at least two answers"),
             (item(options=["X", "X"], recommended="X"), "is there twice"),
@@ -116,6 +118,16 @@ class Output(Case):
         self.assertEqual([n for n, _ in built["files"]], ["index.html", "pictures/1.png"])
         self.assertIsNone(built["inline"])
         self.assertNotIn(self.dir.name + "/x.png", built["files"][0][1].read_text(encoding="utf-8"))
+
+    def test_sounds_go_beside_the_page_and_never_inline(self):
+        data = copy.deepcopy(GOOD)
+        data["accept"] = "All good"
+        (self.dir / "x.wav").write_bytes(b"wav")
+        data["sections"][0]["items"][0]["sounds"] = [{"src": "x.wav", "label": "Short"}]
+        built = m.build(self.write(data), None)
+        self.assertEqual([n for n, _ in built["files"]], ["index.html", "sounds/1.wav"])
+        self.assertIsNone(built["inline"])
+        self.assertEqual((built["data"]["accept"], built["data"]["sections"][0]["items"][0]["sounds"]), ("All good", [{"src": "sounds/1.wav", "label": "Short"}]))
 
     def test_the_code_changes_with_the_list_and_its_pictures(self):
         data = copy.deepcopy(GOOD)

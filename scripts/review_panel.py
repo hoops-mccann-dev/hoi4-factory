@@ -19,9 +19,10 @@ HERE = Path(__file__).resolve().parent
 KIT = HERE / "review-panel"
 CDN = "https://cdn.jsdelivr.net/gh/hoops-mccann-dev/hoi4-factory@{sha}/scripts/review-panel/"
 PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
-TOP = {"title", "id", "text", "sections"}
+SOUNDS = {".wav", ".mp3"}
+TOP = {"title", "id", "text", "accept", "sections"}
 SECTION = {"title", "text", "options", "recommended", "unit", "total", "lost", "items"}
-ITEM = {"id", "name", "text", "size", "unit", "options", "recommended", "why", "lost", "more", "pictures", "single", "step", "command", "parts"}
+ITEM = {"id", "name", "text", "size", "unit", "options", "recommended", "why", "lost", "more", "pictures", "sounds", "single", "step", "command", "parts"}
 
 
 class Problems(Exception):
@@ -55,15 +56,15 @@ def load(path):
             if key not in allowed:
                 bad.append(f'{where}: unknown field "{key}" (allowed: {", ".join(sorted(allowed))})')
 
-    def picture(src, where):
+    def picture(src, where, kind="picture", allowed=PICTURES):
         if not isinstance(src, str) or not src.strip():
-            bad.append(f"{where}: a picture has no file name")
+            bad.append(f"{where}: a {kind} has no file name")
             return None
         file = (path.parent / src).resolve()
-        if file.suffix.lower() not in PICTURES:
-            bad.append(f"{where}: picture {src} is not one of {', '.join(sorted(PICTURES))}")
+        if file.suffix.lower() not in allowed:
+            bad.append(f"{where}: {kind} {src} is not one of {', '.join(sorted(allowed))}")
         elif not file.is_file():
-            bad.append(f"{where}: picture not found: {src}")
+            bad.append(f"{where}: {kind} not found: {src}")
         return file
 
     def options(value, where):
@@ -129,6 +130,8 @@ def load(path):
     data = {"title": text(raw, "title", "file", True), "id": text(raw, "id", "file") or path.resolve().parent.name, "sections": []}
     if intro := text(raw, "text", "file"):
         data["text"] = intro
+    if accept := text(raw, "accept", "file"):
+        data["accept"] = accept
     sections = raw.get("sections")
     if not isinstance(sections, list) or not sections:
         raise Problems(bad + ['file: "sections" needs a list with at least one section'])
@@ -193,18 +196,20 @@ def load(path):
                 bad.append(f'{at}: recommended "{one["recommended"]}" is not one of its options ({", ".join(names)})')
             if item.get("parts") is not None:
                 parts(item["parts"], one, names, at)
-            if item.get("pictures") is not None:
-                if not isinstance(item["pictures"], list) or not item["pictures"]:
-                    bad.append(f'{at}: "pictures" needs a list of files')
-                else:
-                    one["pictures"] = []
-                    for pic in item["pictures"]:
-                        pic = {"src": pic} if isinstance(pic, str) else pic if isinstance(pic, dict) else {}
-                        unknown(pic, {"src", "label"}, f"{at}, picture")
-                        new_pic = {"src": picture(pic.get("src"), at)}
-                        if label := text(pic, "label", f"{at}, picture"):
-                            new_pic["label"] = label
-                        one["pictures"].append(new_pic)
+            for key, kind, allowed in (("pictures", "picture", PICTURES), ("sounds", "sound", SOUNDS)):
+                if item.get(key) is None:
+                    continue
+                if not isinstance(item[key], list) or not item[key]:
+                    bad.append(f'{at}: "{key}" needs a list of files')
+                    continue
+                one[key] = []
+                for pic in item[key]:
+                    pic = {"src": pic} if isinstance(pic, str) else pic if isinstance(pic, dict) else {}
+                    unknown(pic, {"src", "label"}, f"{at}, {kind}")
+                    new_pic = {"src": picture(pic.get("src"), at, kind, allowed)}
+                    if label := text(pic, "label", f"{at}, {kind}"):
+                        new_pic["label"] = label
+                    one[key].append(new_pic)
             new["items"].append(one)
         if sec.get("total") is not None:
             total = sec["total"]
@@ -233,10 +238,11 @@ def script_json(data):
     return out
 
 
-def picture_slots(data):
+def file_slots(data):
+    """Every place that names a picture or a sound."""
     for sec in data["sections"]:
         for item in sec["items"]:
-            for pic in item.get("pictures", []):
+            for pic in item.get("pictures", []) + item.get("sounds", []):
                 yield pic, "src"
             for opt in item["options"]:
                 if "picture" in opt:
@@ -285,21 +291,22 @@ def page(data):
 
 
 def build(path, sha):
-    """Write the page and, without pictures, the inline fragment. Returns what the chat needs."""
+    """Write the page and, without pictures or sounds, the inline fragment. Returns what the chat needs."""
     data = load(path)
     data["code"] = fingerprint(data)
     out = Path(path).resolve().parent / "out"
-    pics = out / "pictures"
-    if pics.is_dir():
-        for old in pics.iterdir():
-            old.unlink()
+    for folder in ("pictures", "sounds"):
+        if (out / folder).is_dir():
+            for old in (out / folder).iterdir():
+                old.unlink()
     out.mkdir(exist_ok=True)
     files, names = [("index.html", out / "index.html")], {}
-    for slot, key in picture_slots(data):
+    for slot, key in file_slots(data):
         source = slot[key]
         if source not in names:
-            names[source] = f"pictures/{len(names) + 1}{source.suffix.lower()}"
-            pics.mkdir(exist_ok=True)
+            suffix = source.suffix.lower()
+            names[source] = f"{'sounds' if suffix in SOUNDS else 'pictures'}/{len(names) + 1}{suffix}"
+            (out / names[source]).parent.mkdir(exist_ok=True)
             shutil.copyfile(source, out / names[source])
             files.append((names[source], out / names[source]))
         slot[key] = names[source]
@@ -325,12 +332,12 @@ def main():
         return 1
     data = result["data"]
     count = sum(len(s["items"]) for s in data["sections"])
-    print(f'OK: "{data["title"]}", {len(data["sections"])} sections, {count} items, {len(result["files"]) - 1} pictures. Panel code {data["code"]}.')
+    print(f'OK: "{data["title"]}", {len(data["sections"])} sections, {count} items, {len(result["files"]) - 1} pictures or sounds. Panel code {data["code"]}.')
     if result["inline"]:
         print(f"\nIn the chat: read {result['inline'].as_posix()} and send its whole text, unchanged, as widget_code of show_widget.")
     else:
-        print("\nIt has pictures, so it is shown as a page, not in the chat.")
-    print("\nAs a private page (phone, pictures): call publish_files of the claude-artifacts server with")
+        print("\nIt has pictures or sounds, so it is shown as a page, not in the chat.")
+    print("\nAs a private page (phone, pictures, sounds): call publish_files of the claude-artifacts server with")
     print(json.dumps({"title": data["title"], "icon": "checklist",
                       "files": [{"as": name, "path": str(file)} for name, file in result["files"]]}, ensure_ascii=False, indent=1))
     return 0

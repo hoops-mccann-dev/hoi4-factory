@@ -81,7 +81,7 @@
   function start(d, host) {
     const doc = host.ownerDocument, inChat = typeof root.sendPrompt === "function";
     const key = "review-panel:" + d.id + ":" + d.code; // a changed list starts without old marks
-    let m, before = null, openOnly = false, uid = 0;
+    let m, before = null, openOnly = false, uid = 0, player = null, playing = null;
     try { m = clean(d, JSON.parse(root.localStorage.getItem(key))); } catch { m = clean(d, null); }
 
     function el(tag, cls, text, attrs) {
@@ -109,7 +109,7 @@
     const tools = el("div", "rp-tools"), seg = el("div", "rp-seg", null, { role: "group", "aria-label": "Show" });
     const bAll = button("", "All", () => filter(false)), bOpen = button("", "Unanswered", () => filter(true));
     seg.append(bAll, bOpen);
-    const every = button("", "Accept all recommendations", () => bulk(items(d), ""));
+    const every = button("", d.accept || "Accept all recommendations", () => bulk(items(d), ""));
     tools.append(seg, every);
     bar.append(left, tools);
     const say = el("div", "rp-say", null, { role: "status" });
@@ -129,7 +129,7 @@
     g.append(gl, gt);
     const seen = el("details", "rp-more"), out = el("pre", "rp-out");
     seen.append(el("summary", "", "Read my answers as text"), out);
-    end.append(g, seen, el("p", "rp-keys", "Keyboard: J and K move between items, 1 to 9 pick an answer, Enter takes the recommendation, N adds a note, U shows only unanswered items."));
+    end.append(g, seen, el("p", "rp-keys", "Keyboard: J and K move between items, 1 to 9 pick an answer, Enter takes " + (d.accept ? "the first choice" : "the recommendation") + ", N adds a note, U shows only unanswered items." + (items(d).some(it => it.sounds) ? " P plays the sound." : "")));
     host.append(end);
     const foot = el("div", "rp-send rp-bar"), sums = el("div", "rp-count");
     const send = button("rp-main", inChat ? "Send my answers" : "Copy my answers", deliver);
@@ -148,14 +148,14 @@
       const head = el("div", "rp-head"), t = el("div"), info = el("p");
       t.append(el("h3", "", s.title));
       if (s.text) t.append(el("p", "", s.text));
-      if (s.lost) t.append(el("p", "", "What is lost: " + s.lost));
+      if (s.lost) t.append(el("p", "", (d.accept ? "" : "What is lost: ") + s.lost));
       t.append(info); head.append(t);
       const all = button("", "", () => bulk(s.items, s.title));
-      if (s.items.length > 1) head.append(all);
+      if (s.items.length > 1 && !(d.accept && d.sections.length < 2)) head.append(all);
       sec.append(head);
       heads.push({ s, info, sec, all });
       const recs = [...new Set(s.items.map(it => it.recommended))];
-      if (small && recs.length < 5) {
+      if (small && recs.length < 5 && !d.accept) {
         // Many small items: grouped by recommendation, so the exceptions stand out.
         for (const r of recs) {
           const list = s.items.filter(it => it.recommended === r), h = el("h4", "rp-sub", "Recommended: " + r + " ");
@@ -181,12 +181,13 @@
       if (it.single) body.append(el("p", "rp-fact rp-own", "Needs your own answer" + (it.single === true ? ", because the loss is for good." : ": " + it.single)));
       if (it.step) fact("Your step:", it.step);
       if (it.command) body.append(command(it.command));
+      if (it.sounds) { const g = el("div", "rp-sounds"); it.sounds.forEach(x => g.append(sound(it, x))); body.append(g); }
       const boxes = it.parts ? parts(it, body) : [];
       const buttons = [], shown = it.options.some(o => o.picture);
       const opt = (o, i) => {
         const b = button("", null, () => pick(it, o.name), { "aria-pressed": "false", title: "Key " + (i + 1) });
         b.append(el("span", "rp-lab", o.name));
-        if (o.name === it.recommended) b.firstChild.append(el("span", "rp-tag", "Recommended"));
+        if (o.name === it.recommended && !d.accept) b.firstChild.append(el("span", "rp-tag", "Recommended"));
         if (o.text) b.append(el("small", "", o.text));
         buttons.push([b, o.name]);
         return b;
@@ -232,6 +233,33 @@
       return r;
     }
 
+    // All sounds share one player, so a new one stops the last. The phone keeps a player that a tap has started.
+    function sound(it, x) {
+      const b = button("rp-play", null, () => {
+        if (playing === b) return hush();
+        hush();
+        if (!player) {
+          player = new root.Audio();
+          player.addEventListener("ended", hush);
+          player.addEventListener("timeupdate", () => { if (playing && player.duration) playing.style.setProperty("--at", 100 * player.currentTime / player.duration + "%"); });
+        }
+        playing = b; b.classList.add("rp-on", "rp-heard"); label();
+        player.src = x.url || x.src;
+        player.play().catch(e => { if (playing === b && e.name !== "AbortError") { hush(); word.textContent = "Did not play, tap again"; } });
+      }), word = el("span");
+      const label = () => { word.textContent = (playing === b ? "Stop" : b.classList.contains("rp-heard") ? "Play again" : "Play") + (x.label ? ": " + x.label : ""); b.setAttribute("aria-label", word.textContent + ", " + it.name); };
+      b.hush = label; b.append(el("i"), word); label();
+      // Loaded ahead, so that a short sound starts at the tap. Without it the file itself is played.
+      try { root.fetch(x.src).then(r => r.ok ? r.blob() : null).then(f => { if (f) x.url = root.URL.createObjectURL(f); }).catch(() => {}); } catch { /* the file itself is played */ }
+      return b;
+    }
+    function hush() {
+      const b = playing;
+      playing = null;
+      if (player) player.pause();
+      if (b) { b.classList.remove("rp-on"); b.style.removeProperty("--at"); b.hush(); }
+    }
+
     function command(text) {
       const w = el("div", "rp-cmd"), code = el("code", "", text), b = button("", "Copy command", () => {
         const manual = () => { root.getSelection().selectAllChildren(code); b.textContent = "Selected, copy it by hand"; };
@@ -271,7 +299,7 @@
       keep();
       const { filled, kept, single } = accept(list, m);
       changed();
-      tell((filled ? "Accepted " + filled + (filled === 1 ? " recommendation" : " recommendations") + (where ? " in " + where : "") + "." + (kept ? " Your " + kept + " other " + (kept === 1 ? "answer" : "answers") + " stayed." : "") : single ? "" : "Nothing was open here, so your answers stayed as they are.")
+      tell((filled ? (d.accept ? d.accept + ": " + filled + (filled === 1 ? " item" : " items") : "Accepted " + filled + (filled === 1 ? " recommendation" : " recommendations")) + (where ? " in " + where : "") + "." + (kept ? " Your " + kept + " other " + (kept === 1 ? "answer" : "answers") + " stayed." : "") : single ? "" : "Nothing was open here, so your answers stayed as they are.")
         + (single ? " " + single + (single === 1 ? " item needs" : " items need") + " your own answer." : ""), !!filled);
     }
     function tell(text, undo, where) {
@@ -305,7 +333,7 @@
       }
       for (const h of heads) {
         const left = h.s.items.filter(it => !choice(it, m) && !it.single).length;
-        h.all.textContent = left === 1 ? "Accept 1 recommendation" : "Accept " + left + " recommendations"; h.all.hidden = !left;
+        h.all.textContent = d.accept ? d.accept + " (" + left + ")" : left === 1 ? "Accept 1 recommendation" : "Accept " + left + " recommendations"; h.all.hidden = !left;
         const own = h.s.items.filter(it => !choice(it, m) && it.single).length;
         const k = h.s.items.filter(it => choice(it, m)).length, size = sum(h.s.items), unit = (h.s.items.find(it => it.unit) || {}).unit;
         h.info.textContent = k + " of " + h.s.items.length + " answered" + (size && unit ? ", " + amount(size, unit) + " in total" : "") + (own ? ". " + own + (own === 1 ? " needs" : " need") + " your own answer" : "");
@@ -355,6 +383,7 @@
       else if (k === "u") filter(!openOnly);
       else if (cur && /^[1-9]$/.test(k) && cur.it.options[k - 1]) pick(cur.it, cur.it.options[k - 1].name);
       else if (cur && k === "n") cur.focusNote();
+      else if (cur && k === "p" && cur.it.sounds) cur.r.querySelector(".rp-play").click();
       else if (cur && k === "enter" && e.target === cur.r) { if (m.answers[cur.it.id] !== cur.it.recommended) pick(cur.it, cur.it.recommended); go(at + 1); }
       else return;
       e.preventDefault();

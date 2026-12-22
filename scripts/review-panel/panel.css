@@ -17,8 +17,8 @@
 .rp-count span{font-weight:400;color:var(--text-secondary)}
 .rp-track{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:6px;width:220px;max-width:100%}
 .rp-track i{display:block;height:100%;width:0;background:var(--rp-on)}
-.rp-seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden}
-.rp .rp-seg button{border:0;border-radius:0}
+.rp .rp-seg{min-width:max-content;display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden}
+.rp .rp-seg button{border:0;border-radius:0;white-space:nowrap}
 .rp .rp-seg button[aria-pressed=true]{background:var(--rp-onbg);color:var(--rp-on);font-weight:500}
 .rp-say{min-height:32px;font-size:14px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .rp-say:empty{min-height:0;position:absolute}
@@ -47,6 +47,11 @@
 .rp-cmd{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px 8px 8px 12px;background:var(--bg-neutral);border-radius:8px}
 .rp-cmd code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--text-primary);background:none;padding:0}
 .rp-cmd button{flex:none}
+.rp-sounds{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
+.rp .rp-play{--at:0%;display:inline-flex;align-items:center;gap:10px;min-width:132px;border-radius:22px;padding:6px 18px 6px 14px;font-weight:500;color:var(--rp-on);border-color:var(--rp-on);background:linear-gradient(90deg,var(--rp-onbg) var(--at),transparent var(--at))}
+.rp .rp-play:hover{background:linear-gradient(90deg,var(--rp-onbg) var(--at),var(--fill-ghost-hover) var(--at))}
+.rp-play i{width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.rp-play.rp-on i{height:12px;clip-path:none}
 .rp-opts{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
 .rp-opts button{text-align:left}
 .rp-opts small{display:block;font-size:13px;color:var(--text-secondary)}
@@ -113,7 +118,7 @@
 .rp-line .rp-opts .rp-link{flex:0 0 auto;margin:0}
 .rp-tools{width:100%}
 .rp-top .rp-tools>*{flex:1 1 auto}
-.rp-seg button{flex:1}
+.rp-seg button{flex:1 1 auto}
 .rp-keys,.rp-next,.rp-send .rp-word{display:none}
 .rp-send .rp-tools button{padding:6px 12px}
 .rp-low{display:block}

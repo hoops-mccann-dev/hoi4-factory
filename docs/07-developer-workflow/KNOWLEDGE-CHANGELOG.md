@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.137, 2026-12-22, Review panel: sounds
+
+- `review-panel` skill and panel: an item can hold sounds with a play button, one playing at a time, and `accept` renames the button that accepts everything where nobody can honestly recommend.
+- Evidence: `scripts/test_review_panel.py`, and a playback run in a headless browser at 390 and 1200 pixels.
+
 ## 0.2.136, 2026-12-22, Review panel: own steps and groups
 
 - `review-panel` skill and panel: an item can name the step the maintainer does himself, carry a command with a copy button, and be a group of parts of which he picks some. `single` also takes a sentence, for questions only he can answer.

@@ -55,6 +55,8 @@ Save it as `.work/review-panels/<date>-<name>/items.json` in the main checkout, 
 | `size`, `unit` | item, `unit` also section | A number, and its unit such as "GB" |
 | `total` | section | `option` and `label`: adds up the sizes of the items answered with that option |
 | `pictures` | item | Files that belong to the whole item. For A, B and C put a `picture` in each option instead |
+| `sounds` | item | WAV or MP3 files, each a text or `{"src", "label"}`. Each gets a play button, and one sound plays at a time |
+| `accept` | file | Other words for the button that accepts everything, such as "All good". Use it when nobody can honestly recommend, for example sounds that nobody has heard. The mark "Recommended" then goes away, and `recommended` is what the button fills in |
 | `more` | item | Longer text that opens on a click. Lines that start with `- ` become a list |
 
 Write each item so that someone who never read the plans understands it at once. Use no code names, paths or branch names. Say in `text` what the thing is, then what has to be decided. Look at every picture yourself first, and leave out what you can decide or what he already decided. Put many small items of one kind in one section with shared `options`: from twelve on, the panel groups them by recommendation.
@@ -67,8 +69,8 @@ If it names faults, correct the item file and run it again. It writes the folder
 
 ### 3. Show it
 
-- **In the chat**, when it has no pictures. Call `mcp__visualize__read_me` once, read `out/inline.html` and pass its whole text unchanged as `widget_code` to `mcp__visualize__show_widget`. His button puts the answers in his message box, and he sends them.
-- **As a private page**, for pictures or for his phone. Call `publish_files` of the `claude-artifacts` server with the printed arguments and give him the link. There he presses "Copy my answers", pastes them in the chat and sends them.
+- **In the chat**, when it has no pictures or sounds. Call `mcp__visualize__read_me` once, read `out/inline.html` and pass its whole text unchanged as `widget_code` to `mcp__visualize__show_widget`. His button puts the answers in his message box, and he sends them.
+- **As a private page**, for pictures, sounds or his phone. Call `publish_files` of the `claude-artifacts` server with the printed arguments and give him the link. There he presses "Copy my answers", pastes them in the chat and sends them.
 
 The panel keeps his marks in that browser until the item file changes. Marks on the PC do not appear on the phone.
 
