@@ -15,8 +15,8 @@
 # TERM to the script first so its EXIT trap releases what it holds, then end its children, then check `status` for your text.
 # Tests: HEAVY_STATE_DIR moves the whole pool to another folder, HEAVY_MACHINE_FAKE, HEAVY_POLL_SECONDS and HEAVY_SETTLE_SECONDS fake
 # the machine lines and the clocks (scripts/test_heavy_slot.sh).
-# Pool size: HEAVY_SLOTS, default 4. Every start also needs the machine lines: on Windows free RAM at least 6 GB and commit under
-# 70 GB (D-156), on every machine at least 30 GB free disk. An exclusive take first writes the hold (so nothing new starts), then waits until
+# Pool size: HEAVY_SLOTS, default 4. Every start also needs the machine lines: on Windows free RAM at least 6 GB and at least 8 GB of
+# free commit (commit limit minus used), on every machine at least 30 GB free disk. An exclusive take first writes the hold (so nothing new starts), then waits until
 # every slot is free. A take prints TAKEN and exits 0. Exit codes: 0 done, 2 usage, 3 timed out waiting, 4 release refused.
 set -u
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -193,10 +193,11 @@ queue_list() {
   return 0
 }
 
-# Memory lines on Windows: free RAM at least 6 GB and commit under 70 GB (D-156). The maintainer may approve looser lines for a set time:
-# .work/tripo-round4/mem-lines holds "<free GB> <commit GB> <until, epoch seconds>" and is ignored once that time has passed.
+# Memory lines on Windows: free RAM at least 6 GB and free commit (limit minus used) at least 8 GB. The limit moves with the page file,
+# so no fixed number of used commit works. The maintainer may approve looser lines for a set time:
+# .work/tripo-round4/mem-lines holds "<free RAM GB> <free commit GB> <until, epoch seconds>" and is ignored once that time has passed.
 mem_lines() {
-  mlf=6; mlc=70
+  mlf=6; mlc=8
   if [ -f "$dir/mem-lines" ]; then
     mo=""; { IFS= read -r mo < "$dir/mem-lines"; } 2>/dev/null
     set -- $mo
@@ -224,20 +225,20 @@ machine_ok() {
   fi
   case "$uname_s" in
     MINGW*|MSYS*|CYGWIN*)
-      # Memory lines on Windows: free RAM at least 6 GB and commit under 70 GB (D-156). The maintainer may approve looser lines for a
-      # set time: .work/tripo-round4/mem-lines holds "<free GB> <commit GB> <until, epoch seconds>", ignored once that time has passed.
+      # Memory lines on Windows: free RAM at least 6 GB and free commit (limit minus used) at least 8 GB. Looser lines for a set time:
+      # .work/tripo-round4/mem-lines holds "<free RAM GB> <free commit GB> <until, epoch seconds>", ignored once that time has passed.
       ml=""; [ -f "$dir/mem-lines" ] && { first_line "$dir/mem-lines"; ml=$line; }
       reason=$(HS_DIR="$dir" HS_DISK="$disk_gb" HS_ML="$ml" powershell -NoProfile -Command '
         $inv = [Globalization.CultureInfo]::InvariantCulture
         $drive = New-Object IO.DriveInfo ([IO.Path]::GetPathRoot((Get-Item -LiteralPath $env:HS_DIR).FullName))
         if ($drive.AvailableFreeSpace -lt [int]$env:HS_DISK * 1GB) { [Console]::Out.Write("disk: under $($env:HS_DISK) GB free"); exit }
-        $lf = 6.0; $lc = 70.0; $m = "$($env:HS_ML)".Trim() -split "\s+"
+        $lf = 6.0; $lc = 8.0; $m = "$($env:HS_ML)".Trim() -split "\s+"
         if ($m.Count -ge 3 -and ($m[0..2] -join "") -match "^[0-9.]+$") {
           if ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() -lt [double]::Parse($m[2], $inv)) { $lf = [double]::Parse($m[0], $inv); $lc = [double]::Parse($m[1], $inv) }
         }
-        $os = Get-CimInstance Win32_OperatingSystem; $pf = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
-        $free = [math]::Round($os.FreePhysicalMemory / 1MB, 1); $commit = [math]::Round($pf.CommittedBytes / 1GB, 1)
-        if ($free -lt $lf -or $commit -ge $lc) { [Console]::Out.Write([string]::Format($inv, "memory: free RAM {0:0.0} GB, commit {1:0.0} GB (need {2} GB free and commit under {3} GB)", $free, $commit, $lf, $lc)) }
+        $os = Get-CimInstance Win32_OperatingSystem
+        $free = [math]::Round($os.FreePhysicalMemory / 1MB, 1); $commit = [math]::Round($os.FreeVirtualMemory / 1MB, 1)
+        if ($free -lt $lf -or $commit -lt $lc) { [Console]::Out.Write([string]::Format($inv, "memory: free RAM {0:0.0} GB, free commit {1:0.0} GB (need {2} GB free RAM and {3} GB free commit)", $free, $commit, $lf, $lc)) }
         else { [Console]::Out.Write("ok") }')
       case "$reason" in
         ok) reason=""; return 0 ;;
