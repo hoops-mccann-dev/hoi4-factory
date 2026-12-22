@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Check a review item file and make the panel the maintainer answers in (D-410).
+
+Run: scripts/py.sh scripts/review_panel.py <items.json>
+Writes <folder of items.json>/out/ and prints what the chat does next.
+The item format is in the review-panel skill, a filled example in scripts/review-panel/example/items.json.
+"""
+import argparse
+import hashlib
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+KIT = HERE / "review-panel"
+CDN = "https://cdn.jsdelivr.net/gh/hoops-mccann-dev/hoi4-factory@{sha}/scripts/review-panel/"
+PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
+TOP = {"title", "id", "text", "sections"}
+SECTION = {"title", "text", "options", "recommended", "unit", "total", "lost", "items"}
+ITEM = {"id", "name", "text", "size", "unit", "options", "recommended", "why", "lost", "more", "pictures", "single"}
+
+
+class Problems(Exception):
+    def __init__(self, lines):
+        super().__init__("\n".join(lines))
+        self.lines = lines
+
+
+def load(path):
+    """Read, check and complete an item file. Raises Problems with every fault found."""
+    path = Path(path)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+    except OSError as exc:
+        raise Problems([f"cannot read {path}: {exc.strerror}"]) from exc
+    except ValueError as exc:
+        raise Problems([f"{path.name} is not valid JSON: {exc}"]) from exc
+    bad = []
+
+    def text(obj, key, where, needed=False):
+        value = obj.get(key)
+        if value is None and not needed:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            bad.append(f'{where}: "{key}" is ' + ("missing" if value is None else "empty" if value == "" or isinstance(value, str) else "not a text"))
+            return None
+        return value.strip()
+
+    def unknown(obj, allowed, where):
+        for key in obj:
+            if key not in allowed:
+                bad.append(f'{where}: unknown field "{key}" (allowed: {", ".join(sorted(allowed))})')
+
+    def picture(src, where):
+        if not isinstance(src, str) or not src.strip():
+            bad.append(f"{where}: a picture has no file name")
+            return None
+        file = (path.parent / src).resolve()
+        if file.suffix.lower() not in PICTURES:
+            bad.append(f"{where}: picture {src} is not one of {', '.join(sorted(PICTURES))}")
+        elif not file.is_file():
+            bad.append(f"{where}: picture not found: {src}")
+        return file
+
+    def options(value, where):
+        if not isinstance(value, list) or len(value) < 2:
+            bad.append(f'{where}: "options" needs a list of at least two answers')
+            return []
+        out = []
+        for one in value:
+            one = {"name": one} if isinstance(one, str) else one
+            if not isinstance(one, dict):
+                bad.append(f"{where}: an option is neither a text nor an object")
+                continue
+            unknown(one, {"name", "text", "picture"}, f"{where}, option")
+            opt = {k: v for k in ("name", "text") if (v := text(one, k, f"{where}, option", k == "name"))}
+            if one.get("picture") is not None:
+                opt["picture"] = picture(one["picture"], where)
+            if "name" in opt:
+                out.append(opt)
+        names = [o["name"] for o in out]
+        for name in sorted({n for n in names if names.count(n) > 1}):
+            bad.append(f'{where}: the option "{name}" is there twice')
+        if len(out) > 9:
+            bad.append(f"{where}: more than nine options")
+        return out
+
+    if not isinstance(raw, dict):
+        raise Problems([f"{path.name}: the file must hold one object with title and sections"])
+    unknown(raw, TOP, "file")
+    data = {"title": text(raw, "title", "file", True), "id": text(raw, "id", "file") or path.resolve().parent.name, "sections": []}
+    if intro := text(raw, "text", "file"):
+        data["text"] = intro
+    sections = raw.get("sections")
+    if not isinstance(sections, list) or not sections:
+        raise Problems(bad + ['file: "sections" needs a list with at least one section'])
+    seen = {}
+    for number, sec in enumerate(sections, 1):
+        where = f"section {number}"
+        if not isinstance(sec, dict):
+            bad.append(f"{where}: is not an object")
+            continue
+        unknown(sec, SECTION, where)
+        new = {"title": text(sec, "title", where, True), "items": []}
+        where = f'section "{new["title"] or number}"'
+        if intro := text(sec, "text", where):
+            new["text"] = intro
+        if lost := text(sec, "lost", where):
+            new["lost"] = lost
+        unit = text(sec, "unit", where)
+        items = sec.get("items")
+        if not isinstance(items, list) or not items:
+            bad.append(f'{where}: "items" needs a list with at least one item')
+            items = []
+        for index, item in enumerate(items, 1):
+            at = f"{where}, item {index}"
+            if not isinstance(item, dict):
+                bad.append(f"{at}: is not an object")
+                continue
+            unknown(item, ITEM, at)
+            one = {k: text(item, k, at, True) for k in ("id", "name", "text")}
+            at = f'item "{one["id"] or index}" in {where}'
+            if one["id"]:
+                if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", one["id"]):
+                    bad.append(f"{at}: the id may hold letters, digits, dot, dash and underscore, at most 40")
+                if one["id"] in seen:
+                    bad.append(f'{at}: the id is used twice, also in {seen[one["id"]]}')
+                seen[one["id"]] = where
+            for key in ("why", "lost", "more"):
+                if value := text(item, key, at):
+                    one[key] = value
+            if "lost" not in item and "lost" not in new:
+                bad.append(f'{at}: "lost" is missing. Say what is lost with the recommendation, or once for the whole section')
+            if item.get("single") is not None:
+                if item["single"] is not True:
+                    bad.append(f'{at}: "single" may only be true')
+                one["single"] = True
+            if item.get("size") is not None:
+                if isinstance(item["size"], bool) or not isinstance(item["size"], (int, float)) or not 0 <= item["size"] < 1e15:
+                    bad.append(f'{at}: "size" must be a number, with the unit in "unit"')
+                else:
+                    one["size"] = item["size"]
+                    if u := text(item, "unit", at) or unit:
+                        one["unit"] = u
+            one["options"] = options(item.get("options", sec.get("options")), at)
+            one["recommended"] = item.get("recommended", sec.get("recommended"))
+            names = [o["name"] for o in one["options"]]
+            if not one["recommended"]:
+                bad.append(f'{at}: "recommended" is missing. Every item needs a recommendation')
+            elif names and one["recommended"] not in names:
+                bad.append(f'{at}: recommended "{one["recommended"]}" is not one of its options ({", ".join(names)})')
+            if item.get("pictures") is not None:
+                if not isinstance(item["pictures"], list) or not item["pictures"]:
+                    bad.append(f'{at}: "pictures" needs a list of files')
+                else:
+                    one["pictures"] = []
+                    for pic in item["pictures"]:
+                        pic = {"src": pic} if isinstance(pic, str) else pic if isinstance(pic, dict) else {}
+                        unknown(pic, {"src", "label"}, f"{at}, picture")
+                        new_pic = {"src": picture(pic.get("src"), at)}
+                        if label := text(pic, "label", f"{at}, picture"):
+                            new_pic["label"] = label
+                        one["pictures"].append(new_pic)
+            new["items"].append(one)
+        if sec.get("total") is not None:
+            total = sec["total"]
+            if not isinstance(total, dict):
+                bad.append(f'{where}: "total" must be an object with option and label')
+            else:
+                unknown(total, {"option", "label"}, f"{where}, total")
+                option, label = (text(total, k, f"{where}, total", True) for k in ("option", "label"))
+                if option and not any(o["name"] == option for i in new["items"] for o in i["options"]):
+                    bad.append(f'{where}: the total counts "{option}", which no item has as an option')
+                units = {i.get("unit", "") for i in new["items"] if "size" in i}
+                if len(units) > 1:
+                    bad.append(f"{where}: a total needs one unit, found {', '.join(sorted(units))}")
+                new["total"] = {"option": option, "label": label, "unit": next(iter(units), "")}
+        data["sections"].append(new)
+    if bad:
+        raise Problems(bad)
+    return data
+
+
+def script_json(data):
+    """JSON that is safe inside a <script>: no text in it can close the tag or open a comment."""
+    out = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    for char in "<>&\u2028\u2029":
+        out = out.replace(char, f"\\u{ord(char):04x}")
+    return out
+
+
+def picture_slots(data):
+    for sec in data["sections"]:
+        for item in sec["items"]:
+            for pic in item.get("pictures", []):
+                yield pic, "src"
+            for opt in item["options"]:
+                if "picture" in opt:
+                    yield opt, "picture"
+
+
+def published_commit():
+    """The commit on origin/main whose panel code equals the local one, or None."""
+    def git(*args):
+        return subprocess.run(["git", "-C", str(HERE), *args], capture_output=True, text=True, encoding="utf-8", check=False)
+    files = ["review-panel/panel.js", "review-panel/panel.css"]
+    if git("diff", "--quiet", "origin/main", "--", *files).returncode:
+        return None
+    sha = git("log", "-1", "--format=%H", "origin/main", "--", *files).stdout.strip()
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+
+def fingerprint(data):
+    """Six characters that change with any text, option or picture, so an answer names the list it was given on."""
+    mark = hashlib.sha256(json.dumps(data, sort_keys=True, default=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()).encode())
+    return mark.hexdigest()[:6]
+
+
+def inline(data, sha):
+    """The fragment for show_widget. The code comes from the public repository, so the chat sends only the items."""
+    css, js = ((KIT / n).read_text(encoding="utf-8") for n in ("panel.css", "panel.js"))
+    if sha:
+        base = CDN.format(sha=sha)
+        style, code = f'<link rel="stylesheet" href="{base}panel.css">', f'<script src="{base}panel.js"></script>'
+    else:
+        style, code = f"<style>{css}</style>", f"<script>{js}</script>"
+    return (f'{style}\n<h2 class="sr-only">{html.escape(data["title"])}</h2>\n'
+            '<div id="review-panel">The panel did not load. Ask for the page version.</div>\n'
+            f"<script>window.REVIEW_PANEL={script_json(data)}</script>\n{code}\n")
+
+
+def page(data):
+    parts = {
+        "TITLE": html.escape(data["title"]),
+        "TEXT": f'<p>{html.escape(data["text"])}</p>' if data.get("text") else "",
+        "CSS": (KIT / "panel.css").read_text(encoding="utf-8"),
+        "JS": (KIT / "panel.js").read_text(encoding="utf-8"),
+        "DATA": script_json(data),
+    }
+    return re.sub(r"@@([A-Z]+)@@", lambda m: parts[m[1]], (KIT / "page.html").read_text(encoding="utf-8"))
+
+
+def build(path, sha):
+    """Write the page and, without pictures, the inline fragment. Returns what the chat needs."""
+    data = load(path)
+    data["code"] = fingerprint(data)
+    out = Path(path).resolve().parent / "out"
+    pics = out / "pictures"
+    if pics.is_dir():
+        for old in pics.iterdir():
+            old.unlink()
+    out.mkdir(exist_ok=True)
+    files, names = [("index.html", out / "index.html")], {}
+    for slot, key in picture_slots(data):
+        source = slot[key]
+        if source not in names:
+            names[source] = f"pictures/{len(names) + 1}{source.suffix.lower()}"
+            pics.mkdir(exist_ok=True)
+            shutil.copyfile(source, out / names[source])
+            files.append((names[source], out / names[source]))
+        slot[key] = names[source]
+    (out / "index.html").write_text(page(data), encoding="utf-8", newline="\n")
+    fragment = out / "inline.html"
+    fragment.unlink(missing_ok=True)
+    if not names:
+        fragment.write_text(inline(data, sha), encoding="utf-8", newline="\n")
+    return {"data": data, "files": files, "inline": None if names else fragment}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check a review item file and make the panel.")
+    parser.add_argument("items", help="the item file, .work/review-panels/<date>-<name>/items.json")
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        result = build(args.items, published_commit())
+    except Problems as exc:
+        print("The item file has faults, nothing was made:", file=sys.stderr)
+        for line in exc.lines:
+            print(f"- {line}", file=sys.stderr)
+        return 1
+    data = result["data"]
+    count = sum(len(s["items"]) for s in data["sections"])
+    print(f'OK: "{data["title"]}", {len(data["sections"])} sections, {count} items, {len(result["files"]) - 1} pictures. Panel code {data["code"]}.')
+    if result["inline"]:
+        print(f"\nIn the chat: read {result['inline'].as_posix()} and send its whole text, unchanged, as widget_code of show_widget.")
+    else:
+        print("\nIt has pictures, so it is shown as a page, not in the chat.")
+    print("\nAs a private page (phone, pictures): call publish_files of the claude-artifacts server with")
+    print(json.dumps({"title": data["title"], "icon": "checklist",
+                      "files": [{"as": name, "path": str(file)} for name, file in result["files"]]}, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

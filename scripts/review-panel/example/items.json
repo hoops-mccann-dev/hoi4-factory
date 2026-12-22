@@ -1,0 +1,104 @@
+{
+  "title": "Harbour mod review",
+  "text": "An invented example that shows every field.",
+  "sections": [
+    {
+      "title": "Old files",
+      "text": "All of it is on the build machine.",
+      "options": [
+        "Delete",
+        "Keep"
+      ],
+      "recommended": "Delete",
+      "unit": "GB",
+      "total": {
+        "option": "Delete",
+        "label": "Space freed"
+      },
+      "items": [
+        {
+          "id": "build-old",
+          "name": "Old build folder",
+          "text": "Files from the test builds of last month.",
+          "size": 12.4,
+          "lost": "Nothing. A build makes them again in ten minutes."
+        },
+        {
+          "id": "music-raw",
+          "name": "Raw music recordings",
+          "text": "The unedited takes of the harbour songs.",
+          "size": 5.5,
+          "recommended": "Keep",
+          "why": "There is no second copy.",
+          "lost": "With Delete, the takes are gone for good."
+        },
+        {
+          "id": "letters",
+          "name": "Letters from test players",
+          "text": "Scans of the 40 letters that came in the post.",
+          "size": 0.3,
+          "single": true,
+          "why": "The useful points are already in the task list.",
+          "lost": "The scans, for good. There is no second copy."
+        }
+      ]
+    },
+    {
+      "title": "Look of the lighthouse",
+      "items": [
+        {
+          "id": "lighthouse",
+          "name": "Lighthouse",
+          "text": "The building players see first when the harbour opens.",
+          "options": [
+            {
+              "name": "A",
+              "text": "White tower, red roof, daylight",
+              "picture": "lighthouse-a.svg"
+            },
+            {
+              "name": "B",
+              "text": "Weathered stone at dusk",
+              "picture": "lighthouse-b.svg"
+            },
+            {
+              "name": "C",
+              "text": "Night, with the light on",
+              "picture": "lighthouse-c.svg"
+            },
+            {
+              "name": "Draw it again"
+            }
+          ],
+          "recommended": "A",
+          "why": "It is the easiest to recognise at the small size in the game.",
+          "lost": "Nothing. B and C stay in the picture folder."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "items": [
+        {
+          "id": "storm",
+          "name": "Storms",
+          "text": "A storm can close the harbour. How long should it last at most?",
+          "options": [
+            {
+              "name": "30 days",
+              "text": "Short, so trade recovers in the same season"
+            },
+            {
+              "name": "90 days",
+              "text": "Long, so the player has to plan around it"
+            }
+          ],
+          "recommended": "30 days",
+          "why": "Test players stopped playing during longer storms.",
+          "more": "What happens during a storm:\n- No ship leaves or enters.\n- Food in the city falls by a tenth each week.\n- The player can pay to clear the harbour early.",
+          "lost": "The hardest storms, which a few players liked."
+        }
+      ]
+    }
+  ]
+}
