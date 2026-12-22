@@ -6892,6 +6892,42 @@
       "amended_by": []
     },
     {
+      "id": "D-412",
+      "ids": [
+        "D-412"
+      ],
+      "label": "D-412",
+      "file": "kit.md",
+      "group": "Questions, investigation and planning",
+      "since": "2026-12-22",
+      "status": "in force",
+      "topics": [
+        "kit"
+      ],
+      "rule": "The main routes of a country that is not planned yet come from its two real conflicts, which give the four main endings. Hidden and wild routes come on top. Finished plans stay as they are.",
+      "entry": "kit.md#d-412",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-413",
+      "ids": [
+        "D-413"
+      ],
+      "label": "D-413",
+      "file": "kit.md",
+      "group": "Questions, investigation and planning",
+      "since": "2026-12-22",
+      "status": "in force",
+      "topics": [
+        "kit"
+      ],
+      "rule": "In new events and countries the player sees exact numbers for what they control, a word for what others hide, and points for the evidence they collected. Existing plans change only if the maintainer names one.",
+      "entry": "kit.md#d-413",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-154",
       "ids": [
         "D-154"

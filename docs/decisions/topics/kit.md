@@ -45,6 +45,8 @@ The Agentic HOI4 Modding kit, its skills and wiki. These are the rules in force 
 | [D-309](../kit.md#d-309) | 2026-12-09 | A broad prompt asks the user at four checkpoints by default. The duplicate image code of the kit merges into the image tool, crash reading is a small item, and reusable mechanic libraries wait. |
 | [D-330](../kit.md#d-330) | 2026-12-10 | The playable prototype page of D-303 reaches further: decision categories and missions, balance of power, balance sheets, focus trees and research trees also get a page before script is written, and the page is dynamic wherever that is possible. |
 | [D-394, D-395](../kit.md#d-394) | 2026-12-19 | The public workflow reports tool faults upstream: when a tool fails something that should work, the user's agent drafts an issue for the right repository, searches for a duplicate and files it. The setting that allows this is on by default and shown as a ticked box the user can untick to be asked first (D-395). The agent always tells the user what it filed, with the link. |
+| [D-412](../kit.md#d-412) | 2026-12-22 | The main routes of a country that is not planned yet come from its two real conflicts, which give the four main endings. Hidden and wild routes come on top. Finished plans stay as they are. |
+| [D-413](../kit.md#d-413) | 2026-12-22 | In new events and countries the player sees exact numbers for what they control, a word for what others hide, and points for the evidence they collected. Existing plans change only if the maintainer names one. |
 
 ## Replaced or expired on this topic
 
