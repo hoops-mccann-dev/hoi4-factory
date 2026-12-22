@@ -1,7 +1,7 @@
-# Sets the process with the given Windows pid and every process below it to BelowNormal priority, so that the
-# maintainer's own programs (Chrome, the Claude app) get the CPU first when they ask. Lowering stops nothing.
-# Used by heavy-slot.sh for every taken job. Never touches a process that is not in the tree of the given pid.
-param([Parameter(Mandatory = $true)][int]$RootPid)
+# Sets the process with the given Windows pid and every process below it to the given priority class (heavy-slot.sh
+# calls it for every take). Never touches a process outside that tree, or one of the maintainer's programs.
+param([Parameter(Mandatory = $true)][int]$RootPid, [ValidateSet('Normal', 'BelowNormal')][string]$Priority = 'BelowNormal')
+$from = if ($Priority -eq 'Normal') { 'BelowNormal' } else { 'Normal' }
 $skip = 'chrome', 'claude', 'Discord', 'explorer', 'dwm', 'System', 'msedge', 'firefox'
 $all = Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name
 $todo = New-Object System.Collections.Generic.List[int]
@@ -15,7 +15,7 @@ foreach ($id in $todo) {
   try {
     $proc = Get-Process -Id $id -ErrorAction Stop
     if ($skip -contains $proc.ProcessName) { continue }
-    if ($proc.PriorityClass -eq 'Normal') { $proc.PriorityClass = 'BelowNormal'; $n++ }
+    if ($proc.PriorityClass -eq $from) { $proc.PriorityClass = $Priority; $n++ }
   } catch { }
 }
-Write-Output "lowered $n of $($todo.Count) processes under pid $RootPid"
+Write-Output "set $Priority on $n of $($todo.Count) processes under pid $RootPid"
