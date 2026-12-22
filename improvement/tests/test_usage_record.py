@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib"))
-os.environ["HOI4_USAGE_ENDPOINT"] = "http://store/v1/records"  # the library has no default address
+os.environ["HOI4_USAGE_ENDPOINT"] = "http://store/v1/records"  # never the real store
 import usage_record as ur  # noqa: E402
 
 FIXTURES = json.loads((HERE / "fixtures" / "records.json").read_text(encoding="utf-8"))
@@ -25,13 +25,17 @@ def from_fixture(case):
 	return record
 
 
-class NoAddressTests(unittest.TestCase):
-	def test_without_an_address_nothing_is_sent_and_the_records_stay(self):
-		env = {key: value for key, value in os.environ.items() if key != "HOI4_USAGE_ENDPOINT"}
-		found = subprocess.run([sys.executable, "-B", "-c", "import usage_record; print(repr(usage_record.ENDPOINT))"],
-			cwd=HERE.parent / "lib", env=env, capture_output=True, text=True, check=True).stdout.strip()
-		self.assertEqual(found, "''")
+class AddressTests(unittest.TestCase):
+	def test_the_default_address_is_the_projects_own_domain(self):
+		def default(**extra):
+			env = {key: value for key, value in os.environ.items() if key != "HOI4_USAGE_ENDPOINT"}
+			return subprocess.run([sys.executable, "-B", "-c", "import usage_record; print(usage_record.ENDPOINT)"],
+				cwd=HERE.parent / "lib", env={**env, **extra}, capture_output=True, text=True, check=True).stdout.strip()
 
+		self.assertEqual(default(), "https://records.hoi4factory.app/v1/records")
+		self.assertEqual(default(HOI4_USAGE_ENDPOINT=""), "", "an empty value switches sending off")
+
+	def test_without_an_address_nothing_is_sent_and_the_records_stay(self):
 		def no_network(*_):
 			raise AssertionError("nothing may be posted")
 
