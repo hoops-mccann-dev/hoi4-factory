@@ -15,7 +15,7 @@ This guide takes a fresh computer from nothing to a running HOI4 Factory stack, 
 
 Node is not needed on the host for the stack. The browser client builds inside a pinned Node image (`web/scripts/docker-npm.sh`), and the server image installs Debian's Node package itself (for Setup) plus Node 22 for HOI4 Agent Tools. Node 22 or 24 on the host is needed only to run the Agent Tools integration tests outside Docker (section 5).
 
-Keep at least 30 GB free. Rust build caches grow quickly, and a full disk causes misleading test failures. CLAUDE.md explains how to prune them.
+Keep at least 30 GB free. Rust build caches grow quickly, and a full disk causes misleading test failures. The [machine notes](MACHINE-NOTES.md#disk-and-cleanup) explain how to prune them.
 
 ## 2. Clone the repository
 

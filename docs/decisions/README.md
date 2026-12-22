@@ -69,7 +69,7 @@ Generated. A decision may appear under several topics.
 
 7. Run `scripts/py.sh scripts/decisions_index.py --write`. It adds the anchor and status mark to the new row, links replaced decisions, and regenerates `index.json`, the topic pages and the topic map above. The package validator fails when any of them is stale (the script's `--check`).
 
-Then update CLAUDE.md or a skill if the decision changes how agents work, and run the package validator. If a new subject has no topic yet, add it to the `TOPICS` list in `scripts/decisions_index.py`.
+Then update the page, the skill or CLAUDE.md if the decision changes how agents work, and run the package validator. If a new subject has no topic yet, add it to the `TOPICS` list in `scripts/decisions_index.py`.
 
 ## History records
 

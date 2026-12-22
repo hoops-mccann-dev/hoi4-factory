@@ -12,7 +12,7 @@ Run every check that only runs on macOS across the HOI4 tools, fix what can be f
 
 ## Rules
 
-- Read hoi4-factory's CLAUDE.md first, including its macOS section, then each repository's own CLAUDE.md or AGENTS.md before you touch that repository. Read the [decisions in force](../decisions/README.md) for operations, Setup, the kit, Agent Tools, hoi4-imagegen and Live Tools.
+- Read hoi4-factory's CLAUDE.md and the [machine notes](../07-developer-workflow/MACHINE-NOTES.md) first, then each repository's own CLAUDE.md or AGENTS.md before you touch that repository. Read the [decisions in force](../decisions/README.md) for operations, Setup, the kit, Agent Tools, hoi4-imagegen and Live Tools.
 - Never start Hearts of Iron IV on the Mac. The standing game windows of D-33 cover only the Windows PC and its WSL copy. You may read the Mac's game folder, if one is installed, but never launch it. List every check that needs the running game for the maintainer.
 - Spend nothing. The Anthropic and OpenAI API keys have no balance, and no paid key or paid step is used. Image checks use hoi4-imagegen's ChatGPT sign-in route with one test image only, never the general `gptimage` tool. Before that image, ask the maintainer to confirm no Windows session is generating images at the same time, because the sign-in limit is per account.
 - Sign-ins and credentials belong to the maintainer. When a step needs a browser sign-in, ask the maintainer to complete it. Never type passwords or keys, and never print a token.

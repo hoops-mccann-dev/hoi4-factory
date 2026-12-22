@@ -2,6 +2,13 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.139, 2026-12-22, Short CLAUDE.md
+
+- CLAUDE.md holds only what nearly every task needs: the purpose, a table of pages, the commands and the maintainer's boundaries. It went from 69 KB to about 10 KB.
+- New pages for one kind of work each: `GAME-RUNS.md`, `MACHINE-NOTES.md`, `RUST-NOTES.md`, `HEAVY-JOBS.md`, `GITHUB-AND-RELEASES.md` and `PROVIDERS-AND-KEYS.md`. Rules for lanes moved to `coordinate-sessions`, the review of visual work to `validate-stage`, shot and motion rules to the video standard.
+- Removed: outdated states, repeated text, general advice and history that the decision records or the engineering lessons hold.
+- Reason: every chat loaded the whole file and used a small part of it.
+
 ## 0.2.138, 2026-12-22, Review panel: the link comes first
 
 - `review-panel` skill and command: the private page with a link is the first choice. The version inside the chat is only for a reader who sits at that chat, because it can start folded and then goes unseen.

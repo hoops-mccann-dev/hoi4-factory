@@ -1,8 +1,8 @@
 # Engineering lessons behind the CLAUDE.md rules
 
-[CLAUDE.md](../../CLAUDE.md) keeps each rule as a short line (D-42). This file keeps the incident or measurement that produced a rule, with its date, so the reason can still be found. It holds no rules of its own. If a story here and a rule in CLAUDE.md ever disagree, CLAUDE.md wins and this file is fixed.
+[CLAUDE.md](../../CLAUDE.md), the pages in its table and the skills keep each rule as a short line (D-42). "CLAUDE.md rule" below means a rule in any of them. This file keeps the incident or measurement that produced a rule, with its date, so the reason can still be found. It holds no rules of its own. If a story here and a rule there ever disagree, the rule wins and this file is fixed.
 
-When a new lesson adds a rule, put the rule in CLAUDE.md and the story here, under the heading that matches the rule's section.
+When a new lesson adds a rule, put the rule in the skill or page of that work and the story here.
 
 ## Execution and safety
 

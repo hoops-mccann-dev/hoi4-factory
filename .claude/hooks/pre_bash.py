@@ -14,7 +14,7 @@ from pathlib import Path
 PY = r"(?:python3?(?:\.\d+)?|py(?: -3(?:\.\d+)?)?|[^\s=]*scripts/py\.sh|[^\s=]*\.tools/py\.sh)"
 RULES = [
     (re.compile(rf"(?:^|[;&|(]\s*){PY}(?:\s+-[A-Za-z]+)*\s*(?:$|[;&|)])"),
-        "Python with no script, -c or -m: its REPL loops without a console and fills the disk (CLAUDE.md, Windows)."),
+        "Python with no script, -c or -m: its REPL loops without a console and fills the disk (CLAUDE.md, Boundaries)."),
     (re.compile(r"\bdocker\s+(?:system|image|builder|volume|container|network)\s+prune\b"),
         "Docker prune removes other projects' images and volumes. Ask the maintainer (CLAUDE.md)."),
     (re.compile(r"\bdocker\s+desktop\s+(?:restart|stop)\b"),
@@ -62,7 +62,7 @@ def reason(command: str, cwd: str) -> str:
         targets = [t.strip("\"'") for t in TARGET.findall(command)] or [cwd]
         if any("hoi4-factory" not in t.replace("\\", "/") for t in targets):
             return ("git commit -a in another repository stages CRLF copies of every file. "
-                "Add the files by name (CLAUDE.md, Working environment).")
+                "Add the files by name (CLAUDE.md, Boundaries).")
     return ""
 
 
