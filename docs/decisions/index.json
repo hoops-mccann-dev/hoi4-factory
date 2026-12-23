@@ -1892,13 +1892,14 @@
         "machines",
         "zin"
       ],
-      "rule": "The Live Tools videos are redone as high-budget productions in the look of the maintainer's earlier trailers, with the Claude Code desktop app. Amended by D-324: ZIN is not run on the Mac for them, and the required film is the cut of the fair AI campaign stream. D-246 is withdrawn.",
+      "rule": "The Live Tools videos are redone as high-budget productions in the look of the maintainer's earlier trailers, with the Claude Code desktop app. Amended by D-324: ZIN is not run on the Mac for them, and the required film is the cut of the fair AI campaign stream. Amended by D-419: ZIN may be tested on the Mac and appear in the trailer. D-246 is withdrawn.",
       "entry": "operations.md#d-257",
       "replaces": [
         "D-246"
       ],
       "amended_by": [
-        "D-324"
+        "D-324",
+        "D-419"
       ]
     },
     {
@@ -3531,10 +3532,12 @@
       "topics": [
         "releases-and-promotion"
       ],
-      "rule": "The final portfolio of the ecosystem consultation is approved as written: finish and release what exists first, the Live Tools bridge and analytics in parallel, then the campaign calculation engine and our own optional script extender after the release. Four new items may start before the release.",
+      "rule": "The final portfolio of the ecosystem consultation is approved as written: finish and release what exists first, the Live Tools bridge and analytics in parallel, then the campaign calculation engine and our own optional script extender after the release. Amended by D-420: the script extender is built now. Four new items may start before the release.",
       "entry": "operations.md#d-312",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-420"
+      ]
     },
     {
       "id": "D-331",
@@ -4121,21 +4124,25 @@
       "amended_by": []
     },
     {
-      "id": "D-368",
+      "id": "D-419",
       "ids": [
-        "D-368"
+        "D-419"
       ],
-      "label": "D-368",
+      "label": "D-419",
       "file": "operations.md",
       "group": "Issues, machines and outreach",
-      "since": "2026-12-17",
+      "since": "2026-12-23",
       "status": "in force",
       "topics": [
-        "trailers-and-video"
+        "trailers-and-video",
+        "machines",
+        "zin"
       ],
-      "rule": "The Live Tools videos are cut from the footage of the stream of 19 December 2026 whatever its outcome. They stay a condition for filming Zero-to-Hero.",
-      "entry": "operations.md#d-368",
-      "replaces": [],
+      "rule": "The Live Tools trailer is made on 23 December from footage of the test runs, not the whole stream, because of the cost, and shows campaign playing and mod testing. ZIN may be tested on the Mac and appear in it. The ZIN story trailer comes next, then the film of how ZIN was made.",
+      "entry": "operations.md#d-419",
+      "replaces": [
+        "D-368"
+      ],
       "amended_by": []
     },
     {
@@ -4221,6 +4228,22 @@
       ],
       "rule": "Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it.",
       "entry": "operations.md#d-418",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-420",
+      "ids": [
+        "D-420"
+      ],
+      "label": "D-420",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [],
+      "rule": "The script extender is built now in its own repository `hoopsmc/hoi4-script-extender` as a barebones working prototype for the newest game version, and is offered in Setup as an optional component, experimental and off by default, although it is not complete.",
+      "entry": "operations.md#d-420",
       "replaces": [],
       "amended_by": []
     },
@@ -8005,6 +8028,24 @@
       "amended_by": []
     },
     {
+      "id": "D-420",
+      "ids": [
+        "D-420"
+      ],
+      "label": "D-420",
+      "file": "setup.md",
+      "group": "",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "setup"
+      ],
+      "rule": "The script extender is built now in its own repository `hoopsmc/hoi4-script-extender` as a barebones working prototype for the newest game version, and is offered in Setup as an optional component, experimental and off by default, although it is not complete.",
+      "entry": "operations.md#d-420",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "D-15",
       "ids": [
         "D-15"
@@ -8487,10 +8528,12 @@
         "releases-and-promotion",
         "live-tools"
       ],
-      "rule": "The engine layer of HOI4 Live Tools moves to its own repository, the engine knowledge registry stays private and grows from the bindings, and a script extender waits until after the public release.",
+      "rule": "The engine layer of HOI4 Live Tools moves to its own repository, the engine knowledge registry stays private and grows from the bindings, and a script extender waits until after the public release. Amended by D-420: the script extender is built now.",
       "entry": "live-tools.md#d-298",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-420"
+      ]
     },
     {
       "id": "D-300",
@@ -8505,10 +8548,12 @@
       "topics": [
         "live-tools"
       ],
-      "rule": "The engine repository is named hoi4-engine-bridge and is public from its first commit, a script extender will be our own and always optional, and the tick profiler is the first developer aid.",
+      "rule": "The engine repository is named hoi4-engine-bridge and is public from its first commit, a script extender will be our own and always optional, and the tick profiler is the first developer aid. Amended by D-420: the script extender is built now.",
       "entry": "live-tools.md#d-300",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-420"
+      ]
     },
     {
       "id": "D-307",
@@ -8620,10 +8665,12 @@
         "zin",
         "live-tools"
       ],
-      "rule": "ZIN is not run on the Mac for the Live Tools videos. The required film is the cut of the fair AI campaign stream, on the base game or a public mod. Amends D-257.",
+      "rule": "ZIN is not run on the Mac for the Live Tools videos. The required film is the cut of the fair AI campaign stream, on the base game or a public mod. Amends D-257. Amended by D-419: ZIN may be tested on the Mac and appear in the trailer, which is made from footage of the test runs.",
       "entry": "live-tools.md#d-324",
       "replaces": [],
-      "amended_by": []
+      "amended_by": [
+        "D-419"
+      ]
     },
     {
       "id": "D-416",
@@ -8642,6 +8689,47 @@
       ],
       "rule": "For the live stream of D-415, agents may start the game on Windows to test a mod, take screenshots and collect industry graph data, after the maintainer's word that the PC is free (D-411). They still play no campaign there.",
       "entry": "operations.md#d-416",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-419",
+      "ids": [
+        "D-419"
+      ],
+      "label": "D-419",
+      "file": "live-tools.md",
+      "group": "",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "trailers-and-video",
+        "machines",
+        "zin",
+        "live-tools"
+      ],
+      "rule": "The Live Tools trailer is made on 23 December from footage of the test runs, not the whole stream, because of the cost, and shows campaign playing and mod testing. ZIN may be tested on the Mac and appear in it. The ZIN story trailer comes next, then the film of how ZIN was made.",
+      "entry": "operations.md#d-419",
+      "replaces": [
+        "D-368"
+      ],
+      "amended_by": []
+    },
+    {
+      "id": "D-420",
+      "ids": [
+        "D-420"
+      ],
+      "label": "D-420",
+      "file": "live-tools.md",
+      "group": "",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "live-tools"
+      ],
+      "rule": "The script extender is built now in its own repository `hoopsmc/hoi4-script-extender` as a barebones working prototype for the newest game version, and is offered in Setup as an optional component, experimental and off by default, although it is not complete.",
+      "entry": "operations.md#d-420",
       "replaces": [],
       "amended_by": []
     },
@@ -12055,6 +12143,24 @@
       "entry": "operations.md#d-390",
       "replaced_by": [
         "D-415"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-368",
+      "ids": [
+        "D-368"
+      ],
+      "label": "D-368",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-419, 2026-12-23: the Live Tools trailer is made from footage of the test runs",
+      "entry": "operations.md#d-368",
+      "replaced_by": [
+        "D-419"
       ],
       "partial": false
     },

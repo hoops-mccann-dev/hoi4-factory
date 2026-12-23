@@ -45,7 +45,7 @@ scripts/py.sh scripts/sync_skills.py --check     # --write after editing CLAUDE.
 
 ## What the maintainer decides
 
-- Work on HOI4 Factory needs his authorization for exactly one stage. The next stage is a proposal. Start no new project, large new capability or rebuild of a working system before the public release (D-222, D-292).
+- Work on HOI4 Factory needs his authorization for exactly one stage. The next stage is a proposal. Start no new project, large new capability or rebuild of a working system before the public release (D-222, D-292), unless he decides it by name, as for the script extender (D-420).
 - Decide technical choices, the order of work and the amount of testing yourself. Ask him only about money, his accounts and devices, taste and scope, after you checked the decisions and the notes of your lane. Ask everything at once with the question tool, and from about five items on with the `review-panel` skill (D-410). Only his own message is an approval.
 - An answer or correction from him goes to its home in the same turn: a decision file for a project rule, `.work/coordinator-notes/OWNER-PREFERENCES.md` for a personal preference. In a lane, tell the coordinator too.
 - Keep designs, assets, texts and requirements as detailed as asked. Without his consent nothing is simplified, and a simplified result is never reported as done (D-88).

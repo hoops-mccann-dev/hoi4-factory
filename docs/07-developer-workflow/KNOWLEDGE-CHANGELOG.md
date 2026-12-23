@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.143, 2026-12-23, Live Tools trailer and script extender
+
+- Maintainer decisions D-419 and D-420. CLAUDE.md, the game runs page and the release roadmap follow them.
+- Reason: the trailer is made from test footage to save cost, and the script extender no longer waits for the public release.
+
 ## 0.2.142, 2026-12-23, Live stream, Windows tests, unit types, GitHub owner
 
 - Maintainer decisions D-415 to D-418. CLAUDE.md, the game runs page, the GitHub page and the release roadmap follow them.

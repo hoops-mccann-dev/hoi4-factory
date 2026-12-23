@@ -23,6 +23,8 @@ Read this before you start Hearts of Iron IV, plan a check in the game, or open 
 
 The game may start at any time, one instance at a time, by the session the Mac Live Tools coordinator names. It is closed first whenever something on the Mac needs the maintainer's own action (D-228).
 
+ZIN may be tested on the Mac for the Live Tools trailer and appear in it (D-419).
+
 ## Every run
 
 - Back up and restore the user-folder files a launch rewrites. Never touch saves or real mod source.
