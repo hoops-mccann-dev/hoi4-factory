@@ -170,7 +170,9 @@ nav.main a[aria-current] { box-shadow: 0 2px 0 var(--color-accent-2); }
 .btn.big { min-height: var(--btn-h-big); padding: var(--space-3) var(--space-5); font-size: var(--fs-btn-big); }
 .btn.ghost { background: transparent; }
 .btn small { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: inherit; opacity: .85; }
-.sitenotice { max-width: 46rem; margin: 0 auto var(--space-5); padding: var(--space-3) var(--space-4); border: var(--border-w) solid var(--color-violet); border-radius: var(--radius-md); background: var(--color-card-accent); color: var(--color-text-strong); font-size: var(--fs-sm); text-align: center; text-wrap: balance; }
+.sitenotice p { margin: 0; }
+.sitenotice p + p { margin-top: var(--space-2); }
+.sitenotice { margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: var(--border-w) solid var(--color-violet); border-radius: var(--radius-md); background: var(--color-card-accent); color: var(--color-text-strong); font-size: var(--fs-sm); text-align: center; text-wrap: balance; }
 .note { color: var(--color-muted); font-size: var(--fs-sm); }
 .ver { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--color-ok); border: var(--border-w) solid var(--color-ok-line); border-radius: var(--radius-pill); padding: 2px var(--space-3); }
 .date { color: var(--color-muted); font-size: var(--fs-xs); }
