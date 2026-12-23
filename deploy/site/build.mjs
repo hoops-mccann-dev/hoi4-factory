@@ -358,7 +358,7 @@ for (const e of await readdir(distDir)) if (e !== 'setup') await rm(path.join(di
 console.log(`web edition links: ${SETUP_WEB_ENABLED ? 'on' : 'off'}`);
 
 const partials = {};
-for (const n of ['icons', 'header', 'footer', 'notice']) partials[n] = await partial(n);
+for (const n of ['icons', 'header', 'footer']) partials[n] = await partial(n);
 
 // pictures: copy every file of src/img
 let imgNames = [];
