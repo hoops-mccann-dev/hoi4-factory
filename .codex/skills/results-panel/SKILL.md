@@ -49,7 +49,7 @@ The project's folder is `.work/results-panels/<project>/` in the main checkout. 
 | `sheet` | A review sheet that opens on a tap |
 | `try` | A working prototype: a web address, or one HTML file that needs no other file |
 
-Typical results: a 3D unit has `reference`, `result`, `real-size`, `model` and `sheet` views: idle, walk, attack, defend, retreat, death, and at the end both hands at rest and in the attack if it carries something. A portrait has original, restored and final. A window has the target picture as `reference`, the real result, and the prototype as `try`. Two pictures of the same shape get a slider by themselves.
+Typical results: a 3D unit has `reference`, `result`, `real-size`, `model` and `sheet` views: idle, walk, attack, defend, retreat, death, and at the end both hands at rest and in the attack if it carries something, and the view behind the shield. A portrait has original, restored and final. A window has the target picture as `reference`, the real result, and the prototype as `try`. Two pictures of the same shape get a slider by themselves.
 
 A new project needs `project.json` once. For a HOI4 mod:
 
@@ -70,7 +70,7 @@ For a 3D unit, one command makes the model to turn, the large picture and the ma
 
 `scripts/py.sh scripts/results-panel/unit_model.py <folder with the .mesh and .anim files> <project folder>/results/<id> --kit <the kit's .tools/3d_pipeline>`
 
-For a unit that carries something it also writes `hands-idle.png` and `hands-attack.png`: the right hand above, the left hand below, each from two sides. Look at them and turn the model before you add the unit. Fingers go around the grip and not through it, no hand is torn, the wrist is closed, and nothing floats beside a hand. A unit that fails goes back to its lane.
+For a unit that carries something it also writes `hands-idle.png` and `hands-attack.png`: the right hand above, the left hand below, each from two sides. `shield.png` shows the arm behind a shield. The command prints the distance from shield to arm and warns with `LOOSE` when rivets or other pieces leave the body in a movement. Look at the pictures and turn the model before you add the unit. Fingers go around the grip and not through it, no hand is torn, the wrist is closed, a shield is held by a strap or a handle, and nothing floats. A unit that fails goes back to its lane.
 
 For something that flies, add `--air <scale of its entity> --beside <.mesh of a game aircraft> <scale of that entity>`. The map-size picture then shows both at their true size.
 

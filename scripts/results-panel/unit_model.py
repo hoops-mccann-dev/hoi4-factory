@@ -5,7 +5,8 @@ Run: scripts/py.sh scripts/results-panel/unit_model.py <unit folder> <out folder
 The unit folder holds <stem>.mesh, <stem>_diffuse.dds, <stem>_<movement>.anim and, if the unit carries something,
 <stem>_weapon.mesh and <stem>_shield.mesh. --air <entity scale> is for what flies: framed by its wings, without a shadow,
 and with --beside <mesh of a game aircraft> <its entity scale> next to that aircraft in the map picture. Writes model.glb, finished.png and map.png,
-and for a unit that carries something hands-idle.png and hands-attack.png. Needs numpy, scipy and Pillow.
+and for a unit that carries something hands-idle.png and hands-attack.png, and shield.png from behind a shield.
+It also names pieces that leave the body, such as a rivet that floats behind the back in the attack. Needs numpy, scipy and Pillow.
 """
 import argparse
 import io
@@ -334,6 +335,25 @@ def scatter(points, tris, near, reach):
     return np.einsum("gc,tcd->tgd", np.array(steps) / 6, corners).reshape(-1, 3)
 
 
+def best_sides(parts, own, near, reach):
+    """The two sides, opposite each other, from which most of a part of the body is seen."""
+    points, _, tris = parts[0][:3]
+    mine = own[tris].all(1)
+    grains = [scatter(points, tris[mine], near, reach), scatter(points, tris[~mine], near, reach)] + [scatter(p[0], p[2], near, reach) for p in parts[1:]]
+    is_mine = np.repeat([True, False], [len(grains[0]), sum(map(len, grains[1:]))])
+    grains = np.vstack(grains)
+
+    def shows(turn, tilt):  # how many of 24 by 24 fields it is in front of everything else
+        seen = grains @ look(turn, tilt).T
+        field = np.floor(seen[:, :2] * 12).astype(int) + 12
+        ok = ((field >= 0) & (field < 24)).all(1)
+        place, front = field[ok] @ [1, 24], np.full((2, 576), -np.inf)
+        np.maximum.at(front, (np.where(is_mine[ok], 0, 1), place), seen[ok, 2])
+        return int((front[0] > front[1]).sum())
+    sides = sorted(((shows(a, b), a, b) for a in np.radians(range(0, 360, 30)) for b in (0.1, 0.7)), reverse=True)
+    return sides[0][1:], next(s for s in sides if np.cos(s[1] - sides[0][1]) < -0.4)[1:]
+
+
 def hands(pdx, unit, out):
     """Both hands close, in rest and in the attack, each from the two sides that show most of it. A bad grip is seen here first."""
     body = unit["body"]
@@ -345,25 +365,72 @@ def hands(pdx, unit, out):
         picture = Image.new("RGB", (1400, 1400), BACKDROP)
         for row, side in enumerate(("right", "left")):
             own = (body.weights * (body.joints == names.index(side + "hand"))).sum(1) > 0.5
-            points, normals, tris, uv, _ = parts[0]
+            points = parts[0][0]
             near, reach = (points[own].min(0) + points[own].max(0)) / 2, np.ptp(points[own], axis=0).max()
-            hand = own[tris].all(1)
-            grains = [scatter(points, tris[hand], near, reach)] + [scatter(p[0], t, near, reach) for p, t in [(parts[0], tris[~hand])] + [(p, p[2]) for p in parts[1:]]]
-            is_hand = np.repeat([True, False], [len(grains[0]), sum(map(len, grains[1:]))])
-            grains = np.vstack(grains)
-
-            def shows(turn, tilt):  # how many of 24 by 24 fields the hand is in front of everything else
-                seen = grains @ look(turn, tilt).T
-                field = np.floor(seen[:, :2] * 12).astype(int) + 12
-                ok = ((field >= 0) & (field < 24)).all(1)
-                place, front = field[ok] @ [1, 24], np.full((2, 576), -np.inf)
-                np.maximum.at(front, (np.where(is_hand[ok], 0, 1), place), seen[ok, 2])
-                return int((front[0] > front[1]).sum())
-            sides = sorted(((shows(a, b), a, b) for a in np.radians(range(0, 360, 30)) for b in (0.1, 0.7)), reverse=True)
-            other = next(s for s in sides if np.cos(s[1] - sides[0][1]) < -0.4)
-            for column, (_, turn, tilt) in enumerate((sides[0], other)):
+            sides = best_sides(parts, own, near, reach)
+            for column, (turn, tilt) in enumerate(sides):
                 picture.paste(draw(parts, 694, 694, 320 / reach, turn, tilt, near=near), (column * 706, row * 706))
         picture.save(out / f"hands-{move}.png")
+
+
+def shield(pdx, unit, out):
+    """The arm behind the shield, in rest and in the attack, and how far the shield is from the arm at worst. From the front a floating shield looks right."""
+    from scipy.spatial import cKDTree
+    body = unit["body"]
+    names = [b.split(":")[-1].lower() for b in body.bones]
+    held = next((i for i, p in enumerate(unit["parts"]) if p["bone"] is not None and names[p["bone"]] == "shield"), None)
+    if held is None:
+        return ""
+    arms = {}
+    for side in ("left", "right"):
+        bones = [names.index(side + b) for b in ("hand", "forearm")]
+        arms[side] = (body.weights * np.isin(body.joints, bones)).sum(1) > 0.5
+    picture = Image.new("RGB", (1400, 1400), BACKDROP)
+    gaps, tall = {}, np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
+    for move, (_, frames) in unit["moves"].items():
+        for f in range(0, 0 if move == "death" else len(frames), 3):
+            parts = posed(pdx, unit, move, f)
+            plate = parts[held][0]
+            where = cKDTree(scatter(plate, parts[held][2], plate.mean(0), np.ptp(plate, axis=0).max()) * np.ptp(plate, axis=0).max() + plate.mean(0))
+            for side, own in arms.items():
+                gaps.setdefault(side, []).append((where.query(parts[0][0][own])[0].min() / tall * 180, move))
+    side = min(gaps, key=lambda s: np.mean([g for g, _ in gaps[s]]))
+    for row, (move, at) in enumerate(s for s in (("idle", 0.0), ("attack", 0.5)) if s[0] in unit["moves"]):
+        parts = posed(pdx, unit, move, int(at * (len(unit["moves"][move][1]) - 1)))
+        arm = parts[0][0][arms[side]]
+        near, reach = (arm.min(0) + arm.max(0)) / 2, np.ptp(arm, axis=0).max()
+        for column, (turn, tilt) in enumerate(best_sides(parts, arms[side], near, reach)):
+            picture.paste(draw(parts, 694, 694, 400 / reach, turn, tilt, near=near), (column * 706, row * 706))
+    picture.save(out / "shield.png")
+    gap, move = max(gaps[side])
+    return f", shield.png: the shield is at most {gap:.1f} cm from the {side} arm, in {move}, death left out, on a figure of 180 cm"
+
+
+def loose(pdx, unit):
+    """Rivets, discs and other separate pieces of the body that leave it by more than 1 cm in a movement."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    start, tris = unit["body"].positions, unit["parts"][0]["tris"]
+    tall = np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
+    spot = np.unique(np.round(start / np.ptp(start[:, 1]) * 2e4), axis=0, return_inverse=True)[1].ravel()  # corners at one place belong together
+    edges, count = spot[np.vstack([tris[:, :2], tris[:, 1:]])], spot.max() + 1
+    piece = connected_components(coo_matrix((np.ones(len(edges)), edges.T), shape=(count, count)), directed=False)[1][spot[tris[:, 0]]]
+    ids, sizes = np.unique(piece, return_counts=True)
+    small = [(np.unique(tris[piece == i]), tris[piece != i]) for i, n in zip(ids, sizes) if n >= 4 and n < sizes.max()]
+    share = np.array([[2, 2, 2], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / 6
+    worst = {}
+    for move, (_, frames) in unit["moves"].items():
+        for f in np.linspace(0, len(frames) - 1, 5).astype(int):
+            points = posed(pdx, unit, move, f)[0][0]
+            for number, (own, rest) in enumerate(small):
+                near, reach = points[own].mean(0), np.ptp(points[own], axis=0).max() + tall * 0.12
+                body = np.vstack([points[np.unique(rest)], np.einsum("gc,tcd->tgd", share, points[rest]).reshape(-1, 3)])
+                body = body[(np.abs(body - near) < reach).all(1)]
+                gap = cKDTree(body).query(points[own])[0].min() / tall * 180 if len(body) else 99
+                worst[number] = max(worst.get(number, (0, "")), (gap, move))
+    away = sorted((w for w in worst.values() if w[0] > 1), reverse=True)
+    return f"\nLOOSE: {len(away)} pieces leave the body, on a figure of 180 cm: " + ", ".join(f"{g:.1f} cm in {m}" for g, m in away) if away else ""
 
 
 def air_pictures(pdx, unit, out, scale, beside):
@@ -413,13 +480,16 @@ def main():
     if args.air:
         unit.update(air=True, names={**MOVES, "idle": "Flight"})
     glb(pdx, unit, args.out / "model.glb")
+    held = ""
     if args.air:
         air_pictures(pdx, unit, args.out, args.air, args.beside and (Path(args.beside[0]), float(args.beside[1])))
     else:
         pictures(pdx, unit, args.out)
         if len(unit["parts"]) > 1:
             hands(pdx, unit, args.out)
-    print(f"{unit['stem']}: movements {', '.join(unit['moves'])}, model.glb {(args.out / 'model.glb').stat().st_size / 1e6:.1f} MB, finished.png, map.png")
+            held = shield(pdx, unit, args.out)
+        held += loose(pdx, unit)
+    print(f"{unit['stem']}: movements {', '.join(unit['moves'])}, model.glb {(args.out / 'model.glb').stat().st_size / 1e6:.1f} MB, finished.png, map.png{held}")
 
 
 if __name__ == "__main__":
