@@ -5,6 +5,7 @@ use axum::http::StatusCode;
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::{Map, Value};
+use sha2::{Digest, Sha256};
 use sqlx::postgres::PgRow;
 use sqlx::{Postgres, Row, Transaction};
 use uuid::Uuid;
@@ -38,10 +39,53 @@ fn preference_key(key: &str) -> Result<(), ApiError> {
     }
 }
 
+pub const MAX_CLIENT_ID_CHARS: usize = 100;
+
+/// How a client names a synced project: by a UUID, or by its own id such as the mod id
+/// `new_mod`. The table's key is a UUID either way. A name's key is derived from the name, so
+/// the same name always finds the same row of an account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProjectKey {
+    id: Uuid,
+    client_id: Option<String>,
+}
+
+impl ProjectKey {
+    /// `None` for a text that is neither a UUID nor 1 to 100 of `A-Z a-z 0-9 _ . -`.
+    pub fn parse(raw: &str) -> Option<Self> {
+        if let Ok(id) = raw.parse::<Uuid>() {
+            return Some(Self {
+                id,
+                client_id: None,
+            });
+        }
+        let ok = raw.len() <= MAX_CLIENT_ID_CHARS
+            && raw.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+            && raw
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-'));
+        if !ok {
+            return None;
+        }
+        let digest = Sha256::digest(format!("hoi4-setup-sync-project:{raw}").as_bytes());
+        let mut bytes = [0u8; 16];
+        bytes.copy_from_slice(&digest[..16]);
+        Some(Self {
+            id: uuid::Builder::from_custom_bytes(bytes).into_uuid(),
+            client_id: Some(raw.to_owned()),
+        })
+    }
+
+    pub(crate) fn id(&self) -> Uuid {
+        self.id
+    }
+}
+
 /// One synced Setup project as clients see it.
 #[derive(Debug, Clone, Serialize)]
 pub struct SyncProject {
-    pub id: Uuid,
+    /// The id the client wrote it with: its own name, or the UUID.
+    pub id: String,
     pub name: String,
     pub mod_folder: String,
     pub git_remote: Option<String>,
@@ -65,11 +109,14 @@ pub struct ProjectInput {
 }
 
 const PROJECT_COLUMNS: &str =
-    "id, name, mod_folder, git_remote, config, preferences, version, created_at, updated_at, support_state";
+    "id, client_id, name, mod_folder, git_remote, config, preferences, version, created_at, updated_at, support_state";
 
 fn map_project(row: &PgRow) -> Result<SyncProject, sqlx::Error> {
     Ok(SyncProject {
-        id: row.try_get("id")?,
+        id: match row.try_get::<Option<String>, _>("client_id")? {
+            Some(name) => name,
+            None => row.try_get::<Uuid, _>("id")?.to_string(),
+        },
         name: row.try_get("name")?,
         mod_folder: row.try_get("mod_folder")?,
         git_remote: row.try_get("git_remote")?,
@@ -217,11 +264,12 @@ impl AccountsState {
     pub async fn sync_put_project(
         &self,
         account: AccountId,
-        id: Uuid,
+        key: ProjectKey,
         input: ProjectInput,
         base_version: i32,
     ) -> Result<Value, ApiError> {
         input.validate()?;
+        let ProjectKey { id, client_id } = key;
         if base_version < 0 {
             return Err(ApiError::invalid_request(
                 "`base_version` cannot be negative.",
@@ -250,8 +298,8 @@ impl AccountsState {
             }
             sqlx::query(&format!(
                 "INSERT INTO sync_projects
-                   (account_id, id, name, mod_folder, git_remote, config, preferences, version, created_at, updated_at)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $8)
+                   (account_id, id, name, mod_folder, git_remote, config, preferences, version, created_at, updated_at, client_id)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $8, $9)
                  ON CONFLICT (account_id, id) DO NOTHING
                  RETURNING {PROJECT_COLUMNS}"
             ))
@@ -263,6 +311,7 @@ impl AccountsState {
             .bind(&input.config)
             .bind(&input.preferences)
             .bind(now)
+            .bind(&client_id)
             .fetch_optional(&mut *tx)
             .await?
         } else {
@@ -303,9 +352,10 @@ impl AccountsState {
     pub async fn sync_delete_project(
         &self,
         account: AccountId,
-        id: Uuid,
+        key: ProjectKey,
         version: i32,
     ) -> Result<(), ApiError> {
+        let id = key.id;
         let mut tx = self.scoped(account).begin().await?;
         let done = sqlx::query(
             "DELETE FROM sync_projects WHERE account_id = $1 AND id = $2 AND version = $3",

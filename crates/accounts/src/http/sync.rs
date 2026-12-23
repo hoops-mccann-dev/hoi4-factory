@@ -1,23 +1,21 @@
 //! Setup sync endpoints: projects and preferences with an optimistic version check.
 
-use std::str::FromStr;
-
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use uuid::Uuid;
 
 use super::extract::ApiJson;
 use crate::error::ApiError;
 use crate::service::{AccountsState, Principal};
-use crate::sync::ProjectInput;
+use crate::sync::{ProjectInput, ProjectKey};
 
-/// An id that does not parse is indistinguishable from one that does not exist.
-pub(crate) fn parse_id(raw: &str) -> Result<Uuid, ApiError> {
-    Uuid::from_str(raw).map_err(|_| ApiError::not_found())
+/// A UUID or the client's own name for the project. Anything else is indistinguishable from a
+/// project that does not exist.
+pub(crate) fn parse_id(raw: &str) -> Result<ProjectKey, ApiError> {
+    ProjectKey::parse(raw).ok_or_else(ApiError::not_found)
 }
 
 pub async fn list_projects(
