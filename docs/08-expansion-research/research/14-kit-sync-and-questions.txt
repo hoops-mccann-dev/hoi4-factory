@@ -16,7 +16,7 @@ Commands that ran (all non-writing):
 
 - Kit: `py -3 -B .tools/sync/sync_instructions.py --check`, `sync_agents.py --check`, `sync_skills.py --check`, `check_guidance_size.py`, and `py -3 -B .tools/check.py full --only generators guidance`. All exit 0. (`python` is a Microsoft Store stub on this machine; `py -3` works. `-B` stops bytecode files.)
 - Scratch simulations in the session scratchpad only (`...\scratchpad\sim` and `sim2`): copies of the sync tools plus agents, runtime folders and three skills (sim) or the full 52 MB skill library (sim2). Used to observe tool behaviour when canonical files change. The kit tree itself was never mutated.
-- `gh api` reads: branch protection and rulesets of hoops-mccann-dev/Agentic-HOI4-Modding, and `gh run list`.
+- `gh api` reads: branch protection and rulesets of hoopsmc/Agentic-HOI4-Modding, and `gh run list`.
 - `curl` (not WebFetch, which runs a model) of `https://code.claude.com/docs/en/hooks.md` and `permissions.md`, piped to grep/sed, nothing saved. Hook and permission facts below come from those pages as fetched on 2026-10-31.
 - No model was called. No paid operation.
 

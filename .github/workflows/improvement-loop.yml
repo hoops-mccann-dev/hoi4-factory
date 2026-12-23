@@ -46,7 +46,7 @@ jobs:
         with:
           app-id: ${{ secrets.LOOP_APP_ID }}
           private-key: ${{ secrets.LOOP_APP_PRIVATE_KEY }}
-          owner: hoops-mccann-dev
+          owner: hoopsmc
           repositories: Agentic-HOI4-Modding,hoi4-agent-tools,hoi4-imagegen-mcp,HOI4-Live-Tools,HOI4-Mod-Setup,chaosx-discord-bot
       - name: Run the loop
         if: steps.ready.outputs.ok == 'true'

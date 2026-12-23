@@ -1,6 +1,6 @@
 # Goal: redesign the HOI4 Factory browser client
 
-For the maintainer: run this session after S03 is finished and pushed (S03 finished on 2026-10-25, see `evidence/S03/handoff.md`). Open Claude Code at the root of an up-to-date clone of https://github.com/hoops-mccann-dev/hoi4-factory and give it everything below this line as its goal. This track is authorized by ADR-025 and needs no `/start-implementation-stage`. It is interactive, so stay available to choose between previews.
+For the maintainer: run this session after S03 is finished and pushed (S03 finished on 2026-10-25, see `evidence/S03/handoff.md`). Open Claude Code at the root of an up-to-date clone of https://github.com/hoopsmc/hoi4-factory and give it everything below this line as its goal. This track is authorized by ADR-025 and needs no `/start-implementation-stage`. It is interactive, so stay available to choose between previews.
 
 ---
 

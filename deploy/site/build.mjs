@@ -8,7 +8,7 @@ import path from 'node:path';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.join(here, 'src');
 const distDir = path.join(here, 'dist');
-const OWNER = 'hoops-mccann-dev';
+const OWNER = 'hoopsmc';
 
 // Config. The web edition of HOI4 Agentic Setup will move to https://app.hoi4factory.app later.
 // The web edition is built from Setup's own repository and copied into dist/setup/ by the deploy.

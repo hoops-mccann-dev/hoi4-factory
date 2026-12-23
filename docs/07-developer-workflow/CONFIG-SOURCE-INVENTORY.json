@@ -1,5 +1,5 @@
 {
-  "source_repository": "hoops-mccann-dev/Agentic-HOI4-Modding",
+  "source_repository": "hoopsmc/Agentic-HOI4-Modding",
   "source_revision": "856940f2a629e0e2f3e03fc484cb0c0309c96734",
   "retrieved_date": "2026-10-23",
   "root_scalar_leaves": 58,
@@ -22,7 +22,7 @@
       ],
       "reasoning_effort": "high",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_3d_model_pipeline.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_3d_model_pipeline.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -39,7 +39,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_ai_probability_auditor.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_ai_probability_auditor.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -56,7 +56,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_asset_source_researcher.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_asset_source_researcher.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -73,7 +73,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_audio_researcher.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_audio_researcher.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -90,7 +90,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_country_package_auditor.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_country_package_auditor.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -107,7 +107,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_decision_mission_auditor.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_decision_mission_auditor.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -124,7 +124,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_documentation_curator.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_documentation_curator.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -141,7 +141,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_event_ui_worker.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_event_ui_worker.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -158,7 +158,7 @@
       ],
       "reasoning_effort": "high",
       "sandbox_mode": "read-only",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_feature_completion_auditor.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_feature_completion_auditor.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -175,7 +175,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_focus_tree_auditor.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_focus_tree_auditor.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -192,7 +192,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_generated_feature_art.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_generated_feature_art.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -209,7 +209,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_icon_artist.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_icon_artist.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -226,7 +226,7 @@
       ],
       "reasoning_effort": "xhigh",
       "sandbox_mode": "read-only",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_improvement_loop_planner.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_improvement_loop_planner.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -243,7 +243,7 @@
       ],
       "reasoning_effort": "high",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_localisation_auditor.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_localisation_auditor.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -260,7 +260,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_quote_remark_researcher.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_quote_remark_researcher.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -277,7 +277,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_repo_explorer.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_repo_explorer.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -294,7 +294,7 @@
       ],
       "reasoning_effort": "high",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_scripted_system_architect.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_scripted_system_architect.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -311,7 +311,7 @@
       ],
       "reasoning_effort": "high",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_skill_maintainer.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_skill_maintainer.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -328,7 +328,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_spreadsheet_doc_worker.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_spreadsheet_doc_worker.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -345,7 +345,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_super_event_art_researcher.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_super_event_art_researcher.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -362,7 +362,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_super_event_audio_researcher.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_super_event_audio_researcher.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -379,7 +379,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_super_event_quote_researcher.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_super_event_quote_researcher.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     },
     {
@@ -396,7 +396,7 @@
       ],
       "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
-      "source_url": "https://github.com/hoops-mccann-dev/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_portrait_creator.toml",
+      "source_url": "https://github.com/hoopsmc/Agentic-HOI4-Modding/blob/856940f2a629e0e2f3e03fc484cb0c0309c96734/.codex/agents/hoi4_portrait_creator.toml",
       "adoption": "Optional after scope and tool review, absent from active starter"
     }
   ],

@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.141, 2026-12-23, GitHub account name hoopsmc
+
+- CLAUDE.md, the skills, links, the site and docs builds and the workflows name the account `hoopsmc`. Evidence and research records keep the name they were made with.
+- Reason: the GitHub account was renamed on 23 December 2026. GitHub forwards repository links, but not GitHub Pages, and some programs refuse the forwarding.
+
 ## 0.2.140, 2026-12-22, One reusable results panel
 
 - New skill `results-panel` with `scripts/results_panel.py` and `scripts/results-panel/`: one small file per finished result, gathered into one private page per project that shows each result beside its reference. Only reviewed work gets in, each result keeps a number, and the page says when something was not seen in the game yet. The code knows roles, not kinds of work, so any project can use it.
@@ -790,7 +795,7 @@ Evidence: a session launched the game on the maintainer's machine on 2026-11-01,
 
 - The `track-issues` skill now files each problem in the repository it belongs to (hoi4-factory, hoi4-agent-tools, the kit, HOI4 Mod Setup or hoi4-imagegen-mcp), with an owner and a "Done when" check, and closes it only with proof. It no longer forbids issues on the upstream repositories. The rule against secrets and private paths is unchanged.
 
-Evidence: maintainer decision of 2026-11-01, relayed by the planning session. The 15 live-test problems are hoops-mccann-dev/hoi4-agent-tools#57 to #71. Rollback: revert this commit and regenerate.
+Evidence: maintainer decision of 2026-11-01, relayed by the planning session. The 15 live-test problems are hoopsmc/hoi4-agent-tools#57 to #71. Rollback: revert this commit and regenerate.
 
 ## 0.2.9, 2026-11-01, decisions as statements of intent
 
@@ -812,7 +817,7 @@ Evidence: the W1 kit synchronization work of 2026-10-31. A `git clone` of the Ag
 
 ## 0.2.6, 2026-10-25, issue tracking
 
-- New skill `track-issues`. Problems that cannot be fixed in the current session become GitHub issues on `hoops-mccann-dev/hoi4-factory`, each with evidence, the reason and an acceptance check, and are later closed with `Fixes #N` and test results. Everything else is fixed in the session. CLAUDE.md has an "Issues" section, the generator and validator list the skill, and the repository has the labels `blocked`, `verification`, `backlog` and `stage:SNN`.
+- New skill `track-issues`. Problems that cannot be fixed in the current session become GitHub issues on `hoopsmc/hoi4-factory`, each with evidence, the reason and an acceptance check, and are later closed with `Fixes #N` and test results. Everything else is fixed in the session. CLAUDE.md has an "Issues" section, the generator and validator list the skill, and the repository has the labels `blocked`, `verification`, `backlog` and `stage:SNN`.
 - New `scripts/audit-deps.sh` for the dependency scan, with ignores and their reasons in `.cargo/audit.toml`.
 
 Evidence: issues #2 to #11 and the S03 handoff's follow-up section. Rollback: revert this commit and regenerate.

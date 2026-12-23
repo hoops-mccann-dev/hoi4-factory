@@ -22,7 +22,7 @@ Use a Tauri desktop shell and React/TypeScript UI, a Rust workspace service that
 
 Pi `pi-ai` and `pi-agent-core` are the initial runtime boundary. Evaluate `pi-durable` separately for conversation execution persistence. It must either be a subordinate projection with an explicit bridge or supply one well-defined authority boundary. Two independently authoritative task stores are unacceptable.
 
-Source evidence: [Pi embedding and durable tool handling](https://github.com/earendil-works/pi/blob/8a2ebd38549c3521a02db0e5d758a24320e97f94/packages/durable/src/harness/tool.ts), [Agentic Setup audited revision](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/tree/4488a418cad56a158273cb66c4ce7794696b7ed1) and [Tauri external-binary documentation](https://v2.tauri.app/develop/sidecar/). The packaging path is documented, with no packaged prototype run here.
+Source evidence: [Pi embedding and durable tool handling](https://github.com/earendil-works/pi/blob/8a2ebd38549c3521a02db0e5d758a24320e97f94/packages/durable/src/harness/tool.ts), [Agentic Setup audited revision](https://github.com/hoopsmc/HOI4-Mod-Setup/tree/4488a418cad56a158273cb66c4ce7794696b7ed1) and [Tauri external-binary documentation](https://v2.tauri.app/develop/sidecar/). The packaging path is documented, with no packaged prototype run here.
 
 Strengths are direct reuse of Rust onboarding, a narrow runtime API and a clear trusted mutation boundary. Costs are a Rust/Node process boundary, signed binaries per supported platform, protocol evolution and two-language debugging. Node worker isolation must be designed and tested. Tauri's frontend capabilities do not sandbox every arbitrary sidecar operation.
 

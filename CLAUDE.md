@@ -74,7 +74,7 @@ scripts/py.sh scripts/sync_skills.py --check     # --write after editing CLAUDE.
 
 - Agents never post, upload, list the tools or contact anyone (R-12). Answering issues on his own public repositories is allowed (D-181).
 - Merge after green required checks and push finished, authorized work without asking, in every repository the work touches (D-18, D-23). A stage result is pushed when he approves it. Never skip a failing check or force push. Before a push of `main`, check that every commit in `git log origin/main..main` is yours.
-- Automated tests write only to `hoops-mccann-dev/hoi4-factory-test-mod`. In HOI4-Mod-Setup and hoi4-agent-tools push feature branches only.
+- Automated tests write only to `hoopsmc/hoi4-factory-test-mod`. In HOI4-Mod-Setup and hoi4-agent-tools push feature branches only.
 - Always pass `--repo <owner>/<repo> --base main` to `gh pr create`.
 - Public text, videos, fixtures, issues and commit messages hold no private paths or user data, no words from an unreleased mod, and none of his ratings or review verdicts. State the resulting rule instead.
 

@@ -14,8 +14,8 @@ resolver = "2"
 [dependencies]
 # Both pinned to the audited Setup revision. Neither enables the `desktop`
 # feature, so Tauri is not compiled.
-hoi4-setup-core = { git = "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup", rev = "4488a418cad56a158273cb66c4ce7794696b7ed1" }
-hoi4-mod-setup = { git = "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup", rev = "4488a418cad56a158273cb66c4ce7794696b7ed1", default-features = false }
+hoi4-setup-core = { git = "https://github.com/hoopsmc/HOI4-Mod-Setup", rev = "4488a418cad56a158273cb66c4ce7794696b7ed1" }
+hoi4-mod-setup = { git = "https://github.com/hoopsmc/HOI4-Mod-Setup", rev = "4488a418cad56a158273cb66c4ce7794696b7ed1", default-features = false }
 serde_json = "1.0"
 uuid = { version = "1.17", features = ["v4"] }
 chrono = "0.4"

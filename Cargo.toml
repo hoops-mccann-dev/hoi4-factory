@@ -6,7 +6,7 @@ members = ["crates/server", "crates/agent", "crates/setup-adapter", "crates/acco
 version = "0.0.0"
 edition = "2024"
 license = "AGPL-3.0-only"
-repository = "https://github.com/hoops-mccann-dev/hoi4-factory"
+repository = "https://github.com/hoopsmc/hoi4-factory"
 publish = false
 
 [workspace.dependencies]
@@ -28,7 +28,7 @@ tracing = "0.1"
 # The shared Rust engine (closure, lints, override audit, findings baseline), linked from the same
 # hoi4-agent-tools commit the server image installs (docker/server.Dockerfile AGENT_TOOLS_VERSION,
 # crates/hoi4-tools/src/profile.rs AGENT_TOOLS_REV). A test in crates/engine-check checks they agree.
-hoi4-engine = { git = "https://github.com/hoops-mccann-dev/hoi4-agent-tools", rev = "aae6b777e4babf1863ef4e7abc2d30ff0cd27629" }
+hoi4-engine = { git = "https://github.com/hoopsmc/hoi4-agent-tools", rev = "aae6b777e4babf1863ef4e7abc2d30ff0cd27629" }
 
 # ---------------------------------------------------------------------------------------------
 # HOI4-Mod-Setup pin. This is the ONE place to bump when the upstream pull requests merge:
@@ -36,12 +36,12 @@ hoi4-engine = { git = "https://github.com/hoops-mccann-dev/hoi4-agent-tools", re
 # crates/setup-adapter/build.rs reads both and bakes them into `factory_setup_adapter::SETUP_PIN`,
 # so gates can tell which Setup revision is running and whether it has the PR 105 fix.
 # `default-features = false` drops `os-keyring` (libdbus) and `desktop` (Tauri).
-hoi4-mod-setup = { git = "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup", rev = "c28198bb9b4d3fd90cea294cf136cad357ed5bbc", default-features = false }
+hoi4-mod-setup = { git = "https://github.com/hoopsmc/HOI4-Mod-Setup", rev = "c28198bb9b4d3fd90cea294cf136cad357ed5bbc", default-features = false }
 # Setup's analysis contract (output schema, provider request builder). Same rev as above; a test checks they agree.
-hoi4-setup-core = { git = "https://github.com/hoops-mccann-dev/HOI4-Mod-Setup", rev = "c28198bb9b4d3fd90cea294cf136cad357ed5bbc" }
+hoi4-setup-core = { git = "https://github.com/hoopsmc/HOI4-Mod-Setup", rev = "c28198bb9b4d3fd90cea294cf136cad357ed5bbc" }
 
 [workspace.metadata.hoi4-mod-setup-pin]
-repository = "hoops-mccann-dev/HOI4-Mod-Setup"
+repository = "hoopsmc/HOI4-Mod-Setup"
 # The branch and pull request the revision above belongs to (informational).
 branch = "main"
 pull_request = "merged: #105 recovery fix, #106 service facade, #107 finalizing recovery fix, #108 DefaultPlanBuilder"
