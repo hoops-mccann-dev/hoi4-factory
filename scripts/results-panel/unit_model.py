@@ -55,7 +55,7 @@ def load(pdx, folder):
         sys.exit(f"no .mesh in {folder}")
     stem, folder = meshes[0].stem, meshes[0].parent
     body, tris, uv = surface(pdx, meshes[0])
-    unit = {"stem": stem, "air": False, "names": MOVES, "body": body, "bind": np.linalg.inv(body.inverse_bind), "moves": {},
+    unit = {"stem": stem, "air": False, "free": np.zeros(len(body.positions), bool), "strike": 0.5, "names": MOVES, "body": body, "bind": np.linalg.inv(body.inverse_bind), "moves": {},
             "parts": [{"tris": tris, "uv": uv, "mesh": body, "bone": None, "tex": texture(folder, stem, "")
                        , "normal": texture(folder, stem, "", "normal")}]}
     names = [b.split(":")[-1].lower() for b in body.bones]
@@ -70,6 +70,9 @@ def load(pdx, folder):
     if still:
         unit["moves"]["idle"] = (1, np.eye(4)[None, None].repeat(len(body.bones), 1))
         return unit
+    if "arrow" in names:  # a bow: the arrow flies away, so it counts for no frame, and the full draw stands for the attack
+        flies = [i for i, n in enumerate(names) if n.startswith(("arrow", "string"))]
+        unit.update(free=(body.weights * np.isin(body.joints, flies)).sum(1) > 0.5, strike=0.4)
     for move in MOVES:
         file = folder / f"{stem}_{move}.anim"
         if file.is_file():
@@ -83,7 +86,7 @@ def load(pdx, folder):
 def extent(pdx, unit, move):
     """Where a movement takes place: its middle, its half height, and its half width seen from every 15 degrees of half a turn."""
     count = len(unit["moves"][move][1])
-    points = np.vstack([p[0][::3] for f in range(0, count, max(1, count // 12)) for p in posed(pdx, unit, move, f)])
+    points = np.vstack([q for f in range(0, count, max(1, count // 12)) for (body, *_), *others in [posed(pdx, unit, move, f)] for q in (body[~unit["free"]][::3], *(p[0][::3] for p in others))])
     low, high = points.min(0), points.max(0)
     middle = (low + high) / 2
     x, z = (points - middle)[:, [0, 2]].T
@@ -358,7 +361,7 @@ def hands(pdx, unit, out):
     """Both hands close, in rest and in the attack, each from the two sides that show most of it. A bad grip is seen here first."""
     body = unit["body"]
     names = [b.split(":")[-1].lower() for b in body.bones]
-    for move, at in (("idle", 0.0), ("attack", 0.5)):
+    for move, at in (("idle", 0.0), ("attack", unit["strike"])):
         if move not in unit["moves"]:
             continue
         parts = posed(pdx, unit, move, int(at * (len(unit["moves"][move][1]) - 1)))
@@ -379,7 +382,7 @@ def shield(pdx, unit, out):
     body = unit["body"]
     names = [b.split(":")[-1].lower() for b in body.bones]
     held = next((i for i, p in enumerate(unit["parts"]) if p["bone"] is not None and names[p["bone"]] == "shield"), None)
-    if held is None:
+    if held is None or unit["free"].any():
         return ""
     arms = {}
     for side in ("left", "right"):
@@ -395,7 +398,7 @@ def shield(pdx, unit, out):
             for side, own in arms.items():
                 gaps.setdefault(side, []).append((where.query(parts[0][0][own])[0].min() / tall * 180, move))
     side = min(gaps, key=lambda s: np.mean([g for g, _ in gaps[s]]))
-    for row, (move, at) in enumerate(s for s in (("idle", 0.0), ("attack", 0.5)) if s[0] in unit["moves"]):
+    for row, (move, at) in enumerate(s for s in (("idle", 0.0), ("attack", unit["strike"])) if s[0] in unit["moves"]):
         parts = posed(pdx, unit, move, int(at * (len(unit["moves"][move][1]) - 1)))
         arm = parts[0][0][arms[side]]
         near, reach = (arm.min(0) + arm.max(0)) / 2, np.ptp(arm, axis=0).max()
@@ -407,7 +410,7 @@ def shield(pdx, unit, out):
 
 
 def loose(pdx, unit):
-    """Rivets, discs and other separate pieces of the body that leave it by more than 1 cm in a movement."""
+    """Rivets, discs and other separate pieces of the body, but not the string and the arrow of a bow, that move away from it by more than 1 cm, counted from where they are at rest."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
@@ -417,9 +420,9 @@ def loose(pdx, unit):
     edges, count = spot[np.vstack([tris[:, :2], tris[:, 1:]])], spot.max() + 1
     piece = connected_components(coo_matrix((np.ones(len(edges)), edges.T), shape=(count, count)), directed=False)[1][spot[tris[:, 0]]]
     ids, sizes = np.unique(piece, return_counts=True)
-    small = [(np.unique(tris[piece == i]), tris[piece != i]) for i, n in zip(ids, sizes) if n >= 4 and n < sizes.max()]
+    small = [(np.unique(tris[piece == i]), tris[piece != i]) for i, n in zip(ids, sizes) if n >= 4 and n < sizes.max() and not unit["free"][tris[piece == i]].any()]
     share = np.array([[2, 2, 2], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / 6
-    worst = {}
+    rest_gap, worst = {}, {}  # idle comes first, and its first frame is the rest
     for move, (_, frames) in unit["moves"].items():
         for f in np.linspace(0, len(frames) - 1, 5).astype(int):
             points = posed(pdx, unit, move, f)[0][0]
@@ -428,7 +431,7 @@ def loose(pdx, unit):
                 body = np.vstack([points[np.unique(rest)], np.einsum("gc,tcd->tgd", share, points[rest]).reshape(-1, 3)])
                 body = body[(np.abs(body - near) < reach).all(1)]
                 gap = cKDTree(body).query(points[own])[0].min() / tall * 180 if len(body) else 99
-                worst[number] = max(worst.get(number, (0, "")), (gap, move))
+                worst[number] = max(worst.get(number, (0, "")), (gap - rest_gap.setdefault(number, gap), move))
     away = sorted((w for w in worst.values() if w[0] > 1), reverse=True)
     return f"\nLOOSE: {len(away)} pieces leave the body, on a figure of 180 cm: " + ", ".join(f"{g:.1f} cm in {m}" for g, m in away) if away else ""
 
@@ -454,7 +457,7 @@ def pictures(pdx, unit, out):
     draw(stand, wide, high, scale).save(out / "finished.png")
     # map size: the body about 52 pixels tall, saved at twice that for sharp screens
     body = np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
-    shots = [("idle", 0.0), ("move", 0.25), ("attack", 0.5)]
+    shots = [("idle", 0.0), ("move", 0.25), ("attack", unit["strike"])]
     strip = Image.new("RGB", (700, 200), GROUND)
     for i, (move, at) in enumerate(s for s in shots if s[0] in unit["moves"]):
         frames = len(unit["moves"][move][1])

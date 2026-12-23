@@ -170,15 +170,15 @@
     {
       "name": "results-panel",
       "source": "docs/07-developer-workflow/skill-workflows/results-panel/BODY.md",
-      "body_sha256": "1c3f99e81b86c9bd62328101fd7ad71619f15b377d81c4f0e29acd9b2f8402b5",
+      "body_sha256": "9796668c79684474b88a7ae3735f932b074e411f112b54b63b3d9d4ebbe6e50d",
       "generated": [
         {
           "path": ".claude/skills/results-panel/SKILL.md",
-          "sha256": "e33c37c2f293278721505217e182e38561982cab85d376ab177c73a4a6f50049"
+          "sha256": "b2346c61715f15a7e3970057073da04080474b5c22d8172ddf202fb4e3d8880d"
         },
         {
           "path": ".codex/skills/results-panel/SKILL.md",
-          "sha256": "e33c37c2f293278721505217e182e38561982cab85d376ab177c73a4a6f50049"
+          "sha256": "b2346c61715f15a7e3970057073da04080474b5c22d8172ddf202fb4e3d8880d"
         },
         {
           "path": ".codex/skills/results-panel/agents/openai.yaml",
@@ -186,7 +186,7 @@
         },
         {
           "path": ".agents/skills/results-panel/SKILL.md",
-          "sha256": "e33c37c2f293278721505217e182e38561982cab85d376ab177c73a4a6f50049"
+          "sha256": "b2346c61715f15a7e3970057073da04080474b5c22d8172ddf202fb4e3d8880d"
         },
         {
           "path": ".agents/skills/results-panel/agents/openai.yaml",
