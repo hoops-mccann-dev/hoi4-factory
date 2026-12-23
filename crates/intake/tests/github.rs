@@ -26,7 +26,7 @@ use factory_intake::{
 };
 use factory_workspace::{AccountId, ProjectId, StorageRoot};
 
-const REPO: &str = "hoops-mccann-dev/hoi4-factory-test-mod";
+const REPO: &str = "hoopsmc/hoi4-factory-test-mod";
 
 struct Gh {
     _tmp: tempfile::TempDir,
@@ -44,13 +44,13 @@ async fn setup_with(secrets: StaticSecrets) -> Gh {
     let tmp = tempfile::tempdir().unwrap();
     let git_root = tmp.path().join("remote");
     fs::create_dir_all(&git_root).unwrap();
-    let remote = make_remote(&git_root, "hoops-mccann-dev", "hoi4-factory-test-mod");
+    let remote = make_remote(&git_root, "hoopsmc", "hoi4-factory-test-mod");
 
     let fake = FakeGithub::start(
         &git_root,
         vec![
             FakeRepo::new(REPO, 1001),
-            FakeRepo::new("hoops-mccann-dev/other-repo", 1002),
+            FakeRepo::new("hoopsmc/other-repo", 1002),
         ],
     )
     .await;
@@ -75,7 +75,7 @@ async fn setup_with(secrets: StaticSecrets) -> Gh {
         project: ProjectId::new("proj-0001").unwrap(),
         installation: InstallationRef::new("installations/test").unwrap(),
         // Entered in the wrong case on purpose: matching ignores case.
-        allowlist: RepositoryAllowlist::new(["hoops-mccann-dev/HOI4-FACTORY-TEST-MOD"]).unwrap(),
+        allowlist: RepositoryAllowlist::new(["hoopsmc/HOI4-FACTORY-TEST-MOD"]).unwrap(),
     }
 }
 
@@ -189,7 +189,7 @@ async fn import_clones_the_branch_byte_for_byte_with_a_scoped_token() {
     assert_eq!(outcome.repository.default_branch, "main");
     assert_eq!(
         outcome.remote_url,
-        "https://github.com/hoops-mccann-dev/hoi4-factory-test-mod.git"
+        "https://github.com/hoopsmc/hoi4-factory-test-mod.git"
     );
     assert_eq!(
         git_text(
@@ -332,7 +332,7 @@ async fn an_all_repositories_installation_is_refused_before_a_token_exists() {
 #[tokio::test]
 async fn a_repository_off_the_project_allowlist_is_refused_without_any_network_call() {
     let gh = setup().await;
-    let err = gh.import_err("hoops-mccann-dev/other-repo", None).await;
+    let err = gh.import_err("hoopsmc/other-repo", None).await;
     assert_eq!(err.code(), "repository_not_allowed");
     gh.fake.with(|s| {
         assert_eq!(
@@ -358,8 +358,8 @@ async fn a_repository_off_the_project_allowlist_is_refused_without_any_network_c
 #[tokio::test]
 async fn a_repository_the_installation_does_not_cover_is_refused() {
     let mut gh = setup().await;
-    gh.allowlist = RepositoryAllowlist::new(["hoops-mccann-dev/outside-repo"]).unwrap();
-    let err = gh.import_err("hoops-mccann-dev/outside-repo", None).await;
+    gh.allowlist = RepositoryAllowlist::new(["hoopsmc/outside-repo"]).unwrap();
+    let err = gh.import_err("hoopsmc/outside-repo", None).await;
     assert_eq!(err.code(), "repository_not_in_installation");
     assert!(!gh.project_dir().exists());
 }
@@ -505,7 +505,7 @@ async fn listing_shows_the_visible_repositories_with_the_allowlist_flag() {
         summary,
         vec![
             (REPO.to_owned(), true),
-            ("hoops-mccann-dev/other-repo".to_owned(), false)
+            ("hoopsmc/other-repo".to_owned(), false)
         ]
     );
     // Listing needs a token for the whole installation, never a Git operation.

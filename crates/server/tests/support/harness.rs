@@ -34,7 +34,7 @@ use uuid::Uuid;
 const OWNER_ROLE: &str = "hf_srv_owner";
 const APP_ROLE: &str = "hf_srv_app";
 const PASSWORD: &str = "correct horse battery";
-const REPO: &str = "hoops-mccann-dev/hoi4-factory-test-mod";
+const REPO: &str = "hoopsmc/hoi4-factory-test-mod";
 const INSTALL_URL: &str = "https://github.com/apps/hoi4-factory-dev/installations/new";
 
 fn admin_url() -> url::Url {
@@ -157,12 +157,12 @@ async fn github_fixture() -> GithubFixture {
     let dir = tempfile::tempdir().unwrap();
     let git_root = dir.path().join("remote");
     std::fs::create_dir_all(&git_root).unwrap();
-    let remote = make_remote(&git_root, "hoops-mccann-dev", "hoi4-factory-test-mod");
+    let remote = make_remote(&git_root, "hoopsmc", "hoi4-factory-test-mod");
     let fake = FakeGithub::start(
         &git_root,
         vec![
             FakeRepo::new(REPO, 1001),
-            FakeRepo::new("hoops-mccann-dev/other-repo", 1002),
+            FakeRepo::new("hoopsmc/other-repo", 1002),
         ],
     )
     .await;

@@ -6,7 +6,7 @@ Image generation for HOI4 assets. These are the rules in force on this topic acr
 
 | ID | Since | Rule in force |
 |---|---|---|
-| [D-09](../../08-expansion-research/00-decision-record.md) | 2026-10-31 | The repository is public, hoops-mccann-dev/hoi4-imagegen-mcp, MIT like the upstream, with upstream notices kept. |
+| [D-09](../../08-expansion-research/00-decision-record.md) | 2026-10-31 | The repository is public, hoopsmc/hoi4-imagegen-mcp, MIT like the upstream, with upstream notices kept. |
 | [D-11 (see factory)](../../08-expansion-research/00-decision-record.md) | 2026-10-31 | In hosted Factory the operator allowance may also pay for images. See factory. |
 | [D3](../../08-expansion-research/00-decision-record.md) | 2026-10-31 | Agents may call a ComfyUI endpoint the maintainer configured, for any asset including portraits of real people. Chaos Redux keeps its own asset policy as an overlay. |
 | [FR-2](../../08-expansion-research/00-decision-record.md) | 2026-10-31 | A derivative of Connected-Mate/gptimage for HOI4 assets with category profiles, reference-guided generation, validation, naming, provenance and approval. Documented, authorized image APIs only. |

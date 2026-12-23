@@ -8602,7 +8602,7 @@
       "topics": [
         "imagegen"
       ],
-      "rule": "The repository is public, hoops-mccann-dev/hoi4-imagegen-mcp, MIT like the upstream, with upstream notices kept.",
+      "rule": "The repository is public, hoopsmc/hoi4-imagegen-mcp, MIT like the upstream, with upstream notices kept.",
       "entry": "../08-expansion-research/00-decision-record.md",
       "replaces": [],
       "amended_by": []

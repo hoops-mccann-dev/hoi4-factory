@@ -13,7 +13,7 @@ What I created: a shallow clone at `<projects>\hoi4-factory\.work\ext\gptimage`,
 
 ## 0. Maintainer decisions folded in (received mid-task)
 
-1. Repository: public `hoops-mccann-dev/hoi4-imagegen-mcp`, MIT like upstream, upstream notices kept.
+1. Repository: public `hoopsmc/hoi4-imagegen-mcp`, MIT like upstream, upstream notices kept.
 2. First provider targets: OpenAI Images API (API key), Google Gemini, a ComfyUI endpoint (local GPU or RunPod), plus other hosted APIs that I recommend. See section 5. One correction to the brief: the Google Imagen models are gone (section 5.2), so "Gemini/Imagen" becomes the Gemini image models ("Nano Banana" family).
 3. The upstream ChatGPT-login backend stays available only as an opt-in, local-only, personal-use provider plugin: off by default, never in hosted HOI4 Factory, documented with terms and breakage risk. HOI4 asset logic must never depend on it. Section 7.4 designs this isolation.
 4. In hosted Factory the monthly operator allowance may also pay for image generation next to bring-your-own keys, with per-user and per-task budgets. Section 6 gives cost-per-asset estimates per provider and the exposure against the allowance ($1 per verified user per month in ADR-019, from `docs/02-architecture/maintainer-decisions-2026-10-24.md`).
@@ -98,7 +98,7 @@ What must be removed from the default product (and isolated per decision 3): `au
 | `install.sh`, `AGENT-INSTALL.md`, banner, mascot | Drop | Replaced by Mod Setup components and a POSIX `sh` installer |
 | MIT LICENSE | Keep verbatim | Add the new copyright line below the existing one; add NOTICE listing ported files |
 
-Attribution plan [INF]: create the repo as a GitHub fork of `Connected-Mate/gptimage` (keeps commit authorship), rename it, keep `LICENSE` with the original line plus `Copyright (c) 2026 hoops-mccann-dev and hoi4-imagegen-mcp contributors`, add `UPSTREAM.md` (pinned SHA, what was ported, what was dropped, like the kit's `providers/gptimage/UPSTREAM.md`), a `NOTICE`, and a header comment in every ported file. A clean new repo with a first commit that cites the SHA is the alternative; the fork preserves history automatically. Open question 1.
+Attribution plan [INF]: create the repo as a GitHub fork of `Connected-Mate/gptimage` (keeps commit authorship), rename it, keep `LICENSE` with the original line plus `Copyright (c) 2026 hoopsmc and hoi4-imagegen-mcp contributors`, add `UPSTREAM.md` (pinned SHA, what was ported, what was dropped, like the kit's `providers/gptimage/UPSTREAM.md`), a `NOTICE`, and a header comment in every ported file. A clean new repo with a first commit that cites the SHA is the alternative; the fork preserves history automatically. Open question 1.
 
 ----------------------------------------------------------------------------------------------------
 
@@ -140,7 +140,7 @@ Attribution plan [INF]: create the repo as a GitHub fork of `Connected-Mate/gpti
 | Portraits | `hoi4-portrait-production` + router `hoi4-comfyui` + `-cloud/-local/-runpod`; grounded subjects use sourced photos and a user-run styled replacement; fictional ones use the image generator | skills, `.codex/portrait_pipeline.toml` |
 | 3D | `hoi4-3d-model-pipeline` (scope only: Meshy, Blender, io_pdx_mesh, texconv) | skill |
 
-### 3.4 Maintainer's portrait repo (https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits) [V]
+### 3.4 Maintainer's portrait repo (https://github.com/hoopsmc/comfyui-hoi4-portraits) [V]
 
 - MIT; default branch `codex/portrait-pipeline`; HEAD `dce200950147f234309d29d41f38eef03bc6f6b2` (pushed 2026-08-31). The kit pins `workflow_commit = b47222a77f2f...` in `.codex/portrait_pipeline.toml`, so the kit's pin lags the repo HEAD [INF; worth a bump decision].
 - FLUX.2 Klein 9B plus a 2500-step HOI4 style LoRA, four workflows (`hoi4_portrait_source`, `text_to_image`, `batch`, `processing_only`), each with an API-format twin `workflows/*.api.json` (submittable to ComfyUI `POST /prompt`). Output: master PNG 1024x1365, game PNG 156x210 (center crop, Lanczos, never stretched), DDS "uncompressed 32-bit BGRA ... A8R8G8B8, no-mipmap" via its `Hoi4SaveDDS` node. Runs locally, on RunPod (FP8 default, 25 GB minimum) and in Comfy Cloud.
@@ -325,7 +325,7 @@ Reading the exposure [INF]:
 | Windows disk (C: has 11 GB free, 99% used [V `df`]) | small | larger build cache; use the shared `CARGO_TARGET_DIR` rule from CLAUDE.md |
 | Attribution | fork history intact | fork then rewrite, or new repo citing the SHA; keep LICENSE, add NOTICE and file headers for ported code |
 
-Recommendation: (b). Layout inside `hoops-mccann-dev/hoi4-imagegen-mcp` (names are proposals):
+Recommendation: (b). Layout inside `hoopsmc/hoi4-imagegen-mcp` (names are proposals):
 
 ```
 LICENSE (MIT, original line kept), NOTICE, UPSTREAM.md, docs/, skill/hoi4-imagegen/, examples/
@@ -539,11 +539,11 @@ Open questions for the maintainer
 | Source (URL or path) | SHA / version / date | License | Used for |
 |---|---|---|---|
 | https://github.com/Connected-Mate/gptimage | `dfb4948b6877b5b7febf73e1342fcfacd862a1ed`, 2026-10-05 | MIT, Copyright (c) 2026 Alex-Connected-Mate | upstream analysis; local clone `<projects>\hoi4-factory\.work\ext\gptimage` |
-| `<projects>\agentic-hoi4-modding` (github.com/hoops-mccann-dev/Agentic-HOI4-Modding) | HEAD `1dd36a5903fa332a4ee17c1684eeb92794b973e1`, 2026-10-25, clean | Apache-2.0 (NOTICE excludes third-party material) | `.claude/skills/hoi4-feature-assets/**`, `hoi4-comfyui*`, `hoi4-portrait-production`, `hoi4-super-events`, `hoi4-frame-animation`, `hoi4-3d-model-pipeline`; `.claude/agents/hoi4-icon-artist.md`, `hoi4-generated-feature-art.md`, `hoi4-portrait-creator.md`; `.tools/gfx/{gfx.py,profiles.json,settings.json,README.md}`; `.tools/image_generation/{runtime/server.py,runtime/provider_catalog.json,providers/gptimage/*}`; `docs/image-generation-providers.md`; `scripts/image_generation_provider_data.py`, `scripts/generate_image_generation_catalog.py`, `scripts/test_gptimage_reference_upgrade.py`, `scripts/test_image_generation_*.py`; `hoi4-mod-setup.manifest.json`; `.mcp.json`, `.cursor|.qoder|.opencode/mcp.json`, `.codex/config.toml`, `.codex/portrait_pipeline.toml`; `NOTICE` |
-| https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits | `dce200950147f234309d29d41f38eef03bc6f6b2` (branch `codex/portrait-pipeline`, pushed 2026-08-31) | MIT (third-party models keep their terms) | README, docs/output-layout.md, THIRD_PARTY_LICENSES.md, scripts/convert/png_to_dds.py |
+| `<projects>\agentic-hoi4-modding` (github.com/hoopsmc/Agentic-HOI4-Modding) | HEAD `1dd36a5903fa332a4ee17c1684eeb92794b973e1`, 2026-10-25, clean | Apache-2.0 (NOTICE excludes third-party material) | `.claude/skills/hoi4-feature-assets/**`, `hoi4-comfyui*`, `hoi4-portrait-production`, `hoi4-super-events`, `hoi4-frame-animation`, `hoi4-3d-model-pipeline`; `.claude/agents/hoi4-icon-artist.md`, `hoi4-generated-feature-art.md`, `hoi4-portrait-creator.md`; `.tools/gfx/{gfx.py,profiles.json,settings.json,README.md}`; `.tools/image_generation/{runtime/server.py,runtime/provider_catalog.json,providers/gptimage/*}`; `docs/image-generation-providers.md`; `scripts/image_generation_provider_data.py`, `scripts/generate_image_generation_catalog.py`, `scripts/test_gptimage_reference_upgrade.py`, `scripts/test_image_generation_*.py`; `hoi4-mod-setup.manifest.json`; `.mcp.json`, `.cursor|.qoder|.opencode/mcp.json`, `.codex/config.toml`, `.codex/portrait_pipeline.toml`; `NOTICE` |
+| https://github.com/hoopsmc/comfyui-hoi4-portraits | `dce200950147f234309d29d41f38eef03bc6f6b2` (branch `codex/portrait-pipeline`, pushed 2026-08-31) | MIT (third-party models keep their terms) | README, docs/output-layout.md, THIRD_PARTY_LICENSES.md, scripts/convert/png_to_dds.py |
 | Installed game `C:\Program Files (x86)\Steam\steamapps\common\Hearts of Iron IV` | 1.19.3.0, "Operation Postern v1.19.3.0.c01a (5632)" | Paradox Interactive, not licensed for redistribution | header-only survey; not copied |
 | `<projects>\hoi4-factory\docs\**` (CLAUDE.md, PACKAGE_STATUS, contracts-and-interfaces, SPEC-002/010/011, maintainer-decisions-2026-10-24, 08-expansion-research/00-decision-record) and `crates/**` | repo HEAD `7c70b0c`, working tree has untracked `docs/08-expansion-research/` | AGPL-3.0 | Factory constraints |
-| `<projects>\hoi4-factory\.work\ext\agent-tools` (github.com/hoops-mccann-dev/hoi4-agent-tools) | `fbc514407155e572fe95fa1e263b7e1552d4d6fc`, package 4.6.1 | Apache-2.0 | sprite and asset handling context |
+| `<projects>\hoi4-factory\.work\ext\agent-tools` (github.com/hoopsmc/hoi4-agent-tools) | `fbc514407155e572fe95fa1e263b7e1552d4d6fc`, package 4.6.1 | Apache-2.0 | sprite and asset handling context |
 | https://developers.openai.com/api/docs/guides/image-generation/ | page, no version; first 100,000 of 114,889 chars read plus the tail | vendor docs | model ids, sizes, transparency, quality, moderation, price table |
 | https://developers.openai.com/api/reference/resources/images/methods/generate and `.../edit` | page | vendor docs | enums, limits, `input_fidelity`, mask/markup, `gpt-image-1` shutdown |
 | https://developers.openai.com/api/docs/pricing | page, undated | vendor docs | token prices |

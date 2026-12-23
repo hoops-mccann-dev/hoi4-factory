@@ -30,7 +30,7 @@ root = Path(sys.argv[1])
 only_installation = "--installation-only" in sys.argv
 # REPO is the canonical test repository, the only one the App is installed on. OTHER is any private
 # repository outside the installation, used only for refusal checks. Never point a write test at a real project.
-OWNER, REPO, OTHER = "hoops-mccann-dev", "hoi4-factory-test-mod", "hoi4-factory-s01-probe-b"
+OWNER, REPO, OTHER = "hoopsmc", "hoi4-factory-test-mod", "hoi4-factory-s01-probe-b"
 app = json.loads((root / ".work/github-app/app.json").read_text(encoding="utf-8"))
 results = []
 

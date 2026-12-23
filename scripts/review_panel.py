@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 KIT = HERE / "review-panel"
-CDN = "https://cdn.jsdelivr.net/gh/hoops-mccann-dev/hoi4-factory@{sha}/scripts/review-panel/"
+CDN = "https://cdn.jsdelivr.net/gh/hoopsmc/hoi4-factory@{sha}/scripts/review-panel/"
 PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 SOUNDS = {".wav", ".mp3"}
 TOP = {"title", "id", "text", "accept", "sections"}

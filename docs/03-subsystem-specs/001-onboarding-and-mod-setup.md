@@ -21,15 +21,15 @@ The setup assistant is independent of the coding client selected for generated d
 
 ## Evidence and integration boundary
 
-The inspected Setup commit is `4488a418cad56a158273cb66c4ce7794696b7ed1`. Its React route and Rust implementation contain real create/import flows, bounded scanning, manifest-derived plans, conflict preservation and journaled application. The portable core exposes read-only adapter traits. The desktop scanner and transaction are still native services, so C-09 is a proposed integration contract, not an existing public HTTP API. [SRC-A01 to SRC-A08, source adapters](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/adapters.rs)
+The inspected Setup commit is `4488a418cad56a158273cb66c4ce7794696b7ed1`. Its React route and Rust implementation contain real create/import flows, bounded scanning, manifest-derived plans, conflict preservation and journaled application. The portable core exposes read-only adapter traits. The desktop scanner and transaction are still native services, so C-09 is a proposed integration contract, not an existing public HTTP API. [SRC-A01 to SRC-A08, source adapters](https://github.com/hoopsmc/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/adapters.rs)
 
-The exact-head Windows recovery candidate failed with a project-restoration inventory mismatch. S01 must reproduce and explain that failure, and S02 must demonstrate the preservation invariant through the adapter. Adoption cannot be accepted on source tests alone. [SRC-A09, failed recovery job](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/actions/runs/39281117181/job/118160257466)
+The exact-head Windows recovery candidate failed with a project-restoration inventory mismatch. S01 must reproduce and explain that failure, and S02 must demonstrate the preservation invariant through the adapter. Adoption cannot be accepted on source tests alone. [SRC-A09, failed recovery job](https://github.com/hoopsmc/HOI4-Mod-Setup/actions/runs/39281117181/job/118160257466)
 
 Keep incoming installation bytes, prepared plans, root identity, journal paths and approval checks under the server-side Setup service. The UI and model supply typed intent and decisions. A displayed plan ID is not authority. An adapter refactor must preserve every relevant refusal and hash precondition of the source service.
 
 ### Existing callable surface versus proposed refactor
 
-The current callable boundary is the desktop's typed Tauri command map, backed by private command handlers. It includes `scan_project` and `cancel_scan`, `ai_analyze`, `approve_scan_evidence` and `confirm_codex_analysis`, `preview_source_manifest`, `preview_descriptors`, `build_installation_plan`, conflict preview/resolution, `approve_installation`, `apply_installation`, maintenance and recovery commands. The legacy confirmation type names do not mean the factory must depend on Codex. [SRC-A02, actual command map](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/lib/tauri.ts)
+The current callable boundary is the desktop's typed Tauri command map, backed by private command handlers. It includes `scan_project` and `cancel_scan`, `ai_analyze`, `approve_scan_evidence` and `confirm_codex_analysis`, `preview_source_manifest`, `preview_descriptors`, `build_installation_plan`, conflict preview/resolution, `approve_installation`, `apply_installation`, maintenance and recovery commands. The legacy confirmation type names do not mean the factory must depend on Codex. [SRC-A02, actual command map](https://github.com/hoopsmc/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src/lib/tauri.ts)
 
 The factory has no Tauri shell, so the command map is not the binding. S01 compares two server bindings. One links the existing Rust modules from `src-tauri/src/commands.rs`, `scanner.rs` and `transaction.rs` into the Rust server crate with the Tauri glue removed. The other extracts a stable Rust service facade from them, ideally upstream in HOI4-Mod-Setup. The portable crate alone is insufficient. Both bindings operate on server workspace paths only. Launcher descriptor discovery, the user's local Documents folder and other desktop-only paths are out of scope, and the adapted services must refuse any path outside the workspace root. Keep the provider-analysis-required gate and confirmed evidence bindings. A new provider bridge may translate the factory's native API/local model configuration into that gate, but cannot skip analysis or assert confirmation on behalf of an unreviewed proposal. Do not expose credential-storage commands or broad path strings to the browser client or to untrusted extensions.
 
@@ -55,7 +55,7 @@ Start with a name, description, target game profile and optional context documen
 
 Resolve the source manifest to an immutable revision before downloading selected files. Show coding environments, image generation, components and workflows, followed by conditional Live Tools, Meshy or MCP setup. Git policy distinguishes server-side initialization, commit, connecting a GitHub remote, pushing and creating a GitHub repository. A setup authorization does not imply publication authority. Repository creation and push follow the separately authorized GitHub operations in SPEC-005.
 
-The dry run shows created, changed, preserved and conflicted paths inside the workspace. It also explains reviewed post-install commands, working directory, required environment-variable names and expected writes. It never displays credential values. Creation of the project root occurs only at the server's Setup boundary, matching the existing new-project invariant. [SRC-A02 and SRC-A05, routes and plan](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs)
+The dry run shows created, changed, preserved and conflicted paths inside the workspace. It also explains reviewed post-install commands, working directory, required environment-variable names and expected writes. It never displays credential values. Creation of the project root occurs only at the server's Setup boundary, matching the existing new-project invariant. [SRC-A02 and SRC-A05, routes and plan](https://github.com/hoopsmc/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/commands.rs)
 
 ## Import route and preservation
 
@@ -78,7 +78,7 @@ For each collision, show existing and incoming provenance. Keep is a valid decis
 | Coding guidance and projections | Preserve user modifications and reconcile shared versus local files through SPEC-013 |
 | Ignore rules | Review the current upstream policy, which ignores some generated guidance, against team requirements |
 
-This policy adapts the source's generated-file behavior. It does not assume every generated file has a usable merge base. [SRC-A05, project-file generation](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/project_files.rs)
+This policy adapts the source's generated-file behavior. It does not assume every generated file has a usable merge base. [SRC-A05, project-file generation](https://github.com/hoopsmc/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/crates/hoi4-setup-core/src/project_files.rs)
 
 ## Recovery and maintenance states
 
@@ -93,7 +93,7 @@ The factory persists the adapter session and Setup transaction reference in Post
 | Finalization interrupted | Reconcile durable lock and rollback-record evidence before reporting success |
 | Concurrent user changes during recovery | Preserve them and report a conflict, do not overwrite to force a clean status |
 
-Source tests explicitly reject resume after partial apply. The flow document's more general wording does not expand this capability. Repair, update and removal also remain distinct. Fresh maintenance analysis is required by the inspected update path. Repair can restore missing managed files while retaining modified ones. Removal deletes only unchanged managed content and records released files. [SRC-A06 and SRC-A07, transactions](https://github.com/hoops-mccann-dev/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/transaction.rs)
+Source tests explicitly reject resume after partial apply. The flow document's more general wording does not expand this capability. Repair, update and removal also remain distinct. Fresh maintenance analysis is required by the inspected update path. Repair can restore missing managed files while retaining modified ones. Removal deletes only unchanged managed content and records released files. [SRC-A06 and SRC-A07, transactions](https://github.com/hoopsmc/HOI4-Mod-Setup/blob/4488a418cad56a158273cb66c4ce7794696b7ed1/src-tauri/src/transaction.rs)
 
 ## Workspace handoff
 

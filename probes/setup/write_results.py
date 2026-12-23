@@ -59,12 +59,12 @@ def check(**kw):
     checks.append(kw)
 
 
-check(id="EXP01-CI-01", title="Fetch failed recovery job log", command="gh run view 39281117181 --repo hoops-mccann-dev/HOI4-Mod-Setup --job 118160257466 --log",
+check(id="EXP01-CI-01", title="Fetch failed recovery job log", command="gh run view 39281117181 --repo hoopsmc/HOI4-Mod-Setup --job 118160257466 --log",
       working_dir=EV + "/ci", toolchain="gh 2.87.3", input_revision="run head 4488a418cad56a158273cb66c4ce7794696b7ed1", exit_code=0,
       artifacts=[EV + "/ci/job-118160257466.log", EV + "/ci/run.json"], evidence_kind="remote CI observation",
       result="Job failed at scripts/run_released_e2e.mjs:652 with 'The project was not restored exactly' digest 7a0535da... versus 1641aef2...",
       limitation="GitHub log retention. The log has no per-file inventory")
-check(id="EXP01-CI-02", title="Download recovery CI artifact", command="gh run download 39281117181 --repo hoops-mccann-dev/HOI4-Mod-Setup -n candidate-acceptance-recovery",
+check(id="EXP01-CI-02", title="Download recovery CI artifact", command="gh run download 39281117181 --repo hoopsmc/HOI4-Mod-Setup -n candidate-acceptance-recovery",
       working_dir=".work/exp01/ci-artifact-recovery", toolchain="gh 2.87.3", input_revision="artifact 12201302573 sha256:5d337672d3c46e90928b894a05058e4506609bad2dcde4553b8c844d294e6952", exit_code=0,
       artifacts=[EV + "/ci/candidate-acceptance-recovery-result.json", EV + "/ci/candidate-acceptance-recovery-artifact.sha256"], evidence_kind="remote CI artifact",
       result="Interruption observed in state 'applying' after a verified non-skip operation, rollback reached 'rolled_back', exact inventory digest differed",

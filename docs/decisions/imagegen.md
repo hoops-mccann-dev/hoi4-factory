@@ -8,7 +8,7 @@ hoi4-imagegen-mcp: the public image generation MCP for HOI4 graphical assets, it
 |---|---|---|---|
 | **Project and design** | | | |
 | FR-2 | 2026-10-31 | A derivative of Connected-Mate/gptimage for HOI4 assets with category profiles, reference-guided generation, validation, naming, provenance and approval. Documented, authorized image APIs only. | [expansion record](../08-expansion-research/00-decision-record.md) |
-| D-09 | 2026-10-31 | The repository is public, hoops-mccann-dev/hoi4-imagegen-mcp, MIT like the upstream, with upstream notices kept. | [expansion record](../08-expansion-research/00-decision-record.md) |
+| D-09 | 2026-10-31 | The repository is public, hoopsmc/hoi4-imagegen-mcp, MIT like the upstream, with upstream notices kept. | [expansion record](../08-expansion-research/00-decision-record.md) |
 | W5-2 | 2026-11-01 | Six family-bound generation tools plus a catalogue and an audit tool, all processing in Rust. Existing cross-family reuse is a warning and new reuse an error. Old gptimage paths leave the kit and Setup once replaced. | [expansion record](../08-expansion-research/00-decision-record.md) |
 | R-8 | 2026-11-06 | Certain fixture files in hoi4-imagegen-mcp are removed from main only. History is left as it is, with no force push. | [expansion record](../08-expansion-research/00-decision-record.md) |
 | **Providers and the sign-in route** | | | |

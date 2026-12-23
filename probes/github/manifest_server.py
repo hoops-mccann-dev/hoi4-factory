@@ -24,7 +24,7 @@ state = secrets.token_urlsafe(16)
 
 manifest = {
     "name": "HOI4 Factory Dev",
-    "url": "https://github.com/hoops-mccann-dev/hoi4-factory",
+    "url": "https://github.com/hoopsmc/hoi4-factory",
     "description": "Development GitHub App for HOI4 Factory. Install it only on hoi4-factory-test-mod.",
     "public": False,
     "redirect_url": f"http://127.0.0.1:{PORT}/callback",

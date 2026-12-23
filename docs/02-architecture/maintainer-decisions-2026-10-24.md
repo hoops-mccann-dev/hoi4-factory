@@ -208,7 +208,7 @@ The maintainer answered the remaining product questions later on 2026-10-24.
 | Topic | Decision |
 |---|---|
 | GitHub App email permission | The maintainer adds "Email addresses: read-only" to HOI4 Factory Dev |
-| GitHub App installation scope | Narrowed to `hoops-mccann-dev/hoi4-factory-test-mod` only, by the maintainer |
+| GitHub App installation scope | Narrowed to `hoopsmc/hoi4-factory-test-mod` only, by the maintainer |
 | hoi4-agent-tools #42 | The agent may merge it once its checks pass |
 | Old S01 probe App and repositories | To be deleted. The agent does not perform permanent deletions, so the maintainer deletes them |
 

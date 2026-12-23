@@ -262,7 +262,7 @@ async fn handle(State(state): State<Shared>, request: Request) -> Response {
                 json!({
                     "id": INSTALLATION_ID, "repository_selection": selection,
                     "suspended_at": if suspended { json!("2026-10-01T00:00:00Z") } else { Value::Null },
-                    "account": {"login": "hoops-mccann-dev"},
+                    "account": {"login": "hoopsmc"},
                 }),
             )
         }

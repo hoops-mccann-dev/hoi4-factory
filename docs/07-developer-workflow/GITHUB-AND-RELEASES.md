@@ -4,12 +4,12 @@ Merging and pushing finished, authorized work needs no approval (D-18, D-23). Re
 
 ## Tests that write to GitHub
 
-Automated tests write only to `hoops-mccann-dev/hoi4-factory-test-mod`. Negative tests use a private repository outside the App installation. The HOI4 Factory Dev App is installed on selected repositories only, and the host checks its own per-project allowlist before every call.
+Automated tests write only to `hoopsmc/hoi4-factory-test-mod`. Negative tests use a private repository outside the App installation. The HOI4 Factory Dev App is installed on selected repositories only, and the host checks its own per-project allowlist before every call.
 
 ## Pull requests
 
 - Pass `--repo <owner>/<repo> --base main` to `gh pr create`. In a fork it otherwise opens the pull request on someone else's project.
-- In `hoops-mccann-dev/HOI4-Mod-Setup` and `hoops-mccann-dev/hoi4-agent-tools` push feature branches only, never the default branch. Read the repository's own rule on authorship lines before the first commit there.
+- In `hoopsmc/HOI4-Mod-Setup` and `hoopsmc/hoi4-agent-tools` push feature branches only, never the default branch. Read the repository's own rule on authorship lines before the first commit there.
 - Before a push to another repository run its own CI steps locally. For the kit that is every step of its Validate workflow, including `.tools/check.py full --only script-rules gfx guidance generators quality`, through `sh .tools/py.sh`, because bare `python` is 3.9 on Windows.
 - Green means `gh pr checks` lists every required check as passed for the current head commit. "No checks reported" is not green. A pull request in conflict with main starts no run, so look at `gh pr view --json mergeable` and merge main into the branch.
 - Setup's main requires a code-owner review that the author cannot give. An authorized merge there uses `gh pr merge --squash --admin`, only after every required check is green. Rerun a flaky check, never bypass it.

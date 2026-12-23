@@ -7,7 +7,7 @@ description: "Use when a problem found in a session cannot be fixed in that sess
 
 ## Trigger and inputs
 
-Use this workflow when a session finds a problem it cannot fix itself, at every stage handoff, and when work starts on a tracked issue. GitHub issues are the project's ticket system (maintainer decisions of 2026-10-25 and 2026-11-01). File each problem in the repository it belongs to: `hoops-mccann-dev/hoi4-factory`, `hoops-mccann-dev/hoi4-agent-tools`, `hoops-mccann-dev/Agentic-HOI4-Modding` (the kit), `hoops-mccann-dev/HOI4-Mod-Setup` or `hoops-mccann-dev/hoi4-imagegen-mcp`. Problems and open gaps are tracked there, not only in plan documents, and plan documents link the issues. `<repo>` below is that repository. Inputs are the problem, its evidence, the current revision and the [instructions](../../../CLAUDE.md).
+Use this workflow when a session finds a problem it cannot fix itself, at every stage handoff, and when work starts on a tracked issue. GitHub issues are the project's ticket system (maintainer decisions of 2026-10-25 and 2026-11-01). File each problem in the repository it belongs to: `hoopsmc/hoi4-factory`, `hoopsmc/hoi4-agent-tools`, `hoopsmc/Agentic-HOI4-Modding` (the kit), `hoopsmc/HOI4-Mod-Setup` or `hoopsmc/hoi4-imagegen-mcp`. Problems and open gaps are tracked there, not only in plan documents, and plan documents link the issues. `<repo>` below is that repository. Inputs are the problem, its evidence, the current revision and the [instructions](../../../CLAUDE.md).
 
 ## Decide: fix now or file an issue
 

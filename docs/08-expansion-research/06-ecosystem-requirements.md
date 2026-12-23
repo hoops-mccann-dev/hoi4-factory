@@ -41,7 +41,7 @@ Status: **Proposed for approval**. These four areas are established maintainer r
 - **Providers (vendor docs, 2026-10-31):** OpenAI's current image models are `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`. `gpt-image-1` was shut down on 2026-10-23 and Imagen is discontinued, so the kit's `vertex_imagen` route points at a dead model. Native transparency is documented only for OpenAI's image models.
 
 **Design.**
-- **Repository:** a GitHub fork of the upstream into `hoops-mccann-dev/hoi4-imagegen-mcp`, public, MIT, with the upstream notices kept (D-09). The fork keeps upstream history, then the code is rewritten in Rust (D-07) with an `UPSTREAM.md` mapping each upstream file to its replacement.
+- **Repository:** a GitHub fork of the upstream into `hoopsmc/hoi4-imagegen-mcp`, public, MIT, with the upstream notices kept (D-09). The fork keeps upstream history, then the code is rewritten in Rust (D-07) with an `UPSTREAM.md` mapping each upstream file to its replacement.
 - **Crates:**
   - `imagegen-core`: categories, profiles, the processing pipeline, validation, DDS and TGA writers, naming, ledger. No network.
   - `imagegen-providers`: OpenAI, Gemini, ComfyUI and fal in phase one, Stability and BFL later.
