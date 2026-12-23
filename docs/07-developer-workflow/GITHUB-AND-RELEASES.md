@@ -6,6 +6,10 @@ Merging and pushing finished, authorized work needs no approval (D-18, D-23). Re
 
 Automated tests write only to `hoopsmc/hoi4-factory-test-mod`. Negative tests use a private repository outside the App installation. The HOI4 Factory Dev App is installed on selected repositories only, and the host checks its own per-project allowlist before every call.
 
+## Account and address
+
+The GitHub owner is `hoopsmc` (D-418). The kit's manifest keeps the old owner until Setup 1.0.2 is public. Change an account or an address only after the released programs were tested against it.
+
 ## Pull requests
 
 - Pass `--repo <owner>/<repo> --base main` to `gh pr create`. In a fork it otherwise opens the pull request on someone else's project.

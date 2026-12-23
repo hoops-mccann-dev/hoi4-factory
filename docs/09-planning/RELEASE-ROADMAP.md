@@ -6,6 +6,8 @@ A row is "verified" only when a run on the public install path proves it, and th
 
 ## The gate
 
+The film dates of 28 and 29 December are replaced by a live stream, ready by Thursday 24 December ([D-415](../decisions/operations.md#d-415)).
+
 The maintainer films the "From Zero to Hero" tutorial when all of this is true (D-216, D-218):
 
 - [ ] The software and workflow milestones below are implemented, tested and publicly available.

@@ -38,6 +38,7 @@ HOI4 Live Tools: the MCP that runs real in-game tests, its launch preparation an
 | D-314 | 2026-12-09 | IC Graphs is folded into HOI4 Live Tools: its viewer and file format move into the analytics, and the daily record of every country is built on our own bridge. Its prebuilt libraries are not used and their source is not requested. | [below](#d-314) |
 | D-316 | 2026-12-09 | The public AI campaign stream waits for a private campaign in which France, Barbarossa, Sealion and the other major operations all succeed with the real mechanisms, and it runs only on a Saturday or Sunday on the maintainer's word. | [below](#d-316) |
 | D-324 | 2026-12-10 | ZIN is not run on the Mac for the Live Tools videos. The required film is the cut of the fair AI campaign stream, on the base game or a public mod. Amends D-257. | [below](#d-324) |
+| D-416 | 2026-12-23 | For the live stream of D-415, agents may start the game on Windows to test a mod, take screenshots and collect industry graph data, after the maintainer's word that the PC is free (D-411). They still play no campaign there. | [operations](operations.md#decisions) |
 
 ## Decisions
 

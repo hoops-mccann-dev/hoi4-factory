@@ -53,6 +53,7 @@ The Agentic HOI4 Modding kit: its skills, canonical instructions, wiki snapshot,
 | D-309 | 2026-12-09 | A broad prompt asks the user at four checkpoints by default. The duplicate image code of the kit merges into the image tool, crash reading is a small item, and reusable mechanic libraries wait. | [below](#d-309) |
 | D-330 | 2026-12-10 | The playable prototype page of D-303 reaches further: decision categories and missions, balance of power, balance sheets, focus trees and research trees also get a page before script is written, and the page is dynamic wherever that is possible. | [below](#d-330) |
 | D-394, D-395 | 2026-12-19 | The public workflow reports tool faults upstream: when a tool fails something that should work, the user's agent drafts an issue for the right repository, searches for a duplicate and files it. The setting that allows this is on by default and shown as a ticked box the user can untick to be asked first (D-395). The agent always tells the user what it filed, with the link. | [below](#d-394) |
+| D-418 | 2026-12-23 | Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it. | [operations](operations.md#decisions) |
 
 ## Decisions
 

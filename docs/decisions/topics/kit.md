@@ -48,6 +48,7 @@ The Agentic HOI4 Modding kit, its skills and wiki. These are the rules in force 
 | [D-412](../kit.md#d-412) | 2026-12-22 | The main routes of a country that is not planned yet come from its two real conflicts, which give the four main endings. Hidden and wild routes come on top. Finished plans stay as they are. |
 | [D-413](../kit.md#d-413) | 2026-12-22 | In new events and countries the player sees exact numbers for what they control, a word for what others hide, and points for the evidence they collected. Existing plans change only if the maintainer names one. |
 | [D-414](../kit.md#d-414) | 2026-12-22 | A new release of HOI4 Agent Tools, hoi4-imagegen or HOI4 Live Tools reaches the kit and Setup by itself. The latest published version is taken, with no pin by hand. Built now, not after the tutorial film. Amends D-40. |
+| [D-418](../operations.md#d-418) | 2026-12-23 | Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it. |
 
 ## Replaced or expired on this topic
 

@@ -5,6 +5,7 @@ Read this before you start Hearts of Iron IV, plan a check in the game, or open 
 ## Windows game
 
 - It starts only after the maintainer says in chat that the PC is free, or after the Mac Live Tools coordinator relays his "PC is yours" (D-411, D-165, D-169). No other session's word counts. "PC is mine" from anyone stops the game.
+- For the live stream (D-415), agents may start it to test a mod, take screenshots and collect industry graph data, after the same word that the PC is free (D-416). They play no campaign.
 - There are no night runs, and nobody asks him about nights.
 - One runner session starts it, one instance at a time, through HOI4 Live Tools and the launch checks of the machine's Live Tools setup. The coordinator names the runner. Without one, the first session that needs a check takes the role and logs it in `.work/overnight-summary.md`. Every other agent sends its checks to that runner.
 - A launch takes `scripts/heavy-slot.sh take --exclusive` (see [heavy jobs](HEAVY-JOBS.md)).
@@ -25,7 +26,7 @@ The game may start at any time, one instance at a time, by the session the Mac L
 ## Every run
 
 - Back up and restore the user-folder files a launch rewrites. Never touch saves or real mod source.
-- On Windows and Linux a run is hands-off (D-385): the AI plays, and the agent observes, reads the finished campaign, opens only the windows right behind the menu and runs cheap console commands. Live play by an agent is for the Mac. Native Windows and Linux support of Live Tools is developed and proven only after a successful stream on the Mac.
+- On Windows and Linux a run is hands-off (D-385, with the stream exception of D-416 on Windows): the AI plays, and the agent observes, reads the finished campaign, opens only the windows right behind the menu and runs cheap console commands. Live play by an agent is for the Mac. Native Windows and Linux support of Live Tools is developed and proven only after a successful stream on the Mac.
 - Never start the game only to check or capture a 3D model (D-384). Check it offline, and see it in the game when a run made for another purpose loads it.
 - Read the CLAUDE.md or AGENTS.md of each mod before a run loads it. ZIN forbids launching or capturing the game with ZIN loaded.
 - A check that no run covers goes to the maintainer, with the exact list of what to look at.

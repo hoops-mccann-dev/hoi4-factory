@@ -25,6 +25,7 @@ HOI4 Mod Setup: its builds, install steps and image step. New decisions for this
 | D-399 | 2026-12-19 | Setup 1.0.0 is intuitive and friendly for complete beginners, reliable and accessible, and its scope does not grow: it perfects its existing purpose as the foundation HOI4 Factory later builds on. Paid Windows code signing is a later option the maintainer is willing to fund. | [below](#d-399) |
 | D-401 | 2026-12-19 | The web version of HOI4 Agentic Setup gets every relevant 1.0.0 improvement: feature parity where technically possible, the same branding and interface quality, from shared components and logic. Neither version is an afterthought. | [below](#d-401) |
 | D-403 | 2026-12-19 | HOI4 Agentic Setup gets one account system for desktop and web: registration, sign-in, password recovery and account management. Accounts sync the project list, Setup's configuration and preferences, and point at each mod's Git remote rather than uploading mod folders. It reuses the HOI4 Factory accounts crate and becomes the shared account base Factory builds on. Simple for hobbyists, with privacy controls (export, delete). | [below](#d-403) |
+| D-418 | 2026-12-23 | Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it. | [operations](operations.md#decisions) |
 
 ## Decisions
 

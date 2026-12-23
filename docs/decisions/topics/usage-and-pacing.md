@@ -58,10 +58,11 @@ Weekly usage, session limits, model and effort choices. These are the rules in f
 | [D-341](../operations.md#d-341) | 2026-12-10 | End condition and date replaced by D-358. HOI4 Agent Tools must be Rust. The all-Rust server is finished and released by 12 December 2026, under its own Opus lead with the port packets in parallel, and Setup 1.0.0 pins that release. |
 | [D-352](../operations.md#d-352) | 2026-12-17 | If usage runs short before the tutorial, the Rust port and the Live Tools platform parity work pause first. |
 | [D-354](../operations.md#d-354) | 2026-12-17 | Agent Tools, Setup and the image tool each have a CLAUDE.md that loads their AGENTS.md. HOI4 Factory runs short project hooks that fail open, worker definitions that carry the model, the effort and the standing rules, and one definition of done in the `validate-stage` skill. |
-| [D-372](../operations.md#d-372) | 2026-12-17 | If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island, the pictures of the smaller repositories and 3D ships. |
+| [D-372](../operations.md#d-372) | 2026-12-17 | If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island and the pictures of the smaller repositories. Amended by D-417: 3D ships no longer move behind it. |
 | [D-396](../operations.md#d-396) | 2026-12-19 | The public ecosystem gets a continuous improvement system: users share minimized usage and diagnostic data (a setting in Setup, ticked by default, disclosed, confirmed before collection, switchable off), and agents turn the feedback into issues, fixes and validated improvements without the maintainer. ChaosX takes part. |
 | [D-408](../operations.md#d-408) | 2026-12-20 | The improvement loop files enhancement issues as well as bugs. A missed feature, from a usage record or a request a user writes, is grouped by what it asks for and becomes or joins one issue labelled `enhancement` in the repository of the tool it names, with how many asked and no private data, under the same privacy rules and consent as fault reports. The fixer never starts work on an enhancement: enhancements wait for the maintainer. |
 | [D-409](../operations.md#d-409) | 2026-12-22 | No session, worker or coordinator runs on Fable. Judgment, design and coordination run on Opus 5.6, bounded and mechanical work on Sonnet 5.6. D-53's effort limits and D-318's choice by judgment stay. |
+| [D-415](../operations.md#d-415) | 2026-12-23 | The live stream replaces the film dates of 28 and 29 December. Everything is ready by Thursday 24 December to build a playable prototype of a new country live on Windows within 1 to 2 hours, with Sonnet 5.6 as lead. The person takes part at every stop, previews come without starting the game, playability comes first and no content is prepared beforehand. |
 
 ## Replaced or expired on this topic
 
@@ -69,5 +70,7 @@ Weekly usage, session limits, model and effort choices. These are the rules in f
 - [D-39](../operations.md#d-39): replaced by D-125, 2026-11-22: usage no longer stops new sessions
 - [D-82](../operations.md#d-82): replaced by D-409, 2026-12-22: nobody runs on Fable, the coordinator included
 - [D-95](../operations.md#d-95): replaced by D-409, 2026-12-22: nobody runs on Fable, the coordinator included
+- [D-367](../operations.md#d-367): replaced by D-415, 2026-12-23: the live stream replaces the film dates of 28 and 29 December
+- [D-390](../operations.md#d-390): replaced by D-415, 2026-12-23: the filming day of 21 December passed and the live stream takes its place
 - D-12a (high effort): replaced by W5-6
 - W5-8 (a trial of three at once, one at a time after a sign-out): replaced by D-141

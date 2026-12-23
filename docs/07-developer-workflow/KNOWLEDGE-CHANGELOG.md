@@ -2,6 +2,11 @@
 
 This is the versioned index of accepted engineering guidance changes. Detailed candidates retain evidence and review records. It is separate from product runtime memory and game design canon. Follow [the policy](REUSABLE-KNOWLEDGE-POLICY.md).
 
+## 0.2.142, 2026-12-23, Live stream, Windows tests, unit types, GitHub owner
+
+- Maintainer decisions D-415 to D-418. CLAUDE.md, the game runs page, the GitHub page and the release roadmap follow them.
+- Reason: a live stream replaces the film dates, it needs the Windows game for tests and every military unit type proven, and the account rename broke released programs.
+
 ## 0.2.141, 2026-12-23, GitHub account name hoopsmc
 
 - CLAUDE.md, the skills, links, the site and docs builds and the workflows name the account `hoopsmc`. Evidence and research records keep the name they were made with.

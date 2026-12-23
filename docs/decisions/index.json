@@ -2937,11 +2937,34 @@
       "since": "2026-12-18",
       "status": "in force",
       "topics": [
+        "game-launches",
         "sessions",
         "machines"
       ],
-      "rule": "On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands.",
+      "rule": "On Windows and Linux no agent plays the game live. A game run there is hands-off: the AI plays and the agent observes, reads the finished campaign, opens only the windows right behind the menu, and runs cheap console commands. For the live stream, agents may also start the Windows game to test a mod, take screenshots and collect industry graph data. Amended by D-416.",
       "entry": "operations.md#d-385",
+      "replaces": [],
+      "amended_by": [
+        "D-416"
+      ]
+    },
+    {
+      "id": "D-416",
+      "ids": [
+        "D-416"
+      ],
+      "label": "D-416",
+      "file": "operations.md",
+      "group": "Sessions and coordination",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "game-launches",
+        "sessions",
+        "machines"
+      ],
+      "rule": "For the live stream of D-415, agents may start the game on Windows to test a mod, take screenshots and collect industry graph data, after the maintainer's word that the PC is free (D-411). They still play no campaign there.",
+      "entry": "operations.md#d-416",
       "replaces": [],
       "amended_by": []
     },
@@ -3017,25 +3040,6 @@
       ],
       "rule": "Every tool release is out on 19 December 2026 by 21:00: Agent Tools 4.23.0, imagegen 1.0.0, the kit and Setup 1.0.0. What is not ready moves to the next patch release.",
       "entry": "operations.md#d-389",
-      "replaces": [],
-      "amended_by": []
-    },
-    {
-      "id": "D-390",
-      "ids": [
-        "D-390"
-      ],
-      "label": "D-390",
-      "file": "operations.md",
-      "group": "Sessions and coordination",
-      "since": "2026-12-19",
-      "status": "in force",
-      "topics": [
-        "sessions",
-        "trailers-and-video"
-      ],
-      "rule": "The Zero-to-Hero tutorial is filmed on Monday 21 December 2026. Everything it needs is ready on 19 December, the Live Tools videos and the trailer of the total conversion mod included.",
-      "entry": "operations.md#d-390",
       "replaces": [],
       "amended_by": []
     },
@@ -3911,12 +3915,36 @@
       "since": "2026-12-17",
       "status": "in force",
       "topics": [
-        "releases-and-promotion",
         "trailers-and-video"
       ],
-      "rule": "Zero-to-Hero is one long film that shows the whole ecosystem. It has no set length, because the maintainer films it and edits it himself. Wednesday 23 December 2026 is a full dress rehearsal on the final releases and Monday 28 December is the filming day. The gate videos stay those of D-346, and a video leaves that gate only on the maintainer's word.",
+      "rule": "Zero-to-Hero is one long film that shows the whole ecosystem. It has no set length, because the maintainer films it and edits it himself. Amended by D-415: the live stream replaces its filming dates. The gate videos stay those of D-346, and a video leaves that gate only on the maintainer's word.",
       "entry": "operations.md#d-355",
       "replaces": [],
+      "amended_by": [
+        "D-415"
+      ]
+    },
+    {
+      "id": "D-415",
+      "ids": [
+        "D-415"
+      ],
+      "label": "D-415",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "game-launches",
+        "usage-and-pacing",
+        "machines"
+      ],
+      "rule": "The live stream replaces the film dates of 28 and 29 December. Everything is ready by Thursday 24 December to build a playable prototype of a new country live on Windows within 1 to 2 hours, with Sonnet 5.6 as lead. The person takes part at every stop, previews come without starting the game, playability comes first and no content is prepared beforehand.",
+      "entry": "operations.md#d-415",
+      "replaces": [
+        "D-367",
+        "D-390"
+      ],
       "amended_by": []
     },
     {
@@ -4093,38 +4121,6 @@
       "amended_by": []
     },
     {
-      "id": "D-366",
-      "ids": [
-        "D-366"
-      ],
-      "label": "D-366",
-      "file": "operations.md",
-      "group": "Issues, machines and outreach",
-      "since": "2026-12-17",
-      "status": "in force",
-      "topics": [],
-      "rule": "HOI4 Agentic Setup 1.0.0 goes public after the rehearsal of 23 December, by 26 December and before filming. The rehearsal uses the finished build of 22 December.",
-      "entry": "operations.md#d-366",
-      "replaces": [],
-      "amended_by": []
-    },
-    {
-      "id": "D-367",
-      "ids": [
-        "D-367"
-      ],
-      "label": "D-367",
-      "file": "operations.md",
-      "group": "Issues, machines and outreach",
-      "since": "2026-12-17",
-      "status": "in force",
-      "topics": [],
-      "rule": "Zero-to-Hero is filmed on two days, 28 and 29 December 2026. On the first day come the install, the prompt and his answers, the agent builds overnight while the screen is recorded, and the results, 3D, Live Tools and learning follow on the second.",
-      "entry": "operations.md#d-367",
-      "replaces": [],
-      "amended_by": []
-    },
-    {
       "id": "D-368",
       "ids": [
         "D-368"
@@ -4203,8 +4199,28 @@
       "topics": [
         "usage-and-pacing"
       ],
-      "rule": "If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island, the pictures of the smaller repositories and 3D ships.",
+      "rule": "If time or usage runs short before the filming, these move behind it: other agents than Claude Code and Codex in Setup, the full map system beyond the film's island and the pictures of the smaller repositories. Amended by D-417: 3D ships no longer move behind it.",
       "entry": "operations.md#d-372",
+      "replaces": [],
+      "amended_by": [
+        "D-417"
+      ]
+    },
+    {
+      "id": "D-418",
+      "ids": [
+        "D-418"
+      ],
+      "label": "D-418",
+      "file": "operations.md",
+      "group": "Issues, machines and outreach",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion"
+      ],
+      "rule": "Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it.",
+      "entry": "operations.md#d-418",
       "replaces": [],
       "amended_by": []
     },
@@ -7592,6 +7608,25 @@
       "amended_by": []
     },
     {
+      "id": "D-418",
+      "ids": [
+        "D-418"
+      ],
+      "label": "D-418",
+      "file": "kit.md",
+      "group": "Agents, art and other projects",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "kit"
+      ],
+      "rule": "Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it.",
+      "entry": "operations.md#d-418",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
       "id": "R-2",
       "ids": [
         "R-2"
@@ -7947,6 +7982,25 @@
       ],
       "rule": "HOI4 Agentic Setup gets one account system for desktop and web: registration, sign-in, password recovery and account management. Accounts sync the project list, Setup's configuration and preferences, and point at each mod's Git remote rather than uploading mod folders. It reuses the HOI4 Factory accounts crate and becomes the shared account base Factory builds on. Simple for hobbyists, with privacy controls (export, delete).",
       "entry": "setup.md#d-403",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-418",
+      "ids": [
+        "D-418"
+      ],
+      "label": "D-418",
+      "file": "setup.md",
+      "group": "",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "releases-and-promotion",
+        "setup"
+      ],
+      "rule": "Since 23 December the GitHub owner of the projects is `hoopsmc`. The kit's manifest keeps the old owner until Setup 1.0.2 is public. An account or address change is made only after the released programs were tested against it.",
+      "entry": "operations.md#d-418",
       "replaces": [],
       "amended_by": []
     },
@@ -8568,6 +8622,26 @@
       ],
       "rule": "ZIN is not run on the Mac for the Live Tools videos. The required film is the cut of the fair AI campaign stream, on the base game or a public mod. Amends D-257.",
       "entry": "live-tools.md#d-324",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-416",
+      "ids": [
+        "D-416"
+      ],
+      "label": "D-416",
+      "file": "live-tools.md",
+      "group": "",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "game-launches",
+        "machines",
+        "live-tools"
+      ],
+      "rule": "For the live stream of D-415, agents may start the game on Windows to test a mod, take screenshots and collect industry graph data, after the maintainer's word that the PC is free (D-411). They still play no campaign there.",
+      "entry": "operations.md#d-416",
       "replaces": [],
       "amended_by": []
     },
@@ -11118,8 +11192,27 @@
         "money-keys-privacy",
         "3d-route"
       ],
-      "rule": "Reliable production of military units is the first priority of the 3D workflow: infantry, tanks, aircraft, ships, artillery, cavalry and mechanised vehicles, in batches, by the cheapest route that gives an equally good result. The 3D lane resumes on 10 December and works on the military path first. The mounted lancer and the first canvas follow.",
+      "rule": "Reliable production of military units is the first priority of the 3D workflow: infantry, tanks, aircraft, ships, artillery, cavalry and mechanised vehicles, in batches, by the cheapest route that gives an equally good result. The 3D lane resumes on 10 December and works on the military path first. The mounted lancer and the first canvas follow. Each kind is proven once from a picture to a moving unit (D-417).",
       "entry": "3d.md#d-327",
+      "replaces": [],
+      "amended_by": []
+    },
+    {
+      "id": "D-417",
+      "ids": [
+        "D-417"
+      ],
+      "label": "D-417",
+      "file": "3d.md",
+      "group": "Surfaces, budget and review",
+      "since": "2026-12-23",
+      "status": "in force",
+      "topics": [
+        "money-keys-privacy",
+        "3d-route"
+      ],
+      "rule": "Every kind of military unit (infantry, cavalry, artillery, tank, plane and ship) is proven once from a picture to a moving unit in the mod, because the maintainer makes them live on the stream.",
+      "entry": "3d.md#d-417",
       "replaces": [],
       "amended_by": []
     },
@@ -11910,6 +12003,58 @@
       "entry": "operations.md#d-301",
       "replaced_by": [
         "D-317"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-366",
+      "ids": [
+        "D-366"
+      ],
+      "label": "D-366",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "expired",
+      "topics": [],
+      "rule": "The date of 26 December and the filming it preceded passed or were replaced (D-415)",
+      "entry": "operations.md#d-366",
+      "replaced_by": [],
+      "partial": false
+    },
+    {
+      "id": "D-367",
+      "ids": [
+        "D-367"
+      ],
+      "label": "D-367",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-415, 2026-12-23: the live stream replaces the film dates of 28 and 29 December",
+      "entry": "operations.md#d-367",
+      "replaced_by": [
+        "D-415"
+      ],
+      "partial": false
+    },
+    {
+      "id": "D-390",
+      "ids": [
+        "D-390"
+      ],
+      "label": "D-390",
+      "file": "operations.md",
+      "group": "",
+      "since": "",
+      "status": "replaced",
+      "topics": [],
+      "rule": "D-415, 2026-12-23: the filming day of 21 December passed and the live stream takes its place",
+      "entry": "operations.md#d-390",
+      "replaced_by": [
+        "D-415"
       ],
       "partial": false
     },

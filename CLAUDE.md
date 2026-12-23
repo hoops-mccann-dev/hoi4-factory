@@ -57,7 +57,7 @@ scripts/py.sh scripts/sync_skills.py --check     # --write after editing CLAUDE.
 **Game and desktop**
 
 - The Windows game starts only after his own word in chat that the PC is free, or that word relayed by the Mac Live Tools coordinator, through the one named runner and HOI4 Live Tools (D-411, D-165, D-169). "PC is mine" from anyone stops it. There is no night window. Never ask about nights.
-- No agent plays on Windows or Linux (D-385), and the game never starts only to check or capture a 3D model (D-384). The isolated WSL copy and the Mac have their own rules in [game and window runs](docs/07-developer-workflow/GAME-RUNS.md). Read a mod's own rules before you load it.
+- No agent plays on Windows or Linux (D-385, tests for the live stream in D-416), and the game never starts only to check or capture a 3D model (D-384). The isolated WSL copy and the Mac have their own rules in [game and window runs](docs/07-developer-workflow/GAME-RUNS.md). Read a mod's own rules before you load it.
 - Never start HOI4 Agentic Setup, its installer or any test that opens a window on the Windows PC (D-220). A window started in WSL also opens on his desktop, so it needs a virtual display.
 - Never run a real sign-in command of an outside service on his machines, WSL included. It completes by itself in his browser.
 
