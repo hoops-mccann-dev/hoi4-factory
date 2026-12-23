@@ -4,16 +4,20 @@
 Run: scripts/py.sh scripts/results-panel/unit_model.py <unit folder> <out folder> --kit <the kit's .tools/3d_pipeline>
 The unit folder holds <stem>.mesh, <stem>_diffuse.dds, <stem>_<movement>.anim and, if the unit carries something,
 <stem>_weapon.mesh and <stem>_shield.mesh. --air <entity scale> is for what flies: framed by its wings, without a shadow,
-and with --beside <mesh of a game aircraft> <its entity scale> next to that aircraft in the map picture. Writes model.glb, finished.png and map.png,
+and with --beside <mesh of a game aircraft> <its entity scale> next to that aircraft in the map picture.
+--mount <mount folder> <.asset with both entities> puts a rider on his mount as the game does it: on the bone, at the scale and with the
+pairs of movements that the entities name. Writes model.glb, finished.png and map.png,
 and for a unit that carries something hands-idle.png and hands-attack.png, and shield.png from behind a shield.
 It also names pieces that leave the body, such as a rivet that floats behind the back in the attack. Needs numpy, scipy and Pillow.
 """
 import argparse
 import io
 import json
+import re
 import struct
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -81,6 +85,45 @@ def load(pdx, folder):
     if "idle" not in unit["moves"]:
         sys.exit(f"{stem}_idle.anim is missing")
     return unit
+
+
+def mounted(pdx, unit, mount, asset):
+    """The rider and his mount as one unit. The game loops both on their own, so a movement repeats until both come round together."""
+    entities = re.findall(r"^entity\s*=\s*\{.*?^\}", asset.read_text(encoding="utf-8-sig"), re.S | re.M)
+    named = {re.search(r'name\s*=\s*"([^"]+)"', e)[1]: e for e in entities}
+    rider = next(e for e in entities if re.search(rf'pdxmesh\s*=\s*"{unit["stem"]}_mesh"', e))
+    link = next(m for e in entities for m in re.finditer(r'attach\s*=\s*\{[^}]*?(\w+)\s*=\s*"([^"]+)"\s*\}', e) if named.get(m[2]) is rider)
+    carrier = next(e for e in entities if link[0] in e)
+    pair = dict(re.findall(r'state\s*=\s*\{\s*name\s*=\s*"(\w+)"\s*animation\s*=\s*"(\w+)"', carrier))
+    scale = float(re.search(r"^\tscale\s*=\s*([\d.]+)", rider, re.M)[1])
+    body, under, count = unit["body"], load(pdx, mount), len(unit["body"].bones)
+    seat = [b.split(":")[-1] for b in under["body"].bones].index(link[1])
+    for move, (fps, own) in unit["moves"].items():
+        pace, below = under["moves"][pair[move]]
+        if move == "death":
+            total = max(len(own), round(len(below) * fps / pace))
+            mine, his = np.minimum(np.arange(total), len(own) - 1), np.minimum((np.arange(total) * pace / fps).round().astype(int), len(below) - 1)
+        else:
+            lap, turn = len(own) - 1, (len(below) - 1) * fps / pace
+            times = min(range(1, 6), key=lambda n: (round(abs(n * lap / turn - max(1, round(n * lap / turn))) / n, 2), n))
+            total = times * lap
+            mine, his = np.arange(total + 1) % lap, (np.arange(total + 1) / total * max(1, round(total / turn)) * (len(below) - 1)).round().astype(int) % (len(below) - 1)
+            if move == "attack":
+                unit["strike"] *= 1 / times
+        place = below[his][:, seat] @ under["bind"][seat] @ np.diag([scale, scale, scale, 1])
+        unit["moves"][move] = (fps, np.concatenate([place[:, None] @ own[mine], below[his]], 1))
+    unit["body"] = SimpleNamespace(**{**vars(body), "bones": list(body.bones) + [f"{b} mount" for b in under["body"].bones], "inverse_bind": np.concatenate([body.inverse_bind, under["body"].inverse_bind])})
+    unit["parts"][0]["mesh"] = unit["body"]
+    unit["bind"] = np.linalg.inv(unit["body"].inverse_bind)
+    skin = under["parts"][0]
+    skin["mesh"] = SimpleNamespace(**{**vars(skin["mesh"]), "joints": np.where(skin["mesh"].joints >= 0, skin["mesh"].joints + count, -1)})
+    unit["parts"].append(skin)
+    unit["tall"] = np.ptp(body.positions[:, 1]) * scale  # he sits, so his height is taken from him standing
+
+
+def height(pdx, unit):
+    """How tall the figure stands."""
+    return unit.get("tall") or np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
 
 
 def extent(pdx, unit, move):
@@ -176,7 +219,9 @@ def figure(unit, first, nodes, meshes, name=""):
     nodes += [{"name": b, "translation": first[0][i].tolist(), "rotation": first[1][i].tolist(), "scale": first[2][i].tolist()} for i, b in enumerate(bones)]
     nodes.append({"name": "Body" + name, "mesh": half, "skin": 1 if name else 0})
     for number, part in enumerate(unit["parts"][1:], 1):
-        nodes.append({"name": f"Part {number}{name}", "mesh": half + number})
+        nodes.append({"name": f"Part {number}{name}", "mesh": half + number, **({"skin": 1 if name else 0} if part["bone"] is None else {})})
+        if part["bone"] is None:
+            continue
         nodes[start + part["bone"]].setdefault("children", []).append(len(nodes) - 1)
     return start
 
@@ -389,7 +434,7 @@ def shield(pdx, unit, out):
         bones = [names.index(side + b) for b in ("hand", "forearm")]
         arms[side] = (body.weights * np.isin(body.joints, bones)).sum(1) > 0.5
     picture = Image.new("RGB", (1400, 1400), BACKDROP)
-    gaps, tall = {}, np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
+    gaps, tall = {}, height(pdx, unit)
     for move, (_, frames) in unit["moves"].items():
         for f in range(0, 0 if move == "death" else len(frames), 3):
             parts = posed(pdx, unit, move, f)
@@ -415,7 +460,7 @@ def loose(pdx, unit):
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
     start, tris = unit["body"].positions, unit["parts"][0]["tris"]
-    tall = np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
+    tall = height(pdx, unit)
     spot = np.unique(np.round(start / np.ptp(start[:, 1]) * 2e4), axis=0, return_inverse=True)[1].ravel()  # corners at one place belong together
     edges, count = spot[np.vstack([tris[:, :2], tris[:, 1:]])], spot.max() + 1
     piece = connected_components(coo_matrix((np.ones(len(edges)), edges.T), shape=(count, count)), directed=False)[1][spot[tris[:, 0]]]
@@ -453,15 +498,17 @@ def pictures(pdx, unit, out):
     points = np.vstack([p[0] for p in stand])
     tall = np.ptp(points[:, 1])
     high, scale = 1500, 1500 * 0.86 / (tall * 1.05)
-    wide = int(np.clip(np.ptp(points[:, 0]) * scale * 1.25, 1000, 1500))
-    draw(stand, wide, high, scale).save(out / "finished.png")
+    turn = -0.9 if "tall" in unit else -0.5  # a mount is long, so more of its side is shown
+    wide = int(np.clip(np.ptp((points @ look(turn, 0.1).T if "tall" in unit else points)[:, 0]) * scale * 1.25, 1000, 1500))
+    draw(stand, wide, high, scale, turn).save(out / "finished.png")
     # map size: the body about 52 pixels tall, saved at twice that for sharp screens
-    body = np.ptp(posed(pdx, unit, "idle", 0)[0][0][:, 1])
+    body = height(pdx, unit)
     shots = [("idle", 0.0), ("move", 0.25), ("attack", unit["strike"])]
-    strip = Image.new("RGB", (700, 200), GROUND)
+    down = 300 if "tall" in unit else 200  # never wider, or the page would show it smaller than the others
+    strip = Image.new("RGB", (700, down), GROUND)
     for i, (move, at) in enumerate(s for s in shots if s[0] in unit["moves"]):
         frames = len(unit["moves"][move][1])
-        strip.paste(draw(posed(pdx, unit, move, int(at * (frames - 1))), 233, 200, 104 / body, turn=-0.6, tilt=0.35, back=GROUND, floor=0.78), (i * 233, 0))
+        strip.paste(draw(posed(pdx, unit, move, int(at * (frames - 1))), 233, down, 104 / body, turn=-0.6, tilt=0.35, back=GROUND, floor=0.78), (i * 233, 0))
     strip.save(out / "map.png")
 
 
@@ -472,6 +519,7 @@ def main():
     parser.add_argument("--kit", type=Path, required=True, help="the .tools/3d_pipeline folder of the modding kit, which reads the game's files")
     parser.add_argument("--air", type=float, metavar="SCALE", help="it flies: the scale of its entity")
     parser.add_argument("--beside", nargs=2, metavar=("MESH", "SCALE"), help="with --air: the .mesh of an aircraft of the game and the scale of its entity")
+    parser.add_argument("--mount", nargs=2, type=Path, metavar=("FOLDER", "ASSET"), help="he rides: the folder of the mount and the .asset with the entities of both")
     args = parser.parse_args()
     if not (args.kit / "lib" / "pdx_deform.py").is_file():
         sys.exit(f"{args.kit} has no lib/pdx_deform.py")
@@ -480,6 +528,8 @@ def main():
     from lib import pdx_deform as pdx
     args.out.mkdir(parents=True, exist_ok=True)
     unit = load(pdx, args.unit)
+    if args.mount:
+        mounted(pdx, unit, *args.mount)
     if args.air:
         unit.update(air=True, names={**MOVES, "idle": "Flight"})
     glb(pdx, unit, args.out / "model.glb")

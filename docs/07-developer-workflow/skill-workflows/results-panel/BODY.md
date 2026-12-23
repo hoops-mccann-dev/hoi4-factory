@@ -69,6 +69,8 @@ For a unit that carries something it also writes `hands-idle.png` and `hands-att
 
 For something that flies, add `--air <scale of its entity> --beside <.mesh of a game aircraft> <scale of that entity>`. The map-size picture then shows both at their true size.
 
+For a rider, add `--mount <folder of the mount> <.asset with the entities of both>`. He then sits on the mount as in the game. Look at the saddle, at the boots in the stirrups and at both on the ground after the fall.
+
 ### 2. Run the one command
 
 `scripts/py.sh scripts/results_panel.py .work/results-panels/<project>`
