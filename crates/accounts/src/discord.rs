@@ -25,6 +25,7 @@ use crate::ids::{AccountId, SessionId};
 use crate::model::Account;
 use crate::ratelimit;
 use crate::service::{AccountsState, Principal};
+use crate::sync::ProjectKey;
 use crate::tokens::{hash_token, random_token};
 
 /// How long a link state may wait for Discord's callback.
@@ -411,7 +412,7 @@ impl AccountsState {
     pub async fn put_support_state(
         &self,
         account: AccountId,
-        project: Uuid,
+        project: ProjectKey,
         state: Value,
     ) -> Result<Value, ApiError> {
         check_support_state(&state)?;
@@ -423,7 +424,7 @@ impl AccountsState {
              RETURNING support_state, support_state_updated_at",
         )
         .bind(account.0)
-        .bind(project)
+        .bind(project.id())
         .bind(&state)
         .bind(now)
         .fetch_optional(&mut *tx)

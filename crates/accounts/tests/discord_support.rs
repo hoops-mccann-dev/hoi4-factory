@@ -604,3 +604,90 @@ async fn without_discord_settings_the_routes_say_so() {
     assert!(me.body["account"]["discord"].is_null());
     assert_eq!(me.body["account"]["support_sharing"], false);
 }
+
+/// Setup names a project by its mod id (`new_mod`), not by a UUID. The whole way works with such
+/// a name, the answers carry exactly that name, and two accounts may both use it.
+#[tokio::test]
+async fn a_mod_named_by_its_client_syncs_and_reaches_the_bot() {
+    let app = app_with_discord().await;
+    let (client, token) = signup_token(&app, "named@example.org").await;
+    let (other, other_token) = signup_token(&app, "named-too@example.org").await;
+    let path = "/api/v1/sync/projects/new_mod";
+    let body = |name: &str, version: i64| {
+        Some(json!({"name": name, "mod_folder": "new_mod", "git_remote": null,
+                    "config": {}, "preferences": {}, "base_version": version}))
+    };
+
+    let made = client.bearer("PUT", path, &token, body("New Mod", 0)).await;
+    assert_eq!(made.status, 200, "{}", made.text);
+    assert_eq!(made.body["id"], "new_mod");
+    assert_eq!(made.body["version"], 1);
+    let theirs = other
+        .bearer("PUT", path, &other_token, body("Their Mod", 0))
+        .await;
+    assert_eq!(theirs.status, 200, "{}", theirs.text);
+    assert_eq!(theirs.body["id"], "new_mod");
+
+    let list = client
+        .bearer("GET", "/api/v1/sync/projects", &token, None)
+        .await;
+    let projects = list.body["projects"].as_array().unwrap();
+    assert_eq!(projects.len(), 1, "{}", list.text);
+    assert_eq!(projects[0]["id"], "new_mod");
+    assert_eq!(projects[0]["name"], "New Mod");
+
+    let again = client.bearer("PUT", path, &token, body("Renamed", 1)).await;
+    assert_eq!(again.body["version"], 2, "{}", again.text);
+    let stale = client.bearer("PUT", path, &token, body("Stale", 1)).await;
+    assert_eq!(stale.status, 409, "{}", stale.text);
+    assert_eq!(stale.body["error"]["current"]["id"], "new_mod");
+
+    let state = json!({"schema": 1, "edition": "desktop", "step": "identity", "status": "failed"});
+    let saved = client
+        .bearer(
+            "PUT",
+            &format!("{path}/support-state"),
+            &token,
+            Some(json!({ "support_state": state })),
+        )
+        .await;
+    assert_eq!(saved.status, 200, "{}", saved.text);
+
+    let query = start(&client, &token).await;
+    callback(&app, &format!("code=code-4711&state={query}")).await;
+    let shared = client
+        .bearer(
+            "PUT",
+            "/api/v1/account/support-sharing",
+            &token,
+            Some(json!({"enabled": true})),
+        )
+        .await;
+    assert_eq!(shared.status, 200, "{}", shared.text);
+    let read = bot(&app, "4711", Some(BOT_TOKEN)).await;
+    assert_eq!(read.status, 200, "{}", read.text);
+    assert_eq!(read.body["projects"].as_array().unwrap().len(), 1);
+    assert_eq!(read.body["projects"][0]["name"], "Renamed");
+    assert_eq!(read.body["projects"][0]["support_state"]["step"], "identity");
+
+    // A name that no mod can have, and one that was never written, are both not found.
+    for bad in ["a%20b", "%2e%2e%2fx", "never_written"] {
+        let gone = client
+            .bearer(
+                "DELETE",
+                &format!("/api/v1/sync/projects/{bad}?version=1"),
+                &token,
+                None,
+            )
+            .await;
+        assert_eq!(gone.status, 404, "{bad}: {}", gone.text);
+    }
+    let gone = client
+        .bearer("DELETE", &format!("{path}?version=2"), &token, None)
+        .await;
+    assert_eq!(gone.status, 204, "{}", gone.text);
+    let left = other
+        .bearer("GET", "/api/v1/sync/projects", &other_token, None)
+        .await;
+    assert_eq!(left.body["projects"][0]["name"], "Their Mod");
+}
