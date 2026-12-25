@@ -1310,3 +1310,4 @@ body[data-state="ready"] [data-for="ready"] { display: grid; }
   header.site .brand { font-size: 15.5px; }
   .providers .pbtn.big { font-size: var(--fs-card); }
 }
+.shot picture { display: contents; }
