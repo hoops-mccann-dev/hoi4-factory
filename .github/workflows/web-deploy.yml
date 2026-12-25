@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.setup_web_run || vars.SETUP_WEB_RUN }}
-          ARTIFACT: ${{ inputs.setup_web_artifact }}
+          ARTIFACT: ${{ inputs.setup_web_artifact || 'web-edition-site' }}
           ZIP_URL: https://github.com/hoopsmc/HOI4-Mod-Setup/releases/download/web-edition/web-edition-site.zip
         run: |
           # Setup's own CI builds the web edition. A run id takes its artifact, otherwise the zip on
