@@ -394,6 +394,9 @@ case "$cmd" in
     max=${2:-3600}; waited=0
     case "$max" in ''|*[!0-9]*) echo "heavy-slot.sh take: max_wait_seconds must be a whole number of seconds, got '$max'" >&2; exit 2 ;; esac
     mkdir -p "$slots"
+    # One line per finished take in takes.log: asked and ended (epoch seconds), taken or gave-up, label.
+    asked=$(date +%s)
+    log_take() { printf '%s\t%s\t%s\t%s\n' "$asked" "$(date +%s)" "$1" "$what" 2>/dev/null >> "$dir/takes.log"; return 0; }
     mine=""
     ticket=""; grp=""
     if [ "$excl" -eq 0 ]; then
@@ -418,7 +421,7 @@ case "$cmd" in
         if [ -n "$mine" ]; then
           used
           if [ "$u" -eq 0 ]; then
-            if machine_ok; then first_line "$hold"; echo "TAKEN (exclusive): $line"; exit 0; fi
+            if machine_ok; then first_line "$hold"; log_take taken; echo "TAKEN (exclusive): $line"; exit 0; fi
           else reason="waiting for $u running slot(s) to finish"; fi
         fi
       else
@@ -440,14 +443,14 @@ case "$cmd" in
             if [ -f "$hold" ] || [ "$u" -gt "$n" ]; then
               rm -rf "$slots/s$got"; reason="an exclusive hold or another taker appeared at the same moment, backing off"
             else
-              echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; rust_hint "$what"; lower_prio; exit 0
+              log_take taken; echo "TAKEN: slot s$got: $(cat "$slots/s$got/owner")"; rust_hint "$what"; lower_prio; exit 0
             fi
           else reason="all $n slots used"; fi
         fi
       fi
       if [ "$waited" -ge "$max" ]; then
         if [ -n "$mine" ]; then rm -f "$hold"; fi
-        echo "TIMEOUT after ${max}s: $reason"; exit 3
+        log_take gave-up; echo "TIMEOUT after ${max}s: $reason"; exit 3
       fi
       [ $((waited % 300)) -eq 0 ] && echo "waiting: $reason"
       sleep "$poll_s"; waited=$((waited + poll_s))
