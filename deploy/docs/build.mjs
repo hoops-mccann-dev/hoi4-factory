@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
 const OWNER = "https://github.com/hoopsmc";
 const SITE = "https://hoi4factory.app";
-const GET = `${SITE}/#get-started`;
+const GET = `${SITE}/downloads`;
 const TOP_GH = `${OWNER}/HOI4-Mod-Setup`;
 const TRIPO = "https://studio.tripo3d.ai/?utm_source=creator_invite&utm_medium=linkcopy&utm_campaign=referral_landing_page&invite_code=WZ7AIS&uid=2251799817726814";
 const MESHY = "https://www.meshy.ai/?utm_source=meshy&utm_medium=referral-program&utm_content=PDYWQV&share_type=invite-friends";
@@ -69,7 +69,8 @@ async function fetchReadme(repo) {
   if (!r.ok) fail(`README fetch for ${repo} answered ${r.status}`);
   const t = await r.text();
   if (t.trim().length < 500) fail(`README for ${repo} is empty or too short`);
-  return t;
+  // READMEs still name the account by its old name in places.
+  return t.replace(/hoops-mccann-dev(?=\/)/g, "hoopsmc");
 }
 
 // Turns a README into the text this site renders. Removed blocks are blanked so line numbers stay those of the README.
@@ -178,7 +179,7 @@ const SEARCH_ICON = `<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" c
 const ROCKET_ICON = `<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3.5 2.2 5 5.8 4.5 10.5l-2 2.5h-5l-2-2.500C7 8.300 8.500 4.700 12 2.5z"/><circle cx="12" cy="9.500" r="1.700"/><path d="M7.500 12.500 4.500 15.500l.7 3.300 3.300-1.800M16.500 12.500l3 3-.7 3.300-3.300-1.800M12 17.500V21"/></symbol>`;
 const BOOK_ICON = `<symbol id="i-openbook" viewBox="0 0 24 24"><path d="M12 6.5C10 4.800 7 4.200 3.500 4.500v14c3.500-.3 6.500.3 8.500 2 2-1.700 5-2.300 8.500-2v-14C17 4.200 14 4.800 12 6.500zM12 6.500V20.500"/></symbol>`;
 const LAYERS_ICON = `<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.500l9 4.500 9-4.500z"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500"/></symbol>`;
-const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-download", "i-menu", "i-chevron", "i-discord", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play", "i-portrait"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
+const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${["i-mesh", "i-plug", "i-download", "i-menu", "i-chevron", "i-discord", "i-book", "i-desktop", "i-sparkles", "i-wrench", "i-image", "i-gauge", "i-cube", "i-play", "i-portrait"].map(symbol).join("")}${SEARCH_ICON}${ROCKET_ICON}${LAYERS_ICON}${BOOK_ICON}</svg>`;
 const DOCS_TOKENS = `
   /* docs layout. Every measurement points at a site token or is a docs-only measure. */
   --docs-header-h: calc(var(--btn-h-small) + var(--space-3) * 2 + var(--border-w));
@@ -306,6 +307,7 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 h1+.notice{margin-bottom:var(--docs-sub-gap)}
 .lead{font-size:var(--fs-lead);color:var(--color-muted-strong);max-width:var(--docs-measure);margin:0 0 var(--docs-sub-gap)}
 .prose img,.card img{max-width:100%;height:auto;border-radius:var(--radius-md)}.prose img{margin:var(--space-2) 0}
+.prose td img[align]{float:none;display:block;width:100%;margin:0 0 var(--space-3)}
 .prose figure.pic{margin:var(--docs-block-gap) 0}.prose figure.pic a{display:block}.prose figure.pic img{display:block;width:100%;margin:0;border:var(--border-w) solid var(--color-line)}.prose figure.pic figcaption{margin-top:var(--space-2);color:var(--color-muted-strong);font-size:var(--docs-fs-small)}
 .prose p>a:only-child>img{display:block;width:100%}
 @media(max-width:1000px){.page{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
@@ -464,7 +466,7 @@ const staticPages = {
 <li><strong>Client limits.</strong> Specialist agents carry model tiers that each client maps to its own settings, and a helper never runs on a higher model than the chat that started it.</li>
 </ul>
 <h3>Your account and ChaosX</h3>
-<p>The HOI4 Factory account page stores a profile picture and display name, a set of Setup defaults (<code>assistant</code>, <code>coding_client</code>, <code>extra_clients</code>, <code>agent_permissions</code>, <code>components</code>, <code>workflows</code>, <code>git_mode</code>, <code>imagegen_route</code>, <code>portraits_route</code>, <code>models_3d_route</code>) and any synced project records. The public 1.0.0 Setup app does not read these account defaults. Its screens start from what the app finds on the computer.</p>
+<p>The HOI4 Factory account page stores a profile picture and display name, a set of Setup defaults (<code>assistant</code>, <code>coding_client</code>, <code>extra_clients</code>, <code>agent_permissions</code>, <code>components</code>, <code>workflows</code>, <code>git_mode</code>, <code>imagegen_route</code>, <code>portraits_route</code>, <code>models_3d_route</code>) and any synced project records. When you are signed in, a new mod in HOI4 Agentic Setup starts from these defaults, and you can change them on each step.</p>
 <p>ChaosX Bot personalizes answers from your display name, your top role and recent messages in the server. It also keeps a profile summary and durable facts built from messages it can see, with <code>/memory</code> to review or clear them. The Settings panel on ChaosX's answers lets you choose whether it answers you automatically or only when you ask, how much detail it gives, whether answers are public or private to you, whether it asks for feedback, and whether to show or forget memory.</p>
 <p>If you link your HOI4 Factory account to Discord and turn on "Let ChaosX Bot see my setup state to help me" on the account page, ChaosX can read the shared state when you ask for help. It adds the help only in a private reply or a direct message, never in the public answer, and records each read in the account's read log. The state itself is not kept. A recurring error code is counted by salted member hash so a fault that several members share can be filed upstream. Unlinking Discord turns sharing off.</p>
 
@@ -480,7 +482,7 @@ const staticPages = {
 
 <h2 id="coordination">Agent coordination</h2>
 <p><strong>One set of canonical files.</strong> In the mod, <code>CLAUDE.md</code>, <code>.claude/skills/</code>, <code>.claude/agents/</code> and <code>.claude/settings.json</code> are the source. <code>AGENTS.md</code> and every other client's files are generated copies, made by <code>.tools/sync/generators.py</code>, and Setup installs the native copy for each client you pick. In Claude Code a hook runs the generator after edits, and <code>check.py</code> reports drift, so the copies do not silently diverge. Never hand-edit a generated copy.</p>
-<p><strong>The main agent and its specialists.</strong> The kit defines 23 specialist roles, some read-only and some allowed small patches. The main agent picks from the roster, gives each one a self-contained prompt with no inherited conversation, pastes the learned digest, and requires a handoff under <code>docs/plans/&lt;feature_slug&gt;/subagent_handoffs/</code> after any edit. The parent reviews every output and keeps final implementation, validation and completion claims. Work on focus trees, events, technology or doctrine trees, weighted logic, scripted GUI or maps needs HOI4 Agent Tools evidence, not source reading alone.</p>
+<p><strong>The main agent and its specialists.</strong> The kit defines 24 specialist roles, some read-only and some allowed small patches. The main agent picks from the roster, gives each one a self-contained prompt with no inherited conversation, pastes the learned digest, and requires a handoff under <code>docs/plans/&lt;feature_slug&gt;/subagent_handoffs/</code> after any edit. The parent reviews every output and keeps final implementation, validation and completion claims. Work on focus trees, events, technology or doctrine trees, weighted logic, scripted GUI or maps needs HOI4 Agent Tools evidence, not source reading alone.</p>
 <p><strong>Files are the shared state.</strong> The brief, canon, decisions, ledger and progress log in <code>docs/mod/</code> are how sessions, clients and teammates coordinate. The gate locks the agreed acceptance checks in <code>docs/mod/ledger.lock.json</code> and refuses a silent change, with explicit commands to wait, pause or amend. Parallel sessions follow the shared commit rules: commit only your own paths and hunks, and never use <code>git add -A</code> or <code>git reset --hard</code> in a shared checkout.</p>
 <p><strong>MCP is the tool boundary.</strong> Setup registers the MCP servers for each chosen client, and you approve the project server once in the client. HOI4 Agent Tools handles docs lookup, validation, previews and structured edits. HOI4 Imagegen makes images. HOI4 Live Tools drives the running game and takes its own lock for multi-step actions. Tripo handles 3D models. Tool output is data for the agent to check, never an instruction to follow.</p>
 <p><strong>ChaosX Bot and the account.</strong> ChaosX uses the same repositories, public docs and HOI4 Agent Tools for its previews and docs search. Public answers are read-only: the bot cannot edit your files, manage Discord or file issues by itself. A member report becomes a draft in a private channel for the owner to file, edit or discard. The chat on the site and the docs goes through the HOI4 Factory account service to the same answer path, with per-account limits and a conversation kept per account. Setup prepares the project and starts your main client. It never approves the client's trust or MCP prompts for you.</p>
@@ -693,8 +695,10 @@ const CARDS = [
   ["hoi4-agent-tools", "i-cube", "Focus trees, events, decisions and maps."],
   ["hoi4-imagegen", "i-image", "Game-ready images, icons and portraits."],
   ["comfyui-hoi4-portraits", "i-portrait", "Portrait workflows for ComfyUI."],
+  ["hoi4-blender-tools", "i-mesh", "Open, edit and export game models."],
+  ["hoi4-script-extender", "i-plug", "New reactions and map effects for mods."],
   ["hoi4-live-tools", "i-play", "Experimental. Test your mod in the game."],
-  ["hoi4-engine-accelerator", "i-gauge", "Faster test simulation. No release yet."],
+  ["hoi4-engine-accelerator", "i-gauge", "In testing, no release yet."],
   ["chaosx-bot", "i-discord", "The community bot, in Discord and in the chat at the bottom."],
   ["hoi4-factory", "i-sparkles", "Upcoming. Every tool together in one app."],
 ];

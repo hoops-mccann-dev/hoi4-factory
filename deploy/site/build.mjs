@@ -28,6 +28,8 @@ const REPOS = {
   imagegen: 'hoi4-imagegen-mcp',
   portraits: 'comfyui-hoi4-portraits',
   accel: 'hoi4-engine-accelerator',
+  blender: 'hoi4-blender-tools',
+  hse: 'hoi4-script-extender',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -74,7 +76,7 @@ for (const key of Object.keys(REPOS)) {
 const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const hidden = (name) =>
   /^latest\.json$/i.test(name) || /\.sig$/i.test(name) || /\.app\.tar\.gz$/i.test(name) ||
-  /^(container-image|npm-pack|release-identity)\.json$/i.test(name) || /^sha256sums/i.test(name) || /checksums?/i.test(name);
+  /^(container-image|npm-pack|release-identity)\.json$/i.test(name) || /^sha256sums/i.test(name) || /\.sha256$/i.test(name) || /checksums?/i.test(name);
 const visibleAssets = (r) => (r && !r.none ? r.assets.filter((a) => !hidden(a.name)) : []);
 
 // Same order everywhere: Windows, macOS Apple silicon, macOS Intel, Linux AppImage, Linux .deb
@@ -113,6 +115,9 @@ function labelFor(name, key) {
     if (/runpod/i.test(name)) return 'RunPod runtime archive (tar.gz)';
     if (/\.zip$/i.test(name)) return 'Model-free ZIP for manual installs (zip)';
   }
+  if (key === 'blender' && /\.zip$/i.test(name)) return 'Blender extension (zip)';
+  if (key === 'hse' && /\.exe$/i.test(name)) return 'Windows installer (exe)';
+  if (key === 'hse' && /\.zip$/i.test(name)) return 'Windows x64, manual install (zip)';
   const plat = platformName(name);
   const fmt = formatName(name);
   if (key === 'live' && plat) return `${plat}, native runtime${/Linux/.test(plat) ? ' for developers' : ''} (${fmt})`;

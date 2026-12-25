@@ -50,7 +50,7 @@
   <div class="wrap colwrap">
     <div class="section-head">
       <h2 id="manual-h">For manual install</h2>
-      <p>You only need these files if you install a tool yourself. HOI4 Agentic Setup does it for you.</p>
+      <p>HOI4 Agentic Setup installs most of these for you. HOI4 Blender Tools and HOI4 Script Extender are installed by hand.</p>
     </div>
 
     <div class="dltool" id="d-kit">
@@ -81,6 +81,20 @@
       {{files:portraits}}
     </div>
 
+    <div class="dltool" id="d-blender">
+      <h3>HOI4 Blender Tools</h3>
+      <p class="vline">{{ver:blender}}</p>
+      <p class="note">An add-on for Blender 5.1 and 5.2. In Blender, open Edit, Preferences, Get Extensions, choose <strong>Install from Disk</strong> and pick the ZIP without unpacking it. The <a href="https://docs.hoi4factory.app/hoi4-blender-tools/">docs page</a> shows the first steps and limits.</p>
+      {{files:blender}}
+    </div>
+
+    <div class="dltool" id="d-hse">
+      <h3>HOI4 Script Extender</h3>
+      <p class="vline">{{ver:hse}}</p>
+      <p class="note">Early release for Windows x64 with the Hearts of Iron IV 1.20.3 open beta. Install it if a mod asks for it, after you close the game and back up your saves. In multiplayer every player needs the same version and the same mods. This is new and not tested yet, and in 0.1.0 the effects pause in shared games. The files are unsigned. See the <a href="https://docs.hoi4factory.app/hoi4-script-extender/">docs page</a>.</p>
+      {{files:hse}}
+    </div>
+
     <div class="dltool" id="d-live">
       <h3>HOI4 Live Tools</h3>
       <p class="vline">{{ver:live}}</p>
@@ -91,7 +105,7 @@
     <div class="dltool" id="d-accel">
       <h3>HOI4 Engine Accelerator</h3>
       <p class="vline">{{ver:accel}}</p>
-      <p class="note">Faster Hearts of Iron IV simulation for testing, on Windows, macOS and Linux. It is not released yet. See the <a href="https://docs.hoi4factory.app/hoi4-engine-accelerator/">docs page</a> for what the project covers.</p>
+      <p class="note">Aims to make Hearts of Iron IV simulate faster for testing, on Windows, macOS and Linux. It is in testing and not released yet. See the <a href="https://docs.hoi4factory.app/hoi4-engine-accelerator/">docs page</a> for what the project covers.</p>
       {{files:accel}}
     </div>
   </div>
