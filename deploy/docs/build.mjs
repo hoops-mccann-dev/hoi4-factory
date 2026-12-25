@@ -307,6 +307,7 @@ a.card:focus-visible{border-radius:var(--radius-lg)}
 h1+.notice{margin-bottom:var(--docs-sub-gap)}
 .lead{font-size:var(--fs-lead);color:var(--color-muted-strong);max-width:var(--docs-measure);margin:0 0 var(--docs-sub-gap)}
 .prose img,.card img{max-width:100%;height:auto;border-radius:var(--radius-md)}.prose img{margin:var(--space-2) 0}
+.prose td img[align]{float:none;display:block;width:100%;margin:0 0 var(--space-3)}
 .prose figure.pic{margin:var(--docs-block-gap) 0}.prose figure.pic a{display:block}.prose figure.pic img{display:block;width:100%;margin:0;border:var(--border-w) solid var(--color-line)}.prose figure.pic figcaption{margin-top:var(--space-2);color:var(--color-muted-strong);font-size:var(--docs-fs-small)}
 .prose p>a:only-child>img{display:block;width:100%}
 @media(max-width:1000px){.page{grid-template-columns:minmax(0,var(--docs-measure))}.toc{display:none}}
