@@ -1,0 +1,11 @@
+[
+ {"at":"brief","title":"You or your agent say what it shows","text":"A sentence with the subject and the colours. The size is not part of it, the family brings that."},
+ {"at":"plan","title":"The plan is free","text":"The tool picks the canvas, writes the prompt, chooses reference art and says what the call will cost. Nothing is sent yet."},
+ {"at":"gen","title":"A picture model draws","text":"Through your ChatGPT sign-in, an API key or ComfyUI. The result is large and knows nothing about the game."},
+ {"at":"proc","title":"The family's chain runs","text":"Flags become three sizes, portraits are cropped around the face, icons are trimmed and fitted with a margin. A caller cannot skip a step."},
+ {"at":"val","title":"Measured checks","text":"Geometry, transparency and file layout. A pass says the file is right. It says nothing about the art."},
+ {"at":"prev","title":"A contact sheet","text":"The picture at the size the game draws it, enlarged, on dark and light, and next to vanilla files of the same family."},
+ {"at":"rev","title":"Someone else should judge","text":"An approval under the maker's own name is refused. Who is behind a name the tool cannot see. An approval is tied to the exact bytes of the file."},
+ {"at":"inst","title":"The gate","text":"Install writes the game files only if validation passed, the approval fits and nothing changed since. It overwrites nothing that the tool did not install."},
+ {"at":"gfx","title":"The game has to know the file","text":"Most art needs a sprite entry. The tool writes it into the .gfx file or into a handoff note. Flags need none, the game finds them by name."}
+]

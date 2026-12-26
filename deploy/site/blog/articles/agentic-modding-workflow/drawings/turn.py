@@ -1,0 +1,22 @@
+from kit import Drawing
+
+d = Drawing("turn", 1010)
+d.box("you", 0, 90, 200, 110, "You", "\"build it, show me\nthe map\"", "you", 22, 17)
+d.box("model", 290, 60, 260, 170, "The model", "reads the conversation,\ndecides on ONE next step,\nwrites it as text", "agent", 23, 17)
+d.box("client", 640, 60, 170, 170, "The client", "Claude Code,\nCodex ...\nruns the step", "plain", 22, 17)
+d.box("tool", 900 - 60, 320, 170, 110, "A tool", "a program on\nyour PC", "tool", 22, 17)
+d.box("files", 500, 320, 220, 110, "The mod folder", "your mod's files\nchange here", "file", 21, 17)
+d.arrow("you", "model"); d.arrow([(556, 120), (634, 120)], label="call", at=(576, 90)); d.arrow([(760, 236), (880, 314)], label="starts", at=(838, 254)); d.arrow("tool", "files", "writes")
+d.arrow([(700, 236), (700, 268), (420, 268), (420, 236)], label="the answer is added to the conversation", at=(424, 276), kind="tool")
+d.text(0, 330, "Hy-Brasil took 942 such steps,\nmany of them by helpers. The model \nnever touches a file itself.\nIt only sees answers.", 19, "#aab4d8")
+d.save()
+
+p = Drawing("turn-phone", 370)
+p.box("you", 0, 0, 362, 74, "You", "\"build it, show me the map\"", "you", 21, 16)
+p.box("model", 0, 112, 362, 98, "The model", "reads the conversation, decides\non ONE next step", "agent", 21, 16)
+p.box("client", 0, 262, 362, 74, "The client", "Claude Code, Codex ... runs the step", "plain", 21, 16)
+p.box("tool", 0, 388, 170, 92, "A tool", "a program on\nyour PC", "tool", 20, 16)
+p.box("files", 192, 388, 170, 92, "Mod folder", "files change\nhere", "file", 20, 16)
+p.arrow("you", "model"); p.arrow([(110, 215), (110, 256)], label="call", at=(122, 224)); p.arrow([(280, 256), (280, 215)], label="answer", kind="tool", at=(212, 224)); p.arrow([(85, 341), (85, 382)]); p.arrow([(120, 382), (120, 341)], kind="tool"); p.arrow([(175, 434), (188, 434)])
+p.text(4, 500, "942 such steps for Hy-Brasil, many by\nhelpers. A model only sees answers.", 17, "#aab4d8")
+p.save()

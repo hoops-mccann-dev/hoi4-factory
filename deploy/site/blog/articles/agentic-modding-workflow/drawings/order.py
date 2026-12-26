@@ -1,0 +1,20 @@
+from kit import Drawing
+
+d = Drawing("order", 1010)
+d.box("land", 0, 60, 190, 96, "Land", "coast, provinces,\nstates", "file", 22, 17)
+d.box("country", 270, 60, 190, 96, "Country", "tag, capital,\nparties, names", "file", 22, 17)
+d.box("tree", 540, 0, 200, 88, "Focus tree", "links to ideas, events", "file", 21, 16)
+d.box("events", 540, 116, 200, 88, "Events", "texts, options, hooks", "file", 21, 16)
+d.box("army", 540, 232, 200, 88, "Army and fleet", "stand in a province", "file", 21, 16)
+d.box("window", 820, 58, 180, 88, "Window", "shows the values", "file", 21, 16)
+d.box("ai", 820, 174, 180, 88, "AI", "weighs the choices", "file", 21, 16)
+d.box("art", 0, 232, 460, 88, "Art", "helpers make flags, portraits and icons\nwhile the rest is written", "tool", 21, 16)
+d.arrow("land", "country"); d.arrow("country", "tree"); d.arrow("country", "events"); d.arrow([(440, 160), (534, 262)]); d.arrow("tree", "window"); d.arrow("events", "window"); d.arrow("events", "ai"); 
+d.save()
+p = Drawing("order-phone", 370)
+p.box("land", 0, 0, 362, 74, "Land", "coast, provinces, states", "file", 21, 16); p.box("country", 0, 112, 362, 74, "Country", "tag, capital, parties, names", "file", 21, 16)
+p.box("tree", 0, 224, 175, 84, "Focus tree", "links ideas,\nevents", "file", 19, 16); p.box("events", 187, 224, 175, 84, "Events", "texts, options,\nhooks", "file", 19, 16)
+p.box("army", 0, 320, 175, 84, "Army, fleet", "stand in a\nprovince", "file", 19, 16); p.box("ai", 187, 320, 175, 84, "AI", "weighs the\nchoices", "file", 19, 16)
+p.box("window", 0, 442, 362, 74, "Window", "shows the values", "file", 21, 16); p.box("art", 0, 540, 362, 92, "Art", "helpers make flags, portraits\nand icons at the same time", "tool", 21, 16)
+p.arrow("land", "country"); p.arrow([(88, 191), (88, 219)]); p.arrow([(274, 191), (274, 219)]); p.arrow([(181, 409), (181, 437)])
+p.save()

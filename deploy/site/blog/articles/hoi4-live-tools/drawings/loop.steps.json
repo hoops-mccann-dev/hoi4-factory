@@ -1,0 +1,9 @@
+[
+ {"at":"read","title":"The state comes first","text":"The runtime reads the clock. If it already shows what was asked, the request is Verified and nothing is pressed."},
+ {"at":"decide","title":"The agent chooses","text":"It asks for one thing, for example pause, or the next speed."},
+ {"at":"note","title":"The request is saved before it is sent","text":"The journal is synced to disk first. After a crash the tool reads the state to settle the request and does not press again."},
+ {"at":"act","title":"The same input you would use","text":"Space and the keypad keys, sent only while the game window is in front."},
+ {"at":"again","title":"The state decides","text":"The runtime keeps reading until the target shows or the window of a few seconds closes."},
+ {"at":"yes","title":"Verified","text":"The receipt carries the state that was seen."},
+ {"at":"no","title":"NotApplied","text":"The request is closed. The agent sees that it failed and can decide what to do."}
+]

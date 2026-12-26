@@ -148,7 +148,7 @@ h2:hover .hlink, h3:hover .hlink, .hlink:focus-visible { opacity: 1; }
 @media (max-width: 700px) {
   .phead { padding: 32px 0 var(--space-5); }
   .prosebody { font-size: 17px; line-height: 1.65; }
-  .blist { grid-template-columns: minmax(0, 1fr); }
+  .blist, .blist:not(.first) { grid-template-columns: minmax(0, 1fr); }
   .first .bcard, .blist > .bcard:last-child:nth-child(3n + 1) { grid-template: auto 1fr / minmax(0, 1fr); }
   .first .bbody, .blist > .bcard:last-child:nth-child(3n + 1) .bbody { padding: var(--space-4); gap: var(--space-2); }
   .big.full img { width: 230vw; }

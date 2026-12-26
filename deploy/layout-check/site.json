@@ -8,6 +8,7 @@
     "http://127.0.0.1:8791/showcase",
     "http://127.0.0.1:8791/community",
     "http://127.0.0.1:8791/releases",
+    "http://127.0.0.1:8791/blog",
     "http://127.0.0.1:8791/signin",
     "http://127.0.0.1:8791/account",
     "http://127.0.0.1:8791/404.html"
@@ -75,6 +76,7 @@
       "Tutorials",
       "Showcase",
       "Releases",
+      "Blog",
       "Browser edition",
       "HOI4 Factory (upcoming)",
       "Docs",

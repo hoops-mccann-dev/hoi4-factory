@@ -1,0 +1,10 @@
+[
+ {"at":"fetch","title":"Fetch first, into a cache","text":"The kit is pinned to one exact commit. Only the files of the parts you ticked are downloaded, and each one is compared with its size and SHA-256 from the kit's manifest."},
+ {"at":"review","title":"Nothing in the mod has changed yet","text":"You see every file and folder that would be added or changed. A file you edited that the kit also changed waits for your choice."},
+ {"at":"backup","title":"Old bytes are saved","text":"Every file that could be replaced, merged or removed is copied and hashed before anything is touched."},
+ {"at":"stage","title":"The result is built somewhere else","text":"Descriptors, thumbnail, instructions and configs are put together in a staging folder and parsed there. A broken JSON or TOML file never reaches the mod."},
+ {"at":"apply","title":"Writing, with a journal","text":"A file that gets replaced is moved aside first and checked. Every step is noted, so a crash leaves a trail that can be followed back."},
+ {"at":"check","title":"Checks on the real files","text":"The written files are hashed again, the configs parsed and HOI4 Agent Tools is started and asked for its tool list."},
+ {"at":"lock","title":"The lock is the proof","text":"install.lock.json records every file the app owns, with its hash. It is written only after the checks, so half an install never looks finished."},
+ {"at":"undo","title":"The way back","text":"If it stops on the way, reopening the folder offers to continue or to undo. Once an install has finished, the way back is Git or Remove components."}
+]
