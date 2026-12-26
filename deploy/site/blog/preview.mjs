@@ -24,7 +24,7 @@ const single = (file) => readFileSync(path.join(dist, file), 'utf8')
   .replace(/<script src="\/(chaosx-chat|account-state)\.js"[^>]*><\/script>/g, '')
   .replace(/<script src="\/([\w.-]+)"><\/script>/g, (_, f) => `<script>${readFileSync(path.join(dist, f), 'utf8').replace(/<\/script/g, '<\\/script')}</script>`)
   .replace(/<a class="zoom" href="[^"]+"/g, '<a class="zoom" href="#"')
-  .replace(/ (src|poster|srcset|href)="(\/[^"#?]+\.(?:webp|png|jpe?g|gif|svg|mp4|webm|excalidraw))"/g, (m, k, u) => { const d = data(u); return d ? ` ${k}="${d}"` : m; })
+  .replace(/ (src|data-poster|poster|srcset|href)="(\/[^"#?]+\.(?:webp|png|jpe?g|gif|svg|mp4|webm|excalidraw))"/g, (m, k, u) => { const d = data(u); return d ? ` ${k}="${d}"` : m; })
   .replace(/href="\/blog(?:\/([\w-]+))?"/g, (m, s) => (!s ? 'href="blog.html"' : slugs.includes(s) ? `href="${s}.html"` : m))
   .replace(/href="\//g, 'href="https://hoi4factory.app/');
 for (const [from, to] of [['blog.html', 'blog.html'], ...slugs.map((s) => [`blog/${s}.html`, `${s}.html`])]) {

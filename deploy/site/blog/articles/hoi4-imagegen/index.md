@@ -21,6 +21,8 @@ A portrait has to be 156x210 with the face at the height the game's leaders have
 
 Every asset belongs to a **family**: `focus`, `flag`, `leader_portrait`, `news_event` and so on, 52 still ones and 4 animated sprites. The family decides the canvas, the file format, the name, the processing and the checks. The sizes were measured on the installed game's files.
 
+::figure src="loop-sprites.mp4" alt="Four animated sprites: a turning cog, a glowing frame, a lamp that lights up and a scrolling chevron" caption="The four animated sprite families, from the gallery of the project." size="small"
+
 - `focus`: 100x88, DDS
 - `flag`: 82x52, 41x26 and 10x7, TGA
 - `leader_portrait`: 156x210, DDS

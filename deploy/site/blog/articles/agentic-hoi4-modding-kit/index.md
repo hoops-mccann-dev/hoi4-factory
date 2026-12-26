@@ -116,6 +116,10 @@ Each line is something a player can check. Every feature in the plan has to name
 
 ::figure src="plan-tree.webp" alt="Planned opening focus tree of Hy-Brasil with twelve focuses" caption="The opening 12 focuses, rendered from the draft file at the plan checkpoint. The reply was to build it."
 
+The same kit in another run, from the sentence "Make me an Atlantis mod.":
+
+::figure src="loop-atlantis.mp4" alt="Time lapse of a coding agent session: the plan, flag and leader, the island, the focus tree, portraits, icons and events" caption="A time lapse of a run of 18 December, 94 minutes long. Waits and shell error output are cut. The island and the event at the end are drawn by the tools, not game screenshots."
+
 ## Files that remember the mod
 
 A chat forgets. The next one opens your mod and knows nothing about the island. So everything that must survive is in `docs/mod/`, and a session starts by reading it. The kit's hook in Claude Code prints the next open feature, other clients run `python -B .tools/check.py gate --next`.

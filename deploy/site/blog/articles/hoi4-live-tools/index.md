@@ -40,6 +40,8 @@ A key press can be sent and still do nothing. A pop-up may be in the way, the bu
 
 Actions on the macOS runtime answer with a receipt: `Verified`, `NotApplied` with the game's reason, or `Unconfirmed`. A refused action is never repeated blindly.
 
+::figure src="loop-orders.mp4" alt="The order Take Poland, the game on the map, and a list of orders each marked verified" caption="Orders given and verified in the running game, cut from the trailer of the tool. Base game, test runs on macOS."
+
 For a panel that no typed tool knows, such as one your mod adds, `hoi4_ui_inspect` lists every open window and widget. `hoi4_ui_act` then clicks one by its id and answers with what changed: windows that opened, text that changed, numbers that moved. It refuses before any input if the widget is hidden or greyed out. A click that spends something or cannot be undone needs `confirm_irreversible`.
 
 On Windows the check is weaker. The Python server grabs the screen before and after a click and reports how much changed, overall and near the click, with a picture. An action that knows what to expect fails with that picture when the expectation does not hold.

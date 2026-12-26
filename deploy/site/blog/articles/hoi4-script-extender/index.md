@@ -30,9 +30,13 @@ These have been seen working in the game:
 
 Closing or opening a state or a border and changing terrain, with flags such as `hse_closed`, is confirmed by the game's log.
 
+::figure src="loop-closed.mp4" alt="Red states along the front in Ethiopia turn blue when the front closes" caption="Red states are fighting. Then the script closes the states along the front with hse_closed and paints them blue. From a test run of 0.1.0."
+
 There is more that has only been tested without the game: a focus or technology finished, a building finished or destroyed, a division lost or deployed, a locked game speed, a pause, your own text instead of the date, an order to retreat or win all battles, strength and organisation changes in battle, parachute targets, hidden messages, production lines down to zero factories, and an experimental way between two far provinces. The [ability list](https://github.com/hoopsmc/hoi4-script-extender/blob/main/docs/ABILITIES.md) marks each entry. Treat the untested group as untested.
 
-::pair left="sicily-plain.webp" leftAlt="Sicily in its normal green colours" leftLabel="Before" right="sicily-dark.webp" rightAlt="Sicily covered in black" rightLabel="hse_ground_dark" caption="Darkness over Sicily. From a test run of 0.1.0. A faint mist drifts over it, which a still picture does not show."
+::pair left="sicily-plain.webp" leftAlt="Sicily in its normal green colours" leftLabel="Before" right="sicily-dark.webp" rightAlt="Sicily covered in black" rightLabel="hse_ground_dark" caption="Darkness over Sicily. From a test run of 0.1.0."
+
+::figure src="loop-london.mp4" alt="Darkness spreads from London to Wales on the game map" caption="Darkness starts in London and moves west, one state after the other, with hse_ground_dark. From a test run of 0.1.0."
 
 ## How it gets into the game
 
@@ -53,6 +57,8 @@ The hooks do very little. When the game adds a land battle to a province, the ho
 ::drawing name="battle" alt="From the game's new battle to your on_action: note it, wait for the hour to end, look the name up, build the scopes, run your block" caption="One battle, from the game's code to your script. Click through the steps."
 
 ROOT is the country, FROM the first country of the other side and FROM.FROM the state. Every country of a side gets its own call. To tell the script which focus, technology or building it was, the extender fires a second on_action with the name at the end, such as `hse_on_technology_finished_radio`.
+
+::figure src="loop-war.mp4" alt="States in Ethiopia glow red as battles start, and one turns to ash when its battle is won" caption="A demo mod on the battle on_actions: a state glows red when a battle starts in it and turns to ash when the battle is won. From a test run of 0.1.0."
 
 ## From a mod file to the log
 
@@ -97,6 +103,10 @@ The game already has a list like that: it draws the diagonal stripes on occupied
 
 ::figure src="ash-near.webp" alt="Close view of burned ground with brown and black patches meeting white frost" caption="The same ash and frost, closer. Rivers, cities and borders stay on top."
 
+::figure src="loop-frost.mp4" alt="Frost comes down Italy from the Alps to the south" caption="Winter on a flag: hse_ground_frost, set on one state after the other, cleared again with clr_state_flag."
+
+::figure src="loop-burned.mp4" alt="Burned ground spreads across Spain from the south" caption="Fire crosses Spain with hse_ground_burned. The ash follows hills, rivers and roads."
+
 The glows go the same way. To get the picture below, copy `hse_present.txt` and `hse_feature_ground.txt` from `demo-mod/hse_world_demo/common/scripted_triggers/` into the same folder of your mod, put this into an event option and let one game hour pass.
 
 ```hoi4 From the README
@@ -113,6 +123,8 @@ if = {
 
 ::pair left="berlin-plain.webp" leftAlt="Brandenburg and Saxony without any effect" leftLabel="New game" right="berlin-glow.webp" rightAlt="Brandenburg glows red and Saxony blue" rightLabel="Two flags" caption="Brandenburg red, Saxony blue, set by these two flags in a test run of 0.1.0. The glow pulses once in four seconds. `clr_state_flag` takes it away."
 
+::figure src="loop-two.mp4" alt="A red glow around one city and a blue glow around another light up on the map" caption="The same two glows coming up in a game. From a test run of 0.1.0."
+
 ## How a mod asks whether it is there
 
 A mod has to work for players without the extender. An unknown on_action is harmless, the game just never runs it. An unknown trigger is different, so your mod brings the trigger itself, as a tiny file in `common/scripted_triggers/` that says no.
@@ -126,6 +138,8 @@ hse_feature_battles = {
 When the game opens that file and the battles module is running, the extender hands the game a temporary copy that says yes. Your file on disk stays as it was. The answer is new at every start and never goes into a save. Ask for the feature you use, because `hse_present` stays yes even when one module is off. Use `else` for players who get no.
 
 ::figure src="glow-far.webp" alt="The red and blue glows seen from far above central Europe" caption="The same glows from high up. They stay readable among the country colours. From a test run of 0.1.0."
+
+::figure src="loop-ultimatum.mp4" alt="Blue light on one bank of the Rhine and red light on the other" caption="A border before it breaks: the script sets glows on both sides of the Rhine before the ultimatum arrives."
 
 ## Two mods can change one window
 

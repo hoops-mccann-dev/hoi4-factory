@@ -48,6 +48,15 @@
   });
 
   var loops = all('video.loop');
+  // a recording and its still are fetched only when it comes near the screen
+  var still = function (v) { v.poster = v.getAttribute('data-poster'); };
+  if (!window.IntersectionObserver) loops.forEach(still);
+  else {
+    var near = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { still(e.target); near.unobserve(e.target); } });
+    }, { rootMargin: '600px 0px' });
+    loops.forEach(function (v) { near.observe(v); });
+  }
   if (loops.length && !reduced && window.IntersectionObserver) {
     var seen = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { var p = e.target.play(); if (p) p.catch(function () {}); } else e.target.pause(); });

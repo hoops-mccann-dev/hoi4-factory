@@ -94,7 +94,7 @@ function media(ctx, src, alt) {
     const poster = src.replace(/\.\w+$/, '.jpg');
     const [w, h] = sizeOf(path.join(ctx.dir, poster));
     ctx.files.add(poster);
-    return `<video class="loop" src="${url}" poster="/blog/${ctx.slug}/${poster}" width="${w}" height="${h}" muted loop playsinline controls preload="metadata" aria-label="${esc(alt)}"></video>`;
+    return `<video class="loop" src="${url}" data-poster="/blog/${ctx.slug}/${poster}" width="${w}" height="${h}" muted loop playsinline controls preload="none" aria-label="${esc(alt)}"></video>`;
   }
   const [w, h] = sizeOf(file);
   return `<a class="zoom" href="${url}" data-zoom><img src="${url}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${esc(alt)}"></a>`;

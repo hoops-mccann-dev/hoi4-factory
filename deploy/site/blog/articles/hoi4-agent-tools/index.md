@@ -9,7 +9,7 @@ cover: cover.jpg
 coverAlt: "The written island of Hy-Brasil close up: forest, grass and mountain ridges around a channel from the sea"
 ---
 
-An agent that writes a focus tree cannot see it. A position is two numbers in a text file. Whether two branches collide, or an icon is missing, only shows on the focus screen, and the game takes minutes to get there. In the run I use for every example here, the four test loads took between 262 and 454 seconds on a busy PC.
+An agent that writes a focus tree cannot see it. A position is two numbers in a text file. Whether two branches collide, or an icon is missing, only shows on the focus screen, and the game takes minutes to get there. In the run I take the examples from, the four test loads took between 262 and 454 seconds on a busy PC.
 
 That run started with one sentence, "Make me a Hy-Brasil mod." This is the opening branch the agent wrote, drawn by Agent Tools without the game.
 
@@ -33,7 +33,9 @@ Every lookup and render works on that view. That is why a focus with an icon fro
 
 ## From script to picture
 
-This is a part of the file behind the tree above:
+::figure src="loop-tree.mp4" alt="A focus tree grows branch by branch from four to eleven focuses" caption="From another example mod, the Harbor Republic: a tree drawn again after each new branch. Tool renders, not a game screenshot." size="small"
+
+The Hy-Brasil file behind the tree at the top:
 
 ```hoi4 common/national_focus/HYB_veil.txt, shortened
 focus = {
@@ -71,11 +73,15 @@ A scripted window shows variables, and offline there are none. So the agent hand
 
 The render told the truth about the layout, including the flaw. A value nobody supplies stays unresolved. The tool does not make one up.
 
+::figure src="loop-windows.mp4" alt="A window with overlapping buttons, the corrected window, then two events with their pictures" caption="Another example mod: a first draft with overlapping buttons, the corrected window, and events, all drawn offline with gui_render and event_render."
+
 ## Writing new land
 
 A HOI4 map is a stack of bitmaps and text files that have to agree with each other. If they disagree, the game can crash while it loads. For Hy-Brasil the agent described coast and mountain ranges in a small geography file and made one `add_landmass` call.
 
 ::pair left="land-plan.webp" leftAlt="Plan picture of the island with its coast and invented hills" leftLabel="The plan" right="land-written.webp" rightAlt="The island as written into the map, with forest ground, rivers and mountains" rightLabel="Written into the map" caption="For the plan, a preview script of the modding kit draws the coast from the geography file and invents the hills. The written map is drawn by map_inspect with its look layer, which approximates the game."
+
+::figure src="loop-map.mp4" alt="The game map, a sketched island in the Atlantic, then the island written into the map files" caption="A second example, in another mod: the game's own map, a sketch to agree on, and the new land in the map files. Drawn offline."
 
 The answer listed every changed file. There were 24.
 
@@ -134,6 +140,8 @@ HYB_world_reach_all = {
 :::
 
 The agent replaced the helper with one effect per case and the next check found no error. That took seconds. A game load would have taken minutes.
+
+::figure src="loop-check.mp4" alt="A script check finds a misspelled command, names the right one, and passes after the fix" caption="A smaller example: one missing letter. The words are the tool's own answer, the picture around them is drawn for this page."
 
 ## When it answers "unresolved"
 
