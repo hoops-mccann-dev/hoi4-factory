@@ -13,7 +13,7 @@ Italy attacks into Tigray. Provinces change hands one by one, and your mod hears
 
 ::pair left="lazio-plain.webp" leftAlt="Central Italy on the game map, green hills around Ancona" leftLabel="The game's ground" right="lazio-ash-frost.webp" rightAlt="The same place covered in brown and black ash in the north and white frost in the south" rightLabel="With two flags" caption="Abruzzo burned, Lazio under frost. From a test run of version 0.1.0 before its release."
 
-I wrote the HOI4 Script Extender for this kind of gap. It is one DLL beside `hoi4.exe`, under the MIT license, on [GitHub](https://github.com/hoopsmc/hoi4-script-extender). Your mod stays ordinary script. The extender adds names that this script understands: on_actions it fires, flags it watches and triggers it answers. Version 0.1.0 is an early release for Windows and exactly one game build.
+I wrote the HOI4 Script Extender for this kind of gap. It is one DLL beside `hoi4.exe`, under the MIT license, on [GitHub](https://github.com/hoopsmc/hoi4-script-extender). Your mod stays ordinary script. The extender adds names that this script understands: on_actions it fires, flags it watches and triggers it answers. Version 0.1.1 is an early release for Windows and exactly one game build.
 
 ## What a mod gets
 
@@ -32,7 +32,9 @@ Closing or opening a state or a border and changing terrain, with flags such as 
 
 ::figure src="loop-closed.mp4" alt="Red states along the front in Ethiopia turn blue when the front closes" caption="Red states are fighting. Then the script closes the states along the front with hse_closed and paints them blue. From a test run of 0.1.0."
 
-There is more that has only been tested without the game: a focus or technology finished, a building finished or destroyed, a division lost or deployed, a locked game speed, a pause, your own text instead of the date, an order to retreat or win all battles, strength and organisation changes in battle, parachute targets, hidden messages, production lines down to zero factories, and an experimental way between two far provinces. The [ability list](https://github.com/hoopsmc/hoi4-script-extender/blob/main/docs/ABILITIES.md) marks each entry. Treat the untested group as untested.
+There is more that has only been tested without the game: a focus or technology finished, a building finished or destroyed, a locked game speed, a pause, your own text instead of the date, an order to retreat or win all battles, strength and organisation changes in battle, parachute targets, hidden messages, production lines down to zero factories, and an experimental way between two far provinces. The [ability list](https://github.com/hoopsmc/hoi4-script-extender/blob/main/docs/ABILITIES.md) marks each entry. Treat the untested group as untested.
+
+Division events now cover deployment from training, scripted creation, combat losses, surrender, disbanding and scripted removal. Each event gives the owning country as ROOT. Transfers, ships, intelligence decoys and loading a save stay silent. Removing a template and all its units at once falls outside these events. They too have only been tested without the game.
 
 ::pair left="sicily-plain.webp" leftAlt="Sicily in its normal green colours" leftLabel="Before" right="sicily-dark.webp" rightAlt="Sicily covered in black" rightLabel="hse_ground_dark" caption="Darkness over Sicily. From a test run of 0.1.0."
 
@@ -42,7 +44,7 @@ There is more that has only been tested without the game: a focus or technology 
 
 `winmm.dll` is a Windows library for multimedia, and the game asks for it at startup. Windows looks in the game's own folder first, so a file of that name beside `hoi4.exe` gets loaded. Mine hands every real multimedia call on to the system's `winmm.dll`, so sound and timers work as before.
 
-The library acts only inside a program called `hoi4.exe`. It takes the SHA-256 of that file and compares it with the builds it knows. Today that is one: **1.20.3.0.ffbb (02c5)**, the Steam open beta.
+The library acts only inside a program called `hoi4.exe`. It takes the SHA-256 of that file and compares it with the builds it knows. Today that is one: **1.20.3.0.bb4c (9926)**, the Steam open beta. If your game still shows 1.20.3.0.ffbb (02c5), use 0.1.0.
 
 ::drawing name="start" alt="Start of the game: the DLL checks the build, then the places in the code, then each module. A wrong build leaves the game untouched" caption="The right build and the wrong one. Every check comes before the change it protects."
 
@@ -159,7 +161,7 @@ The extender collects these files from all active mods and applies them while th
 ## What it cannot do
 
 > [!LIMIT]
-> Windows x64 and the 1.20.3.0.ffbb open beta, nothing else. Multiplayer: every player needs the same version of the extender and the same mods. This is new and not tested yet. In 0.1.0 the effects pause in shared games.
+> Windows x64 and the 1.20.3.0.bb4c (9926) open beta, nothing else. With 1.20.3.0.ffbb (02c5), use 0.1.0. Multiplayer: every player needs the same version of the extender and the same mods. This is new and not tested yet. In 0.1.1 the effects pause in shared games.
 
 - A feature trigger can answer yes in a shared game while the hourly work behind it pauses.
 - Script gets the state of a province, not the province's number.
