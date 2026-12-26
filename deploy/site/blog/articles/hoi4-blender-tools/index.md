@@ -95,6 +95,8 @@ The add-on opens and checks files. Making a new unit is the job of the 3D workfl
 
 ::pair left="tank-picture.webp" leftAlt="Picture of a bronze and blue light tank" leftLabel="Picture" right="tank-model.webp" rightAlt="The 3D model made from that picture" rightLabel="Model" caption="The reference picture, made with hoi4-imagegen, and the model Tripo built from it, before the kit turns it into game files. From the kit's README."
 
+::figure src="loop-unit.mp4" alt="A light tank from one picture to a model, its textures and a driving unit" caption="Another light tank of the kit: one picture, the model, its textures, and the unit driving. Rendered in Blender, not in the game."
+
 A standard military unit reuses what the game already proves. A tank goes on the game's light tank skeleton with its idle, move, attack and death clips, and its entity is a copy of the game's. An **entity** is the text block that says which mesh and which clips a unit uses. Guns, ships and planes also lean on the game's clips. Soldiers are different: they get Tripo's rig and clips, and the Blender stage fits them to the game's size, ground and bone limit.
 
 The export step of the kit still writes its files with the community add-on `io_pdx_mesh`, with the three workarounds from the top built into its scripts. HOI4 Blender Tools reads every exported file as a second, independent reader. When you open a finished unit to look at it, do it with my add-on. Export the kit's own units only through the kit.
