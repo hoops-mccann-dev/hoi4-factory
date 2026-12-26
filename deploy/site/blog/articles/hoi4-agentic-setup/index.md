@@ -2,6 +2,7 @@
 title: "HOI4 Agentic Setup: from an empty folder to a mod your agent can work on"
 short: "How one app finds the game, writes the kit into your mod, registers the tools with your coding client, and takes it all back if something goes wrong."
 date: 2026-12-26
+updated: 2026-12-26
 kind: article
 topic: Agentic Setup
 order: 8
@@ -162,7 +163,7 @@ Remove components works the same way in reverse. Unchanged setup files are delet
 ## How to start
 
 1. Have your coding client installed and signed in, for example Claude Code or Codex.
-2. Download the app from the [latest release](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest) (1.0.3 at the time of writing) for Windows, macOS or Linux. Or use the [web edition](https://hoi4factory.app/setup/).
+2. Download the app from the [latest release](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest) (1.0.4 at the time of writing) for Windows, macOS or Linux. Or use the [web edition](https://hoi4factory.app/setup/).
 3. Choose **Create new mod** or **Import existing mod** and follow the steps. Nothing is written before **Start installation**.
 4. Choose **Open in** with your client's name, approve the project's tools, and ask: `Use hoi4_mod_index on this mod.`
 
