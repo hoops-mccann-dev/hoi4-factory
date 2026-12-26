@@ -1,0 +1,25 @@
+from kit import Drawing
+
+d = Drawing("helpers", 1000)
+d.panel("lead", 0, 60, 320, 270, "The lead chat", ["your words", "what was decided", "the plan and the ledger", "wiring the pieces together", "what may be called done"], "agent", 24, 19)
+d.box("research", 660, 0, 340, 104, "Research helper", "reads web pages, returns\nshort sourced lines", "agent", 22, 18)
+d.box("auditor", 660, 143, 340, 104, "Auditor", "reads one feature,\nreturns its faults", "agent", 22, 18)
+d.box("judge", 660, 286, 340, 104, "Judge", "sees the pictures with the\ncountry's name hidden", "agent", 22, 18)
+for k, y, yl in (("research", 52, 100), ("auditor", 195, 195), ("judge", 338, 290)):
+    d.arrow([(326, yl), (654, y)])
+d.text(336, 44, "a written brief", 19, "#aab4d8")
+d.text(336, 340, "a handoff comes back", 19, "#aab4d8")
+d.head(600, 402, "Each one starts with an empty context", 20)
+d.save()
+
+p = Drawing("helpers-phone", 370)
+p.panel("lead", 25, 0, 320, 200, "The lead chat", ["your words and decisions", "the plan and the ledger", "wiring the pieces together", "what may be called done"], "agent", 21, 17)
+p.text(26, 224, "a brief goes out", 16, "#aab4d8")
+p.text(216, 224, "a handoff returns", 16, "#aab4d8")
+p.arrow([(172, 206), (172, 262)])
+p.arrow([(198, 262), (198, 206)])
+p.box("research", 25, 270, 320, 92, "Research helper", "reads web pages, returns\nshort sourced lines", "agent", 20, 16)
+p.box("auditor", 25, 380, 320, 92, "Auditor", "reads one feature,\nreturns its faults", "agent", 20, 16)
+p.box("judge", 25, 490, 320, 92, "Judge", "sees the pictures with the\ncountry's name hidden", "agent", 20, 16)
+p.head(25, 598, "Each starts with an empty context", 17)
+p.save()

@@ -1,0 +1,8 @@
+[
+ {"at":"load","title":"The game is the first to notice","text":"A mod built by an agent for a benchmark passed the checks and was started in the game on 5 December."},
+ {"at":"log","title":"The log names only a token","text":"It refused one line in an admiral and one in a field marshal. The only hint was an unexpected token called id."},
+ {"at":"cause","title":"A guess that looked reasonable","text":"A country leader may keep the old line id = -1. The agent had copied it into the other two roles, where the game refuses it."},
+ {"at":"rule","title":"The cause becomes code","text":"A few lines of Python walk the character files and report an id line in any role except country_leader. A test feeds it one bad and one good file."},
+ {"at":"ship","title":"It leaves the one mod","text":"The rule lives in the kit's tools, so the next package carries it to whoever installs or updates."},
+ {"at":"all","title":"The same line now fails early","text":"The check names the file and the line number and tells the agent to delete it."}
+]

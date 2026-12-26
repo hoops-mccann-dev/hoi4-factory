@@ -4,10 +4,13 @@
 import { readFile, writeFile, readdir, mkdir, rm, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { loadArticles, buildBlog, homeCard } from './blog/blog.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.join(here, 'src');
-const distDir = path.join(here, 'dist');
+// A preview builds somewhere else and does not ask GitHub (blog/preview.mjs).
+const distDir = process.env.SITE_DIST ? path.resolve(process.env.SITE_DIST) : path.join(here, 'dist');
+const OFFLINE = process.env.SITE_OFFLINE === '1';
 const OWNER = 'hoopsmc';
 
 // Config. The web edition of HOI4 Agentic Setup will move to https://app.hoi4factory.app later.
@@ -36,6 +39,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const latestUrl = (key) => `https://github.com/${OWNER}/${REPOS[key]}/releases/latest`;
 
 async function fetchLatest(repo) {
+  if (OFFLINE) return null;
   const headers = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'hoi4factory-site-build',
@@ -284,6 +288,7 @@ function mainPoints(body) {
   return out;
 }
 async function fetchReleaseList(repo) {
+  if (OFFLINE) return [];
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'hoi4factory-site-build', 'X-GitHub-Api-Version': '2022-11-28' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   try {
@@ -318,6 +323,8 @@ function releasesHtml() {
   return latest + rows;
 }
 
+const articles = await loadArticles();
+
 const builtNote = `Updated ${new Date().toISOString().slice(0, 10)}`;
 
 async function partial(name) {
@@ -329,6 +336,8 @@ function render(html, root, partials, page) {
   out = out
     .replace(/\{\{web\}\}([\s\S]*?)\{\{\/web\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? inner : ''))
     .replace(/\{\{noweb\}\}([\s\S]*?)\{\{\/noweb\}\}/g, (_, inner) => (SETUP_WEB_ENABLED ? '' : inner))
+    .replace(/\{\{blog\}\}([\s\S]*?)\{\{\/blog\}\}/g, (_, inner) => (articles.length ? inner : ''))
+    .replace(/\{\{blogcard\}\}/g, () => homeCard(articles))
     .replace(/\{\{cur:([\w-]+)\}\}/g, (_, p) => (p === page ? ' aria-current="page"' : ''))
     .replace(/\{\{dlcards\}\}/g, () => dlCardsHtml())
     .replace(/\{\{root\}\}/g, root)
@@ -355,8 +364,8 @@ function render(html, root, partials, page) {
   return out;
 }
 
-// dist lies inside this folder: refuse to delete anything else
-if (path.dirname(distDir) !== here || path.basename(distDir) !== 'dist') throw new Error('unsafe dist path');
+// refuse to delete anything but a folder named dist
+if (path.basename(distDir) !== 'dist' || (!process.env.SITE_DIST && path.dirname(distDir) !== here)) throw new Error('unsafe dist path');
 // keep dist/setup/ (the web edition, copied in by the deploy), clear everything else
 await mkdir(distDir, { recursive: true });
 for (const e of await readdir(distDir)) if (e !== 'setup') await rm(path.join(distDir, e), { recursive: true, force: true });
@@ -387,3 +396,5 @@ for (const file of await readdir(srcDir)) {
   }
   console.log(`wrote dist/${file}`);
 }
+
+await buildBlog(articles, distDir, (html) => render(html, '/', partials, 'blog'));

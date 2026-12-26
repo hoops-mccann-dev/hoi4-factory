@@ -1,0 +1,8 @@
+[
+ {"at":"fight","title":"The game starts a battle","text":"The extender sits on the game's own function that puts a battle into a province. It goes on only for land battles that are new."},
+ {"at":"note","title":"The hook only takes a note","text":"Which countries stand on each side and which state the province lies in. Running script in the middle of the game's work would be asking for a crash."},
+ {"at":"hour","title":"The notes wait for the end of the game hour","text":"The game computes time in hours. When one is done, the extender takes the notes in the order they came."},
+ {"at":"find","title":"The game is asked who listens","text":"The extender looks the name up in the game's own list of on_actions. If no active mod uses it, the note is dropped."},
+ {"at":"scope","title":"ROOT, FROM and FROM.FROM are set up","text":"ROOT is the country, FROM the first enemy, FROM.FROM the state. They are built with the functions the game uses for its own events."},
+ {"at":"block","title":"Your script runs","text":"The game runs your block like any other on_action. Several mods can use the same name, and all of them run."}
+]

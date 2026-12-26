@@ -1,0 +1,1 @@
+{ "name": "blog-drawings", "private": true, "type": "module", "dependencies": { "@excalidraw/utils": "0.1.10" } }

@@ -1,0 +1,8 @@
+[
+ {"at":"script","title":"The text is read in load order","text":"The focus file says where each focus sits, what it needs first and which icon it uses. Nothing in it is a picture yet."},
+ {"at":"grid","title":"Positions become pixels","text":"x and y count grid cells. With relative_position_id they count from another focus, so that one has to be placed first. The cell size comes from the game's own focus window file."},
+ {"at":"art","title":"Names become art","text":"An icon name is looked up in the .gfx files of the mod and the game, a title key in the localisation. Text is drawn with the game's own font."},
+ {"at":"lines","title":"Links become lines","text":"Prerequisites get the game's connector tiles. Two exclusive focuses on one row get the exclusive mark."},
+ {"at":"png","title":"The agent can look","text":"The picture comes back inside the tool answer. It is a render by the tool, not a game screenshot."},
+ {"at":"report","title":"Gaps are named","text":"A sprite, texture, font or glyph that cannot be drawn is reported with the focuses it affects."}
+]

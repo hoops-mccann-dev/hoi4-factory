@@ -1,0 +1,11 @@
+[
+ {"at":"pic","title":"The picture decides the look","text":"Your agent collects real references or your own drawing and has a picture made in a neutral pose with empty hands. You approve it and a credit budget before anything is paid."},
+ {"at":"gen","title":"A service builds the model","text":"Tripo turns the picture into a textured model under your own sign-in. This is the first step that costs credits."},
+ {"at":"rig","title":"A skeleton and motion","text":"Soldiers and other two-legged units get Tripo's auto-rig and preset clips. The kit rigs four-legged ones itself. Tanks, guns, ships and planes take the game's own skeleton or clips."},
+ {"at":"fit","title":"The model is made to fit the game","text":"Blender scales it against the game's infantry, puts it on the ground and renames or folds bones. This runs on your PC."},
+ {"at":"exp","title":"Game files are written","text":"One mesh, one animation file for each role and three textures. Then they are imported again to prove they load."},
+ {"at":"chk","title":"Someone else looks","text":"Scripts look for holes, loose parts and feet under the ground. A reviewer that did not make the unit looks at the renders."},
+ {"at":"ent","title":"Names are wired into the mod","text":"The entity says which mesh and which clips a unit uses. Every name has to match."},
+ {"at":"see","title":"You decide","text":"You see the unit at the size of the game's preview, beside the game's own unit. You pass it or say what is wrong."},
+ {"at":"map","title":"The game has the last word","text":"Lighting and movement on the map show only in the game."}
+]

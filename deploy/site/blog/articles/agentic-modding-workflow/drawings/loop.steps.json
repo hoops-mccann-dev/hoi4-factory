@@ -1,0 +1,11 @@
+[
+ {"at":"ask","title":"You write one sentence","text":"The first question back is how thorough the mod should be. After that you can answer or just say \"use your suggestion\"."},
+ {"at":"plan","title":"The agent looks things up before it invents","text":"Helpers search in parallel. The findings turn into three different mods you could make, each with its own rules, look and risk."},
+ {"at":"draft","title":"You see the plan as pictures","text":"A tool draws the coast and the focus tree from the plan. A wrong shape costs a sentence here and an hour later."},
+ {"at":"write","title":"The agent writes real mod files","text":"The same text files and textures a modder writes by hand, in the folders the game expects."},
+ {"at":"check","title":"Tools read the files without the game","text":"They look for invented commands, missing texts, broken links and overlapping buttons. This takes seconds."},
+ {"at":"run","title":"The game has the last word","text":"The mod is loaded, the new country is started, and the error log is read. Some faults only show here."},
+ {"at":"repair","title":"A message leads to a cause","text":"The agent opens the named line, finds out why the game refuses it and looks for the same mistake elsewhere. Then the mod is loaded again."},
+ {"at":"next","title":"You say what you see","text":"What looks right to a checker can still be dull or unfair. That part stays with you."},
+ {"at":"mod","title":"Everything stays in the folder","text":"Plan, decisions and the list of open work are files. A new chat tomorrow reads them and goes on."}
+]
