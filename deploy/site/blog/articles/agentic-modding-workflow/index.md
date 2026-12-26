@@ -2,6 +2,7 @@
 title: "From one sentence to a country you can play: how an agent builds a HOI4 mod"
 short: "An agent got the sentence \"Make me a Hy-Brasil mod.\" and two hours. The plan, the island, the art, 37 error lines, the repair, and how the tools work together."
 date: 2026-12-26
+updated: 2026-12-26
 kind: article
 topic: Workflow
 order: 9
@@ -34,7 +35,7 @@ This explains the main weakness too. A model has seen far less Hearts of Iron IV
 
 ::drawing name="tools" alt="Agentic Setup prepares the agent. The kit tells it how to work. Agent Tools, Imagegen and Blender Tools work on the mod folder. The game loads it. Live Tools plays, the Script Extender adds commands" caption="One agent and seven tools around one folder."
 
-- [HOI4 Agentic Setup](/blog/hoi4-agentic-setup) installs the others, except the Script Extender, and connects them to your AI client.
+- [HOI4 Agentic Setup](/blog/hoi4-agentic-setup) installs the others and connects the tools to your AI client. The Script Extender is an optional, experimental part on Windows.
 - [The modding kit](/blog/agentic-hoi4-modding-kit) is the know-how: skills, specialist agents, an offline wiki and checks.
 - [HOI4 Agent Tools](/blog/hoi4-agent-tools) reads, writes and draws script, focus trees, windows and maps.
 - [HOI4 Imagegen](/blog/hoi4-imagegen) makes flags, portraits and icons in the files the game loads.

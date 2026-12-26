@@ -2,6 +2,7 @@
 title: "HOI4 Agentic Setup: from an empty folder to a mod your agent can work on"
 short: "How one app finds the game, writes the kit into your mod, registers the tools with your coding client, and takes it all back if something goes wrong."
 date: 2026-12-26
+updated: 2026-12-26
 kind: article
 topic: Agentic Setup
 order: 8
@@ -24,7 +25,7 @@ The app walks through your project, the components, optional workflows, Git and 
 
 ::figure src="identity.webp" alt="The suggested project ID, prefix, tags and files for a mod called Atlantis Rising" caption="The example mod from the project's site. The assistant proposes, you confirm, and the list says which files will be created." size="text"
 
-Then you tick your coding clients and the parts you want. The kit, HOI4 Agent Tools and hoi4-imagegen are the usual set. 3D models, Super Events, ComfyUI portraits and HOI4 Live Tools are optional, and Live Tools is experimental.
+Then you tick your coding clients and the parts you want. The kit, HOI4 Agent Tools and hoi4-imagegen are the usual set. 3D models, Super Events, ComfyUI portraits, HOI4 Live Tools and the [HOI4 Script Extender](/blog/hoi4-script-extender) are optional, and the last two are experimental. The extender is for the desktop app on Windows and works only with the open beta 1.20.3.0.bb4c (9926). Setup puts version 0.1.1 as one file into your game folder and takes it out again. Back up your saves first, because what a mod changed in a save stays there.
 
 ::figure src="parts.mp4" alt="Ticking the Super Events workflow and adding Codex as a second client" caption="Web edition, same recording session: one more workflow, one more client. The 3D workflow is greyed out here because it needs the desktop app."
 
@@ -154,7 +155,7 @@ Remove components works the same way in reverse. Unchanged setup files are delet
 - It prepares the agent. It does not make the mod, and it does not test whether your client behaves well.
 
 > [!LIMIT]
-> The web edition has no Git setup, no 3D workflow, no Live Tools and no undo, because it only hands you a ZIP. Unpack it over a copy of your mod. It cannot look for your game either and writes the default Steam folder.
+> The web edition has no Git setup, no 3D workflow, no Live Tools, no Script Extender and no undo, because it only hands you a ZIP. Unpack it over a copy of your mod. It cannot look for your game either and writes the default Steam folder.
 
 > [!NOTE]
 > The desktop app's start button launches Claude Code, Codex or Gemini CLI so that the agent runs commands on your computer without asking each time. The review before the install says so. Switch it off under **Agent settings**, the gear beside the button, if you want to be asked, above all for a mod that holds anything you cannot lose.
@@ -162,7 +163,7 @@ Remove components works the same way in reverse. Unchanged setup files are delet
 ## How to start
 
 1. Have your coding client installed and signed in, for example Claude Code or Codex.
-2. Download the app from the [latest release](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest) (1.0.3 at the time of writing) for Windows, macOS or Linux. Or use the [web edition](https://hoi4factory.app/setup/).
+2. Download the app from the [latest release](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest) (1.0.4 at the time of writing) for Windows, macOS or Linux. Or use the [web edition](https://hoi4factory.app/setup/).
 3. Choose **Create new mod** or **Import existing mod** and follow the steps. Nothing is written before **Start installation**.
 4. Choose **Open in** with your client's name, approve the project's tools, and ask: `Use hoi4_mod_index on this mod.`
 
