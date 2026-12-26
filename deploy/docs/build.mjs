@@ -354,6 +354,7 @@ const CODE_JS = `<script>(function(){document.querySelectorAll("article pre:not(
 // The header is the site's own header partial, read at build so the two stay the same. Site-relative links point at hoi4factory.app and Docs is this site.
 const HEADER = readFileSync(join(here, "..", "site", "src", "_header.html"), "utf8")
   .replace(/\{\{cur:[a-z-]+\}\}/g, "")
+  .replace(/\{\{\/?blog\}\}/g, "")
   .replace(/<a href="https:\/\/docs\.hoi4factory\.app\/">Docs<\/a>/g, '<a href="/" aria-current="page">Docs</a>')
   .replace(/<a class="brand" href="\/">/, `<a class="brand" href="${SITE}/">`)
   .replace(/(<a class="btn primary small"[^>]*)>(<svg[^>]*>[\s\S]*?<\/svg>)Download<\/a>/, '$1 aria-label="Download">$2<span class="lbl">Download</span></a>')
@@ -362,6 +363,7 @@ if (/\{\{|href="\/[^/]/.test(HEADER.replace(/href="\/"/g, ""))) fail("site heade
 // The footer is the site's own footer markup, read at build so the two stay the same. Site-relative links point at hoi4factory.app.
 const FOOTER = readFileSync(join(here, "..", "site", "src", "_footer.html"), "utf8")
   .replace(/\{\{root\}\}/g, "/")
+  .replace(/\{\{\/?blog\}\}/g, "")
   .replace(/\{\{builtnote\}\}/g, "Documentation text comes from each tool's public README.")
   .replace(/href="\/(?!\/)/g, `href="${SITE}/`)
   .replace(/<a class="brand" href="https:\/\/hoi4factory\.app\/">/, `<a class="brand" href="${SITE}/">`);
