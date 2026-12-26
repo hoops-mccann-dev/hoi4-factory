@@ -2,6 +2,7 @@
 title: "HOI4 Script Extender: battles your script can hear, ground your mod can burn"
 short: "Script is told when a state changes hands and hears nothing about a single province. No script can burn the ground. A DLL beside hoi4.exe adds both and more for your mod."
 date: 2026-12-26
+updated: 2026-12-26
 kind: article
 topic: Script Extender
 next: hoi4-live-tools
@@ -175,11 +176,11 @@ The extender collects these files from all active mods and applies them while th
 ## Start
 
 1. Close the game and back up your saves.
-2. From the [latest release](https://github.com/hoopsmc/hoi4-script-extender/releases/latest), run `HOI4-Script-Extender-Setup.exe`, or copy only `winmm.dll` from the ZIP next to `hoi4.exe`. The files are unsigned, checksums come with the release, updates are manual.
+2. Tick **HOI4 Script Extender** in [HOI4 Agentic Setup](/blog/hoi4-agentic-setup), the desktop app on Windows. Or, from the [latest release](https://github.com/hoopsmc/hoi4-script-extender/releases/latest), run `HOI4-Script-Extender-Setup.exe`, or copy only `winmm.dll` from the ZIP next to `hoi4.exe`. The files are unsigned, checksums come with the release, updates are manual.
 3. Start the game and open `hse.log` in the folder `hoi4-script-extender` under `%LOCALAPPDATA%`. It says **ON** with the game version or **OFF** with the reason.
 4. To try it, copy a folder from `demo-mod/` and its `.mod` file into the `mod` folder under `Documents`, `Paradox Interactive`, `Hearts of Iron IV`, and enable it in your playset.
 
-To remove it, uninstall **HOI4 Script Extender** from Installed apps, or delete the DLL you copied.
+To remove it, take the part out in Setup under **Update and repair**, **Add or remove parts**, uninstall **HOI4 Script Extender** from Installed apps, or delete the DLL you copied, whichever way you installed it.
 
 ## Let an agent write the script
 
